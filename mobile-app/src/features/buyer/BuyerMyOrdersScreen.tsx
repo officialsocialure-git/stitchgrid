@@ -3,7 +3,7 @@ import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator, Alert, Dimensions, Image, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, Share,
-  ScrollView, StyleSheet, Text, TextInput, View,
+  ScrollView, StyleSheet, Text, TextInput, View, ImageBackground,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -30,7 +30,7 @@ type Order = {
   expectedDate?: string | null; createdAt: string; buyerOrgId: string; supplierOrgId: string;
   buyer?: { id: string; name: string; city?: string | null };
   supplier?: { id: string; name: string; city?: string | null };
-  items?: OrderItem[]; milestones?: Milestone[]; samples?: { id: string; status: string }[]; qcReports?: QcReport[];
+  items?: OrderItem[]; quotation?: { rfq?: { id: string; title?: string; sampleImageUrl?: string | null } | null } | null; milestones?: Milestone[]; samples?: { id: string; status: string }[]; qcReports?: QcReport[];
   deliveryAddressStatus?: string;
   deliveryRecipientName?: string | null; deliveryPhone?: string | null; deliveryAddressLine?: string | null;
   deliveryCity?: string | null; deliveryState?: string | null; deliveryPostalCode?: string | null; deliveryCountry?: string | null;
@@ -85,6 +85,7 @@ export default function BuyerMyOrdersScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [orders, setOrders] = useState<Order[]>([]);
+  const [orderFilter, setOrderFilter] = useState<'ALL' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'>('ALL');
   const [membership, setMembership] = useState<Membership | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -165,6 +166,13 @@ export default function BuyerMyOrdersScreen() {
   }, [loadOrders]);
 
   useRealtimeRefresh(loadOrders, ['*']);
+
+  const visibleOrders = orders.filter(order => {
+    if (orderFilter === 'COMPLETED') return ['COMPLETED', 'DELIVERED'].includes(order.status);
+    if (orderFilter === 'CANCELLED') return order.status === 'CANCELLED';
+    if (orderFilter === 'IN_PROGRESS') return !['COMPLETED', 'DELIVERED', 'CANCELLED'].includes(order.status);
+    return true;
+  });
 
   const navigate = (section: string) => {
     setDrawerOpen(false);
@@ -335,10 +343,32 @@ export default function BuyerMyOrdersScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadOrders(true); }} tintColor={PURPLE} />}
       >
+        <ImageBackground source={require('../../../assets/images/order-banner.png')} style={styles.ordersHero} imageStyle={styles.ordersHeroBackground} resizeMode="cover">
+          <View style={styles.ordersHeroCopy}>
+            <Text style={styles.ordersHeroTitle}>Manage Your Purchase Orders</Text>
+            <Text style={styles.ordersHeroDescription}>Create, track and manage all your production orders in one place.</Text>
+            <Pressable style={styles.ordersHeroButton} onPress={() => navigate('requests')}><MaterialCommunityIcons name="plus" size={25} color="#FFFFFF" /><Text style={styles.ordersHeroButtonText}>New PO</Text></Pressable>
+          </View>
+        </ImageBackground>
+        <Pressable disabled>
         <Text style={styles.pageTitle}>My Orders</Text>
-        <Pressable style={styles.issueButton} onPress={() => navigate('requests')}>
-          <MaterialCommunityIcons name="plus" size={27} color="#fff" />
-          <Text style={styles.issueButtonText}>Issue New Purchase Order</Text>
+        {orders.length > 0 && (
+          <View style={styles.orderFilters}>
+            {([
+              { key: 'ALL', label: 'All Orders', icon: 'layers-outline' },
+              { key: 'IN_PROGRESS', label: 'In Progress', icon: 'clock-outline' },
+              { key: 'COMPLETED', label: 'Completed', icon: 'check-circle-outline' },
+              { key: 'CANCELLED', label: 'Cancelled', icon: 'close-circle-outline' },
+            ] as const).map(filter => (
+              <Pressable key={filter.key} onPress={() => setOrderFilter(filter.key)} style={[styles.orderFilterChip, orderFilter === filter.key && styles.orderFilterChipActive]}>
+                <Text style={[styles.orderFilterText, orderFilter === filter.key && styles.orderFilterTextActive]}>{filter.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+
+
         </Pressable>
 
         <View style={styles.topDivider} />
@@ -360,7 +390,9 @@ export default function BuyerMyOrdersScreen() {
             <Pressable style={styles.emptyButton} onPress={() => navigate('offers')}><Text style={styles.emptyButtonText}>View My Offers</Text></Pressable>
           </View>
         ) : (
-          orders.map(order => {
+          visibleOrders.length === 0 ? (
+            <View style={styles.stateCard}><MaterialCommunityIcons name="filter-off-outline" size={30} color="#A0A6B0" /><Text style={styles.stateTitle}>No orders in this category</Text><Text style={styles.stateText}>Try another order filter to see your purchase orders.</Text></View>
+          ) : visibleOrders.map(order => {
             const progress = progressFor(order.status);
             const currentMilestone = milestoneFor(order);
             const color = statusColor(order.status);
@@ -379,12 +411,17 @@ export default function BuyerMyOrdersScreen() {
             const orderPendingSampleCount = (samplesByOrder[order.id] || []).filter(sample => String((sample as any).status).toUpperCase() === 'DISPATCHED').length;
             return (
               <View key={order.id} style={styles.orderCard}>
+                <View style={styles.orderProductRow}>
+                  {order.quotation?.rfq?.sampleImageUrl ? <Image source={{ uri: order.quotation.rfq.sampleImageUrl }} style={styles.orderProductImage} resizeMode="cover" /> : <View style={styles.orderProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={34} color="#A78ACD" /></View>}
+                  <View style={styles.orderProductInfo}>
                 <View style={styles.orderMeta}>
                   <Text style={styles.poNumber}>{order.poNumber}</Text>
                   <View style={[styles.statusPill, { backgroundColor: color.bg }]}><Text style={[styles.statusText, { color: color.fg }]}>{statusLabel(order.status)}</Text></View>
                 </View>
                 <Text style={styles.orderTitle}>{itemText}</Text>
                 <Text style={styles.buyerLine}>Buyer: <Text style={styles.buyerName}>{buyerName}</Text></Text>
+                  </View>
+                </View>
                 <View style={styles.amountRow}>
                   <Text style={styles.amount}>{money(order.totalAmount, order.currency)}</Text>
                   <Text style={styles.targetDate}>Target: {dateLabel(order.expectedDate)}</Text>
@@ -678,12 +715,28 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: ui.accentSoft, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 16, paddingBottom: 24, gap: 16, width: '100%', maxWidth: 840, alignSelf: 'center' },
-  pageTitle: { fontSize: 22, fontWeight: '700', color: ui.ink, marginBottom: 1 },
+  ordersHero: { height: 205, borderRadius: 20, overflow: 'hidden', backgroundColor: '#F0E4FB', flexDirection: 'row', alignItems: 'center', position: 'relative', paddingVertical: 16, paddingLeft: 18, paddingRight: 8, marginBottom: 3 },
+  ordersHeroBackground: { borderRadius: 20 },
+  ordersHeroCopy: { width: '52%', zIndex: 3, gap: 8 },
+  ordersHeroTitle: { color: '#24104F', fontSize: 22, lineHeight: 25, fontWeight: '800' },
+  ordersHeroDescription: { color: '#28184B', fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  ordersHeroButton: { minHeight: 43, alignSelf: 'flex-start', minWidth: 125, paddingHorizontal: 16, borderRadius: 24, backgroundColor: '#4B00B8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 3 },
+  ordersHeroButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+  pageTitle: { fontSize: 26, fontWeight: '800', color: '#101828', marginTop: 5, marginBottom: 0 },
+  orderFilters: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 1, width: '100%' },
+  orderFilterChip: { flex: 1, minWidth: 0, minHeight: 42, borderRadius: 24, borderWidth: 1, borderColor: '#E0E3E9', backgroundColor: '#FFFFFF', paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  orderFilterChipActive: { backgroundColor: '#4B00B8', borderColor: '#4B00B8' },
+  orderFilterText: { color: '#202735', fontSize: 11, fontWeight: '700' },
+  orderFilterTextActive: { color: '#FFFFFF' },
   issueButton: { minHeight: 58, alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#4B00B8', borderRadius: 13, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, elevation: 0 },
   issueButtonText: { fontSize: 16, fontWeight: '700', color: ui.surface },
   topDivider: { height: 1, backgroundColor: '#E7E9EF', marginTop: -7, marginBottom: 1 },
   orderCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: '#E4E6EB', padding: 16, gap: 0, elevation: 0, shadowColor: '#1D2433', shadowOpacity: 0, shadowRadius: 7, shadowOffset: { width: 0, height: 2 }, marginTop: 0, marginBottom: 2 },
-  orderMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
+  orderProductRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 2 },
+  orderProductImage: { width: 94, height: 112, borderRadius: 12, backgroundColor: '#F4F1F8' },
+  orderProductPlaceholder: { width: 94, height: 112, borderRadius: 12, backgroundColor: '#F4F1F8', alignItems: 'center', justifyContent: 'center' },
+  orderProductInfo: { flex: 1, minWidth: 0 },
+  orderMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 7 },
   poNumber: { fontSize: 13, fontWeight: '700', color: '#5314B8' },
   statusPill: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 18 },
   statusText: { fontSize: 12, fontWeight: '700' },

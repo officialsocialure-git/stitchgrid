@@ -90,21 +90,30 @@ export default function SupplierRequestsScreen() {
 
   const getQuote = useCallback((rfq: Rfq) =>
     (rfq.quotations || []).find(q => q.supplierOrgId === orgId) || null, [orgId]);
-  const getStatus = useCallback((rfq: Rfq) => getQuote(rfq) ? 'Quote Sent' : viewed.includes(rfq.id) ? 'Viewed' : 'New', [getQuote, viewed]);
+  const getStatus = useCallback((rfq: Rfq) => {
+    const q = getQuote(rfq);
+    if (rfq.status === 'AWARDED') {
+      if (q?.status === 'ACCEPTED') return 'Awarded';
+      if (q?.status === 'REJECTED') return 'Not Selected';
+      return 'Closed';
+    }
+    return q ? 'Quote Sent' : viewed.includes(rfq.id) ? 'Viewed' : 'New';
+  }, [getQuote, viewed]);
   const garment = (r: Rfq) => r.garmentType || r.items?.[0]?.name || 'Apparel';
   const fabric = (r: Rfq) => r.fabricSpec || r.items?.[0]?.description || 'Not specified';
   const city = (r: Rfq) => [r.buyer?.city, r.buyer?.country === 'IN' || !r.buyer?.country ? 'UP' : r.buyer?.country].filter(Boolean).join(', ') || 'Not specified';
 
   const counts = useMemo(() => ({
-    ALL: rfqs.length,
-    NEW: rfqs.filter(r => getStatus(r) === 'New').length,
-    VIEWED: rfqs.filter(r => getStatus(r) === 'Viewed').length,
-    QUOTE_SENT: rfqs.filter(r => getStatus(r) === 'Quote Sent').length,
+    ALL: rfqs.filter(r => r.status === 'OPEN').length,
+    NEW: rfqs.filter(r => r.status === 'OPEN' && getStatus(r) === 'New').length,
+    VIEWED: rfqs.filter(r => r.status === 'OPEN' && getStatus(r) === 'Viewed').length,
+    QUOTE_SENT: rfqs.filter(r => r.status === 'OPEN' && getStatus(r) === 'Quote Sent').length,
   }), [rfqs, getStatus]);
 
   const categories = useMemo(() => Array.from(new Set(rfqs.map(garment).filter(Boolean))), [rfqs]);
   const locations = useMemo(() => Array.from(new Set(rfqs.map(city).filter(Boolean))), [rfqs]);
   const visible = useMemo(() => rfqs.filter(r => {
+    if (r.status !== 'OPEN') return false;
     const s = getStatus(r);
     if (tab !== 'ALL' && s !== (tab === 'QUOTE_SENT' ? 'Quote Sent' : tab === 'NEW' ? 'New' : 'Viewed')) return false;
     const q = search.trim().toLowerCase();

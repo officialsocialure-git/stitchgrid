@@ -11,6 +11,7 @@ type SupplierProfileCompletionSource = {
     minimumOrderQuantity?: number | null;
     fabricMinimumOrderQuantity?: number | null;
     yearsInBusiness?: number | null;
+    businessCategories?: unknown[];
     categories?: unknown[];
     capabilities?: { capabilityGroup?: string | null }[];
   } | null;
@@ -37,7 +38,7 @@ export function getSupplierProfileCompletion(
     supplier?.productionCapacity != null,
     supplier?.minimumOrderQuantity != null || supplier?.fabricMinimumOrderQuantity != null,
     supplier?.yearsInBusiness != null,
-    !!supplier?.categories?.length,
+    !!(supplier?.businessCategories?.length || supplier?.categories?.length),
     !!supplier?.capabilities?.some(item => item.capabilityGroup === 'FABRIC'),
     !!supplier?.capabilities?.some(item => item.capabilityGroup === 'SERVICE'),
     catalogCount > 0,

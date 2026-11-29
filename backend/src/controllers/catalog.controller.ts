@@ -21,7 +21,7 @@ const productFields = {
   maxUnitPrice: z.coerce.number().positive().optional(),
   currency: z.string().length(3).default("INR"),
   imageUrl: z.string().url().max(2000).optional(),
-  additionalImageUrls: z.array(z.string().url().max(2000)).max(5).optional().default([]),
+  additionalImageUrls: z.array(z.string().url().max(2000)).max(7).optional().default([]),
   gender: z.string().max(30).optional(),
   material: z.string().max(120).optional(),
   gsm: z.coerce.number().int().positive().max(2000).optional(),
@@ -30,6 +30,7 @@ const productFields = {
   manufacturingType: z.string().max(80).optional(),
   customization: z.boolean().optional().default(false),
   priceTiers: z.array(priceTierSchema).max(20).optional().default([]),
+  fabricDetails: z.record(z.string(), z.unknown()).optional(),
 };
 
 export async function listMyCatalogItems(req: Request, res: Response, next: NextFunction) {
@@ -85,7 +86,7 @@ export async function createCatalogItem(req: Request, res: Response, next: NextF
           currency: input.currency, imageUrl: input.imageUrl, gender: input.gender,
           material: input.material, gsm: input.gsm, sizes: input.sizes.join(","),
           colors: input.colors.join(","), manufacturingType: input.manufacturingType,
-          customization: input.customization, moderationStatus: "APPROVED", isActive: true,
+          customization: input.customization, fabricDetails: input.fabricDetails as any, moderationStatus: "APPROVED", isActive: true,
           images: input.additionalImageUrls.length ? { create: input.additionalImageUrls.map((imageUrl, index) => ({ imageUrl, sortOrder: index + 1 })) } : undefined,
           priceTiers: input.priceTiers.length ? { create: input.priceTiers.map(tier => ({ minQuantity: tier.minQuantity, maxQuantity: tier.maxQuantity ?? null, unitPrice: tier.unitPrice })) } : undefined
         },
@@ -113,8 +114,9 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       sizes: z.array(z.string().trim().min(1).max(30)).max(30).optional(),
       colors: z.array(z.string().trim().min(1).max(50)).max(40).optional(),
       manufacturingType: z.string().max(80).nullable().optional(), customization: z.boolean().optional(),
-      additionalImageUrls: z.array(z.string().url().max(2000)).max(5).optional(),
+      additionalImageUrls: z.array(z.string().url().max(2000)).max(7).optional(),
       priceTiers: z.array(priceTierSchema).max(20).optional(),
+      fabricDetails: z.record(z.string(), z.unknown()).nullable().optional(),
     }).refine(value => Object.keys(value).length > 0, "At least one field is required").refine(value => value.maxUnitPrice == null || value.unitPrice == null || value.maxUnitPrice >= value.unitPrice, { message: "Maximum price must be greater than or equal to minimum price", path: ["maxUnitPrice"] }).parse(req.body);
     const item = await prisma.catalogItem.findUnique({ where: { id: String(req.params.itemId) }, include: { supplierProfile: true } });
     if (!item) throw new AppError(404, "Product not found");
@@ -131,14 +133,14 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       if (!selectedBusinessCategory) throw new AppError(400, "Select this business category in your supplier profile before assigning products.");
     }
 
-    const { additionalImageUrls, priceTiers, sizes, colors, ...fields } = input;
+    const { additionalImageUrls, priceTiers, sizes, colors, fabricDetails, ...fields } = input;
     const updated = await prisma.$transaction(async tx => {
       if (additionalImageUrls !== undefined) await tx.catalogItemImage.deleteMany({ where: { catalogItemId: item.id } });
       if (priceTiers !== undefined) await tx.catalogItemPriceTier.deleteMany({ where: { catalogItemId: item.id } });
       return tx.catalogItem.update({
         where: { id: item.id },
         data: {
-          ...fields, ...(sizes !== undefined ? { sizes: sizes.join(",") } : {}),
+          ...fields, ...(fabricDetails !== undefined ? { fabricDetails: fabricDetails as any } : {}), ...(sizes !== undefined ? { sizes: sizes.join(",") } : {}),
           ...(colors !== undefined ? { colors: colors.join(",") } : {}),
           moderationStatus: "APPROVED", moderationNote: null,
           ...(additionalImageUrls !== undefined && additionalImageUrls.length ? { images: { create: additionalImageUrls.map((imageUrl, index) => ({ imageUrl, sortOrder: index + 1 })) } } : {}),

@@ -25,7 +25,7 @@ type Rfq = {
   targetQuantity?: number; targetDate?: string; targetPrice?: number; status?: string;
   createdAt?: string; buyer?: { name?: string; city?: string };
   items?: { id?: string; name?: string; description?: string; quantity?: number; unit?: string }[];
-  quotations?: { id: string; totalAmount?: number; currency?: string; leadTimeDays?: number; status?: string; items?: any[] }[];
+  quotations?: { id: string; supplierOrgId: string; totalAmount?: number; currency?: string; leadTimeDays?: number; status?: string; items?: any[] }[];
 };
 type OrgProfile = {
   id: string; name?: string; legalName?: string | null; taxId?: string | null;
@@ -50,9 +50,17 @@ const dateLabel = (value?: string) => value
   : 'Flexible';
 const rfqCode = (id: string) => `RFQ-${id.slice(-4).toUpperCase()}`;
 
-function statusFor(rfq: Rfq) {
-  if (rfq.status === 'AWARDED') return { label: 'Awarded', color: '#16804A', bg: '#EAF9F1' };
-  if ((rfq.quotations?.length || 0) > 0) return { label: 'In Review', color: '#2563B8', bg: '#EDF5FF' };
+function getSupplierQuote(rfq: Rfq | null | undefined, supplierOrgId: string) {
+  if (!rfq || !supplierOrgId) return null;
+  return (rfq.quotations || []).find(quote => quote.supplierOrgId === supplierOrgId) || null;
+}
+
+function statusFor(rfq: Rfq, supplierOrgId: string) {
+  const ownQuote = getSupplierQuote(rfq, supplierOrgId);
+  if (rfq.status === 'AWARDED' && ownQuote?.status === 'ACCEPTED') return { label: 'Awarded', color: '#16804A', bg: '#EAF9F1' };
+  if (rfq.status === 'AWARDED' && ownQuote) return { label: 'Not Selected', color: '#68727F', bg: '#F1F3F6' };
+  if (rfq.status === 'AWARDED') return { label: 'Closed', color: '#68727F', bg: '#F1F3F6' };
+  if (getSupplierQuote(rfq, supplierOrgId)) return { label: 'In Review', color: '#2563B8', bg: '#EDF5FF' };
   if (rfq.status === 'OPEN') return { label: 'New RFQ', color: PURPLE, bg: '#F2EAFF' };
   return { label: rfq.status || 'Open', color: '#68727F', bg: '#F1F3F6' };
 }
@@ -176,14 +184,14 @@ export default function SupplierDashboard() {
   const ordersInRange = useMemo(() => orders.filter(o => matchesRange(o.createdAt, range)), [orders, range]);
   const samplesInRange = useMemo(() => samples.filter(s => matchesRange(s.createdAt, range)), [samples, range]);
   const newRfqs = useMemo(
-    () => rfqsInRange.filter(r => r.status === 'OPEN' && !(r.quotations?.length)),
-    [rfqsInRange],
+    () => rfqsInRange.filter(r => r.status === 'OPEN' && !getSupplierQuote(r, orgId)),
+    [rfqsInRange, orgId],
   );
   const quotesPending = useMemo(
     () => rfqsInRange.reduce((total, rfq) => total + (rfq.quotations || []).filter(
       quote => ['SUBMITTED', 'REVISED'].includes(String(quote.status)),
     ).length, 0),
-    [rfqsInRange],
+    [rfqsInRange, orgId],
   );
   const activeOrders = useMemo(
     () => ordersInRange.filter(o => [
@@ -420,8 +428,8 @@ export default function SupplierDashboard() {
             {displayRfqs.length === 0 ? (
               <View style={styles.emptyCard}><MaterialCommunityIcons name="inbox-outline" size={32} color="#A1A1AA" /><Text style={styles.emptyTitle}>No Buyer Requests Found</Text><Text style={styles.emptyText}>New RFQs shared with your supplier network will appear here.</Text></View>
             ) : displayRfqs.map(rfq => {
-              const status = statusFor(rfq);
-              const alreadyQuoted = (rfq.quotations?.length || 0) > 0;
+              const status = statusFor(rfq, orgId);
+              const alreadyQuoted = Boolean(getSupplierQuote(rfq, orgId));
               return (
                 <View key={rfq.id} style={styles.rfqCard}>
                   <View style={styles.rfqTop}><Text style={styles.rfqCode}>{rfqCode(rfq.id)}</Text><View style={[styles.statusPill, { backgroundColor: status.bg }]}><Text style={[styles.statusText, { color: status.color }]}>{status.label}</Text></View></View>
@@ -460,7 +468,7 @@ export default function SupplierDashboard() {
         <View style={styles.modalBackdrop}><View style={styles.detailsSheet}>
           <View style={styles.modalHeader}><View style={{ flex: 1 }}><Text style={styles.modalTitle}>{selectedRfq?.title || selectedRfq?.garmentType || 'RFQ Details'}</Text><Text style={styles.modalSub}>Request ID: #{selectedRfq ? rfqCode(selectedRfq.id) : ''} · Created {dateLabel(selectedRfq?.createdAt)}</Text></View><Pressable onPress={() => setSelectedRfq(null)}><MaterialCommunityIcons name="close" size={26} color="#68727F" /></Pressable></View>
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={styles.detailBanner}><Text style={styles.rfqCode}>#{selectedRfq ? rfqCode(selectedRfq.id) : ''}</Text><Text style={styles.statusText}>{statusFor(selectedRfq || { id: '' }).label}</Text><Text style={styles.detailCategory}>Category: {selectedRfq?.garmentType || 'Garment'}</Text></View>
+            <View style={styles.detailBanner}><Text style={styles.rfqCode}>#{selectedRfq ? rfqCode(selectedRfq.id) : ''}</Text><Text style={styles.statusText}>{statusFor(selectedRfq || { id: '' }, orgId).label}</Text><Text style={styles.detailCategory}>Category: {selectedRfq?.garmentType || 'Garment'}</Text></View>
             <View style={styles.detailGrid}>
               <View style={styles.detailBox}><Text style={styles.detailLabel}>TARGET QUANTITY</Text><Text style={styles.detailValue}>{Number(selectedRfq?.targetQuantity || 0).toLocaleString('en-IN')} pcs</Text></View>
               <View style={styles.detailBox}><Text style={styles.detailLabel}>TARGET DELIVERY</Text><Text style={styles.detailValue}>{dateLabel(selectedRfq?.targetDate)}</Text></View>
@@ -468,9 +476,9 @@ export default function SupplierDashboard() {
             <View style={styles.detailBox}><Text style={styles.detailLabel}>TARGET UNIT PRICE</Text><Text style={styles.detailPrice}>{selectedRfq?.targetPrice ? money(selectedRfq.targetPrice) : 'Competitive bidding'}</Text></View>
             {!!(selectedRfq?.description || selectedRfq?.fabricSpec) && <><Text style={styles.detailHeading}>PRODUCTION SPECIFICATIONS & NOTES</Text><Text style={styles.description}>{[selectedRfq?.fabricSpec, selectedRfq?.description].filter(Boolean).join('\n\n')}</Text></>}
             <Text style={styles.detailHeading}>YOUR SUBMITTED QUOTATION</Text>
-            {(selectedRfq?.quotations || []).length === 0 ? <Text style={styles.description}>You have not submitted a quotation for this request yet.</Text> : (selectedRfq?.quotations || []).map(q => <View key={q.id} style={styles.quoteRow}><View><Text style={styles.quoteName}>Your quotation</Text><Text style={styles.quoteMeta}>Lead time: {q.leadTimeDays || '—'} days</Text></View><View><Text style={styles.quoteAmount}>{money(q.totalAmount, q.currency || 'INR')}</Text><Text style={styles.quoteStatus}>{q.status || 'Submitted'}</Text></View></View>)}
+            {!getSupplierQuote(selectedRfq, orgId) ? <Text style={styles.description}>You have not submitted a quotation for this request yet.</Text> : [getSupplierQuote(selectedRfq, orgId)!].map(q => <View key={q.id} style={styles.quoteRow}><View><Text style={styles.quoteName}>Your quotation</Text><Text style={styles.quoteMeta}>Lead time: {q.leadTimeDays || '—'} days</Text></View><View><Text style={styles.quoteAmount}>{money(q.totalAmount, q.currency || 'INR')}</Text><Text style={styles.quoteStatus}>{q.status || 'Submitted'}</Text></View></View>)}
           </ScrollView>
-          <View style={styles.modalFooter}><Pressable style={styles.closeButton} onPress={() => setSelectedRfq(null)}><Text style={styles.closeText}>Close</Text></Pressable>{selectedRfq?.status === 'OPEN' && !(selectedRfq?.quotations?.length) && <Pressable style={styles.modalPrimary} onPress={() => { const row = selectedRfq; setSelectedRfq(null); openQuote(row); }}><Text style={styles.modalPrimaryText}>Send Quote</Text></Pressable>}</View>
+          <View style={styles.modalFooter}><Pressable style={styles.closeButton} onPress={() => setSelectedRfq(null)}><Text style={styles.closeText}>Close</Text></Pressable>{selectedRfq?.status === 'OPEN' && !getSupplierQuote(selectedRfq, orgId) && <Pressable style={styles.modalPrimary} onPress={() => { const row = selectedRfq; setSelectedRfq(null); openQuote(row); }}><Text style={styles.modalPrimaryText}>Send Quote</Text></Pressable>}</View>
         </View></View>
       </Modal>
 

@@ -13,14 +13,18 @@ import BuyerChatScreen from '@/features/buyer/BuyerChatScreen';
 import OrganizationSettingsScreen from '@/features/shared/OrganizationSettingsScreen';
 import SupplierAccountSettingsScreen from '@/features/supplier/SupplierAccountSettingsScreen';
 import SupplierBusinessProfileScreen from '@/features/supplier/SupplierBusinessProfileScreen';
+import SupplierBusinessCategoriesScreen from '@/features/supplier/SupplierBusinessCategoriesScreen';
+import SupplierCategoryManagementScreen from '@/features/supplier/SupplierCategoryManagementScreen';
 import SupplierTrendyCollectionScreen from '@/features/supplier/SupplierTrendyCollectionScreen';
 import SupplierReelsScreen from '@/features/supplier/SupplierReelsScreen';
 import SupplierBusinessGalleryScreen from '@/features/supplier/SupplierBusinessGalleryScreen';
 import SupplierProductsPortfolioScreen from '@/features/supplier/SupplierProductsPortfolioScreen';
+import SupplierFabricProductsPortfolioScreen from '@/features/supplier/SupplierFabricProductsPortfolioScreen';
 import SupplierCertificationsScreen from '@/features/supplier/SupplierCertificationsScreen';
 import SupplierReviewsManagementScreen from '@/features/supplier/SupplierReviewsManagementScreen';
 import SupplierCompanyInformationScreen from '@/features/supplier/SupplierCompanyInformationScreen';
 import SupplierManufacturingCapabilitiesScreen from '@/features/supplier/SupplierManufacturingCapabilitiesScreen';
+import SupplierFabricManufacturingCapabilitiesScreen from '@/features/supplier/SupplierFabricManufacturingCapabilitiesScreen';
 import SupplierPaymentsScreen from '@/features/supplier/SupplierPaymentsScreen';
 import { AppHeader } from '@/components/AppHeader';
 
@@ -35,17 +39,21 @@ const labels: Record<string, string> = {
 };
 
 export default function SupplierSectionScreen() {
-  const { section } = useLocalSearchParams<{ section?: string }>();
+  const { section, category } = useLocalSearchParams<{ section?: string; category?: string }>();
   if (section === 'notifications') return <BuyerNotificationsScreen />;
   if (section === 'chat') return <BuyerChatScreen />;
   if (section === 'business-profile') return <SupplierBusinessProfileScreen />;
+  if (section === 'business-categories') return <SupplierBusinessCategoriesScreen />;
+  if (section === 'supplier-category-management') return <SupplierCategoryManagementScreen />;
   if (section === 'trendy-collection') return <SupplierTrendyCollectionScreen />;
   if (section === 'supplier-reels') return <SupplierReelsScreen />;
   if (section === 'business-gallery') return <SupplierBusinessGalleryScreen />;
   if (section === 'catalog') return <SupplierProductsPortfolioScreen />;
+  if (section === 'fabric-catalog') return <SupplierFabricProductsPortfolioScreen />;
   if (section === 'business-certifications') return <SupplierCertificationsScreen />;
   if (section === 'supplier-reviews') return <SupplierReviewsManagementScreen />;
   if (section === 'company-information') return <SupplierCompanyInformationScreen />;
+  if (section === 'manufacturing-capabilities' && category === 'Fabrics') return <SupplierFabricManufacturingCapabilitiesScreen />;
   if (section === 'manufacturing-capabilities') return <SupplierManufacturingCapabilitiesScreen />;
   if (section === 'organization-settings' || section === 'profile') return <OrganizationSettingsScreen />;
   if (section === 'account-settings') return <SupplierAccountSettingsScreen />;

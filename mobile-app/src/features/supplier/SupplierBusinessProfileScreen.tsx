@@ -29,6 +29,7 @@ type SupplierProfile = {
     sampleDevelopment?: boolean;
     workforceResources?: { id: string; resource: string; availability: 'IN_HOUSE' | 'OUTSOURCED' | 'NOT_AVAILABLE'; headcount?: number | null }[];
     capabilities?: { id: string; capabilityGroup: string; value: string }[];
+    businessCategories?: { id: string; category: string }[];
     categories?: { id: string; category: string; imageUrl?: string | null }[];
     catalogItems?: CatalogItem[];
     certifications?: Certificate[];
@@ -53,10 +54,9 @@ const PURPLE = ui.accent;
 const sections = [
   { key: 'company', title: 'Company Information', subtitle: 'Basic company and legal details', icon: 'domain', target: 'company-information' },
   { key: 'gallery', title: 'Photos & Factory Gallery', subtitle: 'Logo, factory and product photos', icon: 'image-multiple-outline', target: 'business-gallery' },
-  { key: 'products', title: 'Products & Portfolio', subtitle: 'Your products and previous work', icon: 'hanger', target: 'catalog' },
+  { key: 'business-categories', title: 'Business Categories', subtitle: 'Select your business types and add details', icon: 'layers-outline', target: 'business-categories' },
   { key: 'reels', title: 'Viral Trends / Reels', subtitle: 'Upload and manage short collection videos', icon: 'movie-play-outline', target: 'supplier-reels' },
   { key: 'trendy', title: 'Trendy Collection', subtitle: 'Showcase one featured collection to buyers', icon: 'crown-outline', target: 'trendy-collection' },
-  { key: 'capabilities', title: 'Manufacturing Capabilities', subtitle: 'Categories, capacity, MOQ etc.', icon: 'factory', target: 'manufacturing-capabilities' },
   { key: 'certificates', title: 'Certifications', subtitle: 'Business and quality certificates', icon: 'certificate-outline', target: 'business-certifications' },
   { key: 'reviews', title: 'Reviews & Ratings', subtitle: 'Add customer testimonials and ratings', icon: 'star-plus-outline', target: 'supplier-reviews' },
   { key: 'contact', title: 'Contact Information', subtitle: 'Phone, email, website and address', icon: 'card-account-phone-outline', target: 'account-settings' },
@@ -148,7 +148,7 @@ export default function SupplierBusinessProfileScreen() {
             <View style={s.logo}><MaterialCommunityIcons name="factory" size={25} color={PURPLE} /></View>
             <View style={s.companyText}>
               <Text numberOfLines={1} style={s.companyName}>{profile?.name || 'Your Company'}</Text>
-              <Text numberOfLines={1} style={s.companyType}>{profile?.businessType || 'Garment Manufacturer'}</Text>
+              <Text numberOfLines={1} style={s.companyType}>{profile?.supplierProfile?.businessCategories?.map(item => item.category).join(' • ') || profile?.businessType || 'Supplier'}</Text>
               <Text style={s.location}><MaterialCommunityIcons name="map-marker-outline" size={13} color="#667085" /> {profile?.city || 'Add your city'}{profile?.country ? `, ${profile.country}` : ''}</Text>
               <View style={[s.statusPill, { backgroundColor: status === 'APPROVED' ? '#E8F8EF' : status === 'REJECTED' ? '#FEF3F2' : '#FFF5E8' }]}>
                 <MaterialCommunityIcons name={status === 'APPROVED' ? 'check-decagram' : 'clock-outline'} size={13} color={statusColor} />
@@ -198,7 +198,7 @@ export default function SupplierBusinessProfileScreen() {
                   {(() => { const logo = profile?.businessMedia?.find(m => m.mediaType === 'COMPANY_LOGO'); return logo ? <Image source={{ uri: absoluteMediaUrl(logo.url) }} style={s.publicLogo} /> : <View style={s.publicLogoFallback}><MaterialCommunityIcons name="factory" size={25} color={PURPLE} /></View>; })()}
                   <View style={{ flex: 1 }}>
                     <Text style={s.publicName}>{profile?.name || 'Your Company'}</Text>
-                    <Text style={s.publicType}>{profile?.businessType || 'Garment Manufacturer'}</Text>
+                    <Text style={s.publicType}>{profile?.supplierProfile?.businessCategories?.map(item => item.category).join(' • ') || profile?.businessType || 'Supplier'}</Text>
                     <View style={s.publicVerified}><MaterialCommunityIcons name="check-decagram" size={12} color="#16804A" /><Text style={s.publicVerifiedText}>{profile?.verificationStatus === 'APPROVED' ? 'Verified Supplier' : 'Verification pending'}</Text></View>
                   </View>
                 </View>

@@ -3,20 +3,24 @@ import { ui } from '@/theme/ui';
 import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, Alert, FlatList, Image, Modal, Pressable, RefreshControl,
+  ActivityIndicator, Alert, FlatList, Image, ImageBackground, Modal, Pressable, RefreshControl,
   ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
-import { apiGet, apiRequest, API_BASE_URL } from '@/services/api';
+import { apiGet, apiPost, apiRequest, API_BASE_URL } from '@/services/api';
+import * as ImagePicker from 'expo-image-picker';
+import * as FileSystem from 'expo-file-system/legacy';
+import { LinearGradient } from 'expo-linear-gradient';
 import CreateRfqModal from '@/features/buyer/CreateRfqModal';
 import { AppHeader } from '@/components/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 
 const PURPLE = ui.accent;
 const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
+const HERO_APPAREL_IMG = require('../../../assets/requests-hero-apparel.png');
 
 type Rfq = {
   id: string; title: string; status: string; targetQuantity: number;
@@ -31,6 +35,7 @@ const STATUSES = [
   { label: 'Quotes Received', value: 'QUOTES_RECEIVED' },
   { label: 'Open (0 Quotes)', value: 'OPEN' },
   { label: 'Awarded', value: 'AWARDED' },
+  { label: 'Closed / Completed', value: 'CLOSED' },
   { label: 'Draft', value: 'DRAFT' },
 ];
 const SORTS = [
@@ -53,6 +58,7 @@ function statusOf(rfq: Rfq) {
   if (rfq.status === 'OPEN' && count > 0) return 'Quotes Received';
   if (rfq.status === 'OPEN') return 'Open';
   if (rfq.status === 'DRAFT') return 'Draft';
+  if (['CLOSED', 'COMPLETED', 'CANCELLED', 'EXPIRED'].includes(String(rfq.status || '').toUpperCase())) return 'Closed';
   return rfq.status || 'Unknown';
 }
 
@@ -66,13 +72,15 @@ export default function BuyerRequestsScreen() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('ALL');
   const [sort, setSort] = useState('NEWEST');
-  const [picker, setPicker] = useState<'status' | 'sort' | null>(null);
+  const [picker, setPicker] = useState<'filters' | null>(null);
   const [selected, setSelected] = useState<Rfq | null>(null);
   const [menuId, setMenuId] = useState<string | null>(null);
   const [postModalVisible, setPostModalVisible] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [bottomNavHeight, setBottomNavHeight] = useState(0);
+  const [bannerUrl, setBannerUrl] = useState<string | null>(null);
+  const [bannerUploading, setBannerUploading] = useState(false);
 
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
@@ -100,15 +108,93 @@ export default function BuyerRequestsScreen() {
 
   useRealtimeRefresh(load, ['*']);
 
+  useEffect(() => {
+    let active = true;
+    const loadBanner = async () => {
+      try {
+        const raw = await SecureStore.getItemAsync('sg_membership');
+        const member = raw ? JSON.parse(raw) : null;
+        const orgId = member?.organizationId || member?.organization?.id;
+        if (!orgId) return;
+        const media = await apiGet<any[]>(`/business-gallery?organizationId=${encodeURIComponent(orgId)}`);
+        const cover = Array.isArray(media) ? media.find(item => item.mediaType === 'COVER_PHOTO') : null;
+        if (active && cover?.url) setBannerUrl(cover.url);
+      } catch {
+        // The page remains usable with its default lavender banner if no cover is saved yet.
+      }
+    };
+    void loadBanner();
+    return () => { active = false; };
+  }, []);
+
+  const chooseBannerImage = async () => {
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert('Permission required', 'Allow photo library access to upload your My Requests banner.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [16, 6],
+        quality: 0.82,
+      });
+      if (result.canceled || !result.assets?.[0]) return;
+      const asset = result.assets[0];
+      if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
+        Alert.alert('Image too large', 'Please select a banner image smaller than 10 MB.');
+        return;
+      }
+
+      setBannerUploading(true);
+      const raw = await SecureStore.getItemAsync('sg_membership');
+      const member = raw ? JSON.parse(raw) : null;
+      const orgId = member?.organizationId || member?.organization?.id;
+      if (!orgId) throw new Error('Buyer organization membership was not found. Please sign in again.');
+
+      const base64 = await FileSystem.readAsStringAsync(asset.uri, { encoding: FileSystem.EncodingType.Base64 });
+      const mimeType = asset.mimeType || 'image/jpeg';
+      if (!['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(mimeType)) {
+        throw new Error('Please use a JPG, PNG, WEBP or HEIC banner image.');
+      }
+      const extension = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : mimeType === 'image/heic' ? 'heic' : mimeType === 'image/heif' ? 'heif' : 'jpg';
+      const filename = asset.fileName || `my-requests-banner-${Date.now()}.${extension}`;
+      const uploaded = await apiPost<{ url: string }>('/upload', {
+        filename,
+        data: `data:${mimeType};base64,${base64}`,
+        label: 'COVER_PHOTO',
+      }, 90000);
+      const savedUrl = uploaded.url.startsWith('http')
+        ? uploaded.url
+        : `${API_BASE_URL.replace('/api', '')}${uploaded.url.startsWith('/') ? '' : '/'}${uploaded.url}`;
+
+      await apiPost('/business-gallery', {
+        organizationId: orgId,
+        mediaType: 'COVER_PHOTO',
+        url: savedUrl,
+        fileName: filename,
+      }, 45000);
+      setBannerUrl(savedUrl);
+      Alert.alert('Banner updated', 'Your My Requests banner has been saved.');
+    } catch (e) {
+      Alert.alert('Banner upload failed', e instanceof Error ? e.message : 'Please try again.');
+    } finally {
+      setBannerUploading(false);
+    }
+  };
+
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rfqs.filter(r => {
-      const matches = !q || [r.id, r.title, r.garmentType, r.description].some(v => String(v || '').toLowerCase().includes(q));
+      const searchableValues = [r.id, r.title, r.garmentType, r.description, ...(r.items || []).map(item => item.name), ...(r.quotations || []).map(quote => quote.supplier?.name)];
+      const matches = !q || searchableValues.some(v => String(v || '').toLowerCase().includes(q));
       if (!matches) return false;
       const count = r.quotations?.length || 0;
       if (status === 'QUOTES_RECEIVED') return r.status === 'OPEN' && count > 0;
       if (status === 'OPEN') return r.status === 'OPEN' && count === 0;
       if (status === 'AWARDED' || status === 'DRAFT') return r.status === status;
+      if (status === 'CLOSED') return ['CLOSED', 'COMPLETED', 'CANCELLED', 'EXPIRED'].includes(String(r.status || '').toUpperCase());
       return true;
     }).sort((a,b) => {
       if (sort === 'OLDEST') return new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
@@ -139,6 +225,12 @@ export default function BuyerRequestsScreen() {
 
   return (
     <View style={styles.screen}>
+      <LinearGradient
+        colors={['#FAF8FF', '#F3ECFF', '#EFE6FF']}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={styles.fullFill}
+      />
       <AppHeader
         role="BUYER"
         activeSection="requests"
@@ -152,34 +244,51 @@ export default function BuyerRequestsScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
         ListHeaderComponent={<>
-        <View style={styles.titleRow}>
-          <Text style={styles.pageTitle}>My Requests (RFQs)</Text>
-          
-        </View>
-        <Text style={styles.subtitle}>Create RFQs, compare supplier quotes and place orders.</Text>
+        <ImageBackground
+          source={bannerUrl ? { uri: bannerUrl } : undefined}
+          style={[styles.bannerHero, bannerUrl ? styles.bannerHeroWithImage : null]}
+          imageStyle={styles.bannerBackgroundImage}
+          resizeMode="cover"
+        >
+          {bannerUrl ? (
+            <LinearGradient
+              colors={['rgba(250,247,255,0.95)', 'rgba(250,247,255,0.78)', 'rgba(250,247,255,0.2)'] as const}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.fullFill}
+            />
+          ) : null}
+          <View style={styles.bannerRow}>
+            <View style={styles.bannerHeroContent}>
+              <Text style={styles.pageTitle} numberOfLines={1} adjustsFontSizeToFit>My Requests (RFQs)</Text>
+              <Text style={styles.subtitle}>Create RFQs, compare supplier quotes and place orders.</Text>
+              <Pressable style={styles.postButton} onPress={() => setPostModalVisible(true)}>
+                <MaterialCommunityIcons name="plus-circle" size={20} color="#FFFFFF" />
+                <Text style={styles.postButtonText}>Post New RFQ</Text>
+              </Pressable>
+            </View>
+            <View style={styles.bannerVisualCol}>
+              {!bannerUrl ? (
+                <Image source={HERO_APPAREL_IMG} style={styles.heroApparelImage} resizeMode="contain" />
+              ) : null}
+              <Pressable style={styles.bannerUploadButton} onPress={() => void chooseBannerImage()} disabled={bannerUploading} accessibilityRole="button" accessibilityLabel="Upload or change banner image">
+                {bannerUploading ? <ActivityIndicator size="small" color={PURPLE} /> : <MaterialCommunityIcons name="image-edit-outline" size={14} color={PURPLE} />}
+                <Text style={styles.bannerUploadText}>{bannerUploading ? 'Uploading...' : bannerUrl ? 'Change' : 'Banner'}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </ImageBackground>
 
-
-        <Pressable style={styles.postButton} onPress={() => setPostModalVisible(true)}>
-          <MaterialCommunityIcons name="plus" size={21} color="#FFFFFF" />
-          <Text style={styles.postButtonText}>Post New Request</Text>
-        </Pressable>
-
-        <View style={styles.searchBox}>
-          <MaterialCommunityIcons name="magnify" size={24} color="#929BA6" />
-          <TextInput value={search} onChangeText={setSearch} placeholder="Search by RFQ ID, product or keyword..." placeholderTextColor={ui.muted} style={styles.searchInput} autoCapitalize="none" />
-          {!!search && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={19} color="#929BA6" /></Pressable>}
-        </View>
-
-        <View style={styles.filtersRow}>
-          <Pressable style={styles.filterButton} onPress={() => setPicker('status')}>
-            <MaterialCommunityIcons name="filter-outline" size={21} color="#68727F" />
-            <Text numberOfLines={1} style={styles.filterText}>{STATUSES.find(x => x.value === status)?.label || 'All Status'}</Text>
-            <MaterialCommunityIcons name="chevron-down" size={22} color="#929BA6" />
-          </Pressable>
-          <Pressable style={styles.filterButton} onPress={() => setPicker('sort')}>
-            <MaterialCommunityIcons name="swap-vertical" size={21} color="#68727F" />
-            <Text numberOfLines={1} style={styles.filterText}>{SORTS.find(x => x.value === sort)?.label || 'Newest First'}</Text>
-            <MaterialCommunityIcons name="chevron-down" size={22} color="#929BA6" />
+        <View style={styles.searchFilterRow}>
+          <View style={styles.searchBox}>
+            <MaterialCommunityIcons name="magnify" size={20} color="#5F6775" />
+            <TextInput value={search} onChangeText={setSearch} placeholder="Search by RFQ ID, product or supplier..." placeholderTextColor="#7A8190" style={styles.searchInput} autoCapitalize="none" />
+            {!!search && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#929BA6" /></Pressable>}
+          </View>
+          <Pressable style={[styles.filterIconButton, (status !== 'ALL' || sort !== 'NEWEST') && styles.filterIconButtonActive]} onPress={() => setPicker('filters')} accessibilityRole="button" accessibilityLabel="Filter and sort requests">
+            <MaterialCommunityIcons name="tune-variant" size={19} color={PURPLE} />
+            <Text style={styles.filterIconLabel}>Filter</Text>
+            {(status !== 'ALL' || sort !== 'NEWEST') && <View style={styles.filterActiveDot} />}
           </Pressable>
         </View>
         </>}
@@ -192,53 +301,82 @@ export default function BuyerRequestsScreen() {
         renderItem={({ item: rfq }) => {
           const label = statusOf(rfq);
           const count = rfq.quotations?.length || 0;
-          const awardedTo = rfq.quotations?.find(q => q.status === 'ACCEPTED' || q.status === 'AWARDED')?.supplier?.name;
+          const isSingleAction = ['CLOSED', 'AWARDED', 'COMPLETED', 'CANCELLED', 'EXPIRED'].includes(String(rfq.status || '').toUpperCase()) || count === 0;
           return (
             <View key={rfq.id} style={styles.rfqCard}>
               <View style={styles.rfqMainRow}>
-                {rfq.sampleImageUrl ? <Image source={{ uri: rfq.sampleImageUrl.startsWith('http') ? rfq.sampleImageUrl : `${API_BASE_URL.replace('/api', '')}${rfq.sampleImageUrl.startsWith('/') ? '' : '/'}${rfq.sampleImageUrl}` }} style={styles.rfqThumbnail} resizeMode="cover" /> : <View style={styles.rfqImagePlaceholder}><MaterialCommunityIcons name="image-outline" size={34} color="#A69AB8" /></View>}
+                {rfq.sampleImageUrl ? (
+                  <Image source={{ uri: rfq.sampleImageUrl.startsWith('http') ? rfq.sampleImageUrl : `${API_BASE_URL.replace('/api', '')}${rfq.sampleImageUrl.startsWith('/') ? '' : '/'}${rfq.sampleImageUrl}` }} style={styles.rfqThumbnail} resizeMode="contain" />
+                ) : (
+                  <View style={styles.rfqImagePlaceholder}>
+                    <MaterialCommunityIcons name="tshirt-crew-outline" size={36} color="#A69AB8" />
+                  </View>
+                )}
                 <View style={styles.rfqMainContent}>
-              <View style={styles.cardTop}>
-                <View style={styles.pillsRow}>
-                  <Text style={styles.rfqPill}>{rfqCode(rfq.id)}</Text>
-                  <Text style={[styles.statusPill, (label === 'Awarded' || label === 'Quotes Received') ? styles.greenPill : label === 'Open' ? styles.amberPill : styles.grayPill]}>{label}</Text>
+                  <View style={styles.cardTop}>
+                    <View style={styles.pillsRow}>
+                      <Text style={styles.rfqPill}>{rfqCode(rfq.id)}</Text>
+                    </View>
+                    <View style={styles.cardTopRight}>
+                      <Text style={[styles.statusPill, (label === 'Awarded' || label === 'Quotes Received') ? styles.greenPill : label === 'Open' ? styles.amberPill : styles.grayPill]}>{label}</Text>
+                      <Pressable style={styles.moreButton} accessibilityRole="button" accessibilityLabel={`More actions for ${rfq.title}`} accessibilityState={{ expanded: menuId === rfq.id }} onPress={() => setMenuId(menuId === rfq.id ? null : rfq.id)}>
+                        <MaterialCommunityIcons name="dots-vertical" size={19} color="#4A4E5A" />
+                      </Pressable>
+                    </View>
+                  </View>
+                  {menuId === rfq.id && (
+                    <View style={styles.menuPopup}>
+                      <Pressable style={styles.menuAction} onPress={() => { setSelected(rfq); setMenuId(null); }}><MaterialCommunityIcons name="eye-outline" size={18} color="#4B5563" /><Text style={styles.menuText}>View Details</Text></Pressable>
+                      <Pressable style={styles.menuAction} onPress={() => deleteRfq(rfq)}><MaterialCommunityIcons name="delete-outline" size={18} color="#D92D20" /><Text style={[styles.menuText,{color:'#D92D20'}]}>Delete Request</Text></Pressable>
+                    </View>
+                  )}
+                  <Text style={styles.rfqTitle} numberOfLines={2}>{rfq.title}</Text>
+                  <View style={styles.metaRow}>
+                    <View style={styles.metaItem}>
+                      <MaterialCommunityIcons name="layers-outline" size={15} color="#6B7280" />
+                      <Text style={styles.metaText}>Qty: {Number(rfq.targetQuantity || 0).toLocaleString('en-IN')} {rfq.items?.[0]?.unit || 'pieces'}</Text>
+                    </View>
+                    <View style={styles.deliveryQuotesRow}>
+                      <View style={styles.metaItem}>
+                        <MaterialCommunityIcons name="calendar-month-outline" size={15} color="#6B7280" />
+                        <Text style={styles.metaText}>Delivery: {formatDate(rfq.targetDate)}</Text>
+                      </View>
+                      {count > 0 && (
+                        <View style={styles.quoteMeta}>
+                          <MaterialCommunityIcons name="file-document-outline" size={15} color="#6B7280" />
+                          <Text style={styles.quoteMetaText}>Quotes: {count}</Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+                  {isSingleAction && (
+                    <View style={styles.singleActionRow}>
+                      <Pressable style={styles.viewDetailsPill} onPress={() => setSelected(rfq)} accessibilityRole="button" accessibilityLabel="View RFQ details">
+                        <MaterialCommunityIcons name="eye-outline" size={16} color={PURPLE} />
+                        <Text style={styles.detailsText}>View Details</Text>
+                      </Pressable>
+                    </View>
+                  )}
                 </View>
-                <Pressable style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel={`More actions for ${rfq.title}`} accessibilityState={{ expanded: menuId === rfq.id }} onPress={() => setMenuId(menuId === rfq.id ? null : rfq.id)}><MaterialCommunityIcons name="dots-vertical" size={23} color="#929BA6" /></Pressable>
               </View>
-              {menuId === rfq.id && (
-                <View style={styles.menuPopup}>
-                  <Pressable style={styles.menuAction} onPress={() => { setSelected(rfq); setMenuId(null); }}><MaterialCommunityIcons name="eye-outline" size={18} color="#4B5563" /><Text style={styles.menuText}>View Details</Text></Pressable>
-                  <Pressable style={styles.menuAction} onPress={() => deleteRfq(rfq)}><MaterialCommunityIcons name="delete-outline" size={18} color="#D92D20" /><Text style={[styles.menuText,{color:'#D92D20'}]}>Delete Request</Text></Pressable>
+              {!isSingleAction && (
+                <View style={styles.actionsRow}>
+                  <Pressable
+                    style={styles.compareOutlinedButton}
+                    onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'offers', rfqId: rfq.id, tab: 'COMPARE' } } as any)}
+                  >
+                    <MaterialCommunityIcons name="compare-horizontal" size={17} color={PURPLE} />
+                    <Text style={styles.compareOutlinedText}>Compare Quotes</Text>
+                  </Pressable>
+                  <Pressable
+                    style={styles.viewQuotesSolidButton}
+                    onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'offers', rfqId: rfq.id, tab: 'ALL' } } as any)}
+                  >
+                    <MaterialCommunityIcons name="eye-outline" size={17} color="#FFFFFF" />
+                    <Text style={styles.viewQuotesSolidText}>View Quotes ({count})</Text>
+                  </Pressable>
                 </View>
               )}
-              <Text style={styles.rfqTitle}>{rfq.title}</Text>
-              <View style={styles.metaRow}>
-                <View style={styles.metaItem}><MaterialCommunityIcons name="layers-outline" size={21} color="#9AA1AA" /><Text style={styles.metaText}>Qty: {Number(rfq.targetQuantity || 0).toLocaleString('en-IN')} {rfq.items?.[0]?.unit || 'pieces'}</Text></View>
-                <View style={styles.metaItem}><MaterialCommunityIcons name="calendar-month-outline" size={21} color="#9AA1AA" /><Text style={styles.metaText}>Delivery: {formatDate(rfq.targetDate)}</Text></View>
-              </View>
-                </View>
-              </View>
-              <View style={styles.cardDivider} />
-              {label === 'Awarded' ? (
-                <View style={styles.bottomInfo}>
-                  <View><Text style={styles.smallLabel}>Awarded To</Text><Text style={styles.infoStrong}>{awardedTo || 'Selected Supplier'}</Text></View>
-                  <View style={styles.createdBlock}><Text style={styles.smallLabel}>Created</Text><Text style={styles.infoStrong}>{formatDate(rfq.createdAt)}</Text></View>
-                </View>
-              ) : count > 0 ? (
-                <View style={styles.bottomInfo}>
-                  <View><Text style={styles.quoteCount}>Quotes: {count}</Text></View>
-                  <View style={styles.createdBlock}><Text style={styles.smallLabel}>Created</Text><Text style={styles.infoStrong}>{formatDate(rfq.createdAt)}</Text></View>
-                </View>
-              ) : (
-                <View style={styles.bottomInfo}>
-                  <View><Text style={styles.smallLabel}>Created</Text><Text style={styles.infoStrong}>{formatDate(rfq.createdAt)}</Text></View>
-                  <View style={styles.createdBlock}><Text style={styles.smallLabel}>Quotes Received</Text><Text style={styles.quoteCount}>0</Text></View>
-                </View>
-              )}
-              <View style={styles.actionsRow}>
-                {count > 0 && label !== 'Awarded' && <Pressable style={styles.compareButton} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'offers', rfqId: rfq.id } } as any)}><MaterialCommunityIcons name="compare-horizontal" size={20} color="#FFFFFF" /><Text style={styles.compareText}>Compare Quotes</Text></Pressable>}
-                <Pressable style={[styles.detailsButton, count === 0 && { flex: 1 }]} onPress={() => count > 0 ? router.push({ pathname: '/buyer/[section]', params: { section: 'offers', rfqId: rfq.id } } as any) : setSelected(rfq)}><MaterialCommunityIcons name={count > 0 ? 'swap-horizontal' : 'eye-outline'} size={21} color={PURPLE} /><Text style={styles.detailsText}>{count > 0 ? `View Quotes (${count})` : 'View Details'}</Text></Pressable>
-              </View>
             </View>
           );
         }}
@@ -258,11 +396,32 @@ export default function BuyerRequestsScreen() {
         <Pressable style={styles.pickerBackdrop} onPress={() => setPicker(null)}>
           <Pressable style={styles.pickerSheet} onPress={() => {}}>
             <View style={styles.dragHandle} />
-            <View style={styles.pickerHeader}><Text style={styles.pickerTitle}>{picker === 'status' ? 'Filter by Status' : 'Sort Requests'}</Text><Pressable onPress={() => setPicker(null)}><MaterialCommunityIcons name="close" size={23} color="#737B87" /></Pressable></View>
-            {(picker === 'status' ? STATUSES : SORTS).map(option => {
-              const current = picker === 'status' ? status : sort;
-              return <Pressable key={option.value} style={styles.optionRow} onPress={() => { if (picker === 'status') setStatus(option.value); else setSort(option.value); setPicker(null); }}><Text style={[styles.optionText,current === option.value && styles.optionActive]}>{option.label}</Text><MaterialCommunityIcons name={current === option.value ? 'radiobox-marked' : 'radiobox-blank'} size={21} color={current === option.value ? PURPLE : '#A1A1AA'} /></Pressable>;
-            })}
+            <View style={styles.pickerHeader}>
+              <Text style={styles.pickerTitle}>Filter & Sort Requests</Text>
+              <Pressable onPress={() => setPicker(null)}><MaterialCommunityIcons name="close" size={23} color="#737B87" /></Pressable>
+            </View>
+            <Text style={styles.filterGroupTitle}>STATUS</Text>
+            {STATUSES.map(option => (
+              <Pressable key={option.value} style={styles.optionRow} onPress={() => setStatus(option.value)}>
+                <Text style={[styles.optionText,status === option.value && styles.optionActive]}>{option.label}</Text>
+                <MaterialCommunityIcons name={status === option.value ? 'radiobox-marked' : 'radiobox-blank'} size={21} color={status === option.value ? PURPLE : '#A1A1AA'} />
+              </Pressable>
+            ))}
+            <Text style={styles.filterGroupTitle}>SORT BY</Text>
+            {SORTS.map(option => (
+              <Pressable key={option.value} style={styles.optionRow} onPress={() => setSort(option.value)}>
+                <Text style={[styles.optionText,sort === option.value && styles.optionActive]}>{option.label}</Text>
+                <MaterialCommunityIcons name={sort === option.value ? 'radiobox-marked' : 'radiobox-blank'} size={21} color={sort === option.value ? PURPLE : '#A1A1AA'} />
+              </Pressable>
+            ))}
+            <View style={styles.filterFooter}>
+              <Pressable style={styles.clearFiltersButton} onPress={() => { setStatus('ALL'); setSort('NEWEST'); }}>
+                <Text style={styles.clearFiltersText}>Reset</Text>
+              </Pressable>
+              <Pressable style={styles.applyFiltersButton} onPress={() => setPicker(null)}>
+                <Text style={styles.applyFiltersText}>Show Results</Text>
+              </Pressable>
+            </View>
           </Pressable>
         </Pressable>
       </Modal>
@@ -293,7 +452,8 @@ export default function BuyerRequestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen:{flex:1,backgroundColor:ui.canvas},
+  screen:{flex:1,backgroundColor:'#F8F5FF'},
+  fullFill:{position:'absolute',top:0,left:0,right:0,bottom:0},
   header:{minHeight:58,backgroundColor:ui.surface,borderBottomWidth:1,borderBottomColor:ui.border,paddingHorizontal:14,paddingBottom:5,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6},
   headerIcon:{width:30,alignItems:'flex-start',justifyContent:'center'},
   logo:{height:34,width:170,flexShrink:1},
@@ -301,47 +461,74 @@ const styles = StyleSheet.create({
   headerCircle:{width:38,height:38,borderRadius:19,backgroundColor:ui.accentSoft,alignItems:'center',justifyContent:'center',position:'relative'},
   badge:{position:'absolute',right:-1,top:-4,width:22,height:22,borderRadius:11,backgroundColor:'#D62828',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:ui.surface},
   badgeText:{fontSize: 12,fontWeight: '700',color:ui.surface},
-  content:{paddingHorizontal:16,paddingTop:16,paddingBottom:20,gap:16,width:'100%',maxWidth:840,alignSelf:'center'},
+  content:{paddingHorizontal:14,paddingTop:10,paddingBottom:24,gap:14,width:'100%',maxWidth:840,alignSelf:'center'},
   titleRow:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:9},
-  pageTitle:{fontSize:28,fontWeight:'800',color:'#101522',letterSpacing:-.8},
+  pageTitle:{fontSize:25,fontWeight:'800',color:'#111625',letterSpacing:-.6},
   hubPill:{fontSize: 13,fontWeight: '700',color:ui.accent,backgroundColor:'#F3EDFF',paddingHorizontal:11,paddingVertical:6,borderRadius:15,overflow:'hidden'},
-  subtitle:{fontSize:16,lineHeight:24,color:'#343B49',marginTop:-5},
-  postButton:{alignSelf:'flex-start',minHeight:58,paddingHorizontal:23,borderRadius:17,backgroundColor:PURPLE,flexDirection:'row',alignItems:'center',gap:10,marginTop:5,marginBottom:6,elevation:2},
-  postButtonText:{fontSize:17,fontWeight:'800',color:ui.surface},
-  searchBox:{minHeight:62,backgroundColor:ui.surface,borderWidth:1,borderColor:'#D9D9E2',borderRadius:17,paddingHorizontal:17,flexDirection:'row',alignItems:'center',gap:11},
-  searchInput:{flex:1,minWidth:0,fontSize:14,color:'#252B35',paddingVertical:10},
-  filtersRow:{flexDirection:'row',gap:9},
-  filterButton:{flex:1,minWidth:0,minHeight:57,backgroundColor:ui.surface,borderWidth:1,borderColor:'#D9D9E2',borderRadius:16,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:8},
-  filterText:{flex:1,minWidth:0,fontSize: 13,fontWeight:'700',color:'#303744'},
-  rfqCard:{backgroundColor:ui.surface,borderRadius:23,borderWidth:1,borderColor:'#E7E5EC',padding:15,gap:13,shadowColor:'#252033',shadowOpacity:.07,shadowRadius:10,shadowOffset:{width:0,height:4},elevation:2},
+  subtitle:{fontSize:13.5,lineHeight:19,color:'#3B4252',marginTop:5},
+  bannerHero:{minHeight:148,borderRadius:20,overflow:'hidden',justifyContent:'center',paddingVertical:4,position:'relative'},
+  bannerHeroWithImage:{borderWidth:1,borderColor:'#E5D8FB',paddingHorizontal:14,paddingVertical:12},
+  bannerBackgroundImage:{borderRadius:20},
+  bannerRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
+  bannerHeroContent:{flex:1,minWidth:0,paddingRight:4,zIndex:1},
+  bannerVisualCol:{width:134,height:122,alignItems:'center',justifyContent:'center',position:'relative',flexShrink:0},
+  heroApparelImage:{width:136,height:122},
+  bannerUploadButton:{position:'absolute',top:0,right:0,zIndex:4,minHeight:26,paddingHorizontal:8,borderRadius:13,backgroundColor:'rgba(255,255,255,0.9)',borderWidth:1,borderColor:'#E2D4FA',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},
+  bannerUploadText:{fontSize:10.5,fontWeight:'700',color:'#5B20B6'},
+  quoteMeta:{flexDirection:'row',alignItems:'center',gap:4,flexShrink:0},
+  quoteMetaText:{fontSize:12.5,fontWeight:'600',color:'#374151'},
+  postButton:{alignSelf:'flex-start',minHeight:46,paddingHorizontal:18,borderRadius:999,backgroundColor:'#5B0EE8',flexDirection:'row',alignItems:'center',gap:8,marginTop:14,shadowColor:'#4C09D0',shadowOpacity:0.25,shadowRadius:8,shadowOffset:{width:0,height:3},elevation:3,zIndex:1},
+  postButtonText:{fontSize:15,fontWeight:'700',color:ui.surface},
+  requestHeroArt:{width:112,height:92,alignItems:'center',justifyContent:'center',position:'relative',marginRight:3},
+  heroArtCircle:{position:'absolute',width:100,height:82,borderRadius:50,backgroundColor:'#F0E7FF'},
+  heroClipboard:{position:'absolute',left:2,bottom:3,backgroundColor:'#F7F2FF',borderRadius:10,padding:3},
+  searchFilterRow:{flexDirection:'row',alignItems:'center',gap:10,marginTop:2},
+  searchBox:{flex:1,minWidth:0,height:46,backgroundColor:ui.surface,borderWidth:1,borderColor:'#E3DDF0',borderRadius:23,paddingHorizontal:14,flexDirection:'row',alignItems:'center',gap:8,shadowColor:'#2E1A5B',shadowOpacity:0.04,shadowRadius:6,shadowOffset:{width:0,height:2},elevation:1},
+  searchInput:{flex:1,minWidth:0,fontSize:13,color:'#1F2430',paddingVertical:8},
+  filterIconButton:{height:46,paddingHorizontal:15,backgroundColor:'#FAF8FF',borderWidth:1,borderColor:'#DDD2F7',borderRadius:23,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:6,shadowColor:'#2E1A5B',shadowOpacity:0.04,shadowRadius:6,shadowOffset:{width:0,height:2},elevation:1},
+  filterIconButtonActive:{backgroundColor:'#F2EAFE',borderColor:PURPLE},
+  filterIconLabel:{fontSize:13.5,fontWeight:'700',color:'#1B1F2E'},
+  filterActiveDot:{position:'absolute',right:8,top:8,width:7,height:7,borderRadius:4,backgroundColor:PURPLE},
+  rfqCard:{backgroundColor:ui.surface,borderRadius:20,borderWidth:1,borderColor:'#EAE4F5',padding:14,gap:0,shadowColor:'#2E1A5B',shadowOpacity:.08,shadowRadius:12,shadowOffset:{width:0,height:4},elevation:3},
   rfqMainRow:{flexDirection:'row',alignItems:'flex-start',gap:12},
-  rfqMainContent:{flex:1,minWidth:0,gap:9},
-  rfqThumbnail:{width:92,height:112,borderRadius:15,backgroundColor:'#F2F0F6'},
-  rfqImagePlaceholder:{width:92,height:112,borderRadius:15,backgroundColor:'#F4F2F8',alignItems:'center',justifyContent:'center'},
+  rfqMainContent:{flex:1,minWidth:0,gap:4},
+  rfqThumbnail:{width:104,height:112,borderRadius:14,backgroundColor:'#F6F5FA'},
+  rfqImagePlaceholder:{width:104,height:112,borderRadius:14,backgroundColor:'#F6F5FA',alignItems:'center',justifyContent:'center'},
   detailSampleImage:{width:'100%',height:190,borderRadius:14,backgroundColor:'#F5F3F8'},
-  cardTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
-  pillsRow:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:7,flex:1},
-  rfqPill:{fontSize: 13,fontWeight: '700',color:PURPLE,backgroundColor:'#F5F0FF',paddingHorizontal:10,paddingVertical:6,borderRadius:15,overflow:'hidden'},
-  statusPill:{fontSize: 12,fontWeight: '700',paddingHorizontal:10,paddingVertical:6,borderRadius:15,overflow:'hidden'},
-  greenPill:{color:'#16804A',backgroundColor:'#E9FAF1'},
-  amberPill:{color:'#9A5B08',backgroundColor:'#FFF7E6'},
-  grayPill:{color:'#525B67',backgroundColor:'#F0F1F3'},
-  rfqTitle:{fontSize:19,fontWeight:'800',color:'#111827',marginTop:0,lineHeight:25},
-  metaRow:{flexDirection:'row',flexWrap:'wrap',gap:13},
-  metaItem:{flexDirection:'row',alignItems:'center',gap:6,flexShrink:1},
-  metaText:{fontSize:13,color:'#697381',flexShrink:1},
+  cardTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6},
+  pillsRow:{flexDirection:'row',alignItems:'center',flexWrap:'nowrap',gap:4,flexShrink:1,minWidth:0},
+  cardTopRight:{flexDirection:'row',alignItems:'center',gap:2,flexShrink:0},
+  rfqPill:{fontSize:11,fontWeight:'800',color:PURPLE,backgroundColor:'#EFE4FF',paddingHorizontal:10,paddingVertical:4,borderRadius:999,overflow:'hidden'},
+  statusPill:{fontSize:11,fontWeight:'700',paddingHorizontal:10,paddingVertical:4,borderRadius:999,overflow:'hidden'},
+  moreButton:{width:24,height:28,alignItems:'center',justifyContent:'center',flexShrink:0},
+  greenPill:{color:'#157A44',backgroundColor:'#E8F8EE'},
+  amberPill:{color:'#8C5300',backgroundColor:'#FEF3D6'},
+  grayPill:{color:'#4B5563',backgroundColor:'#F1F2F6'},
+  rfqTitle:{fontSize:16.5,fontWeight:'800',color:'#141824',marginTop:4,marginBottom:2,lineHeight:21},
+  metaRow:{flexDirection:'column',gap:5,marginTop:2},
+  deliveryQuotesRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:6},
+  metaItem:{flexDirection:'row',alignItems:'center',gap:5,flexShrink:1},
+  metaText:{fontSize:12.5,color:'#374151',flexShrink:1},
   cardDivider:{height:1,backgroundColor:'#F0F1F3'},
+  singleActionRow:{flexDirection:'row',justifyContent:'flex-end',marginTop:8},
+  viewDetailsPill:{minHeight:36,paddingHorizontal:16,borderRadius:999,borderWidth:1.3,borderColor:'#6317E8',backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6},
   bottomInfo:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:12},
   smallLabel:{fontSize: 12,color:ui.muted},
   infoStrong:{fontSize:14,fontWeight: '700',color:ui.ink,marginTop:3},
   createdBlock:{alignItems:'flex-end'},
   quoteCount:{fontSize:17,fontWeight:'800',color:PURPLE,marginTop:2},
   linkText:{fontSize:13,fontWeight: '700',color:PURPLE,marginTop:3},
-  actionsRow:{flexDirection:'row',gap:9,marginTop:2},
-  compareButton:{flex:1,minHeight:55,borderRadius:15,backgroundColor:PURPLE,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7,paddingHorizontal:8,elevation:2},
-  compareText:{fontSize:15,fontWeight:'800',color:ui.surface},
-  detailsButton:{flex:1,minHeight:55,borderRadius:15,borderWidth:1.5,borderColor:PURPLE,backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7,paddingHorizontal:5},
-  detailsText:{fontSize:14,fontWeight:'800',color:PURPLE},
+  actionsRow:{flexDirection:'row',gap:10,marginTop:12},
+  compareOutlinedButton:{flex:1,minHeight:40,borderRadius:999,borderWidth:1.3,borderColor:'#6317E8',backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:10},
+  compareOutlinedText:{fontSize:12.5,fontWeight:'700',color:PURPLE},
+  viewQuotesSolidButton:{flex:1,minHeight:40,borderRadius:999,backgroundColor:'#5B0EE8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:10,shadowColor:'#4C09D0',shadowOpacity:0.2,shadowRadius:6,shadowOffset:{width:0,height:2},elevation:2},
+  viewQuotesSolidText:{fontSize:12.5,fontWeight:'700',color:ui.surface},
+  compareButton:{flex:1,minHeight:42,borderRadius:999,backgroundColor:'#5B0EE8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:10,elevation:2},
+  compareText:{fontSize:12.5,fontWeight:'700',color:ui.surface},
+  detailsButton:{flex:1,minHeight:40,borderRadius:999,borderWidth:1.3,borderColor:'#6317E8',backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:10},
+  completedDetailsButton:{flex:1,minHeight:40,borderRadius:999,borderWidth:1.3,borderColor:'#6317E8',backgroundColor:ui.surface,position:'relative',paddingHorizontal:16,justifyContent:'center'},
+  detailsText:{fontSize:12.5,fontWeight:'700',color:PURPLE},
+  detailsArrow:{position:'absolute',right:14},
   menuPopup:{alignSelf:'flex-end',backgroundColor:ui.surface,borderWidth:1,borderColor:ui.border,borderRadius:12,padding:5,minWidth:155,elevation: 0,zIndex:5},
   menuAction:{minHeight:39,flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:8},
   menuText:{fontSize:13,fontWeight:'700',color:'#404854'},
@@ -359,6 +546,12 @@ const styles = StyleSheet.create({
   pickerSheet:{backgroundColor:ui.surface,borderTopLeftRadius:25,borderTopRightRadius:25,paddingHorizontal:20,paddingTop:12,paddingBottom:28},
   dragHandle:{width:45,height:5,borderRadius:3,backgroundColor:'#D1D5DB',alignSelf:'center',marginBottom:17},
   pickerHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
+  filterGroupTitle:{fontSize:11,fontWeight:'800',letterSpacing:1,color:'#8A8497',marginTop:18,marginBottom:4},
+  filterFooter:{flexDirection:'row',gap:10,marginTop:18},
+  clearFiltersButton:{flex:1,minHeight:48,borderRadius:13,borderWidth:1,borderColor:'#D8D3E2',alignItems:'center',justifyContent:'center'},
+  clearFiltersText:{fontSize:14,fontWeight:'700',color:'#514B5D'},
+  applyFiltersButton:{flex:1,minHeight:48,borderRadius:13,backgroundColor:PURPLE,alignItems:'center',justifyContent:'center'},
+  applyFiltersText:{fontSize:14,fontWeight:'800',color:'#FFFFFF'},
   pickerTitle:{fontSize:18,fontWeight: '700',color:ui.ink},
   optionRow:{minHeight:51,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:1,borderBottomColor:'#F0F1F3'},
   optionText:{fontSize:14,color:'#4B5563'},

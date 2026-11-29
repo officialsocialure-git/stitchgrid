@@ -2,7 +2,7 @@ import { ui } from '@/theme/ui';
 import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet,
+  ActivityIndicator, Alert, Animated, Easing, FlatList, Image, Modal, PanResponder, Pressable, RefreshControl, ScrollView, StyleSheet,
   Text, TextInput, View, useWindowDimensions,
 } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
@@ -166,14 +166,43 @@ type SupplierReel = {
   products?: { catalogItem: { id: string; name: string; itemType: string } }[];
 };
 
-function ReelSlide({ reel, active, width, height, onOpenSupplier }: {
-  reel: SupplierReel; active: boolean; width: number; height: number; onOpenSupplier: () => void;
+function shuffleReels<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function ReelSlide({
+  reel,
+  active,
+  width,
+  height,
+  muted = true,
+  fullscreen = false,
+  onPressCard,
+  onOpenSupplier,
+}: {
+  reel: SupplierReel;
+  active: boolean;
+  width: number;
+  height: number;
+  muted?: boolean;
+  fullscreen?: boolean;
+  onPressCard?: () => void;
+  onOpenSupplier: () => void;
 }) {
   const player = useVideoPlayer(reel.videoUrl, instance => {
     instance.loop = true;
-    instance.muted = true;
+    instance.muted = muted;
   });
   const [paused, setPaused] = useState(!active);
+
+  useEffect(() => {
+    player.muted = muted;
+  }, [muted, player]);
 
   useEffect(() => {
     if (active) {
@@ -187,36 +216,298 @@ function ReelSlide({ reel, active, width, height, onOpenSupplier }: {
 
   const logo = reel.organization.businessMedia?.[0]?.url;
   const logoUrl = logo ? (logo.startsWith('http') ? logo : `${API_BASE_URL.replace('/api', '')}${logo.startsWith('/') ? '' : '/'}${logo}`) : '';
+  const looksCount = reel.products?.length || 0;
 
   return (
-    <View style={[styles.reelCard, { width, height }]}>
-      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
-      <Pressable style={StyleSheet.absoluteFill} onPress={() => {
-        if (paused) { player.play(); setPaused(false); }
-        else { player.pause(); setPaused(true); }
-      }}>
-        <LinearGradient colors={['rgba(12,8,18,.35)', 'transparent', 'rgba(12,8,18,.82)']} locations={[0, .45, 1]} style={StyleSheet.absoluteFill} />
+    <View style={[styles.reelCard, fullscreen && styles.reelCardFullscreen, { width, height }]}>
+      <VideoView player={player} style={styles.fullFill} contentFit="cover" nativeControls={false} />
+      <Pressable
+        style={styles.fullFill}
+        onPress={() => {
+          if (onPressCard) {
+            onPressCard();
+            return;
+          }
+          if (paused) { player.play(); setPaused(false); }
+          else { player.pause(); setPaused(true); }
+        }}
+      >
+        <LinearGradient colors={['rgba(12,8,18,.38)', 'transparent', 'rgba(12,8,18,.86)']} locations={[0, .45, 1]} style={styles.fullFill} />
         <View style={styles.reelTopBadges}>
-          <View style={styles.reelBadge}><MaterialCommunityIcons name="fire" size={13} color="#FBBF24" /><Text style={styles.reelBadgeText}>Viral Trends</Text></View>
-          {reel.organization.verificationStatus === 'APPROVED' && <View style={styles.reelBadge}><MaterialCommunityIcons name="check-decagram" size={13} color="#C4B5FD" /><Text style={styles.reelBadgeText}>Verified Supplier</Text></View>}
-        </View>
-        <View style={styles.reelPlayButton}><MaterialCommunityIcons name={paused ? 'play' : 'pause'} size={28} color="#FFFFFF" /></View>
-        <View style={styles.reelBottomInfo}>
-          <Pressable style={styles.reelSupplierRow} onPress={event => { event.stopPropagation(); onOpenSupplier(); }}>
-            <View style={styles.reelLogo}>{logoUrl ? <Image source={{ uri: logoUrl }} style={styles.reelLogoImage} resizeMode="contain" /> : <MaterialCommunityIcons name="factory" size={21} color={PURPLE} />}</View>
-            <View style={{ flex: 1 }}>
-              <Text numberOfLines={1} style={styles.reelSupplierName}>{reel.organization.name}</Text>
-              <Text numberOfLines={1} style={styles.reelSupplierType}>{reel.organization.businessType || 'Verified Supplier'}</Text>
+          <View style={styles.mostSharedRow}>
+            <View style={styles.mostSharedCircle}>
+              <MaterialCommunityIcons name="repeat" size={14} color="#FFFFFF" />
             </View>
-            <MaterialCommunityIcons name="check-decagram" size={19} color="#C4B5FD" />
-          </Pressable>
-          <Text numberOfLines={2} style={styles.reelCollectionTitle}>{reel.title}</Text>
-          <View style={styles.reelMetaRow}>
-            <Text style={styles.reelMetaText}>{reel.durationSeconds}s collection video</Text>
-            <Text style={styles.reelMetaText}>{reel.viewCount.toLocaleString('en-IN')} views</Text>
+            <Text style={styles.mostSharedText}>Most Shared</Text>
           </View>
+          {reel.organization.verificationStatus === 'APPROVED' && (
+            <View style={styles.reelBadge}>
+              <MaterialCommunityIcons name="check-decagram" size={12} color="#C4B5FD" />
+              <Text style={styles.reelBadgeText}>Verified</Text>
+            </View>
+          )}
+        </View>
+        {paused && (
+          <View style={styles.reelPlayButton}>
+            <MaterialCommunityIcons name="play" size={28} color="#FFFFFF" />
+          </View>
+        )}
+        <View style={[styles.reelBottomInfo, fullscreen && { bottom: 36, left: 18, right: 18 }]}>
+          <Text numberOfLines={2} style={styles.reelCollectionTitle}>{reel.title}</Text>
+          <View style={styles.reelLooksRow}>
+            <View style={styles.reelAvatarStack}>
+              <View style={styles.reelAvatarMini}>
+                {logoUrl ? <Image source={{ uri: logoUrl }} style={styles.reelLogoImage} resizeMode="cover" /> : <MaterialCommunityIcons name="factory" size={13} color={PURPLE} />}
+              </View>
+              <View style={[styles.reelAvatarMini, styles.reelAvatarOverlap]}>
+                <MaterialCommunityIcons name="hanger" size={13} color={PURPLE} />
+              </View>
+            </View>
+            <Text numberOfLines={1} style={styles.reelLooksText}>
+              {looksCount > 0 ? `${looksCount} looks · ` : ''}{reel.organization.name}
+            </Text>
+          </View>
+          <Pressable
+            style={styles.shopLookButton}
+            onPress={event => {
+              event.stopPropagation();
+              onOpenSupplier();
+            }}
+          >
+            <Text style={styles.shopLookText}>shop this look</Text>
+            <MaterialCommunityIcons name="arrow-right" size={16} color="#FFFFFF" />
+          </Pressable>
         </View>
       </Pressable>
+    </View>
+  );
+}
+
+function ReelStackedDeck({
+  reels,
+  activeIndex,
+  cardWidth,
+  cardHeight,
+  containerWidth,
+  reelModalOpen,
+  onChangeIndex,
+  onPressActive,
+  onOpenSupplier,
+}: {
+  reels: SupplierReel[];
+  activeIndex: number;
+  cardWidth: number;
+  cardHeight: number;
+  containerWidth: number;
+  reelModalOpen: boolean;
+  onChangeIndex: (nextIndex: number) => void;
+  onPressActive: (index: number) => void;
+  onOpenSupplier: (reel: SupplierReel) => void;
+}) {
+  const n = reels.length;
+  const safeActive = ((activeIndex % n) + n) % n;
+  const sideOffset = Math.max(46, Math.round((containerWidth - cardWidth) * 0.44));
+  const swipeDistance = Math.max(120, Math.round(cardWidth * 0.72));
+
+  const dragX = useRef(new Animated.Value(0)).current;
+  const isAnimating = useRef(false);
+  const [dragDir, setDragDir] = useState<'left' | 'right' | null>(null);
+  const activeRef = useRef(safeActive);
+  activeRef.current = safeActive;
+
+  const commitSwipe = useCallback((direction: 'left' | 'right') => {
+    if (n <= 1 || isAnimating.current) return;
+    isAnimating.current = true;
+    setDragDir(direction);
+    const target = direction === 'left' ? -swipeDistance : swipeDistance;
+    Animated.timing(dragX, {
+      toValue: target,
+      duration: 240,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished) {
+        const cur = activeRef.current;
+        const next = direction === 'left' ? (cur + 1) % n : (cur - 1 + n) % n;
+        onChangeIndex(next);
+      }
+      dragX.setValue(0);
+      setDragDir(null);
+      isAnimating.current = false;
+    });
+  }, [n, swipeDistance, dragX, onChangeIndex]);
+
+  const panResponder = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) =>
+      n > 1 && !isAnimating.current && Math.abs(g.dx) > 10 && Math.abs(g.dx) > Math.abs(g.dy) * 1.15,
+    onPanResponderGrant: () => {
+      dragX.stopAnimation();
+    },
+    onPanResponderMove: (_, g) => {
+      if (isAnimating.current) return;
+      const clamped = Math.max(-swipeDistance, Math.min(swipeDistance, g.dx));
+      dragX.setValue(clamped);
+      if (clamped < -8) setDragDir(prev => (prev === 'left' ? prev : 'left'));
+      else if (clamped > 8) setDragDir(prev => (prev === 'right' ? prev : 'right'));
+      else setDragDir(prev => (prev === null ? prev : null));
+    },
+    onPanResponderRelease: (_, g) => {
+      if (isAnimating.current) return;
+      if (g.dx < -42 || g.vx < -0.35) {
+        commitSwipe('left');
+      } else if (g.dx > 42 || g.vx > 0.35) {
+        commitSwipe('right');
+      } else {
+        Animated.spring(dragX, {
+          toValue: 0,
+          tension: 120,
+          friction: 14,
+          useNativeDriver: true,
+        }).start(() => setDragDir(null));
+      }
+    },
+    onPanResponderTerminate: () => {
+      Animated.spring(dragX, {
+        toValue: 0,
+        tension: 120,
+        friction: 14,
+        useNativeDriver: true,
+      }).start(() => setDragDir(null));
+    },
+  }), [n, swipeDistance, dragX, commitSwipe]);
+
+  const progress = dragX.interpolate({
+    inputRange: [-swipeDistance, 0, swipeDistance],
+    outputRange: [-1, 0, 1],
+    extrapolate: 'clamp',
+  });
+
+  if (n === 1) {
+    const onlyReel = reels[0];
+    return (
+      <View style={[styles.reelDeckStage, { height: cardHeight + 16 }]}>
+        <View style={styles.reelCenterWrap}>
+          <ReelSlide
+            reel={onlyReel}
+            active={!reelModalOpen}
+            width={cardWidth}
+            height={cardHeight}
+            onPressCard={() => onPressActive(0)}
+            onOpenSupplier={() => onOpenSupplier(onlyReel)}
+          />
+        </View>
+      </View>
+    );
+  }
+
+  const prevIdx = (safeActive - 1 + n) % n;
+  const nextIdx = (safeActive + 1) % n;
+  const prevReel = reels[prevIdx];
+  const centerReel = reels[safeActive];
+  const nextReel = reels[nextIdx];
+
+  const centerTranslateX = progress.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: [-sideOffset, 0, sideOffset],
+  });
+  const centerScale = progress.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: [0.88, 1, 0.88],
+  });
+  const centerOpacity = progress.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: [0.9, 1, 0.9],
+  });
+
+  const leftTranslateX = progress.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: [-sideOffset * 1.25, -sideOffset, 0],
+  });
+  const leftScale = progress.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: [0.8, 0.88, 1],
+  });
+  const leftOpacity = progress.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: [0.35, 0.9, 1],
+  });
+
+  const rightTranslateX = progress.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: [0, sideOffset, sideOffset * 1.25],
+  });
+  const rightScale = progress.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: [1, 0.88, 0.8],
+  });
+  const rightOpacity = progress.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: [1, 0.9, 0.35],
+  });
+
+  const slots = [
+    {
+      slot: 'left',
+      reel: prevReel,
+      index: prevIdx,
+      key: `left-${prevReel.id}`,
+      zIndex: dragDir === 'right' ? 4 : 1,
+      style: {
+        transform: [{ translateX: leftTranslateX }, { scale: leftScale }],
+        opacity: leftOpacity,
+      },
+      onPress: () => commitSwipe('right'),
+      isActive: false,
+    },
+    ...(n > 2 ? [{
+      slot: 'right',
+      reel: nextReel,
+      index: nextIdx,
+      key: `right-${nextReel.id}`,
+      zIndex: dragDir === 'left' ? 4 : 1,
+      style: {
+        transform: [{ translateX: rightTranslateX }, { scale: rightScale }],
+        opacity: rightOpacity,
+      },
+      onPress: () => commitSwipe('left'),
+      isActive: false,
+    }] : []),
+    {
+      slot: 'center',
+      reel: centerReel,
+      index: safeActive,
+      key: `center-${centerReel.id}`,
+      zIndex: dragDir ? 2 : 3,
+      style: {
+        transform: [{ translateX: centerTranslateX }, { scale: centerScale }],
+        opacity: centerOpacity,
+      },
+      onPress: () => onPressActive(safeActive),
+      isActive: !reelModalOpen,
+    },
+  ];
+
+  return (
+    <View style={[styles.reelDeckStage, { height: cardHeight + 16 }]} {...panResponder.panHandlers}>
+      {slots.map(item => (
+        <Animated.View
+          key={item.key}
+          style={[
+            styles.reelAnimatedSlot,
+            { width: cardWidth, height: cardHeight, zIndex: item.zIndex },
+            item.style,
+          ]}
+        >
+          <ReelSlide
+            reel={item.reel}
+            active={item.isActive}
+            width={cardWidth}
+            height={cardHeight}
+            onPressCard={item.onPress}
+            onOpenSupplier={() => onOpenSupplier(item.reel)}
+          />
+        </Animated.View>
+      ))}
     </View>
   );
 }
@@ -224,7 +515,7 @@ function ReelSlide({ reel, active, width, height, onOpenSupplier }: {
 export default function BuyerDashboard() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height: windowHeight } = useWindowDimensions();
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshingError, setRefreshingError] = useState('');
@@ -247,10 +538,13 @@ export default function BuyerDashboard() {
   const [supplierReels, setSupplierReels] = useState<SupplierReel[]>([]);
   const [supplierReelTotal, setSupplierReelTotal] = useState(0);
   const [activeReelIndex, setActiveReelIndex] = useState(0);
+  const [reelModalOpen, setReelModalOpen] = useState(false);
+  const [reelMuted, setReelMuted] = useState(true);
   const reelViewerKey = useRef<string | null>(null);
   const reelCarouselRef = useRef<ScrollViewInstance | null>(null);
-  const reelCardWidth = Math.min(width - 76, 340);
-  const reelCardHeight = Math.min(470, Math.max(390, width * 1.22));
+  const reelVerticalListRef = useRef<FlatList<SupplierReel> | null>(null);
+  const reelCardWidth = Math.min(Math.round(width * 0.64), 264);
+  const reelCardHeight = Math.min(420, Math.max(350, Math.round(reelCardWidth * 1.48)));
   const heroWidth = Math.min(width - 32, 808);
   const heroHeight = 220;
   const supplierRequestId = useRef(0);
@@ -314,9 +608,11 @@ export default function BuyerDashboard() {
       const viewerKey = await getReelViewerKey();
       const seed = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
       const result = await apiGet<{ items?: SupplierReel[]; total?: number; hasMore?: boolean }>(`/reels/feed?limit=5&seed=${encodeURIComponent(seed)}&viewerKey=${encodeURIComponent(viewerKey)}`);
-      setSupplierReels(Array.isArray(result?.items) ? result.items : []);
+      const rawItems = Array.isArray(result?.items) ? result.items : [];
+      const shuffled = shuffleReels(rawItems);
+      setSupplierReels(shuffled);
       setSupplierReelTotal(Number(result?.total || 0));
-      setActiveReelIndex(Array.isArray(result?.items) && result.items.length > 1 ? 1 : 0);
+      setActiveReelIndex(shuffled.length > 1 ? 1 : 0);
     } catch {
       // Keep the last successfully loaded feed visible if a refresh request fails.
     }
@@ -334,11 +630,13 @@ export default function BuyerDashboard() {
 
   useEffect(() => { void refreshSupplierReels(); }, [refreshSupplierReels]);
 
-  useEffect(() => {
-    if (!supplierReels.length) return;
-    const initialIndex = supplierReels.length > 1 ? 1 : 0;
-    requestAnimationFrame(() => reelCarouselRef.current?.scrollTo({ x: initialIndex * (reelCardWidth + 12), animated: false }));
-  }, [supplierReels, reelCardWidth]);
+  const openVerticalReels = useCallback((startIndex: number) => {
+    setActiveReelIndex(startIndex);
+    setReelModalOpen(true);
+    requestAnimationFrame(() => {
+      reelVerticalListRef.current?.scrollToIndex({ index: startIndex, animated: false });
+    });
+  }, []);
 
   useEffect(() => {
     const activeReel = supplierReels[activeReelIndex];
@@ -541,27 +839,32 @@ export default function BuyerDashboard() {
           </View>
           {supplierReels.length ? (
             <>
-              <ScrollView
-                ref={reelCarouselRef}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                decelerationRate="fast"
-                snapToInterval={reelCardWidth + 12}
-                snapToAlignment="start"
-                contentContainerStyle={{ paddingHorizontal: Math.max(8, (width - reelCardWidth) / 2 - 16) }}
-                onMomentumScrollEnd={event => {
-                  const nextIndex = Math.max(0, Math.min(supplierReels.length - 1, Math.round(event.nativeEvent.contentOffset.x / (reelCardWidth + 12))));
-                  setActiveReelIndex(nextIndex);
+                    <ReelStackedDeck
+                reels={supplierReels.slice(0, 5)}
+                activeIndex={activeReelIndex}
+                cardWidth={reelCardWidth}
+                cardHeight={reelCardHeight}
+                containerWidth={width - 32}
+                reelModalOpen={reelModalOpen}
+                onChangeIndex={setActiveReelIndex}
+                onPressActive={openVerticalReels}
+                onOpenSupplier={reel => {
+                  void trackReelEvent(reel.id, 'CLICK');
+                  router.push({ pathname: '/buyer/supplier/[organizationId]', params: { organizationId: reel.organization.id } } as any);
                 }}
-              >
-                {supplierReels.slice(0, 5).map((reel, index) => (
-                  <View key={reel.id} style={[{ width: reelCardWidth, marginRight: 12 }, index === activeReelIndex ? { zIndex: 2 } : { transform: [{ scale: 0.92 }], opacity: 0.82 }]}>
-                    <ReelSlide reel={reel} active={index === activeReelIndex} width={reelCardWidth} height={reelCardHeight} onOpenSupplier={() => { void trackReelEvent(reel.id, 'CLICK'); router.push({ pathname: '/buyer/supplier/[organizationId]', params: { organizationId: reel.organization.id } } as any); }} />
-                  </View>
-                ))}
-              </ScrollView>
-              <View style={styles.reelDots}>
-                {supplierReels.slice(0, 5).map((reel, index) => <View key={reel.id} style={[styles.reelDot, index === activeReelIndex && styles.reelDotActive]} />)}
+              />
+              <View style={styles.reelControlsRow}>
+                <View style={styles.reelDots}>
+                  {supplierReels.slice(0, 5).map((reel, index) => (
+                    <Pressable key={reel.id} onPress={() => setActiveReelIndex(index)}>
+                      <View style={[styles.reelDot, index === activeReelIndex && styles.reelDotActive]} />
+                    </Pressable>
+                  ))}
+                </View>
+                <Pressable style={styles.watchReelsButton} onPress={() => openVerticalReels(activeReelIndex)}>
+                  <MaterialCommunityIcons name="gesture-swipe-up" size={16} color={PURPLE} />
+                  <Text style={styles.watchReelsText}>Swipe Up Reels</Text>
+                </Pressable>
               </View>
               <View style={styles.reelsFairNote}>
                 <MaterialCommunityIcons name="shuffle-variant" size={17} color={PURPLE} />
@@ -690,6 +993,57 @@ export default function BuyerDashboard() {
         </View>
       </Modal>
 
+      <Modal visible={reelModalOpen} animationType="slide" statusBarTranslucent onRequestClose={() => setReelModalOpen(false)}>
+        <View style={styles.verticalReelModal}>
+          <FlatList
+            ref={reelVerticalListRef}
+            data={supplierReels}
+            keyExtractor={item => item.id}
+            pagingEnabled
+            showsVerticalScrollIndicator={false}
+            decelerationRate="fast"
+            snapToInterval={windowHeight}
+            snapToAlignment="start"
+            getItemLayout={(_, index) => ({ length: windowHeight, offset: windowHeight * index, index })}
+            onMomentumScrollEnd={event => {
+              const nextIdx = Math.max(0, Math.min(supplierReels.length - 1, Math.round(event.nativeEvent.contentOffset.y / windowHeight)));
+              setActiveReelIndex(nextIdx);
+            }}
+            renderItem={({ item, index }) => (
+              <View style={{ width, height: windowHeight, backgroundColor: '#0B0712' }}>
+                <ReelSlide
+                  reel={item}
+                  active={reelModalOpen && index === activeReelIndex}
+                  width={width}
+                  height={windowHeight}
+                  muted={reelMuted}
+                  fullscreen
+                  onOpenSupplier={() => {
+                    setReelModalOpen(false);
+                    void trackReelEvent(item.id, 'CLICK');
+                    router.push({ pathname: '/buyer/supplier/[organizationId]', params: { organizationId: item.organization.id } } as any);
+                  }}
+                />
+                {index < supplierReels.length - 1 && (
+                  <View style={[styles.swipeUpHint, { bottom: Math.max(insets.bottom, 16) }]} pointerEvents="none">
+                    <MaterialCommunityIcons name="chevron-double-up" size={18} color="rgba(255,255,255,0.85)" />
+                    <Text style={styles.swipeUpHintText}>Swipe up for next reel</Text>
+                  </View>
+                )}
+              </View>
+            )}
+          />
+          <View style={[styles.verticalModalTopControls, { top: Math.max(insets.top, 14) }]}>
+            <Pressable style={styles.verticalModalBtn} onPress={() => setReelModalOpen(false)} accessibilityRole="button" accessibilityLabel="Close reels">
+              <MaterialCommunityIcons name="close" size={22} color="#FFFFFF" />
+            </Pressable>
+            <Pressable style={styles.verticalModalBtn} onPress={() => setReelMuted(m => !m)} accessibilityRole="button" accessibilityLabel={reelMuted ? 'Unmute reel' : 'Mute reel'}>
+              <MaterialCommunityIcons name={reelMuted ? 'volume-off' : 'volume-high'} size={21} color="#FFFFFF" />
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
       <CreateRfqModal
         visible={rfqModalVisible}
         onClose={() => setRfqModalVisible(false)}
@@ -761,40 +1115,60 @@ const styles = StyleSheet.create({
   trendyList:{gap:10,paddingBottom:3},
   trendyCard:{width:132,backgroundColor:'#FFFFFF',borderRadius:14,borderWidth:1,borderColor:'#E9E5F0',padding:7,shadowColor:'#4C1D95',shadowOpacity:.07,shadowRadius:5,shadowOffset:{width:0,height:2},elevation:1},
   trendyImageWrap:{height:124,borderRadius:10,backgroundColor:'#F5F2F8',overflow:'hidden',position:'relative'},
-  trendyImage:{width:'100%',height:'100%',backgroundColor:'#F5F2F8'},
+  trendyImage:{width:'100%',height:'100%',backgroundColor:'#F5F2F8',transform:[{scale:1.18}]},
  
   trendyProductName:{fontSize:11,fontWeight:'800',color:'#202839',marginTop:6},
   trendySupplierName:{fontSize:9,fontWeight:'600',color:'#7B8493',marginTop:2},
   trendyEmpty:{minHeight:62,borderWidth:1,borderStyle:'dashed',borderColor:'#DDD5EA',borderRadius:12,backgroundColor:'#FAF8FD',paddingHorizontal:12,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:9},
   trendyEmptyText:{flex:1,fontSize:11,lineHeight:16,color:'#7B718D'},
+  fullFill:{position:'absolute',top:0,left:0,right:0,bottom:0},
   reelsSection:{gap:12,marginTop:4,marginBottom:2},
   reelsHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingHorizontal:2},
-  reelsTitle:{fontSize:25,lineHeight:30,fontWeight:'900',color:'#5B13EC',letterSpacing:-.5},
-  reelsSubtitle:{fontSize:12,color:'#6F7785',marginTop:3},
-  reelsRefresh:{minHeight:36,paddingHorizontal:10,borderRadius:18,backgroundColor:'#F3EDFF',flexDirection:'row',alignItems:'center',gap:4},
-  reelsRefreshText:{fontSize:11,fontWeight:'800',color:PURPLE},
-  reelCard:{borderRadius:22,overflow:'hidden',backgroundColor:'#21172A',borderWidth:2,borderColor:'#FFFFFF',shadowColor:'#4C1D95',shadowOpacity:.2,shadowRadius:12,shadowOffset:{width:0,height:7},elevation:5},
-  reelTopBadges:{position:'absolute',top:13,left:12,right:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
-  reelBadge:{minHeight:28,paddingHorizontal:9,borderRadius:18,backgroundColor:'rgba(24,17,31,.66)',borderWidth:1,borderColor:'rgba(255,255,255,.55)',flexDirection:'row',alignItems:'center',gap:4},
+  reelsTitle:{fontSize:22,lineHeight:28,fontWeight:'900',color:'#5B13EC',letterSpacing:-.4},
+  reelsSubtitle:{fontSize:12,color:'#6F7785',marginTop:2},
+  reelsRefresh:{minHeight:34,paddingHorizontal:11,borderRadius:17,backgroundColor:'#F3EDFF',flexDirection:'row',alignItems:'center',gap:4},
+  reelsRefreshText:{fontSize:11.5,fontWeight:'800',color:PURPLE},
+  reelDeckStage:{width:'100%',alignItems:'center',justifyContent:'center',position:'relative',overflow:'hidden'},
+  reelAnimatedSlot:{position:'absolute',alignItems:'center',justifyContent:'center'},
+  reelPeekCard:{position:'absolute',zIndex:1,opacity:0.9,borderRadius:18,overflow:'hidden'},
+  reelPeekLeft:{left:2,transform:[{rotate:'-2deg'}]},
+  reelPeekRight:{right:2,transform:[{rotate:'2deg'}]},
+  reelCenterWrap:{zIndex:3,alignItems:'center',justifyContent:'center'},
+  reelCard:{borderRadius:22,overflow:'hidden',backgroundColor:'#1E1629',borderWidth:1.5,borderColor:'rgba(255,255,255,0.85)',shadowColor:'#2B145A',shadowOpacity:.26,shadowRadius:14,shadowOffset:{width:0,height:8},elevation:8},
+  reelCardFullscreen:{borderRadius:0,borderWidth:0},
+  reelTopBadges:{position:'absolute',top:14,left:12,right:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
+  mostSharedRow:{flexDirection:'row',alignItems:'center',gap:6},
+  mostSharedCircle:{width:24,height:24,borderRadius:12,backgroundColor:'#6D28D9',alignItems:'center',justifyContent:'center'},
+  mostSharedText:{fontSize:13,fontWeight:'800',color:'#FFFFFF',textShadowColor:'rgba(0,0,0,0.45)',textShadowOffset:{width:0,height:1},textShadowRadius:4},
+  reelBadge:{minHeight:24,paddingHorizontal:8,borderRadius:14,backgroundColor:'rgba(24,17,31,.58)',borderWidth:1,borderColor:'rgba(255,255,255,.45)',flexDirection:'row',alignItems:'center',gap:4},
   reelBadgeText:{fontSize:10,fontWeight:'800',color:'#FFFFFF'},
-  reelPlayButton:{position:'absolute',top:'43%',alignSelf:'center',width:58,height:58,borderRadius:29,backgroundColor:'rgba(18,12,25,.48)',borderWidth:2,borderColor:'rgba(255,255,255,.9)',alignItems:'center',justifyContent:'center'},
-  reelBottomInfo:{position:'absolute',left:13,right:13,bottom:17,gap:9},
-  reelSupplierRow:{flexDirection:'row',alignItems:'center',gap:9},
-  reelLogo:{width:42,height:42,borderRadius:21,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',overflow:'hidden'},
-  reelLogoImage:{width:'86%',height:'86%'},
-  reelSupplierName:{fontSize:14,fontWeight:'900',color:'#FFFFFF'},
-  reelSupplierType:{fontSize:10,fontWeight:'600',color:'rgba(255,255,255,.82)',marginTop:2},
-  reelCollectionTitle:{fontSize:19,lineHeight:24,fontWeight:'800',fontStyle:'italic',color:'#FFFFFF'},
-  reelMetaRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
-  reelMetaText:{fontSize:10,fontWeight:'700',color:'rgba(255,255,255,.86)'},
-  reelDots:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,paddingVertical:3},
+  reelPlayButton:{position:'absolute',top:'42%',alignSelf:'center',width:54,height:54,borderRadius:27,backgroundColor:'rgba(18,12,25,.52)',borderWidth:1.5,borderColor:'rgba(255,255,255,.85)',alignItems:'center',justifyContent:'center'},
+  reelBottomInfo:{position:'absolute',left:14,right:14,bottom:16,gap:8},
+  reelCollectionTitle:{fontSize:17.5,lineHeight:22,fontWeight:'800',color:'#FFFFFF',textShadowColor:'rgba(0,0,0,0.45)',textShadowOffset:{width:0,height:1},textShadowRadius:4},
+  reelLooksRow:{flexDirection:'row',alignItems:'center',gap:8},
+  reelAvatarStack:{flexDirection:'row',alignItems:'center'},
+  reelAvatarMini:{width:24,height:24,borderRadius:12,backgroundColor:'#FFFFFF',borderWidth:1.5,borderColor:'#FFFFFF',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  reelAvatarOverlap:{marginLeft:-8,backgroundColor:'#F3ECFF'},
+  reelLogoImage:{width:'100%',height:'100%'},
+  reelLooksText:{flex:1,fontSize:12.5,fontWeight:'600',color:'rgba(255,255,255,.94)'},
+  shopLookButton:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:16,paddingVertical:9,borderRadius:999,backgroundColor:'rgba(20,16,28,0.56)',borderWidth:1,borderColor:'rgba(255,255,255,0.48)'},
+  shopLookText:{fontSize:13.5,fontWeight:'700',color:'#FFFFFF'},
+  reelControlsRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:4},
+  reelDots:{flexDirection:'row',alignItems:'center',gap:7,paddingVertical:3},
   reelDot:{width:8,height:8,borderRadius:4,backgroundColor:'#D6D3DD'},
   reelDotActive:{width:20,backgroundColor:PURPLE},
-  reelsFairNote:{minHeight:40,borderRadius:12,backgroundColor:'#F6F0FF',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,paddingHorizontal:12},
+  watchReelsButton:{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:11,paddingVertical:6,borderRadius:999,backgroundColor:'#F3EDFF',borderWidth:1,borderColor:'#E0D2FC'},
+  watchReelsText:{fontSize:11.5,fontWeight:'700',color:PURPLE},
+  reelsFairNote:{minHeight:38,borderRadius:12,backgroundColor:'#F6F0FF',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,paddingHorizontal:12},
   reelsFairText:{fontSize:11,fontWeight:'700',color:'#5C4A79',flexShrink:1},
   reelsEmpty:{minHeight:116,borderWidth:1,borderStyle:'dashed',borderColor:'#D8CBEA',borderRadius:16,backgroundColor:'#FAF8FD',alignItems:'center',justifyContent:'center',padding:18,gap:7},
   reelsEmptyTitle:{fontSize:14,fontWeight:'800',color:ui.ink},
   reelsEmptyText:{fontSize:11,lineHeight:16,color:ui.muted,textAlign:'center'},
+  verticalReelModal:{flex:1,backgroundColor:'#0B0712'},
+  verticalModalTopControls:{position:'absolute',right:16,zIndex:20,flexDirection:'row',alignItems:'center',gap:10},
+  verticalModalBtn:{width:40,height:40,borderRadius:20,backgroundColor:'rgba(18,14,26,0.62)',borderWidth:1,borderColor:'rgba(255,255,255,0.35)',alignItems:'center',justifyContent:'center'},
+  swipeUpHint:{position:'absolute',alignSelf:'center',flexDirection:'row',alignItems:'center',gap:4,paddingHorizontal:12,paddingVertical:5,borderRadius:999,backgroundColor:'rgba(18,14,26,0.5)'},
+  swipeUpHintText:{fontSize:11,fontWeight:'600',color:'rgba(255,255,255,0.88)'},
   searchRow:{flexDirection:'row',alignItems:'center',gap:12},
   searchBox:{flex:1,minHeight:52,borderRadius:12,backgroundColor:ui.surface,borderWidth:1,borderColor:ui.border,paddingHorizontal:14,flexDirection:'row',alignItems:'center',gap:8,shadowColor:'#000',shadowOpacity: 0,shadowRadius:4,elevation: 0},
   searchInput:{flex:1,minWidth:0,fontSize:15,color:'#303744',paddingVertical:10},

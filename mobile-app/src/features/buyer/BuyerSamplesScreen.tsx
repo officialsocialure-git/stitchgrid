@@ -2,7 +2,7 @@ import { ui } from '@/theme/ui';
 import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl,
+  ActivityIndicator, Alert, Dimensions, Image, ImageBackground, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl,
   ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -13,10 +13,12 @@ import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { apiGet, apiPatch, apiPost, API_BASE_URL } from '@/services/api';
 import { AppHeader } from '@/components/AppHeader';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 
 const PURPLE = ui.accent;
 const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
+const HERO_APPAREL_IMG = require('../../../assets/requests-hero-apparel.png');
 const SAMPLE_TYPES = ['Final Sample', 'First Sample', 'Color Sample', 'Size Set', 'Lab Dip'];
 const BUYER_TABS = ['All', 'New Samples', 'Checking', 'Approved', 'Changes Needed'];
 const SUPPLIER_TABS = ['All', 'To Make', 'Sent', 'Waiting for Buyer', 'Approved'];
@@ -75,7 +77,7 @@ const statusLabel = (status: string, supplier: boolean) => {
   if (status === 'REVISION_REQUIRED' || status === 'REJECTED') return supplier ? 'To Make' : 'Changes Needed';
   if (status === 'IN_PROGRESS') return supplier ? 'Sent' : 'Checking';
   if (status === 'DISPATCHED') return supplier ? 'Waiting for Buyer' : 'Checking';
-  return supplier ? 'To Make' : 'New Sample';
+  return supplier ? 'To Make' : 'New Samples';
 };
 const statusColors = (status: string) => {
   if (status === 'APPROVED') return { bg: '#E8F8F0', text: '#087653', border: '#BDEBD2' };
@@ -454,7 +456,7 @@ export default function BuyerSamplesScreen() {
   const partnerName = (sample: Sample) => isSupplier
     ? sample.purchaseOrder?.buyer?.name || 'Buyer'
     : sample.purchaseOrder?.supplier?.name || 'Supplier';
-  const productName = (sample: Sample) => sample.sampleName || sample.purchaseOrder?.items?.[0]?.name || 'Apparel Sample';
+  const productName = (sample: Sample) => (sample.sampleName || sample.purchaseOrder?.items?.[0]?.name || 'Apparel Sample').replace(/(?:\s*-\s*Supplier Quote)+\s*$/i, '').trim();
   const orderNumber = (sample: Sample) => (sample.purchaseOrder?.poNumber || sample.purchaseOrderId || '—').replace(/^SG-/, '');
 
   const header = (
@@ -467,69 +469,70 @@ export default function BuyerSamplesScreen() {
     />
   );
 
+  const tabCount = (tab: string) => {
+    if (tab === 'All') return samples.length;
+    return samples.filter(s => statusLabel(s.status, !!isSupplier) === tab).length;
+  };
+
+  const tabDisplayLabel = (tab: string) => {
+    const label = !isSupplier && tab === 'New Samples' ? 'New' : tab;
+    return `${label} (${tabCount(tab)})`;
+  };
+
   return (
     <View style={styles.screen}>
+      <LinearGradient
+        colors={['#FAF8FF', '#F3ECFF', '#EFE6FF']}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={styles.fullFill}
+      />
       {header}
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadData(true); }} tintColor={PURPLE} />}
       >
-        <View style={styles.pageHeading}>
-          <Text style={styles.pageTitle}>Samples</Text>
-          <Text style={styles.subtitle}>{isSupplier
-            ? 'Review prototype specifications, inspect buyer feedback, and dispatch physical samples.'
-            : 'Check product samples and approve them before making bulk order.'}</Text>
+        <View style={styles.samplesHero}>
+          <View style={styles.samplesHeroRow}>
+            <View style={styles.samplesHeroCopy}>
+              <Text style={styles.samplesHeroTitle}>Samples</Text>
+              <Text style={styles.samplesHeroSubtitle}>Check product samples and approve them before making bulk order.</Text>
+              {!isSupplier && (
+                <Pressable style={styles.heroRequestButton} onPress={() => {
+                  const buyerOrders = orders.filter(order => order.status !== 'CANCELLED');
+                  if (!buyerOrders.length) {
+                    Alert.alert('No purchase orders', 'Samples must be linked to an active purchase order.');
+                    return;
+                  }
+                  setSelectedOrderId(buyerOrders[0].id);
+                  setRequestName(buyerOrders[0].items?.[0]?.name || 'Apparel Sample');
+                  setRequestOpen(true);
+                }}>
+                  <MaterialCommunityIcons name="plus" size={19} color="#FFFFFF" />
+                  <Text style={styles.heroRequestText}>Request Sample</Text>
+                </Pressable>
+              )}
+            </View>
+            <View style={styles.samplesHeroArt}>
+              <Image source={HERO_APPAREL_IMG} style={styles.samplesHeroImage} resizeMode="contain" />
+            </View>
+          </View>
         </View>
-
-        {!isSupplier && (
-          <Pressable style={styles.primaryButton} onPress={() => {
-            const buyerOrders = orders.filter(order => order.status !== 'CANCELLED');
-            if (!buyerOrders.length) {
-              Alert.alert('No purchase orders', 'Samples must be linked to an active purchase order.');
-              return;
-            }
-            setSelectedOrderId(buyerOrders[0].id);
-            setRequestName(buyerOrders[0].items?.[0]?.name || 'Apparel Sample');
-            setRequestOpen(true);
-          }}>
-            <MaterialCommunityIcons name="plus" size={21} color="#fff" />
-            <Text style={styles.primaryButtonText}>Request Sample</Text>
-          </Pressable>
-        )}
 
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
-            <MaterialCommunityIcons name="magnify" size={24} color="#929BA6" />
-            <TextInput value={search} onChangeText={setSearch} placeholder={isSupplier ? 'Search by sample, buyer or order...' : 'Search by sample name, supplier or order...'} placeholderTextColor={ui.muted} style={styles.searchInput} />
-            {search.length > 0 && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={20} color="#9AA1AA" /></Pressable>}
+            <MaterialCommunityIcons name="magnify" size={20} color="#5F6775" />
+            <TextInput value={search} onChangeText={setSearch} placeholder={isSupplier ? 'Search by sample, buyer or order...' : 'Search by sample name, supplier...'} placeholderTextColor="#7A8190" style={styles.searchInput} />
+            {search.length > 0 && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#9AA1AA" /></Pressable>}
           </View>
           <Pressable style={styles.filterButton} onPress={() => {
             setDraftStatus(statusFilter); setDraftType(sampleTypeFilter); setDraftSort(sortBy); setFilterOpen(true);
           }}>
-            <MaterialCommunityIcons name="tune-variant" size={21} color={PURPLE} />
+            <MaterialCommunityIcons name="tune-variant" size={20} color="#3B4252" />
           </Pressable>
         </View>
 
-        <View style={styles.dropdownRow}>
-          <Pressable style={styles.dropdown} onPress={() => { setDraftType(sampleTypeFilter); setFilterOpen(true); }}>
-            <Text numberOfLines={1} style={styles.dropdownText}>Sample Type ({sampleTypeFilter})</Text>
-            <MaterialCommunityIcons name="chevron-down" size={22} color="#8C98A7" />
-          </Pressable>
-          <Pressable style={styles.dropdown} onPress={() => { setDraftSort(sortBy); setFilterOpen(true); }}>
-            <MaterialCommunityIcons name="sort" size={20} color="#8793A2" />
-            <Text style={styles.dropdownText}>{sortBy === 'newest' ? 'Newest First' : 'Oldest First'}</Text>
-            <MaterialCommunityIcons name="chevron-down" size={22} color="#8C98A7" />
-          </Pressable>
-        </View>
-
-        <View style={styles.statusTabs}>
-          {(isSupplier ? SUPPLIER_TABS : BUYER_TABS).map(tab => (
-            <Pressable key={tab} onPress={() => setStatusFilter(tab)} style={[styles.statusTab, statusFilter === tab && styles.statusTabActive]}>
-              <Text style={[styles.statusTabText, statusFilter === tab && styles.statusTabTextActive]}>{tab}</Text>
-            </Pressable>
-          ))}
-        </View>
 
         {loading ? (
           <View style={styles.stateCard}><ActivityIndicator color={PURPLE} size="large" /><Text style={styles.stateText}>Loading samples...</Text></View>
@@ -549,49 +552,82 @@ export default function BuyerSamplesScreen() {
           </View>
         ) : visibleSamples.map(sample => {
           const colors = statusColors(sample.status);
+          const isChecking = (sample.status === 'IN_PROGRESS' || sample.status === 'DISPATCHED') && !isSupplier;
+          const hasMultiActions = (!isSupplier && sample.status === 'DISPATCHED') || (isSupplier && (sample.status === 'REQUESTED' || sample.status === 'IN_PROGRESS' || sample.status === 'REVISION_REQUIRED'));
           return (
             <View key={sample.id} style={styles.sampleCard}>
-              <View style={styles.sampleCardHeading}>
-                <View style={styles.sampleIcon}><MaterialCommunityIcons name="hanger" size={21} color={PURPLE} /></View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text numberOfLines={2} style={styles.sampleTitle}>{productName(sample)} - {isSupplier ? 'Buyer Request' : 'Supplier Quote'}</Text>
-                  <View style={styles.metaLine}><MaterialCommunityIcons name="domain" size={20} color="#8B9AAE" /><Text style={styles.metaText}>{isSupplier ? 'Buyer' : 'Supplier'}: <Text style={styles.strong}>{partnerName(sample)}</Text></Text></View>
+              <View style={styles.sampleMainRow}>
+                <Pressable style={styles.samplePhotoWrap} onPress={() => openDetails(sample)} accessibilityRole="button" accessibilityLabel={`View ${productName(sample)} sample photos`}>
+                  {sample.photos?.[0]?.url ? <Image source={{ uri: absoluteUrl(sample.photos[0].url) }} style={styles.samplePhoto} resizeMode="cover" /> : <MaterialCommunityIcons name="tshirt-crew" size={40} color="#A77AD5" />}
+                  {(sample.photos?.length || 0) > 0 && <View style={styles.samplePhotoCount}><Text style={styles.samplePhotoCountText}>1/{sample.photos?.length}</Text></View>}
+                </Pressable>
+                <View style={styles.sampleCardBody}>
+                  <View style={styles.sampleCardHeading}>
+                    <View style={styles.sampleTitleBlock}>
+                      <Text numberOfLines={2} style={styles.sampleCardTitle}>{productName(sample)}</Text>
+                      <View style={styles.samplePartnerLine}>
+                        <MaterialCommunityIcons name="domain" size={13} color="#6B7280" />
+                        <Text numberOfLines={1} style={styles.cardMetaText}>{isSupplier ? 'Buyer' : 'Supplier'}: <Text style={styles.strong}>{partnerName(sample)}</Text></Text>
+                        <MaterialCommunityIcons name="check-decagram" size={14} color={PURPLE} />
+                      </View>
+                    </View>
+                    <View style={[styles.compactStatusBadge, { backgroundColor: isChecking ? '#EFE7FF' : colors.bg }]}>
+                      {sample.status === 'APPROVED' ? (
+                        <MaterialCommunityIcons name="check-circle" size={13} color={colors.text} />
+                      ) : isChecking ? (
+                        <MaterialCommunityIcons name="timer-sand" size={12} color={PURPLE} />
+                      ) : null}
+                      <Text numberOfLines={1} style={[styles.compactStatusText, { color: isChecking ? PURPLE : colors.text }]}>{statusLabel(sample.status, !!isSupplier)}</Text>
+                    </View>
+                  </View>
+                  <View style={styles.compactInfoGrid}>
+                    <View style={styles.compactInfoCell}><MaterialCommunityIcons name="receipt-text-outline" size={14} color="#6B7280" /><Text numberOfLines={1} style={styles.compactInfoText}><Text style={styles.strong}>{orderNumber(sample)}</Text></Text></View>
+                    <View style={styles.compactInfoCell}><MaterialCommunityIcons name="archive-outline" size={14} color="#6B7280" /><Text numberOfLines={1} style={styles.compactInfoText}>Qty: <Text style={styles.strong}>{sample.quantity || '5 pcs'}</Text></Text></View>
+                    <View style={styles.compactInfoCell}><MaterialCommunityIcons name="tag-outline" size={14} color="#6B7280" /><Text numberOfLines={1} style={styles.compactInfoText}><Text style={styles.strong}>{sample.sampleType || 'Final Sample'}</Text></Text></View>
+                    <View style={styles.compactInfoCell}><MaterialCommunityIcons name="calendar-month-outline" size={14} color="#6B7280" /><Text numberOfLines={1} style={styles.compactInfoText}><Text style={styles.strong}>{dateLabel(sample.parsedMeta?.dueDate || sample.purchaseOrder?.expectedDate)}</Text></Text></View>
+                  </View>
+                  {!hasMultiActions && (
+                    <View style={styles.singleCardActionRow}>
+                      <Pressable style={styles.singleViewButton} onPress={() => openDetails(sample)}>
+                        <MaterialCommunityIcons name="eye-outline" size={15} color={PURPLE} />
+                        <Text numberOfLines={1} style={styles.cardViewButtonText}>View Details</Text>
+                      </Pressable>
+                    </View>
+                  )}
                 </View>
               </View>
-              <View style={styles.sampleInfoGrid}>
-                <View style={styles.sampleInfoCell}><MaterialCommunityIcons name="receipt-text-outline" size={22} color="#8B9AAE" /><Text style={styles.sampleInfoText}>Order ID: <Text style={styles.strong}>{orderNumber(sample)}</Text></Text></View>
-                <View style={styles.sampleInfoCell}><MaterialCommunityIcons name="archive-outline" size={22} color="#8B9AAE" /><Text style={styles.sampleInfoText}>Quantity: <Text style={styles.strong}>{sample.quantity || '5 pcs'}</Text></Text></View>
-                <View style={styles.sampleInfoCell}><MaterialCommunityIcons name="tag-outline" size={22} color="#8B9AAE" /><Text style={styles.sampleInfoText}>Sample Type: <Text style={styles.strong}>{sample.sampleType || 'Final Sample'}</Text></Text></View>
-                <View style={styles.sampleInfoCell}><MaterialCommunityIcons name="calendar-month-outline" size={22} color="#8B9AAE" /><Text style={styles.sampleInfoText}>Due Date: <Text style={styles.strong}>{dateLabel(sample.parsedMeta?.dueDate || sample.purchaseOrder?.expectedDate)}</Text></Text></View>
-              </View>
-              <View style={styles.cardFooter}>
-                <View style={[styles.statusBadge, { backgroundColor: colors.bg, borderColor: colors.border }]}><Text style={[styles.statusBadgeText, { color: colors.text }]}>{statusLabel(sample.status, !!isSupplier)}</Text></View>
-              </View>
-              <View style={styles.actionRow}>
-                <Pressable style={[styles.secondaryButton, { flex: 1 }]} onPress={() => openDetails(sample)}><Text style={styles.secondaryButtonText}>View Details</Text></Pressable>
-                {!isSupplier && sample.status === 'DISPATCHED' && (
-                  <Pressable style={[styles.approveButton, { flex: 1 }]} onPress={() => performSampleAction(sample, 'APPROVED', { feedback: 'Sample approved by buyer.' })} disabled={submitting}>
-                    <Text style={styles.approveButtonText}>Approve</Text>
+              {hasMultiActions && (
+                <View style={styles.cardActionRow}>
+                  <Pressable style={styles.cardViewButton} onPress={() => openDetails(sample)}>
+                    <MaterialCommunityIcons name="eye-outline" size={14} color={PURPLE} />
+                    <Text numberOfLines={1} adjustsFontSizeToFit style={styles.cardViewButtonText}>View Details</Text>
                   </Pressable>
-                )}
-                {isSupplier && (sample.status === 'REQUESTED' || sample.status === 'IN_PROGRESS' || sample.status === 'REVISION_REQUIRED') && (
-                  <Pressable style={[styles.approveButton, { flex: 1 }]} onPress={() => {
-                    if (!(sample.photos || []).length) {
-                      openDetails(sample);
-                      setDetailsTab('Sample Photos');
-                      Alert.alert('Sample photos required', 'Upload at least one sample photo, save the draft, then mark it ready for the buyer.');
-                      return;
-                    }
-                    void performSampleAction(sample, 'DISPATCHED', { supplierNote: 'Sample marked as ready and submitted to buyer.' });
-                  }} disabled={submitting}>
-                    <Text style={styles.approveButtonText}>Mark Ready</Text>
-                  </Pressable>
-                )}
-              </View>
-              {!isSupplier && sample.status === 'DISPATCHED' && (
-                <Pressable style={styles.changesButton} onPress={() => { openDetails(sample); setFeedbackAction('REVISION_REQUIRED'); }}>
-                  <Text style={styles.secondaryButtonText}>Ask for Changes</Text>
-                </Pressable>
+                  {!isSupplier && sample.status === 'DISPATCHED' && (
+                    <Pressable style={styles.cardApproveButton} onPress={() => performSampleAction(sample, 'APPROVED', { feedback: 'Sample approved by buyer.' })} disabled={submitting}>
+                      <MaterialCommunityIcons name="check" size={14} color="#FFFFFF" />
+                      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.cardApproveButtonText}>Approve</Text>
+                    </Pressable>
+                  )}
+                  {!isSupplier && sample.status === 'DISPATCHED' && (
+                    <Pressable style={styles.cardChangesButton} onPress={() => { openDetails(sample); setFeedbackAction('REVISION_REQUIRED'); }}>
+                      <MaterialCommunityIcons name="refresh" size={14} color={PURPLE} />
+                      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.cardChangesButtonText}>Ask for Changes</Text>
+                    </Pressable>
+                  )}
+                  {isSupplier && (sample.status === 'REQUESTED' || sample.status === 'IN_PROGRESS' || sample.status === 'REVISION_REQUIRED') && (
+                    <Pressable style={styles.cardApproveButton} onPress={() => {
+                      if (!(sample.photos || []).length) {
+                        openDetails(sample);
+                        setDetailsTab('Sample Photos');
+                        Alert.alert('Sample photos required', 'Upload at least one sample photo, save the draft, then mark it ready for the buyer.');
+                        return;
+                      }
+                      void performSampleAction(sample, 'DISPATCHED', { supplierNote: 'Sample marked as ready and submitted to buyer.' });
+                    }} disabled={submitting}>
+                      <Text style={styles.cardApproveButtonText}>Mark Ready</Text>
+                    </Pressable>
+                  )}
+                </View>
               )}
             </View>
           );
@@ -716,10 +752,10 @@ export default function BuyerSamplesScreen() {
               <View style={styles.detailMeta}>
                 <Text style={styles.detailMetaText}>Supplier: <Text style={styles.strong}>{selected.purchaseOrder?.supplier?.name || '—'}</Text></Text>
                 <Text style={styles.detailMetaText}>Buyer: <Text style={styles.strong}>{selected.purchaseOrder?.buyer?.name || '—'}</Text></Text>
-                <Text style={styles.detailMetaText}>Order ID: <Text style={styles.strong}>{orderNumber(selected)}</Text></Text>
-                <Text style={styles.detailMetaText}>Sample Type: <Text style={styles.strong}>{selected.sampleType || 'Final Sample'}</Text></Text>
-                <Text style={styles.detailMetaText}>Quantity: <Text style={styles.strong}>{selected.quantity || '5 pcs'}</Text></Text>
-                <Text style={styles.detailMetaText}>Due Date: <Text style={styles.strong}>{dateLabel(selected.parsedMeta?.dueDate || selected.purchaseOrder?.expectedDate)}</Text></Text>
+                <Text style={styles.detailMetaText}><Text style={styles.strong}>{orderNumber(selected)}</Text></Text>
+                <Text style={styles.detailMetaText}><Text style={styles.strong}>{selected.sampleType || 'Final Sample'}</Text></Text>
+                <Text style={styles.detailMetaText}>Qty: <Text style={styles.strong}>{selected.quantity || '5 pcs'}</Text></Text>
+                <Text style={styles.detailMetaText}><Text style={styles.strong}>{dateLabel(selected.parsedMeta?.dueDate || selected.purchaseOrder?.expectedDate)}</Text></Text>
                 <Text style={styles.detailMetaText}>Sent on: <Text style={styles.strong}>{dateLabel(selected.createdAt)}</Text></Text>
               </View>
               <View style={styles.detailTabs}>
@@ -738,7 +774,7 @@ export default function BuyerSamplesScreen() {
                     {localPhotos.length ? <View style={styles.photoGrid}>{localPhotos.map((photo, index) => <Pressable key={photo.url + index} accessibilityRole="button" accessibilityLabel={`Show sample photo ${index + 1} of ${localPhotos.length}${photo.label ? `, ${photo.label}` : ''}`} accessibilityState={{ selected: activePhotoIndex === index }} onPress={() => setActivePhotoIndex(index)}><Image accessible={false} source={{ uri: absoluteUrl(photo.url) }} style={[styles.photoThumb, activePhotoIndex === index && styles.photoThumbActive]} /></Pressable>)}</View> : <Text style={styles.emptyUpload}>No photos uploaded yet. Select files above to preview front, back, fabric and close-up angles.</Text>}
                     <View style={styles.samplePhotoActions}>
                       <Pressable style={[styles.secondaryButton, { flex: 1 }]} onPress={saveSampleDraft} disabled={submitting || uploading}><Text style={styles.secondaryButtonText}>{submitting ? 'Saving...' : 'Save as Draft'}</Text></Pressable>
-                      <Pressable style={[styles.approveButton, { flex: 1 }]} onPress={submitSampleToBuyer} disabled={submitting || uploading}><Text style={styles.approveButtonText}>{submitting ? 'Submitting...' : 'Submit to Buyer'}</Text></Pressable>
+                      <Pressable style={styles.approveButton} onPress={submitSampleToBuyer} disabled={submitting || uploading}><Text style={styles.approveButtonText}>{submitting ? 'Submitting...' : 'Submit to Buyer'}</Text></Pressable>
                     </View>
                   </> : <>
                     <Text style={styles.sectionLabel}>SAMPLE PHOTOS</Text>
@@ -814,7 +850,7 @@ export default function BuyerSamplesScreen() {
               {!isSupplier && selected.status === 'DISPATCHED' && (
                 <View style={styles.supplierActions}>
                   {feedbackAction && <View style={{ width: '100%', gap: 8, padding: 13, borderRadius: 14, backgroundColor: '#F8F6FC', borderWidth: 1, borderColor: '#E6DDF5' }}><Text style={styles.formLabel}>{feedbackAction === 'REJECTED' ? 'REASON FOR REJECTION' : 'CHANGES REQUIRED FROM SUPPLIER'}</Text><Text style={styles.muted}>{feedbackAction === 'REJECTED' ? 'Explain why this sample does not meet your requirements.' : 'Tell the supplier exactly what needs correction.'}</Text><TextInput value={feedback} onChangeText={setFeedback} placeholder={feedbackAction === 'REJECTED' ? 'e.g. Fabric quality is below approved standard...' : 'e.g. Please correct sleeve length and stitching...'} multiline textAlignVertical="top" style={[styles.formInput, styles.notesInput]} maxLength={5000} /><Text style={styles.muted}>{feedback.trim().length}/5000 characters · Minimum 5 characters</Text><Pressable style={[feedbackAction === 'REJECTED' ? { backgroundColor: '#B42318' } : { backgroundColor: PURPLE }, { minHeight: 46, borderRadius: 11, alignItems: 'center', justifyContent: 'center' }]} disabled={submitting || feedback.trim().length < 5} onPress={() => void performSampleAction(selected, feedbackAction, { feedback: feedback.trim() })}>{submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.approveButtonText}>{feedbackAction === 'REJECTED' ? 'Submit Rejection' : 'Send Revision Request'}</Text>}</Pressable><Pressable onPress={() => { setFeedbackAction(null); setFeedback(''); }}><Text style={{ textAlign: 'center', color: ui.muted, fontWeight: '600', padding: 6 }}>Cancel</Text></Pressable></View>}
-                  <Pressable style={[styles.approveButton, { flex: 1 }]} onPress={() => performSampleAction(selected, 'APPROVED', { feedback: 'Sample approved by buyer.' })} disabled={submitting}><Text style={styles.approveButtonText}>{submitting ? 'Saving...' : 'Approve'}</Text></Pressable>
+                  <Pressable style={styles.approveButton} onPress={() => performSampleAction(selected, 'APPROVED', { feedback: 'Sample approved by buyer.' })} disabled={submitting}><Text style={styles.approveButtonText}>{submitting ? 'Saving...' : 'Approve'}</Text></Pressable>
                   <Pressable style={[styles.secondaryButton, { flex: 1 }]} onPress={() => {
                     if (feedbackAction !== 'REVISION_REQUIRED') { setFeedback(''); setFeedbackAction('REVISION_REQUIRED'); return; }
                     if (!feedback.trim()) { Alert.alert('Feedback required', 'Please describe the changes required.'); return; }
@@ -836,7 +872,8 @@ export default function BuyerSamplesScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: ui.canvas },
+  screen: { flex: 1, backgroundColor: '#F6F2FF' },
+  fullFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   header: { minHeight: 58, backgroundColor: ui.surface, borderBottomWidth: 1, borderBottomColor: '#E9EAF0', paddingHorizontal: 14, paddingBottom: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerIcon: { width: 40, height: 42, alignItems: 'center', justifyContent: 'center' },
   logo: { width: 142, height: 34, flex: 1, marginHorizontal: 5 },
@@ -844,27 +881,61 @@ const styles = StyleSheet.create({
   headerCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: ui.accentSoft, alignItems: 'center', justifyContent: 'center' },
   unreadBadge: { position: 'absolute', right: -2, top: -3, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#D62828', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: ui.surface },
   unreadBadgeText: { fontSize: 10, fontWeight: '700', color: ui.surface },
-  content: { padding: 16, paddingBottom: 24, gap: 16, width: '100%', maxWidth: 840, alignSelf: 'center' },
+  content: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 24, gap: 11, width: '100%', maxWidth: 840, alignSelf: 'center' },
   pageHeading: { gap: 5 },
-  pageTitle: { fontSize: 22, fontWeight: '700', color: ui.ink, lineHeight: 37 },
-  subtitle: { fontSize: 14, color: ui.muted, lineHeight: 22 },
-  primaryButton: { height: 62, backgroundColor: PURPLE, borderRadius: 12, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 12 },
-  primaryButtonText: { fontSize: 16, fontWeight: '700', color: ui.surface },
-  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  searchBox: { flex: 1, minHeight: 54, borderRadius: 12, backgroundColor: ui.surface, borderWidth: 1, borderColor: ui.border, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  searchInput: { flex: 1, minWidth: 0, fontSize: 14, color: '#26313F', paddingVertical: 10 },
-  filterButton: { width: 54, height: 54, borderRadius: 12, backgroundColor: ui.surface, borderWidth: 1, borderColor: ui.border, alignItems: 'center', justifyContent: 'center' },
-  dropdownRow: { flexDirection: 'row', gap: 10 },
-  dropdown: { flex: 1, minHeight: 54, borderRadius: 16, backgroundColor: ui.surface, borderWidth: 1, borderColor: ui.border, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5 },
-  dropdownText: { flex: 1, fontSize: 13, color: '#4C5867', fontWeight: '600' },
+  samplesHero: { paddingVertical: 4 },
+  samplesHeroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  samplesHeroCopy: { flex: 1, minWidth: 0, gap: 4 },
+  samplesHeroTitle: { fontSize: 26, fontWeight: '800', color: '#111625', letterSpacing: -0.6 },
+  samplesHeroSubtitle: { fontSize: 13.5, lineHeight: 19, color: '#3B4252' },
+  samplesHeroArt: { width: 128, height: 116, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  samplesHeroImage: { width: 130, height: 116 },
+  heroRequestButton: { marginTop: 10, alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 18, borderRadius: 999, backgroundColor: '#5B0EE8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, shadowColor: '#4C09D0', shadowOpacity: 0.24, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 3 },
+  heroRequestText: { fontSize: 14.5, fontWeight: '700', color: '#FFFFFF' },
+  pageTitle: { fontSize: 25, fontWeight: '800', color: ui.ink, lineHeight: 32 },
+  subtitle: { fontSize: 13.5, color: ui.muted, lineHeight: 19 },
+  primaryButton: { height: 50, backgroundColor: PURPLE, borderRadius: 999, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
+  primaryButtonText: { fontSize: 15, fontWeight: '700', color: ui.surface },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  searchBox: { flex: 1, minWidth: 0, height: 46, borderRadius: 23, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E3DDF0', paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8, shadowColor: '#2E1A5B', shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  searchInput: { flex: 1, minWidth: 0, fontSize: 13, color: '#1F2430', paddingVertical: 8 },
+  filterButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E3DDF0', alignItems: 'center', justifyContent: 'center', shadowColor: '#2E1A5B', shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  dropdownRow: { flexDirection: 'row', gap: 9 },
+  dropdown: { flex: 1, minHeight: 40, borderRadius: 20, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E3DDF0', paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5 },
+  dropdownText: { flex: 1, fontSize: 12.5, color: '#2B3242', fontWeight: '600' },
   statusTabs: { flexDirection: 'row', gap: 7, flexWrap: 'wrap' },
-  statusTab: { borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#EEF0F5' },
-  statusTabActive: { backgroundColor: PURPLE },
-  statusTabText: { fontSize: 12, fontWeight: '700', color: ui.muted },
+  statusTab: { borderRadius: 999, paddingHorizontal: 13, paddingVertical: 7, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E5DFF2' },
+  statusTabActive: { backgroundColor: '#5B0EE8', borderColor: '#5B0EE8' },
+  statusTabText: { fontSize: 12, fontWeight: '700', color: '#2E3443' },
   statusTabTextActive: { color: ui.surface },
-  sampleCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: '#E6E8EE', padding: 18, gap: 13, elevation: 0 },
-  sampleTitle: { fontSize: 19, fontWeight: '700', color: ui.ink, lineHeight: 25 },
-  sampleCardHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  sampleCard: { backgroundColor: ui.surface, borderRadius: 20, borderWidth: 1, borderColor: '#EAE4F5', padding: 13, gap: 10, shadowColor: '#2E1A5B', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  sampleMainRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  samplePhotoWrap: { width: 96, height: 112, borderRadius: 14, overflow: 'hidden', backgroundColor: '#F5F4F8', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  samplePhoto: { width: '100%', height: '100%' },
+  samplePhotoCount: { position: 'absolute', right: 6, bottom: 6, backgroundColor: 'rgba(18,18,24,0.75)', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999 },
+  samplePhotoCountText: { color: '#fff', fontSize: 10.5, fontWeight: '800' },
+  sampleCardBody: { flex: 1, minWidth: 0, gap: 5 },
+  sampleCardTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 5 },
+  sampleTitle: { fontSize: 18, fontWeight: '700', color: ui.ink, lineHeight: 24 },
+  sampleCardTitle: { fontSize: 16, lineHeight: 20, fontWeight: '800', color: '#141824' },
+  samplePartnerLine: { flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 0 },
+  sampleCardHeading: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 6 },
+  sampleTitleBlock: { flex: 1, minWidth: 0, gap: 3 },
+  cardMetaText: { flexShrink: 1, minWidth: 0, fontSize: 12, color: '#596373' },
+  compactStatusBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
+  compactStatusText: { fontSize: 11, fontWeight: '700' },
+  compactInfoGrid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 4, marginTop: 3 },
+  compactInfoCell: { width: '47%', minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  compactInfoText: { flex: 1, minWidth: 0, fontSize: 11.5, lineHeight: 16, color: '#4B5563' },
+  singleCardActionRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 6 },
+  singleViewButton: { minHeight: 34, borderRadius: 999, borderWidth: 1.2, borderColor: '#6317E8', backgroundColor: ui.surface, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 5 },
+  cardActionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, width: '100%' },
+  cardViewButton: { flex: 1, minWidth: 0, minHeight: 36, borderRadius: 999, borderWidth: 1.2, borderColor: '#6317E8', backgroundColor: ui.surface, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
+  cardViewButtonText: { color: PURPLE, fontSize: 11, fontWeight: '700' },
+  cardApproveButton: { flex: 1, minWidth: 0, minHeight: 36, borderRadius: 999, backgroundColor: '#5B0EE8', paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
+  cardApproveButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  cardChangesButton: { flex: 1.15, minWidth: 0, minHeight: 36, borderRadius: 999, borderWidth: 1.2, borderColor: '#6317E8', backgroundColor: ui.surface, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
+  cardChangesButtonText: { color: PURPLE, fontSize: 11, fontWeight: '700' },
   sampleIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#F2EAFE', alignItems: 'center', justifyContent: 'center' },
   metaLine: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   sampleInfoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 5 },

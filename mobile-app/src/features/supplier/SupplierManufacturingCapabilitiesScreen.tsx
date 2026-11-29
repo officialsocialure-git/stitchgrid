@@ -16,6 +16,7 @@ import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 type CapabilityTag = { id: string; capabilityGroup: string; value: string };
 type CategoryImage = { category: string; imageUrl: string };
 type WorkforceResource = { resource: string; availability: 'IN_HOUSE' | 'OUTSOURCED' | 'NOT_AVAILABLE'; headcount: number | null };
+type MachineryItem = { equipment: string; available: boolean; quantity: number | null };
 type UploadedFile = { url: string; filename: string };
 const absoluteMediaUrl = (url: string) => /^https?:\/\//i.test(url) ? url : `${API_BASE_URL.replace(/\/api\/?$/, '')}${url.startsWith('/') ? '' : '/'}${url}`;
 type ProfileResponse = {
@@ -25,15 +26,17 @@ type ProfileResponse = {
     minimumOrderQuantity?: number | null;
     fabricMinimumOrderQuantity?: number | null;
     sampleDevelopment?: boolean;
+    machineryEquipment?: MachineryItem[] | null;
     categories?: { category: string; imageUrl?: string | null }[];
     capabilities?: CapabilityTag[];
     workforceResources?: WorkforceResource[];
   } | null;
 };
-const PRODUCT_CATEGORIES = ['T-Shirts', 'Hoodies & Sweatshirts', 'Shirts', 'Jackets', 'Bottom Wear', 'Activewear', 'Kids Wear', 'Workwear', 'Dresses', 'Suits', 'Others'];
-const FABRICS = ['Cotton', 'Polyester', 'Denim', 'Linen', 'Blends', 'Others'];
-const SERVICES = ['Fabric Sourcing', 'Pattern Making', 'Sampling', 'Cutting', 'Stitching', 'Printing', 'Embroidery', 'Quality Control (QC)'];
-const WORKFORCE_ROLES = ['Cutting Masters', 'Pattern Masters', 'Sampling Team', 'Stitching Operators', 'Embroidery Team', 'Printing Team', 'Quality Inspectors', 'Production Supervisors'];
+const PRODUCT_CATEGORIES = ['T-Shirts', 'Polo T-Shirts', 'Shirts', 'Hoodies & Sweatshirts', 'Jackets', 'Jeans & Denim Wear', 'Bottom Wear', 'Trousers & Pants', 'Shorts', 'Activewear', 'Activewear & Sportswear', 'Kids Wear', 'Workwear', 'Workwear & Uniforms', 'Dresses', 'Dresses & Skirts', 'Ethnic Wear', 'Suits', 'Others'];
+const FABRICS = ['Cotton', 'Polyester', 'Denim', 'Linen', 'Blends', 'Rayon / Viscose', 'Fleece', 'Terry', 'Rib', 'Nylon', 'Spandex / Elastane', 'Others'];
+const SERVICES = ['Fabric Sourcing', 'Pattern Making', 'Sampling', 'Cutting', 'Stitching', 'Printing', 'Embroidery', 'Washing', 'Finishing', 'Ironing & Pressing', 'Packaging', 'Labeling & Tagging', 'Quality Control (QC)'];
+const WORKFORCE_ROLES = ['Cutting Masters', 'Pattern Masters', 'Sampling Team', 'Stitching Operators', 'Embroidery Team', 'Printing Team', 'Washing & Finishing Team', 'Quality Inspectors', 'Packing Team', 'Production Supervisors'];
+const MACHINERY_OPTIONS = ['Cutting Machines', 'Sewing Machines', 'Overlock Machines', 'Flatlock Machines', 'Embroidery Machines', 'Printing Machines', 'Fabric Inspection Machines', 'Finishing Equipment'];
 const WORKFORCE_STATUSES: { value: WorkforceResource['availability']; label: string }[] = [
   { value: 'IN_HOUSE', label: 'In-house' },
   { value: 'OUTSOURCED', label: 'Outsourced' },
@@ -56,6 +59,7 @@ export default function SupplierManufacturingCapabilitiesScreen() {
   const [fabrics, setFabrics] = useState<string[]>([]);
   const [services, setServices] = useState<string[]>([]);
   const [workforce, setWorkforce] = useState<WorkforceResource[]>([]);
+  const [machinery, setMachinery] = useState<MachineryItem[]>(MACHINERY_OPTIONS.map(equipment => ({ equipment, available: false, quantity: null })));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -79,6 +83,11 @@ export default function SupplierManufacturingCapabilitiesScreen() {
       setFabricMoq(profile?.fabricMinimumOrderQuantity == null ? '' : String(profile.fabricMinimumOrderQuantity));
       setYears(profile?.yearsInBusiness == null ? '' : String(profile.yearsInBusiness));
       setSampleDevelopment(Boolean(profile?.sampleDevelopment));
+      const savedMachinery = profile?.machineryEquipment || [];
+      setMachinery(MACHINERY_OPTIONS.map(equipment => {
+        const saved = savedMachinery.find(item => item.equipment === equipment);
+        return saved ? { equipment, available: Boolean(saved.available), quantity: saved.quantity ?? null } : { equipment, available: false, quantity: null };
+      }));
       const tags = profile?.capabilities || [];
       setFabrics(tags.filter(tag => tag.capabilityGroup === 'FABRIC').map(tag => tag.value));
       setServices(tags.filter(tag => tag.capabilityGroup === 'SERVICE').map(tag => tag.value));
@@ -176,6 +185,7 @@ export default function SupplierManufacturingCapabilitiesScreen() {
           fabricExpertise: fabrics,
           additionalCapabilities: services,
           workforceResources: workforce,
+          machineryEquipment: machinery,
         },
       });
       Alert.alert('Saved successfully', 'Your manufacturing capabilities have been updated.');
@@ -283,6 +293,16 @@ export default function SupplierManufacturingCapabilitiesScreen() {
                 </View>;
               })}
             </View>
+            <View style={s.card}>
+              <View style={s.sectionHead}><MaterialCommunityIcons name="tools" size={24} color={ui.accent} /><View style={s.sectionCopy}><Text style={s.sectionTitle}>Machinery & Equipment</Text><Text style={s.sectionHint}>Select the machines available in your factory and enter quantity where applicable.</Text></View></View>
+              {machinery.map(item => <View key={item.equipment} style={s.machineRow}>
+                <Pressable style={s.machineSelect} onPress={() => setMachinery(items => items.map(row => row.equipment === item.equipment ? { ...row, available: !row.available, quantity: !row.available ? row.quantity : null } : row))}>
+                  <MaterialCommunityIcons name={item.available ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={item.available ? ui.accent : '#A8AFBC'} />
+                  <Text style={s.machineName}>{item.equipment}</Text>
+                </Pressable>
+                {item.available && <View style={s.machineQuantity}><Text style={s.machineQuantityLabel}>Quantity</Text><TextInput value={item.quantity == null ? '' : String(item.quantity)} onChangeText={value => setMachinery(items => items.map(row => row.equipment === item.equipment ? { ...row, quantity: value.trim() && Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : null } : row))} keyboardType="number-pad" placeholder="Optional" style={s.machineQuantityInput} /></View>}
+              </View>)}
+            </View>
             <Pressable disabled={saving} onPress={() => void save()} style={[s.saveButton, saving && s.disabled]}>
               {saving ? <ActivityIndicator color="#FFFFFF" /> : <><MaterialCommunityIcons name="content-save-outline" size={22} color="#FFFFFF" /><Text style={s.saveText}>Save Changes</Text></>}
             </Pressable>
@@ -361,6 +381,12 @@ const s = StyleSheet.create({
   compactChoice: { minHeight: 37, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E1E5ED', flexDirection: 'row', alignItems: 'center', gap: 6 },
   compactText: { color: '#344054', fontSize: 10, fontWeight: '700' },
   workforceRow: { borderTopWidth: 1, borderTopColor: '#EEF0F5', paddingTop: 11, gap: 8 },
+  machineRow: { borderTopWidth: 1, borderTopColor: '#EEF0F5', paddingTop: 10, gap: 8 },
+  machineSelect: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 30 },
+  machineName: { color: '#263044', fontSize: 12, fontWeight: '700' },
+  machineQuantity: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 29 },
+  machineQuantityLabel: { color: '#667085', fontSize: 10 },
+  machineQuantityInput: { minWidth: 85, borderWidth: 1, borderColor: '#DDE2EB', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 5, color: '#263044', textAlign: 'center', fontSize: 12 },
   workforceTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   workforceRole: { color: '#263044', fontSize: 12, fontWeight: '800', flex: 1 },
   workforceStatus: { color: '#667085', fontSize: 10, fontWeight: '700' },

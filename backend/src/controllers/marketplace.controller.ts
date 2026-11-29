@@ -334,6 +334,7 @@ export async function supplierSearch(req: Request, res: Response, next: NextFunc
           minimumOrderQuantity: (profile as any)?.minimumOrderQuantity ?? null,
           fabricMinimumOrderQuantity: (profile as any)?.fabricMinimumOrderQuantity ?? null,
           sampleDevelopment: (profile as any)?.sampleDevelopment ?? false,
+          machineryEquipment: (profile as any)?.machineryEquipment ?? [],
           catalogItems: profile?.catalogItems ?? [],
           certifications: profile?.certifications ?? [],
           businessMedia: (organization as any).businessMedia ?? [],
@@ -603,6 +604,17 @@ export async function updateOrganizationProfile(req: Request, res: Response, nex
       minimumOrderQuantity: z.number().int().min(1).max(10000000).nullable().optional(),
       fabricMinimumOrderQuantity: z.number().int().min(1).max(100000000).nullable().optional(),
       sampleDevelopment: z.boolean().optional(),
+      machineryEquipment: z.array(z.object({ equipment: z.string().trim().min(1).max(100), available: z.boolean(), quantity: z.number().int().min(0).max(100000).nullable().optional() })).max(40).optional(),
+      fabricManufacturingCapabilities: z.object({
+        expertise: z.array(z.string().trim().min(1).max(80)).max(40),
+        processes: z.array(z.string().trim().min(1).max(80)).max(50),
+        production: z.object({ dailyCapacity: z.number().int().min(0).max(100000000).nullable().optional(), monthlyCapacity: z.number().int().min(0).max(1000000000).nullable().optional(), capacityUnit: z.enum(["METERS", "KG"]).default("METERS"), minimumOrderQuantity: z.number().int().min(0).max(100000000).nullable().optional(), maximumOrderQuantity: z.number().int().min(0).max(1000000000).nullable().optional(), productionLeadTimeDays: z.number().int().min(0).max(3650).nullable().optional(), sampleDevelopmentDays: z.number().int().min(0).max(3650).nullable().optional() }),
+        machinery: z.array(z.object({ equipment: z.string().trim().min(1).max(100), available: z.boolean(), quantity: z.number().int().min(0).max(100000).nullable().optional() })).max(50),
+        quality: z.array(z.string().trim().min(1).max(100)).max(40),
+        certifications: z.array(z.string().trim().min(1).max(100)).max(30),
+        customization: z.array(z.string().trim().min(1).max(100)).max(40),
+        factory: z.object({ areaSqFt: z.number().int().min(0).max(100000000).nullable().optional(), productionLines: z.number().int().min(0).max(100000).nullable().optional(), employees: z.number().int().min(0).max(1000000).nullable().optional(), experienceYears: z.number().int().min(0).max(150).nullable().optional() })
+      }).optional(),
       businessCategories: z.array(z.enum(["Garments", "Fabrics", "Sampling", "Trims"])).max(4).optional(),
       categories: z.array(z.string().trim().min(1).max(100)).max(30).optional(),
       categoryImages: z.array(z.object({ category: z.string().trim().min(1).max(100), imageUrl: z.string().url().max(2000) })).max(30).optional(),
@@ -655,6 +667,8 @@ export async function updateOrganizationProfile(req: Request, res: Response, nex
             minimumOrderQuantity: input.minimumOrderQuantity,
             fabricMinimumOrderQuantity: input.fabricMinimumOrderQuantity,
             sampleDevelopment: input.sampleDevelopment ?? false,
+            machineryEquipment: input.machineryEquipment ?? undefined,
+            fabricManufacturingCapabilities: input.fabricManufacturingCapabilities ?? undefined,
           },
           update: {
             ...(input.description !== undefined ? { description: input.description } : {}),
@@ -663,6 +677,8 @@ export async function updateOrganizationProfile(req: Request, res: Response, nex
             ...(input.minimumOrderQuantity !== undefined ? { minimumOrderQuantity: input.minimumOrderQuantity } : {}),
             ...(input.fabricMinimumOrderQuantity !== undefined ? { fabricMinimumOrderQuantity: input.fabricMinimumOrderQuantity } : {}),
             ...(input.sampleDevelopment !== undefined ? { sampleDevelopment: input.sampleDevelopment } : {}),
+            ...(input.machineryEquipment !== undefined ? { machineryEquipment: input.machineryEquipment } : {}),
+            ...(input.fabricManufacturingCapabilities !== undefined ? { fabricManufacturingCapabilities: input.fabricManufacturingCapabilities } : {}),
           }
         });
 
