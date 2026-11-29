@@ -934,15 +934,15 @@ export async function submitQuote(req: Request, res: Response, next: NextFunctio
       if (!invited) throw new AppError(403, "This RFQ was assigned to another supplier");
     }
 
-    const existingQuote = await prisma.quotation.findFirst({
-      where: { rfqId: input.rfqId, supplierOrgId: input.supplierOrgId },
-      select: { id: true }
-    });
-    if (existingQuote) {
-      throw new AppError(409, "Your organization has already submitted a quotation for this RFQ. Revise your existing quotation instead.");
-    }
-
     const quote = await prisma.$transaction(async tx => {
+      const existingQuote = await tx.quotation.findFirst({
+        where: { rfqId: input.rfqId, supplierOrgId: input.supplierOrgId },
+        select: { id: true }
+      });
+      if (existingQuote) {
+        throw new AppError(409, "Your organization has already submitted a quotation for this RFQ. Revise your existing quotation instead.");
+      }
+
       const q = await tx.quotation.create({
         data: {
           rfqId: input.rfqId,
@@ -1094,6 +1094,9 @@ export async function updateQuotationStatus(req: Request, res: Response, next: N
     });
     if (!buyer && !supplier) throw new AppError(403, "Membership required");
 
+    if (input.status === "ACCEPTED") {
+      throw new AppError(400, "Accepting a quotation must issue a Purchase Order via POST /purchase-orders");
+    }
     if (input.status === "REJECTED" && !buyer) {
       throw new AppError(403, "Only the buyer can reject a quotation");
     }
@@ -1175,7 +1178,9 @@ export async function listMyRfqs(req: Request, res: Response, next: NextFunction
     } else {
       const memberships = await prisma.organizationMember.findMany({ where: { userId: req.auth!.userId, isActive: true } });
       const orgIds = memberships.map(m => m.organizationId);
-      const isSupplierOnly = memberships.every(m => m.role === "SUPPLIER");
+      const buyerOrgIds = memberships.filter(m => m.role === "BUYER").map(m => m.organizationId);
+      const supplierOrgIdsForUser = memberships.filter(m => m.role === "SUPPLIER").map(m => m.organizationId);
+      const isSupplierOnly = memberships.length > 0 && memberships.every(m => m.role === "SUPPLIER");
 
       data = await prisma.rfq.findMany({
         where: isSupplierOnly
@@ -1194,8 +1199,10 @@ export async function listMyRfqs(req: Request, res: Response, next: NextFunction
             },
         include: {
           items: true,
+          invitations: isSupplierOnly ? { where: { supplierOrgId: { in: supplierOrgIdsForUser } } } : false,
           buyer: { select: { id: true, name: true, city: true } },
           quotations: {
+            ...(isSupplierOnly ? { where: { supplierOrgId: { in: supplierOrgIdsForUser } } } : {}),
             include: {
               supplier: { select: { id: true, name: true, city: true } },
               items: true
@@ -1204,6 +1211,15 @@ export async function listMyRfqs(req: Request, res: Response, next: NextFunction
         },
         orderBy: { createdAt: "desc" }
       });
+
+      if (!isSupplierOnly && req.auth!.role !== "ADMIN") {
+        data = data.map(rfq => buyerOrgIds.includes(rfq.buyerOrgId)
+          ? rfq
+          : {
+              ...rfq,
+              quotations: (rfq.quotations || []).filter(quote => supplierOrgIdsForUser.includes(quote.supplierOrgId)),
+            });
+      }
     }
 
     // Include real supplier trust signals on buyer RFQ quotation cards.
@@ -1458,7 +1474,13 @@ export async function createPurchaseOrder(req: Request, res: Response, next: Nex
         }
       });
 
-      await tx.quotation.update({ where: { id: quote.id }, data: { status: "ACCEPTED" } });
+      const acceptedQuote = await tx.quotation.updateMany({
+        where: { id: quote.id, rfqId: quote.rfqId, status: { in: ["SUBMITTED", "REVISED"] } },
+        data: { status: "ACCEPTED" }
+      });
+      if (acceptedQuote.count !== 1) {
+        throw new AppError(409, "Quotation is no longer available to accept");
+      }
       await tx.quotation.updateMany({
         where: { rfqId: quote.rfqId, id: { not: quote.id } },
         data: { status: "REJECTED" }
