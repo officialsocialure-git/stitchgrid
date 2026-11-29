@@ -194,6 +194,7 @@ export async function submitCartAsRfq(req: Request, res: Response, next: NextFun
             targetQuantity: totalQuantity,
             targetDate: input.targetDate,
             status: "OPEN",
+            isPublic: false,
             items: {
               create: rows.map(row => ({
                 catalogItemId: row.product.id,

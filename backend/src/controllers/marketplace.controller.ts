@@ -851,6 +851,7 @@ export async function createRfq(req: Request, res: Response, next: NextFunction)
           targetQuantity: input.targetQuantity,
           targetDate: input.targetDate,
           status: input.status || "OPEN",
+          isPublic: !input.supplierOrgIds || input.supplierOrgIds.length === 0,
           items: { create: input.items }
         },
         include: { items: true }
@@ -928,7 +929,7 @@ export async function submitQuote(req: Request, res: Response, next: NextFunctio
       if (matchingItems !== linkedRfqItemIds.length) throw new AppError(400, "Quotation contains a product line that does not belong to this RFQ");
     }
     const invitationCount = await prisma.rfqInvitation.count({ where: { rfqId: rfq.id } });
-    if (invitationCount > 0) {
+    if (!rfq.isPublic && invitationCount > 0) {
       const invited = await prisma.rfqInvitation.findFirst({ where: { rfqId: rfq.id, supplierOrgId: input.supplierOrgId } });
       if (!invited) throw new AppError(403, "This RFQ was assigned to another supplier");
     }
@@ -967,11 +968,18 @@ export async function submitQuote(req: Request, res: Response, next: NextFunctio
         include: { items: true }
       });
 
-      await tx.rfqInvitation.upsert({
-        where: { rfqId_supplierOrgId: { rfqId: input.rfqId, supplierOrgId: input.supplierOrgId } },
-        update: { status: "RESPONDED" },
-        create: { rfqId: input.rfqId, supplierOrgId: input.supplierOrgId, status: "RESPONDED" }
+      // Public RFQs must remain public after a supplier responds. Do not
+      // create invitation rows for public submissions; invitations are only
+      // used to restrict RFQs that the buyer explicitly assigned.
+      const existingInvitation = await tx.rfqInvitation.findUnique({
+        where: { rfqId_supplierOrgId: { rfqId: input.rfqId, supplierOrgId: input.supplierOrgId } }
       });
+      if (existingInvitation) {
+        await tx.rfqInvitation.update({
+          where: { id: existingInvitation.id },
+          data: { status: "RESPONDED" }
+        });
+      }
 
       return q;
     });
@@ -1148,8 +1156,9 @@ export async function listMyRfqs(req: Request, res: Response, next: NextFunction
         : await prisma.rfq.findMany({
             where: {
               OR: [
-                { invitations: { some: { supplierOrgId: orgId } } },
-                { AND: [{ status: "OPEN" }, { invitations: { none: {} } }] }
+                { AND: [{ status: "OPEN" }, { invitations: { some: { supplierOrgId: orgId } } }] },
+                { AND: [{ status: "OPEN" }, { isPublic: true }] },
+                { AND: [{ status: "AWARDED" }, { quotations: { some: { supplierOrgId: orgId } } }] }
               ]
             },
             include: {
@@ -1172,8 +1181,9 @@ export async function listMyRfqs(req: Request, res: Response, next: NextFunction
         where: isSupplierOnly
           ? {
               OR: [
-                { invitations: { some: { supplierOrgId: { in: orgIds } } } },
-                { AND: [{ status: "OPEN" }, { invitations: { none: {} } }] }
+                { AND: [{ status: "OPEN" }, { invitations: { some: { supplierOrgId: { in: orgIds } } } }] },
+                { AND: [{ status: "OPEN" }, { isPublic: true }] },
+                { AND: [{ status: "AWARDED" }, { quotations: { some: { supplierOrgId: { in: orgIds } } } }] }
               ]
             }
           : {
@@ -1250,8 +1260,9 @@ export async function getRfqDetails(req: Request, res: Response, next: NextFunct
     const supplierMemberships = await prisma.organizationMember.findMany({ where: { userId: req.auth!.userId, role: "SUPPLIER", isActive: true }, select: { organizationId: true } });
     const supplierOrgIds = supplierMemberships.map(member => member.organizationId);
     const invitedSupplier = supplierOrgIds.length ? await prisma.rfqInvitation.findFirst({ where: { rfqId: rfq.id, supplierOrgId: { in: supplierOrgIds } } }) : null;
-    const isPublicOpenRfq = rfq.status === "OPEN" && rfq.invitations.length === 0 && supplierOrgIds.length > 0;
-    if (!buyerMember && !invitedSupplier && !isPublicOpenRfq && req.auth!.role !== "ADMIN") throw new AppError(403, "You are not authorized to view this RFQ");
+    const supplierQuote = supplierOrgIds.length ? await prisma.quotation.findFirst({ where: { rfqId: rfq.id, supplierOrgId: { in: supplierOrgIds } }, select: { id: true } }) : null;
+    const isPublicOpenRfq = rfq.status === "OPEN" && rfq.isPublic && supplierOrgIds.length > 0;
+    if (!buyerMember && !invitedSupplier && !supplierQuote && !isPublicOpenRfq && req.auth!.role !== "ADMIN") throw new AppError(403, "You are not authorized to view this RFQ");
 
     // Buyers and admins can compare every supplier response. A supplier must
     // only receive its own quotation so competing prices and terms stay private.
@@ -1382,6 +1393,15 @@ export async function createPurchaseOrder(req: Request, res: Response, next: Nex
     const garmentTitle = quote.rfq?.title || "Garment Order";
 
     const order = await prisma.$transaction(async tx => {
+      // Atomically reserve this RFQ for exactly one accepted quotation.
+      const awarded = await tx.rfq.updateMany({
+        where: { id: quote.rfqId, status: "OPEN" },
+        data: { status: "AWARDED" }
+      });
+      if (awarded.count !== 1) {
+        throw new AppError(409, "This RFQ has already been awarded or is no longer open");
+      }
+
       const year = new Date().getFullYear();
       const rand = Math.floor(1000 + Math.random() * 9000);
       const po = await tx.purchaseOrder.create({
@@ -1443,7 +1463,7 @@ export async function createPurchaseOrder(req: Request, res: Response, next: Nex
         where: { rfqId: quote.rfqId, id: { not: quote.id } },
         data: { status: "REJECTED" }
       });
-      await tx.rfq.update({ where: { id: quote.rfqId }, data: { status: "AWARDED" } });
+      // The RFQ was atomically marked AWARDED at the start of this transaction.
 
       // Order event log
       await tx.orderEvent.create({
