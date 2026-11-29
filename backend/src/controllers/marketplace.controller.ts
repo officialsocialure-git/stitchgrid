@@ -933,6 +933,14 @@ export async function submitQuote(req: Request, res: Response, next: NextFunctio
       if (!invited) throw new AppError(403, "This RFQ was assigned to another supplier");
     }
 
+    const existingQuote = await prisma.quotation.findFirst({
+      where: { rfqId: input.rfqId, supplierOrgId: input.supplierOrgId },
+      select: { id: true }
+    });
+    if (existingQuote) {
+      throw new AppError(409, "Your organization has already submitted a quotation for this RFQ. Revise your existing quotation instead.");
+    }
+
     const quote = await prisma.$transaction(async tx => {
       const q = await tx.quotation.create({
         data: {
@@ -1146,7 +1154,7 @@ export async function listMyRfqs(req: Request, res: Response, next: NextFunction
             },
             include: {
               items: true,
-              invitations: true,
+              invitations: { where: { supplierOrgId: orgId } },
               buyer: { select: { id: true, name: true, city: true } },
               quotations: {
                 where: { supplierOrgId: orgId },
@@ -1244,7 +1252,17 @@ export async function getRfqDetails(req: Request, res: Response, next: NextFunct
     const invitedSupplier = supplierOrgIds.length ? await prisma.rfqInvitation.findFirst({ where: { rfqId: rfq.id, supplierOrgId: { in: supplierOrgIds } } }) : null;
     const isPublicOpenRfq = rfq.status === "OPEN" && rfq.invitations.length === 0 && supplierOrgIds.length > 0;
     if (!buyerMember && !invitedSupplier && !isPublicOpenRfq && req.auth!.role !== "ADMIN") throw new AppError(403, "You are not authorized to view this RFQ");
-    return sendOk(res, rfq);
+
+    // Buyers and admins can compare every supplier response. A supplier must
+    // only receive its own quotation so competing prices and terms stay private.
+    const responseRfq = buyerMember || req.auth!.role === "ADMIN"
+      ? rfq
+      : {
+          ...rfq,
+          invitations: rfq.invitations.filter(invitation => supplierOrgIds.includes(invitation.supplierOrgId)),
+          quotations: rfq.quotations.filter(quote => supplierOrgIds.includes(quote.supplierOrgId)),
+        };
+    return sendOk(res, responseRfq);
   } catch (e) { next(e); }
 }
 
