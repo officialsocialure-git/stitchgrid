@@ -14,6 +14,7 @@ const priceTierSchema = z.object({
 const productFields = {
   name: z.string().trim().min(2).max(180),
   itemType: z.string().trim().min(2).max(100),
+  businessCategory: z.enum(["Garments", "Fabrics", "Sampling", "Trims"]).optional(),
   description: z.string().max(4000).optional(),
   moq: z.coerce.number().int().positive().optional(),
   unitPrice: z.coerce.number().positive().optional(),
@@ -42,8 +43,9 @@ export async function listMyCatalogItems(req: Request, res: Response, next: Next
     if (!membership) throw new AppError(403, "Active supplier membership required");
     const profile = await prisma.supplierProfile.findUnique({ where: { organizationId }, select: { id: true } });
     if (!profile) return sendOk(res, []);
+    const businessCategory = String(req.query.businessCategory || "");
     const items = await prisma.catalogItem.findMany({
-      where: { supplierProfileId: profile.id },
+      where: { supplierProfileId: profile.id, ...(businessCategory ? { businessCategory } : {}) },
       include: { images: { orderBy: { sortOrder: "asc" } }, priceTiers: { orderBy: { minQuantity: "asc" } } },
       orderBy: { createdAt: "desc" }
     });
@@ -64,6 +66,13 @@ export async function createCatalogItem(req: Request, res: Response, next: NextF
       const profile = await tx.supplierProfile.upsert({
         where: { organizationId: input.organizationId }, create: { organizationId: input.organizationId }, update: {}
       });
+      if (input.businessCategory) {
+        const selectedBusinessCategory = await tx.supplierBusinessCategory.findUnique({
+          where: { supplierProfileId_category: { supplierProfileId: profile.id, category: input.businessCategory } },
+          select: { id: true }
+        });
+        if (!selectedBusinessCategory) throw new AppError(400, "Select this business category in your supplier profile before adding products.");
+      }
       await tx.supplierCategory.upsert({
         where: { supplierProfileId_category: { supplierProfileId: profile.id, category: input.itemType } },
         create: { supplierProfileId: profile.id, category: input.itemType }, update: {}
@@ -71,6 +80,7 @@ export async function createCatalogItem(req: Request, res: Response, next: NextF
       return tx.catalogItem.create({
         data: {
           supplierProfileId: profile.id, name: input.name, itemType: input.itemType,
+          businessCategory: input.businessCategory ?? null,
           description: input.description, moq: input.moq, unitPrice: input.unitPrice, maxUnitPrice: input.maxUnitPrice,
           currency: input.currency, imageUrl: input.imageUrl, gender: input.gender,
           material: input.material, gsm: input.gsm, sizes: input.sizes.join(","),
@@ -92,6 +102,7 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
   try {
     const input = z.object({
       name: productFields.name.optional(), itemType: productFields.itemType.optional(),
+      businessCategory: z.enum(["Garments", "Fabrics", "Sampling", "Trims"]).nullable().optional(),
       description: z.string().max(4000).nullable().optional(),
       moq: z.coerce.number().int().positive().nullable().optional(),
       unitPrice: z.coerce.number().positive().nullable().optional(),
@@ -112,6 +123,13 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       select: { id: true }
     });
     if (!membership) throw new AppError(403, "Active supplier membership required");
+    if (input.businessCategory) {
+      const selectedBusinessCategory = await prisma.supplierBusinessCategory.findUnique({
+        where: { supplierProfileId_category: { supplierProfileId: item.supplierProfileId, category: input.businessCategory } },
+        select: { id: true }
+      });
+      if (!selectedBusinessCategory) throw new AppError(400, "Select this business category in your supplier profile before assigning products.");
+    }
 
     const { additionalImageUrls, priceTiers, sizes, colors, ...fields } = input;
     const updated = await prisma.$transaction(async tx => {

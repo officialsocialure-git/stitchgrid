@@ -93,6 +93,7 @@ export async function supplierSearch(req: Request, res: Response, next: NextFunc
       include: {
         supplierProfile: {
           include: {
+            businessCategories: { orderBy: { category: "asc" } },
             categories: true,
             capabilities: true,
             workforceResources: { orderBy: { resource: "asc" } },
@@ -243,7 +244,10 @@ export async function supplierSearch(req: Request, res: Response, next: NextFunc
     const rows = organizations
       .filter((organization) => {
         const profile = organization.supplierProfile;
-        const categoryNames = profile?.categories.map((item) => item.category.toLowerCase()) ?? [];
+        const categoryNames = [
+          ...((profile as any)?.businessCategories ?? []).map((item: any) => String(item.category).toLowerCase()),
+          ...(profile?.categories.map((item) => item.category.toLowerCase()) ?? []),
+        ];
         const searchable = [
           organization.name,
           organization.legalName,
@@ -387,6 +391,7 @@ export async function getPublicSupplierProfile(req: Request, res: Response, next
         verificationStatus: true,
         supplierProfile: {
           include: {
+            businessCategories: { orderBy: { category: "asc" } },
             categories: true,
             capabilities: true,
             workforceResources: { orderBy: { resource: "asc" } },
@@ -545,6 +550,7 @@ export async function getOrganizationProfile(req: Request, res: Response, next: 
       include: {
         supplierProfile: {
           include: {
+            businessCategories: { orderBy: { category: "asc" } },
             categories: true,
             capabilities: true,
             workforceResources: { orderBy: { resource: "asc" } },
@@ -597,6 +603,7 @@ export async function updateOrganizationProfile(req: Request, res: Response, nex
       minimumOrderQuantity: z.number().int().min(1).max(10000000).nullable().optional(),
       fabricMinimumOrderQuantity: z.number().int().min(1).max(100000000).nullable().optional(),
       sampleDevelopment: z.boolean().optional(),
+      businessCategories: z.array(z.enum(["Garments", "Fabrics", "Sampling", "Trims"])).max(4).optional(),
       categories: z.array(z.string().trim().min(1).max(100)).max(30).optional(),
       categoryImages: z.array(z.object({ category: z.string().trim().min(1).max(100), imageUrl: z.string().url().max(2000) })).max(30).optional(),
       fabricExpertise: z.array(z.string().trim().min(1).max(60)).max(30).optional(),
@@ -659,6 +666,19 @@ export async function updateOrganizationProfile(req: Request, res: Response, nex
           }
         });
 
+        if (input.businessCategories !== undefined) {
+          const selectedBusinessCategories = [...new Set(input.businessCategories)];
+          await tx.supplierBusinessCategory.deleteMany({
+            where: { supplierProfileId: profile.id, category: { notIn: selectedBusinessCategories.length ? selectedBusinessCategories : ["__none__"] } }
+          });
+          if (selectedBusinessCategories.length) {
+            await tx.supplierBusinessCategory.createMany({
+              data: selectedBusinessCategories.map(category => ({ supplierProfileId: profile.id, category })),
+              skipDuplicates: true,
+            });
+          }
+        }
+
         if (input.categories !== undefined) {
           const existingCategories = await tx.supplierCategory.findMany({ where: { supplierProfileId: profile.id } });
           const existingImageByName = new Map(existingCategories.map(row => [row.category, row.imageUrl]));
@@ -711,7 +731,7 @@ export async function updateOrganizationProfile(req: Request, res: Response, nex
 
       return tx.organization.findUnique({
         where: { id: input.organizationId },
-        include: { businessMedia: { orderBy: [{ mediaType: "asc" }, { sortOrder: "asc" }] }, supplierProfile: { include: { categories: true, capabilities: true, workforceResources: { orderBy: { resource: "asc" } }, certifications: { orderBy: { createdAt: "desc" } } } } }
+        include: { businessMedia: { orderBy: [{ mediaType: "asc" }, { sortOrder: "asc" }] }, supplierProfile: { include: { businessCategories: { orderBy: { category: "asc" } }, categories: true, capabilities: true, workforceResources: { orderBy: { resource: "asc" } }, certifications: { orderBy: { createdAt: "desc" } } } } }
       });
     });
 

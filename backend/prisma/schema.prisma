@@ -267,11 +267,23 @@ model SupplierProfile {
   sampleDevelopment          Boolean                     @default(false)
   verificationStatus         VerificationStatus          @default(PENDING)
   organization               Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  businessCategories         SupplierBusinessCategory[]
   categories                 SupplierCategory[]
   capabilities               SupplierCapability[]
   workforceResources         SupplierWorkforceResource[]
   catalogItems               CatalogItem[]
   certifications             SupplierCertification[]
+}
+
+model SupplierBusinessCategory {
+  id                String          @id @default(cuid())
+  supplierProfileId String
+  category          String          @db.VarChar(40)
+  createdAt         DateTime        @default(now())
+  supplierProfile   SupplierProfile @relation(fields: [supplierProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([supplierProfileId, category])
+  @@index([category])
 }
 
 model SupplierCapability {
@@ -344,6 +356,7 @@ model CatalogItem {
   name              String
   description       String?                 @db.Text
   itemType          String
+  businessCategory  String?                 @db.VarChar(40)
   moq               Int?
   unitPrice         Decimal?                @db.Decimal(12, 2)
   maxUnitPrice      Decimal?                @db.Decimal(12, 2)
@@ -369,6 +382,7 @@ model CatalogItem {
   reelLinks         SupplierReelProduct[]
 
   @@index([supplierProfileId, createdAt])
+  @@index([supplierProfileId, businessCategory])
 }
 
 model CatalogItemPriceTier {
