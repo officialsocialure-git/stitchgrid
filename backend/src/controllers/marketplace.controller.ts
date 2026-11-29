@@ -1537,7 +1537,7 @@ export async function createPurchaseOrder(req: Request, res: Response, next: Nex
       });
 
       return po;
-    });
+    }, { maxWait: 10000, timeout: 20000 });
 
     await audit("PURCHASE_ORDER_CREATED", "PurchaseOrder", order.id, req.auth!.userId, quote.buyerOrgId);
     emitToOrg(quote.supplierOrgId, "order:created", { orderId: order.id, poNumber: order.poNumber });
