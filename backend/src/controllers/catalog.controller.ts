@@ -226,34 +226,52 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "suits": ["Suits", "Suit"], "nightwear": ["Nightwear", "Night Wear", "Sleepwear"],
           "innerwear": ["Innerwear", "Inner Wear"], "uniforms": ["Uniforms", "Uniform"],
           "cargo pants": ["Cargo Pants", "Cargo Pant"], "polo": ["Polo"],
-          // Trims: exact supplier labels, including combined names.
-          "buttons": ["Buttons", "Button"], "zippers": ["Zippers", "Zipper"], "threads": ["Threads", "Thread"],
-          "labels & tags": ["Labels & Tags", "Labels", "Label", "Tags", "Tag"],
-          "elastic bands": ["Elastic Bands", "Elastic Band", "Elastic"],
-          "laces & ribbons": ["Laces & Ribbons", "Laces", "Lace", "Ribbons", "Ribbon"],
-          "drawstrings": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord"],
-          "drawstrings & cords": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord"],
-          "buckles & fasteners": ["Buckles & Fasteners", "Buckles", "Buckle", "Fasteners", "Fastener"],
-          "hooks & eyelets": ["Hooks & Eyelets", "Hooks", "Hook", "Eyelets", "Eyelet"],
-          "patches & badges": ["Patches & Badges", "Patches", "Patch", "Badges", "Badge"],
-          "interlining": ["Interlining & Fusing", "Interlining", "Fusing"],
-          "interlining & fusing": ["Interlining & Fusing", "Interlining", "Fusing"],
-          "velcro": ["Velcro / Hook & Loop", "Velcro", "Hook & Loop"],
-          "velcro / hook & loop": ["Velcro / Hook & Loop", "Velcro", "Hook & Loop"],
-          // Fabrics: exact category labels; never use composition/material for category matching.
-          "cotton": ["Cotton"], "denim": ["Denim"], "knitted": ["Knitted Fabric", "Knitted"],
-          "knitted fabric": ["Knitted Fabric", "Knitted"], "polyester": ["Polyester"], "linen": ["Linen"], "silk": ["Silk"],
-          "woven": ["Woven Fabric", "Woven"], "woven fabric": ["Woven Fabric", "Woven"], "fleece": ["Fleece"],
-          "rayon/viscose": ["Rayon / Viscose", "Rayon", "Viscose"], "rayon / viscose": ["Rayon / Viscose", "Rayon", "Viscose"],
-          "wool": ["Wool"], "nylon": ["Nylon"], "blended fabric": ["Blended Fabric", "Blended"],
-          "non-woven fabric": ["Non-woven Fabric", "Non-woven"], "terry": ["Terry"], "rib": ["Rib"],
-          "spandex / elastane": ["Spandex / Elastane", "Spandex", "Elastane"]
+          // Trims: buyer categories also include common supplier product-name variants.
+          "buttons": ["Buttons", "Button", "Snap Buttons", "Press Buttons", "Shank Buttons", "Rivet Buttons", "Jeans Buttons"],
+          "zippers": ["Zippers", "Zipper", "Zip", "Coil Zipper", "Nylon Zipper", "Metal Zipper", "Plastic Zipper", "Invisible Zipper", "Moulded Zipper", "Molded Zipper"],
+          "threads": ["Threads", "Thread", "Sewing Thread", "Embroidery Thread", "Overlock Thread", "Polyester Thread", "Cotton Thread"],
+          "labels & tags": ["Labels & Tags", "Labels", "Label", "Tags", "Tag", "Woven Labels", "Printed Labels", "Care Labels", "Size Labels", "Brand Labels", "Hang Tags", "Price Tags"],
+          "elastic bands": ["Elastic Bands", "Elastic Band", "Elastic", "Elastic Tape", "Waistband Elastic", "Braided Elastic", "Knitted Elastic", "Woven Elastic"],
+          "laces & ribbons": ["Laces & Ribbons", "Laces", "Lace", "Ribbons", "Ribbon", "Satin Ribbon", "Cotton Lace", "Decorative Lace", "Piping"],
+          "drawstrings": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord", "Drawcord", "Hoodie Cord", "Round Cord", "Flat Cord"],
+          "drawstrings & cords": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord", "Drawcord", "Hoodie Cord", "Round Cord", "Flat Cord"],
+          "buckles & fasteners": ["Buckles & Fasteners", "Buckles", "Buckle", "Fasteners", "Fastener", "Slider", "Adjuster", "D-Ring", "D Ring", "Toggle", "Cord Stopper", "Hook Fastener"],
+          "hooks & eyelets": ["Hooks & Eyelets", "Hooks", "Hook", "Eyelets", "Eyelet", "Grommets", "Metal Eyelets", "Bra Hooks", "Sewing Hooks"],
+          "patches & badges": ["Patches & Badges", "Patches", "Patch", "Badges", "Badge", "Embroidered Patch", "Woven Badge", "Chenille Patch", "Applique"],
+          "interlining": ["Interlining & Fusing", "Interlining", "Fusing", "Interfacing", "Fusible Interlining", "Non-fusible Interlining", "Chest Canvas"],
+          "interlining & fusing": ["Interlining & Fusing", "Interlining", "Fusing", "Interfacing", "Fusible Interlining", "Non-fusible Interlining", "Chest Canvas"],
+          "velcro": ["Velcro / Hook & Loop", "Velcro", "Hook & Loop", "Hook and Loop", "Loop Tape", "Hook Tape"],
+          "velcro / hook & loop": ["Velcro / Hook & Loop", "Velcro", "Hook & Loop", "Hook and Loop", "Loop Tape", "Hook Tape"],
+          // Fabrics: category labels plus common fabric names/variants. Matching stays
+          // restricted to itemType, so composition such as "100% cotton" cannot leak
+          // Denim or Polyester products into the Cotton category.
+          "cotton": ["Cotton"],
+          "denim": ["Denim", "Jeans Fabric"],
+          "knitted": ["Knitted Fabric", "Knitted", "Knit", "Jersey", "Interlock", "Rib Knit", "French Terry"],
+          "knitted fabric": ["Knitted Fabric", "Knitted", "Knit", "Jersey", "Interlock", "Rib Knit", "French Terry"],
+          "polyester": ["Polyester"],
+          "linen": ["Linen", "Flax"],
+          "silk": ["Silk", "Mulberry Silk"],
+          "woven": ["Woven Fabric", "Woven", "Poplin", "Twill", "Oxford", "Canvas", "Chambray", "Voile", "Satin", "Chiffon", "Georgette", "Organza", "Crepe"],
+          "woven fabric": ["Woven Fabric", "Woven", "Poplin", "Twill", "Oxford", "Canvas", "Chambray", "Voile", "Satin", "Chiffon", "Georgette", "Organza", "Crepe"],
+          "fleece": ["Fleece", "Polar Fleece", "Micro Fleece", "Sherpa"],
+          "rayon/viscose": ["Rayon / Viscose", "Rayon", "Viscose", "Modal", "Lyocell", "Tencel"],
+          "rayon / viscose": ["Rayon / Viscose", "Rayon", "Viscose", "Modal", "Lyocell", "Tencel"],
+          "wool": ["Wool", "Merino", "Cashmere"],
+          "nylon": ["Nylon", "Polyamide"],
+          "blended fabric": ["Blended Fabric", "Blended", "Blend", "Mixed Fabric", "Poly Cotton", "Cotton Polyester"],
+          "non-woven fabric": ["Non-woven Fabric", "Non-woven", "Nonwoven"],
+          "terry": ["Terry", "Terry Cloth", "Terry Knit"],
+          "rib": ["Rib", "Rib Knit"],
+          "spandex / elastane": ["Spandex / Elastane", "Spandex", "Elastane", "Lycra", "Stretch Fabric"]
         };
         const terms = categoryTerms[query.category.toLowerCase()] || [query.category];
-        // Match only exact supplier product-category labels (itemType), never material,
-        // product name or description. This prevents Polo T-Shirts showing under T-Shirts,
-        // or cotton-composition Denim showing under Cotton.
-        const categoryMatches = [{ itemType: { in: terms } }];
+        // Fabrics and Trims may use descriptive itemType labels (e.g. Cotton Jersey,
+        // Poplin, Metal Buttons or Nylon Zippers). Match aliases within itemType only;
+        // never use material/name/description, which could mix unrelated categories.
+        const categoryMatches = ["Fabrics", "Trims"].includes(query.businessCategory || "")
+          ? terms.map(term => ({ itemType: { contains: term } }))
+          : [{ itemType: { in: terms } }];
         where.AND = [...(where.AND || []), { OR: categoryMatches }];
       }
     }

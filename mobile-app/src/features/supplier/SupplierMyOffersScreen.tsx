@@ -1,6 +1,6 @@
 import { ui } from '@/theme/ui';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, ImageBackground, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
 import { useRouter } from 'expo-router';
@@ -113,12 +113,13 @@ export default function SupplierMyOffersScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
         ListHeaderComponent={<>
-          <ImageBackground source={HERO} style={styles.hero} imageStyle={styles.heroBg} resizeMode="cover">
+          <View style={styles.hero}>
+            <Image source={HERO} style={[StyleSheet.absoluteFillObject, styles.heroBg]} resizeMode="cover" />
             <View style={styles.heroCopy}>
               <Text style={styles.heroTitle}>My Offers (Quotes)</Text>
               <Text style={styles.heroSubtitle}>Track and manage all the quotes you have submitted to buyers.</Text>
             </View>
-          </ImageBackground>
+          </View>
           <View style={styles.filterRow}>
             {FILTERS.map(item => <Pressable key={item} onPress={() => setFilter(item)} style={[styles.filterPill, filter === item && styles.filterActive]}>
               <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.filterText, filter === item && styles.filterTextActive]}>{item} ({counts[item]})</Text>

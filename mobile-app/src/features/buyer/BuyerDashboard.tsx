@@ -22,7 +22,9 @@ const PURPLE = ui.accent;
 const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
 const HERO_SLIDES = [
   { image: require('../../../assets/banners/banner-1.png'), tint: '#72508F' },
+  { image: require('../../../assets/banners/banner3.png'), tint: '#72508F' },
   { image: require('../../../assets/banners/banner-2.png'), tint: '#66508F' },
+  { image: require('../../../assets/banners/banner4.png'), tint: '#66508F' },
 ] as const;
 // Legacy sprite replaced by separate high-resolution category PNG assets.
 

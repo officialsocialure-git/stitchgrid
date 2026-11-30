@@ -3,7 +3,7 @@ import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator, Alert, Dimensions, Image, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, Share,
-  ScrollView, StyleSheet, Text, TextInput, View, ImageBackground,
+  ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -343,13 +343,14 @@ export default function BuyerMyOrdersScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadOrders(true); }} tintColor={PURPLE} />}
       >
-        <ImageBackground source={require('../../../assets/images/order-banner.png')} style={styles.ordersHero} imageStyle={styles.ordersHeroBackground} resizeMode="cover">
+        <View style={styles.ordersHero}>
+          <Image source={require('../../../assets/images/order-banner.png')} style={[StyleSheet.absoluteFillObject, styles.ordersHeroBackground]} resizeMode="cover" />
           <View style={styles.ordersHeroCopy}>
             <Text style={styles.ordersHeroTitle}>Manage Your Purchase Orders</Text>
             <Text style={styles.ordersHeroDescription}>Create, track and manage all your production orders in one place.</Text>
             <Pressable style={styles.ordersHeroButton} onPress={() => navigate('requests')}><MaterialCommunityIcons name="plus" size={25} color="#FFFFFF" /><Text style={styles.ordersHeroButtonText}>New PO</Text></Pressable>
           </View>
-        </ImageBackground>
+        </View>
         <Pressable disabled>
         <Text style={styles.pageTitle}>My Orders</Text>
         {orders.length > 0 && (

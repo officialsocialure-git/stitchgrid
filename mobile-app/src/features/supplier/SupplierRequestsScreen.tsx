@@ -3,7 +3,7 @@ import { SourcingTabs } from '@/components/SourcingTabs';
 import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Alert, Image, ImageBackground, Modal, Pressable, RefreshControl, ScrollView,
+  ActivityIndicator, FlatList, Alert, Image, Modal, Pressable, RefreshControl, ScrollView,
   StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -206,12 +206,13 @@ export default function SupplierRequestsScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
         ListHeaderComponent={<>
-        <ImageBackground source={REQUESTS_HERO_IMG} style={styles.heroBanner} imageStyle={styles.heroBannerBg} resizeMode="cover">
+        <View style={styles.heroBanner}>
+          <Image source={REQUESTS_HERO_IMG} style={[StyleSheet.absoluteFillObject, styles.heroBannerBg]} resizeMode="cover" />
           <View style={styles.heroBannerCopy}>
             <Text style={styles.title}>Buyer Requests</Text>
             <Text style={styles.subtitle}>View buyer requirements and send your price quote.</Text>
           </View>
-        </ImageBackground>
+        </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScroll} contentContainerStyle={styles.tabs}>
           {tabItems.map(item => (

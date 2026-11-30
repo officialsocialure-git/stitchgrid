@@ -2,7 +2,7 @@ import { ui } from '@/theme/ui';
 import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Image, ImageBackground, Modal, Pressable, RefreshControl, ScrollView,
+  ActivityIndicator, FlatList, Image, Modal, Pressable, RefreshControl, ScrollView,
   StyleSheet, Text, TextInput, View, Alert, Linking,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -282,7 +282,7 @@ export default function SupplierMyOrdersScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadOrders(true); }} tintColor={PURPLE} />}
         extraData={updatingId}
         ListHeaderComponent={<>
-        <ImageBackground source={ORDERS_HERO} style={styles.heroBanner} imageStyle={styles.heroBannerImage} resizeMode="cover"><View style={styles.heroInner}><View style={styles.heroCopy}><Text style={styles.pageTitle}>Purchase Orders</Text><Text style={styles.heroSubtitle}>Track, manage and fulfill your confirmed orders.</Text></View></View></ImageBackground>
+        <View style={styles.heroBanner}><Image source={ORDERS_HERO} style={[StyleSheet.absoluteFillObject, styles.heroBannerImage]} resizeMode="cover" /><View style={styles.heroInner}><View style={styles.heroCopy}><Text style={styles.pageTitle}>Purchase Orders</Text><Text style={styles.heroSubtitle}>Track, manage and fulfill your confirmed orders.</Text></View></View></View>
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
             <MaterialCommunityIcons name="magnify" size={24} color="#68727F" />

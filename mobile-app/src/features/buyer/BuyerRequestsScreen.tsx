@@ -3,7 +3,7 @@ import { ui } from '@/theme/ui';
 import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, Alert, FlatList, Image, ImageBackground, Modal, Pressable, RefreshControl,
+  ActivityIndicator, Alert, FlatList, Image, Modal, Pressable, RefreshControl,
   ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -244,12 +244,8 @@ export default function BuyerRequestsScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
         ListHeaderComponent={<>
-        <ImageBackground
-          source={bannerUrl ? { uri: bannerUrl } : undefined}
-          style={[styles.bannerHero, bannerUrl ? styles.bannerHeroWithImage : null]}
-          imageStyle={styles.bannerBackgroundImage}
-          resizeMode="cover"
-        >
+        <View style={[styles.bannerHero, bannerUrl ? styles.bannerHeroWithImage : null]}>
+          {bannerUrl ? <Image source={{ uri: bannerUrl }} style={[StyleSheet.absoluteFillObject, styles.bannerBackgroundImage]} resizeMode="cover" /> : null}
           {bannerUrl ? (
             <LinearGradient
               colors={['rgba(250,247,255,0.95)', 'rgba(250,247,255,0.78)', 'rgba(250,247,255,0.2)'] as const}
@@ -277,7 +273,7 @@ export default function BuyerRequestsScreen() {
               </Pressable>
             </View>
           </View>
-        </ImageBackground>
+        </View>
 
         <View style={styles.searchFilterRow}>
           <View style={styles.searchBox}>
@@ -306,7 +302,7 @@ export default function BuyerRequestsScreen() {
             <View key={rfq.id} style={styles.rfqCard}>
               <View style={styles.rfqMainRow}>
                 {rfq.sampleImageUrl ? (
-                  <Image source={{ uri: rfq.sampleImageUrl.startsWith('http') ? rfq.sampleImageUrl : `${API_BASE_URL.replace('/api', '')}${rfq.sampleImageUrl.startsWith('/') ? '' : '/'}${rfq.sampleImageUrl}` }} style={styles.rfqThumbnail} resizeMode="contain" />
+                  <Image source={{ uri: rfq.sampleImageUrl.startsWith('http') ? rfq.sampleImageUrl : `${API_BASE_URL.replace('/api', '')}${rfq.sampleImageUrl.startsWith('/') ? '' : '/'}${rfq.sampleImageUrl}` }} style={styles.rfqThumbnail} resizeMode="cover" />
                 ) : (
                   <View style={styles.rfqImagePlaceholder}>
                     <MaterialCommunityIcons name="tshirt-crew-outline" size={36} color="#A69AB8" />
@@ -425,7 +421,7 @@ export default function BuyerRequestsScreen() {
             <View style={styles.pickerHeader}><View style={{flex:1}}><Text style={styles.detailTitle}>{selected?.title || 'RFQ Details'}</Text><Text style={styles.detailSubtitle}>{selected ? rfqCode(selected.id) : ''} · Created {selected ? formatDate(selected.createdAt) : ''}</Text></View><Pressable onPress={() => setSelected(null)}><MaterialCommunityIcons name="close" size={21} color="#8A929E" /></Pressable></View>
             {selected && <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{gap:13,paddingTop:14}}>
               <View style={styles.detailStatus}><Text style={styles.rfqPill}>{rfqCode(selected.id)}</Text><Text style={[styles.statusPill,styles.greenPill]}>{statusOf(selected)}</Text></View>
-              {selected.sampleImageUrl ? <Image source={{ uri: selected.sampleImageUrl.startsWith('http') ? selected.sampleImageUrl : `${API_BASE_URL.replace('/api', '')}${selected.sampleImageUrl}` }} style={styles.detailSampleImage} resizeMode="contain" /> : null}
+              {selected.sampleImageUrl ? <Image source={{ uri: selected.sampleImageUrl.startsWith('http') ? selected.sampleImageUrl : `${API_BASE_URL.replace('/api', '')}${selected.sampleImageUrl}` }} style={styles.detailSampleImage} resizeMode="cover" /> : null}
               <View style={styles.detailGrid}>
                 <View style={styles.detailStat}><Text style={styles.smallLabel}>Target Quantity</Text><Text style={styles.infoStrong}>{Number(selected.targetQuantity || 0).toLocaleString('en-IN')} {selected.items?.[0]?.unit || 'pieces'}</Text></View>
                 <View style={styles.detailStat}><Text style={styles.smallLabel}>Target Delivery</Text><Text style={styles.infoStrong}>{formatDate(selected.targetDate)}</Text></View>

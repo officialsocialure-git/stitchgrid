@@ -2,7 +2,7 @@ import { ui } from '@/theme/ui';
 import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Dimensions, Image, ImageBackground, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl,
+  ActivityIndicator, Alert, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl,
   ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -495,7 +495,8 @@ export default function BuyerSamplesScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadData(true); }} tintColor={PURPLE} />}
       >
-        <ImageBackground source={SUPPLIER_SAMPLES_HERO_IMG} style={styles.supplierSamplesHero} imageStyle={styles.supplierSamplesHeroBg} resizeMode="cover">
+        <View style={styles.supplierSamplesHero}>
+          <Image source={SUPPLIER_SAMPLES_HERO_IMG} style={[StyleSheet.absoluteFillObject, styles.supplierSamplesHeroBg]} resizeMode="cover" />
           <View style={styles.supplierSamplesHeroInner}>
             <View style={styles.supplierSamplesHeroCopy}>
               <Text style={styles.supplierSamplesHeroTitle}>Samples</Text>
@@ -521,7 +522,7 @@ export default function BuyerSamplesScreen() {
               )}
             </View>
           </View>
-        </ImageBackground>
+        </View>
 
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
@@ -562,9 +563,9 @@ export default function BuyerSamplesScreen() {
               <View style={styles.sampleMainRow}>
                 <Pressable style={styles.samplePhotoWrap} onPress={() => openDetails(sample)} accessibilityRole="button" accessibilityLabel={`View ${productName(sample)} sample photos`}>
                   {sample.photos?.[0]?.url ? (
-                    <Image source={{ uri: absoluteUrl(sample.photos[0].url) }} style={styles.samplePhoto} resizeMode="contain" />
+                    <Image source={{ uri: absoluteUrl(sample.photos[0].url) }} style={styles.samplePhoto} resizeMode="cover" />
                   ) : sample.purchaseOrder?.quotation?.rfq?.sampleImageUrl ? (
-                    <Image source={{ uri: absoluteUrl(sample.purchaseOrder.quotation.rfq.sampleImageUrl) }} style={styles.samplePhoto} resizeMode="contain" />
+                    <Image source={{ uri: absoluteUrl(sample.purchaseOrder.quotation.rfq.sampleImageUrl) }} style={styles.samplePhoto} resizeMode="cover" />
                   ) : <MaterialCommunityIcons name="tshirt-crew" size={40} color="#A77AD5" />}
                   {(sample.photos?.length || 0) > 0 && <View style={styles.samplePhotoCount}><Text style={styles.samplePhotoCountText}>Actual Sample</Text></View>}
                   {!(sample.photos?.length) && !!sample.purchaseOrder?.quotation?.rfq?.sampleImageUrl && <View style={styles.samplePhotoCount}><Text style={styles.samplePhotoCountText}>Buyer Reference</Text></View>}
