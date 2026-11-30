@@ -774,7 +774,14 @@ export async function listSamples(req: Request, res: Response, next: NextFunctio
             buyer: { select: { id: true, name: true } },
             supplier: { select: { id: true, name: true, city: true } },
             items: true,
-            quotation: { select: { sampleCost: true, sampleLeadDays: true, currency: true } }
+            quotation: {
+              select: {
+                sampleCost: true,
+                sampleLeadDays: true,
+                currency: true,
+                rfq: { select: { id: true, title: true, sampleImageUrl: true } }
+              }
+            }
           }
         }
       },
