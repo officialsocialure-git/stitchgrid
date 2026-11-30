@@ -825,7 +825,7 @@ export default function BuyerDashboard() {
                 <Pressable
                   key={item.label}
                   style={({ pressed }) => [styles.productCategoryItem, pressed && styles.productCategoryItemPressed]}
-                  onPress={() => router.push({ pathname: '/buyer/products', params: { category: item.label } } as any)}
+                  onPress={() => router.push({ pathname: '/buyer/products', params: { category: item.label, businessCategory: 'Garments' } } as any)}
                   accessibilityRole="button"
                   accessibilityLabel={`Browse ${item.label}`}
                 >

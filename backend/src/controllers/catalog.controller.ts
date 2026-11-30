@@ -211,35 +211,50 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
         where.businessCategory = query.category;
       } else {
         const categoryTerms: Record<string, string[]> = {
-          "t-shirts": ["T-Shirt", "T-Shirts"], "polo t-shirts": ["Polo T-Shirt", "Polo T-Shirts"],
-          "dresses": ["Dress", "Dresses"], "shirts": ["Shirt", "Shirts"], "hoodies": ["Hoodie", "Hoodies"],
-          "sweatshirts": ["Sweatshirt", "Sweatshirts"], "tops": ["Top", "Tops"], "kurtis": ["Kurti", "Kurtis"],
-          "trousers": ["Trouser", "Trousers"], "shorts": ["Short", "Shorts"], "skirts": ["Skirt", "Skirts"],
-          "co-ord sets": ["Co-ord Set", "Co-ord Sets"], "tracksuits": ["Tracksuit", "Tracksuits"],
-          "joggers": ["Jogger", "Joggers"], "leggings": ["Legging", "Leggings"], "jackets": ["Jacket", "Jackets"],
-          "blazers": ["Blazer", "Blazers"], "sweaters": ["Sweater", "Sweaters"],
-          "buttons": ["Button", "Buttons"], "zippers": ["Zipper", "Zippers"], "threads": ["Thread", "Threads"],
-          "labels & tags": ["Label", "Labels", "Tag", "Tags"],
-          "elastic bands": ["Elastic", "Elastic Band", "Elastic Bands"],
-          "laces & ribbons": ["Lace", "Laces", "Ribbon", "Ribbons"],
-          "drawstrings": ["Drawstring", "Drawstrings", "Cord", "Cords"],
-          "buckles & fasteners": ["Buckle", "Buckles", "Fastener", "Fasteners"],
-          "hooks & eyelets": ["Hook", "Hooks", "Eyelet", "Eyelets"],
-          "patches & badges": ["Patch", "Patches", "Badge", "Badges"],
-          "interlining": ["Interlining", "Fusing"], "velcro": ["Velcro", "Hook & Loop"]
+          // Garments: exact supplier category labels and their buyer-facing aliases.
+          "t-shirts": ["T-Shirts", "T-Shirt"], "polo t-shirts": ["Polo T-Shirts", "Polo T-Shirt"],
+          "polo shirts": ["Polo Shirts", "Polo Shirt", "Polo T-Shirts", "Polo T-Shirt"],
+          "dresses": ["Dresses", "Dress"], "shirts": ["Shirts", "Shirt"], "hoodies": ["Hoodies", "Hoodie"],
+          "sweatshirts": ["Sweatshirts", "Sweatshirt"], "tops": ["Tops", "Top"], "kurtis": ["Kurtis", "Kurti"],
+          "trousers": ["Trousers", "Trouser"], "shorts": ["Shorts", "Short"], "skirts": ["Skirts", "Skirt"],
+          "co-ord sets": ["Co-ord Sets", "Co-ord Set"], "tracksuits": ["Tracksuits", "Tracksuit"],
+          "joggers": ["Joggers", "Jogger"], "leggings": ["Leggings", "Legging"], "jackets": ["Jackets", "Jacket"],
+          "blazers": ["Blazers", "Blazer"], "sweaters": ["Sweaters", "Sweater"], "jeans": ["Jeans", "Jean"],
+          "denim & jeans": ["Jeans", "Denim", "Denim & Jeans"], "denim wear": ["Denim Wear", "Denim", "Jeans"],
+          "activewear": ["Activewear", "Active Wear", "Sportswear"], "kidswear": ["Kidswear", "Kids Wear"],
+          "kids wear": ["Kids Wear", "Kidswear"], "ethnic wear": ["Ethnic Wear"],
+          "suits": ["Suits", "Suit"], "nightwear": ["Nightwear", "Night Wear", "Sleepwear"],
+          "innerwear": ["Innerwear", "Inner Wear"], "uniforms": ["Uniforms", "Uniform"],
+          "cargo pants": ["Cargo Pants", "Cargo Pant"], "polo": ["Polo"],
+          // Trims: exact supplier labels, including combined names.
+          "buttons": ["Buttons", "Button"], "zippers": ["Zippers", "Zipper"], "threads": ["Threads", "Thread"],
+          "labels & tags": ["Labels & Tags", "Labels", "Label", "Tags", "Tag"],
+          "elastic bands": ["Elastic Bands", "Elastic Band", "Elastic"],
+          "laces & ribbons": ["Laces & Ribbons", "Laces", "Lace", "Ribbons", "Ribbon"],
+          "drawstrings": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord"],
+          "drawstrings & cords": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord"],
+          "buckles & fasteners": ["Buckles & Fasteners", "Buckles", "Buckle", "Fasteners", "Fastener"],
+          "hooks & eyelets": ["Hooks & Eyelets", "Hooks", "Hook", "Eyelets", "Eyelet"],
+          "patches & badges": ["Patches & Badges", "Patches", "Patch", "Badges", "Badge"],
+          "interlining": ["Interlining & Fusing", "Interlining", "Fusing"],
+          "interlining & fusing": ["Interlining & Fusing", "Interlining", "Fusing"],
+          "velcro": ["Velcro / Hook & Loop", "Velcro", "Hook & Loop"],
+          "velcro / hook & loop": ["Velcro / Hook & Loop", "Velcro", "Hook & Loop"],
+          // Fabrics: exact category labels; never use composition/material for category matching.
+          "cotton": ["Cotton"], "denim": ["Denim"], "knitted": ["Knitted Fabric", "Knitted"],
+          "knitted fabric": ["Knitted Fabric", "Knitted"], "polyester": ["Polyester"], "linen": ["Linen"], "silk": ["Silk"],
+          "woven": ["Woven Fabric", "Woven"], "woven fabric": ["Woven Fabric", "Woven"], "fleece": ["Fleece"],
+          "rayon/viscose": ["Rayon / Viscose", "Rayon", "Viscose"], "rayon / viscose": ["Rayon / Viscose", "Rayon", "Viscose"],
+          "wool": ["Wool"], "nylon": ["Nylon"], "blended fabric": ["Blended Fabric", "Blended"],
+          "non-woven fabric": ["Non-woven Fabric", "Non-woven"], "terry": ["Terry"], "rib": ["Rib"],
+          "spandex / elastane": ["Spandex / Elastane", "Spandex", "Elastane"]
         };
         const terms = categoryTerms[query.category.toLowerCase()] || [query.category];
-        const categoryMatches = terms.flatMap(term => [
-          { itemType: { contains: term } },
-          { name: { contains: term } },
-          { material: { contains: term } },
-          { description: { contains: term } }
-        ]);
-        if (query.businessCategory) {
-          where.AND = [...(where.AND || []), { OR: categoryMatches }];
-        } else {
-          where.itemType = { contains: terms[0] };
-        }
+        // Match only exact supplier product-category labels (itemType), never material,
+        // product name or description. This prevents Polo T-Shirts showing under T-Shirts,
+        // or cotton-composition Denim showing under Cotton.
+        const categoryMatches = [{ itemType: { in: terms } }];
+        where.AND = [...(where.AND || []), { OR: categoryMatches }];
       }
     }
     if (query.gender && query.gender !== "All") where.gender = query.gender;

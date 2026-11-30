@@ -19,7 +19,7 @@ export default function PopularCategoriesScreen() {
         </View>
         <View style={s.grid}>
           {POPULAR_CATEGORIES.map(item => (
-            <Pressable key={item.id} style={s.card} onPress={() => router.push({ pathname: '/buyer/products', params: { category: item.label } } as any)}>
+            <Pressable key={item.id} style={s.card} onPress={() => router.push({ pathname: '/buyer/products', params: { category: item.label, businessCategory: 'Garments' } } as any)}>
               <View style={s.artwork}>
                 {item.image ? <Image source={item.image} style={s.artworkImage} resizeMode="contain" /> : <MaterialCommunityIcons name={item.icon as any} size={35} color={ui.accent} />}
               </View>
