@@ -23,6 +23,14 @@ type PublicProfile = {
     categories: { id: string; category: string; imageUrl?: string | null }[];
     capabilities: { id: string; capabilityGroup: string; value: string }[];
     workforceResources?: WorkforceResource[];
+    trimManufacturingCapabilities?: {
+      expertise: string[]; processes: string[];
+      production: { dailyCapacity?: number | null; monthlyCapacity?: number | null; capacityUnit: 'PCS' | 'SETS' | 'METERS'; minimumOrderQuantity?: number | null; maximumOrderQuantity?: number | null; productionLeadTimeDays?: number | null; sampleDevelopmentDays?: number | null };
+      machinery: { equipment: string; available: boolean; quantity?: number | null }[];
+      quality: string[]; certifications: string[]; customization: string[];
+      workforce: { role: string; availability: 'IN_HOUSE' | 'OUTSOURCED' | 'NOT_AVAILABLE'; headcount?: number | null }[];
+      factory: { areaSqFt?: number | null; productionLines?: number | null; employees?: number | null; experienceYears?: number | null };
+    } | null;
     fabricManufacturingCapabilities?: {
       expertise: string[]; processes: string[];
       production: { dailyCapacity?: number | null; monthlyCapacity?: number | null; capacityUnit: 'METERS' | 'KG'; minimumOrderQuantity?: number | null; maximumOrderQuantity?: number | null; productionLeadTimeDays?: number | null; sampleDevelopmentDays?: number | null };
@@ -146,6 +154,23 @@ export default function BuyerSupplierProfileScreen() {
             <Text style={s.statLabel}>Minimum Order Quantity – Fabric (Meters)</Text><Text style={s.statValue}>{profile.supplierProfile?.fabricMinimumOrderQuantity ? `${Number(profile.supplierProfile.fabricMinimumOrderQuantity).toLocaleString('en-IN')} meters` : 'Not provided'}</Text>
             <Text style={s.statLabel}>Sample Development</Text><Text style={s.statValue}>{profile.supplierProfile?.sampleDevelopment ? 'Available' : 'Not available'}</Text>
           </View>
+          {!!profile.supplierProfile?.trimManufacturingCapabilities && <View style={s.fabricCapabilityCard}>
+            <Text style={s.fabricCardTitle}>TRIMS MANUFACTURING CAPABILITIES</Text>
+            {profile.supplierProfile.trimManufacturingCapabilities.expertise.length > 0 && <><Text style={s.fabricLabel}>TRIMS EXPERTISE</Text><View style={s.chips}>{profile.supplierProfile.trimManufacturingCapabilities.expertise.map(v=><Text key={v} style={s.chip}>{v}</Text>)}</View></>}
+            {profile.supplierProfile.trimManufacturingCapabilities.processes.length > 0 && <><Text style={s.fabricLabel}>MANUFACTURING PROCESSES</Text><View style={s.chips}>{profile.supplierProfile.trimManufacturingCapabilities.processes.map(v=><Text key={v} style={s.chip}>{v}</Text>)}</View></>}
+            <Text style={s.fabricLabel}>PRODUCTION CAPACITY</Text>
+            <Text style={s.fabricDetail}>Daily: {profile.supplierProfile.trimManufacturingCapabilities.production.dailyCapacity ?? '—'} {profile.supplierProfile.trimManufacturingCapabilities.production.capacityUnit.toLowerCase()} · Monthly: {profile.supplierProfile.trimManufacturingCapabilities.production.monthlyCapacity ?? '—'} {profile.supplierProfile.trimManufacturingCapabilities.production.capacityUnit.toLowerCase()}</Text>
+            <Text style={s.fabricDetail}>MOQ: {profile.supplierProfile.trimManufacturingCapabilities.production.minimumOrderQuantity ?? '—'} · Maximum: {profile.supplierProfile.trimManufacturingCapabilities.production.maximumOrderQuantity ?? '—'}</Text>
+            <Text style={s.fabricDetail}>Bulk lead time: {profile.supplierProfile.trimManufacturingCapabilities.production.productionLeadTimeDays ?? '—'} days · Sample: {profile.supplierProfile.trimManufacturingCapabilities.production.sampleDevelopmentDays ?? '—'} days</Text>
+            {profile.supplierProfile.trimManufacturingCapabilities.quality.length > 0 && <><Text style={s.fabricLabel}>QUALITY CONTROL & TESTING</Text><View style={s.chips}>{profile.supplierProfile.trimManufacturingCapabilities.quality.map(v=><Text key={v} style={s.chip}>{v}</Text>)}</View></>}
+            {profile.supplierProfile.trimManufacturingCapabilities.certifications.length > 0 && <><Text style={s.fabricLabel}>CERTIFICATIONS & COMPLIANCE</Text><View style={s.chips}>{profile.supplierProfile.trimManufacturingCapabilities.certifications.map(v=><Text key={v} style={s.chip}>{v}</Text>)}</View></>}
+            {profile.supplierProfile.trimManufacturingCapabilities.customization.length > 0 && <><Text style={s.fabricLabel}>CUSTOMIZATION</Text><View style={s.chips}>{profile.supplierProfile.trimManufacturingCapabilities.customization.map(v=><Text key={v} style={s.chip}>{v}</Text>)}</View></>}
+            {profile.supplierProfile.trimManufacturingCapabilities.machinery.some(v=>v.available) && <><Text style={s.fabricLabel}>AVAILABLE MACHINERY</Text>{profile.supplierProfile.trimManufacturingCapabilities.machinery.filter(v=>v.available).map(v=><Text key={v.equipment} style={s.fabricDetail}>• {v.equipment}{v.quantity != null ? ' · '+v.quantity+' units' : ''}</Text>)}</>}
+            {profile.supplierProfile.trimManufacturingCapabilities.workforce.some(v=>v.availability!=='NOT_AVAILABLE') && <><Text style={s.fabricLabel}>WORKFORCE</Text>{profile.supplierProfile.trimManufacturingCapabilities.workforce.filter(v=>v.availability!=='NOT_AVAILABLE').map(v=><Text key={v.role} style={s.fabricDetail}>• {v.role} · {v.availability==='IN_HOUSE'?'In-house':'Outsourced'}{v.headcount!=null?' · '+v.headcount+' people':''}</Text>)}</>}
+            <Text style={s.fabricLabel}>FACTORY INFORMATION</Text>
+            <Text style={s.fabricDetail}>Area: {profile.supplierProfile.trimManufacturingCapabilities.factory.areaSqFt ?? '—'} sq. ft. · Production lines: {profile.supplierProfile.trimManufacturingCapabilities.factory.productionLines ?? '—'}</Text>
+            <Text style={s.fabricDetail}>Employees: {profile.supplierProfile.trimManufacturingCapabilities.factory.employees ?? '—'} · Experience: {profile.supplierProfile.trimManufacturingCapabilities.factory.experienceYears ?? '—'} years</Text>
+          </View>}
           {!!profile.supplierProfile?.fabricManufacturingCapabilities && <View style={s.fabricCapabilityCard}>
             <Text style={s.fabricCardTitle}>FABRIC MANUFACTURING CAPABILITIES</Text>
             {profile.supplierProfile.fabricManufacturingCapabilities.expertise.length > 0 && <><Text style={s.fabricLabel}>FABRIC EXPERTISE</Text><View style={s.chips}>{profile.supplierProfile.fabricManufacturingCapabilities.expertise.map(v=><Text key={v} style={s.chip}>{v}</Text>)}</View></>}

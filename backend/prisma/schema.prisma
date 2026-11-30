@@ -267,6 +267,7 @@ model SupplierProfile {
   sampleDevelopment          Boolean                     @default(false)
   machineryEquipment         Json?
   fabricManufacturingCapabilities Json?
+  trimManufacturingCapabilities   Json?
   verificationStatus         VerificationStatus          @default(PENDING)
   organization               Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   businessCategories         SupplierBusinessCategory[]
@@ -374,6 +375,7 @@ model CatalogItem {
   manufacturingType String?                 @db.VarChar(80)
   customization     Boolean                 @default(false)
   fabricDetails     Json?
+  trimDetails       Json?
   isActive          Boolean                 @default(true)
   createdAt         DateTime                @default(now())
   updatedAt         DateTime                @updatedAt

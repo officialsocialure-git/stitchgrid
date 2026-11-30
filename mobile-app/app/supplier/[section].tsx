@@ -20,11 +20,13 @@ import SupplierReelsScreen from '@/features/supplier/SupplierReelsScreen';
 import SupplierBusinessGalleryScreen from '@/features/supplier/SupplierBusinessGalleryScreen';
 import SupplierProductsPortfolioScreen from '@/features/supplier/SupplierProductsPortfolioScreen';
 import SupplierFabricProductsPortfolioScreen from '@/features/supplier/SupplierFabricProductsPortfolioScreen';
+import SupplierTrimsProductsPortfolioScreen from '@/features/supplier/SupplierTrimsProductsPortfolioScreen';
 import SupplierCertificationsScreen from '@/features/supplier/SupplierCertificationsScreen';
 import SupplierReviewsManagementScreen from '@/features/supplier/SupplierReviewsManagementScreen';
 import SupplierCompanyInformationScreen from '@/features/supplier/SupplierCompanyInformationScreen';
 import SupplierManufacturingCapabilitiesScreen from '@/features/supplier/SupplierManufacturingCapabilitiesScreen';
 import SupplierFabricManufacturingCapabilitiesScreen from '@/features/supplier/SupplierFabricManufacturingCapabilitiesScreen';
+import SupplierTrimsManufacturingCapabilitiesScreen from '@/features/supplier/SupplierTrimsManufacturingCapabilitiesScreen';
 import SupplierPaymentsScreen from '@/features/supplier/SupplierPaymentsScreen';
 import { AppHeader } from '@/components/AppHeader';
 
@@ -50,10 +52,12 @@ export default function SupplierSectionScreen() {
   if (section === 'business-gallery') return <SupplierBusinessGalleryScreen />;
   if (section === 'catalog') return <SupplierProductsPortfolioScreen />;
   if (section === 'fabric-catalog') return <SupplierFabricProductsPortfolioScreen />;
+  if (section === 'trims-catalog') return <SupplierTrimsProductsPortfolioScreen />;
   if (section === 'business-certifications') return <SupplierCertificationsScreen />;
   if (section === 'supplier-reviews') return <SupplierReviewsManagementScreen />;
   if (section === 'company-information') return <SupplierCompanyInformationScreen />;
   if (section === 'manufacturing-capabilities' && category === 'Fabrics') return <SupplierFabricManufacturingCapabilitiesScreen />;
+  if (section === 'manufacturing-capabilities' && category === 'Trims') return <SupplierTrimsManufacturingCapabilitiesScreen />;
   if (section === 'manufacturing-capabilities') return <SupplierManufacturingCapabilitiesScreen />;
   if (section === 'organization-settings' || section === 'profile') return <OrganizationSettingsScreen />;
   if (section === 'account-settings') return <SupplierAccountSettingsScreen />;

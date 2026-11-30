@@ -45,7 +45,7 @@ export default function SupplierCategoryManagementScreen() {
   };
 
   const open = (section: 'catalog' | 'manufacturing-capabilities') => {
-    const target = section === 'catalog' && active === 'Fabrics' ? 'fabric-catalog' : section;
+    const target = section === 'catalog' && active === 'Fabrics' ? 'fabric-catalog' : section === 'catalog' && active === 'Trims' ? 'trims-catalog' : section;
     router.push({ pathname: '/supplier/[section]', params: { section: target, category: active } } as any);
   };
 

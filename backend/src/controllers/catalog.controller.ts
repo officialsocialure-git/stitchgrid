@@ -31,6 +31,7 @@ const productFields = {
   customization: z.boolean().optional().default(false),
   priceTiers: z.array(priceTierSchema).max(20).optional().default([]),
   fabricDetails: z.record(z.string(), z.unknown()).optional(),
+  trimDetails: z.record(z.string(), z.unknown()).optional(),
 };
 
 export async function listMyCatalogItems(req: Request, res: Response, next: NextFunction) {
@@ -86,7 +87,7 @@ export async function createCatalogItem(req: Request, res: Response, next: NextF
           currency: input.currency, imageUrl: input.imageUrl, gender: input.gender,
           material: input.material, gsm: input.gsm, sizes: input.sizes.join(","),
           colors: input.colors.join(","), manufacturingType: input.manufacturingType,
-          customization: input.customization, fabricDetails: input.fabricDetails as any, moderationStatus: "APPROVED", isActive: true,
+          customization: input.customization, fabricDetails: input.fabricDetails as any, trimDetails: input.trimDetails as any, moderationStatus: "APPROVED", isActive: true,
           images: input.additionalImageUrls.length ? { create: input.additionalImageUrls.map((imageUrl, index) => ({ imageUrl, sortOrder: index + 1 })) } : undefined,
           priceTiers: input.priceTiers.length ? { create: input.priceTiers.map(tier => ({ minQuantity: tier.minQuantity, maxQuantity: tier.maxQuantity ?? null, unitPrice: tier.unitPrice })) } : undefined
         },
@@ -117,6 +118,7 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       additionalImageUrls: z.array(z.string().url().max(2000)).max(7).optional(),
       priceTiers: z.array(priceTierSchema).max(20).optional(),
       fabricDetails: z.record(z.string(), z.unknown()).nullable().optional(),
+      trimDetails: z.record(z.string(), z.unknown()).nullable().optional(),
     }).refine(value => Object.keys(value).length > 0, "At least one field is required").refine(value => value.maxUnitPrice == null || value.unitPrice == null || value.maxUnitPrice >= value.unitPrice, { message: "Maximum price must be greater than or equal to minimum price", path: ["maxUnitPrice"] }).parse(req.body);
     const item = await prisma.catalogItem.findUnique({ where: { id: String(req.params.itemId) }, include: { supplierProfile: true } });
     if (!item) throw new AppError(404, "Product not found");
@@ -133,14 +135,14 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       if (!selectedBusinessCategory) throw new AppError(400, "Select this business category in your supplier profile before assigning products.");
     }
 
-    const { additionalImageUrls, priceTiers, sizes, colors, fabricDetails, ...fields } = input;
+    const { additionalImageUrls, priceTiers, sizes, colors, fabricDetails, trimDetails, ...fields } = input;
     const updated = await prisma.$transaction(async tx => {
       if (additionalImageUrls !== undefined) await tx.catalogItemImage.deleteMany({ where: { catalogItemId: item.id } });
       if (priceTiers !== undefined) await tx.catalogItemPriceTier.deleteMany({ where: { catalogItemId: item.id } });
       return tx.catalogItem.update({
         where: { id: item.id },
         data: {
-          ...fields, ...(fabricDetails !== undefined ? { fabricDetails: fabricDetails as any } : {}), ...(sizes !== undefined ? { sizes: sizes.join(",") } : {}),
+          ...fields, ...(fabricDetails !== undefined ? { fabricDetails: fabricDetails as any } : {}), ...(trimDetails !== undefined ? { trimDetails: trimDetails as any } : {}), ...(sizes !== undefined ? { sizes: sizes.join(",") } : {}),
           ...(colors !== undefined ? { colors: colors.join(",") } : {}),
           moderationStatus: "APPROVED", moderationNote: null,
           ...(additionalImageUrls !== undefined && additionalImageUrls.length ? { images: { create: additionalImageUrls.map((imageUrl, index) => ({ imageUrl, sortOrder: index + 1 })) } } : {}),
@@ -192,9 +194,13 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       supplierProfile: { organization: { verificationStatus: "APPROVED", members: { some: { role: "SUPPLIER", isActive: true } } } }
     };
     if (query.category) {
-      const singular: Record<string, string> = { "t-shirts": "T-Shirt", "polo t-shirts": "Polo T-Shirt", "dresses": "Dress", "shirts": "Shirt", "hoodies": "Hoodie", "sweatshirts": "Sweatshirt", "tops": "Top", "kurtis": "Kurti", "trousers": "Trouser", "shorts": "Short", "skirts": "Skirt", "co-ord sets": "Co-ord Set", "tracksuits": "Tracksuit", "joggers": "Jogger", "leggings": "Legging", "jackets": "Jacket", "blazers": "Blazer", "sweaters": "Sweater" };
-      const term = singular[query.category.toLowerCase()] || query.category;
-      where.itemType = { contains: term };
+      if (["Garments", "Fabrics", "Sampling", "Trims"].includes(query.category)) {
+        where.businessCategory = query.category;
+      } else {
+        const singular: Record<string, string> = { "t-shirts": "T-Shirt", "polo t-shirts": "Polo T-Shirt", "dresses": "Dress", "shirts": "Shirt", "hoodies": "Hoodie", "sweatshirts": "Sweatshirt", "tops": "Top", "kurtis": "Kurti", "trousers": "Trouser", "shorts": "Short", "skirts": "Skirt", "co-ord sets": "Co-ord Set", "tracksuits": "Tracksuit", "joggers": "Jogger", "leggings": "Legging", "jackets": "Jacket", "blazers": "Blazer", "sweaters": "Sweater" };
+        const term = singular[query.category.toLowerCase()] || query.category;
+        where.itemType = { contains: term };
+      }
     }
     if (query.gender && query.gender !== "All") where.gender = query.gender;
     if (query.q) where.OR = [{ name: { contains: query.q } }, { description: { contains: query.q } }, { itemType: { contains: query.q } }, { material: { contains: query.q } }];
