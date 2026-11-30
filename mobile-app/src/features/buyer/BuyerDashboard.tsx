@@ -17,7 +17,6 @@ import CreateRfqModal from '@/features/buyer/CreateRfqModal';
 import { AppHeader } from '@/components/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import { disconnectRealtime } from '@/services/realtime';
-import { POPULAR_CATEGORIES } from './popularCategories';
 
 const PURPLE = ui.accent;
 const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
@@ -799,30 +798,112 @@ export default function BuyerDashboard() {
           )}
         </View>
 
-        <View style={styles.popularSection}>
-          <View style={styles.popularHeader}>
-            <Text style={styles.popularTitle}>Popular Categories</Text>
-            <Pressable onPress={() => router.push('/buyer/popular-categories' as any)} style={styles.popularViewAll}>
-              <Text style={styles.popularViewAllText}>View All</Text>
-              <MaterialCommunityIcons name="chevron-right" size={17} color="#172033" />
-            </Pressable>
-          </View>
-          <View style={styles.popularGrid}>
-            {POPULAR_CATEGORIES.slice(0, 3).map(item => (
+        <View style={styles.productCategoriesSection}>
+          <Text style={styles.productCategoriesTitle}>Product Categories</Text>
+
+          <View style={styles.productCategorySection}>
+            <View style={styles.productCategoryHeader}>
+              <Text style={styles.productCategoryTitle}>Garments</Text>
               <Pressable
-                key={item.id}
-                style={({ pressed }) => [styles.popularCard, pressed && styles.popularCardPressed]}
-                onPress={() => router.push({ pathname: '/buyer/products', params: { category: item.label } } as any)}
+                onPress={() => router.push('/buyer/popular-categories' as any)}
+                style={styles.productCategoryViewAll}
                 accessibilityRole="button"
-                accessibilityLabel={`Browse ${item.label}`}
-                android_ripple={{ color: '#E8DDFB' }}
+                accessibilityLabel="View all garment categories"
               >
-                <View style={styles.popularArtwork}>
-                  {item.image ? <Image source={item.image} style={styles.popularArtworkImage} resizeMode="contain" /> : <MaterialCommunityIcons name={item.icon as any} size={38} color={PURPLE} />}
-                </View>
-                <Text style={styles.popularLabel} numberOfLines={1}>{item.label}</Text>
+                <Text style={styles.productCategoryViewAllText}>View All</Text>
+                <MaterialCommunityIcons name="chevron-right" size={18} color={PURPLE} />
               </Pressable>
-            ))}
+            </View>
+            <View style={styles.productCategoryGrid}>
+              {([
+                { label: 'Hoodies', image: require('../../../assets/categories/clothing/hoddies.png') },
+                { label: 'T-Shirts', image: require('../../../assets/categories/clothing/tshirts.png') },
+                { label: 'Shirts', image: require('../../../assets/categories/clothing/shirt.png') },
+              ] as const).map(item => (
+                <Pressable
+                  key={item.label}
+                  style={({ pressed }) => [styles.productCategoryItem, pressed && styles.productCategoryItemPressed]}
+                  onPress={() => router.push({ pathname: '/buyer/products', params: { category: item.label } } as any)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Browse ${item.label}`}
+                >
+                  <View style={styles.productCategoryArtwork}>
+                    <Image source={item.image} style={styles.productCategoryPhoto} resizeMode="contain" />
+                  </View>
+                  <Text style={styles.productCategoryLabel} numberOfLines={1}>{item.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.productCategorySection}>
+            <View style={styles.productCategoryHeader}>
+              <Text style={styles.productCategoryTitle}>Fabrics</Text>
+              <Pressable
+                onPress={() => router.push('/buyer/fabric-categories' as any)}
+                style={styles.productCategoryViewAll}
+                accessibilityRole="button"
+                accessibilityLabel="View all fabric categories"
+              >
+                <Text style={styles.productCategoryViewAllText}>View All</Text>
+                <MaterialCommunityIcons name="chevron-right" size={18} color={PURPLE} />
+              </Pressable>
+            </View>
+            <View style={styles.productCategoryGrid}>
+              {([
+                { label: 'Denim', image: require('../../../assets/categories/fabrics/denim.png'), tint: '#E6F0FC' },
+                { label: 'Cotton', image: require('../../../assets/categories/fabrics/cotton.png'), tint: '#F2F5E8' },
+                { label: 'Knitted', image: require('../../../assets/categories/fabrics/knitted.png'), tint: '#F5EAF4' },
+              ] as const).map(item => (
+                <Pressable
+                  key={item.label}
+                  style={({ pressed }) => [styles.productCategoryItem, pressed && styles.productCategoryItemPressed]}
+                  onPress={() => router.push({ pathname: '/buyer/products', params: { category: item.label, businessCategory: 'Fabrics' } } as any)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Browse ${item.label} fabrics`}
+                >
+                  <View style={[styles.productCategoryArtwork, { backgroundColor: item.tint }]}>
+                    <Image source={item.image} style={styles.productCategoryPhoto} resizeMode="cover" />
+                  </View>
+                  <Text style={styles.productCategoryLabel} numberOfLines={1}>{item.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.productCategorySection}>
+            <View style={styles.productCategoryHeader}>
+              <Text style={styles.productCategoryTitle}>Trims</Text>
+              <Pressable
+                onPress={() => router.push('/buyer/trim-categories' as any)}
+                style={styles.productCategoryViewAll}
+                accessibilityRole="button"
+                accessibilityLabel="View all trims categories"
+              >
+                <Text style={styles.productCategoryViewAllText}>View All</Text>
+                <MaterialCommunityIcons name="chevron-right" size={18} color={PURPLE} />
+              </Pressable>
+            </View>
+            <View style={styles.productCategoryGrid}>
+              {([
+                { label: 'Zippers', image: require('../../../assets/categories/trims/zippers.png'), tint: '#EEF0F4' },
+                { label: 'Buttons', image: require('../../../assets/categories/trims/buttons.png'), tint: '#FFF2DD' },
+                { label: 'Threads', image: require('../../../assets/categories/trims/threads.png'), tint: '#FBEAF0' },
+              ] as const).map(item => (
+                <Pressable
+                  key={item.label}
+                  style={({ pressed }) => [styles.productCategoryItem, pressed && styles.productCategoryItemPressed]}
+                  onPress={() => router.push({ pathname: '/buyer/products', params: { category: item.label, businessCategory: 'Trims' } } as any)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Browse ${item.label}`}
+                >
+                  <View style={[styles.productCategoryArtwork, { backgroundColor: item.tint }]}>
+                    <Image source={item.image} style={styles.productCategoryPhoto} resizeMode="cover" />
+                  </View>
+                  <Text style={styles.productCategoryLabel} numberOfLines={1}>{item.label}</Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
         </View>
 
@@ -1089,22 +1170,19 @@ const styles = StyleSheet.create({
   categoryButtonPressed:{opacity:0.76,transform:[{scale:0.98}]},
   categoryButtonArtwork:{width:'100%',height:'100%'},
 
-  popularSection:{marginTop:4,marginBottom:4,gap:9},
-  popularHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
-  popularTitle:{fontSize:17,fontWeight:'900',color:ui.ink},
-  popularViewAll:{flexDirection:'row',alignItems:'center',gap:2,paddingVertical:3},
-  popularViewAllText:{fontSize:12,fontWeight:'800',color:'#172033'},
-  popularGrid:{flexDirection:'row',justifyContent:'space-between',gap:10},
-  popularCard:{flex:1,minWidth:0,minHeight:154,alignItems:'center',justifyContent:'center',gap:10,borderRadius:14,padding:7,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#EEEAF5'},
-
-  popularCardPressed:{opacity:0.78,transform:[{scale:0.97}]},
-  popularArtwork:{width:'100%',height:114,borderRadius:12,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',overflow:'hidden'},
-
-  popularArtworkImage:{width:'130%',height:'130%'},
-
-
-
-  popularLabel:{fontSize:14,fontWeight:'800',color:ui.ink,textAlign:'center',marginTop:2},
+  productCategoriesSection:{marginTop:4,marginBottom:4,gap:11},
+  productCategoriesTitle:{fontSize:19,fontWeight:'900',color:ui.ink,letterSpacing:-.25},
+  productCategorySection:{backgroundColor:'#FFFFFF',borderRadius:16,borderWidth:1,borderColor:'#ECE8F3',padding:10,gap:9,shadowColor:'#38205F',shadowOpacity:.045,shadowRadius:5,shadowOffset:{width:0,height:2},elevation:1},
+  productCategoryHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:26},
+  productCategoryTitle:{fontSize:17,fontWeight:'900',color:ui.ink,letterSpacing:-.2},
+  productCategoryViewAll:{flexDirection:'row',alignItems:'center',gap:1,paddingVertical:3,paddingLeft:8},
+  productCategoryViewAllText:{fontSize:12,fontWeight:'800',color:PURPLE},
+  productCategoryGrid:{flexDirection:'row',gap:8},
+  productCategoryItem:{flex:1,minWidth:0,backgroundColor:'#FFFFFF',borderRadius:12,borderWidth:1,borderColor:'#EEEAF5',padding:5,alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  productCategoryItemPressed:{opacity:.78,transform:[{scale:.97}]},
+  productCategoryArtwork:{width:'100%',height:82,borderRadius:9,backgroundColor:'#F5F2FA',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  productCategoryPhoto:{width:'100%',height:'100%'},
+  productCategoryLabel:{fontSize:12,fontWeight:'800',color:ui.ink,textAlign:'center',marginTop:6,marginBottom:2},
 
   trendySection:{gap:9,marginTop:0,marginBottom:0},
   trendyHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:1},

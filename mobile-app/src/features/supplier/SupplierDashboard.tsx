@@ -9,21 +9,23 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
-import { apiGet, apiRequest } from '@/services/api';
+import { apiGet, apiRequest, API_BASE_URL } from '@/services/api';
 import { AppHeader } from '@/components/AppHeader';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import { disconnectRealtime } from '@/services/realtime';
 import { getSupplierProfileCompletion } from '@/services/supplierProfileCompletion';
 
 const PURPLE = ui.accent;
 const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
-const BG = ui.canvas;
+const BG = '#F7F7FA';
+const HERO_RACK_IMAGE = require('../../../assets/banners/supplier-hero-rack.jpg');
 
 type Membership = { organizationId?: string; organization?: { id?: string; name?: string }; role?: string };
 type Rfq = {
   id: string; title?: string; description?: string; garmentType?: string; fabricSpec?: string;
   targetQuantity?: number; targetDate?: string; targetPrice?: number; status?: string;
-  createdAt?: string; buyer?: { name?: string; city?: string };
+  createdAt?: string; buyer?: { name?: string; city?: string }; sampleImageUrl?: string | null;
   items?: { id?: string; name?: string; description?: string; quantity?: number; unit?: string }[];
   quotations?: { id: string; supplierOrgId: string; totalAmount?: number; currency?: string; leadTimeDays?: number; status?: string; items?: any[] }[];
 };
@@ -49,6 +51,7 @@ const dateLabel = (value?: string) => value
   ? new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
   : 'Flexible';
 const rfqCode = (id: string) => `RFQ-${id.slice(-4).toUpperCase()}`;
+const rfqImageUrl = (value?: string | null) => !value ? '' : value.startsWith('http') ? value : `${API_BASE_URL.replace('/api', '')}${value.startsWith('/') ? '' : '/'}${value}`;
 
 function getSupplierQuote(rfq: Rfq | null | undefined, supplierOrgId: string) {
   if (!rfq || !supplierOrgId) return null;
@@ -77,17 +80,21 @@ function matchesRange(value: string | undefined, range: string) {
   return date >= start && date <= now;
 }
 
-function StatCard({ icon, value, label, tone }: { icon: any; value: number | string; label: string; tone: 'purple' | 'amber' | 'green' | 'blue' }) {
+function StatCard({ icon, value, label, tone, onPress }: { icon: any; value: number | string; label: string; tone: 'purple' | 'amber' | 'green' | 'blue'; onPress?: () => void }) {
   const toneStyle = tone === 'purple' ? styles.stat_purple : tone === 'amber' ? styles.stat_amber : tone === 'green' ? styles.stat_green : styles.stat_blue;
   const iconStyle = tone === 'purple' ? styles.statIcon_purple : tone === 'amber' ? styles.statIcon_amber : tone === 'green' ? styles.statIcon_green : styles.statIcon_blue;
+  const accentColor = tone === 'purple' ? PURPLE : tone === 'amber' ? '#D97706' : tone === 'green' ? '#15803D' : '#2563EB';
   return (
-    <View style={[styles.statCard, toneStyle]}>
-      <View style={[styles.statIcon, iconStyle]}><MaterialCommunityIcons name={icon} size={25} color={tone === 'purple' ? PURPLE : tone === 'amber' ? '#C47A12' : tone === 'green' ? '#16845A' : '#3976C8'} /></View>
+    <Pressable style={[styles.statCard, toneStyle]} onPress={onPress}>
+      <View style={[styles.statIcon, iconStyle]}>
+        <MaterialCommunityIcons name={icon} size={21} color={accentColor} />
+      </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.statValue}>{value}</Text>
-        <Text style={styles.statLabel}>{label}</Text>
+        <Text numberOfLines={1} style={styles.statLabel}>{label}</Text>
       </View>
-    </View>
+      <MaterialCommunityIcons name="chevron-right" size={18} color={accentColor} />
+    </Pressable>
   );
 }
 
@@ -123,6 +130,8 @@ export default function SupplierDashboard() {
   const [loadWarnings, setLoadWarnings] = useState<string[]>([]);
 
   const orgId = membership?.organizationId || membership?.organization?.id || '';
+  const heroWidth = Math.min(width - 28, 812);
+  const heroHeight = 212;
 
   const loadDashboard = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -390,55 +399,110 @@ export default function SupplierDashboard() {
         ) : (
           <>
             {loadWarnings.length > 0 && <View style={styles.warningCard}><MaterialCommunityIcons name="alert-circle-outline" size={22} color="#B7791F" /><View style={{ flex: 1 }}><Text style={styles.warningTitle}>Some dashboard data could not load</Text>{loadWarnings.map((warning, index) => <Text key={`${index}-${warning}`} style={styles.warningText}>{warning}</Text>)}</View></View>}
-            <View style={styles.hero}>
-              <View style={styles.heroCopy}>
-                <Text style={styles.heroTitle}>Factory overview</Text>
-                <Text style={styles.heroSubtitle}>Review requests, quotations, orders and samples.</Text>
-                <Pressable style={styles.catalogButton} onPress={() => setCatalogOpen(true)}>
-                  <MaterialCommunityIcons name="plus" size={25} color="#FFFFFF" />
-                  <Text style={styles.catalogButtonText}>Update Catalogue</Text>
-                </Pressable>
+            <View style={styles.heroWrap}>
+              <View style={[styles.hero, { width: heroWidth, height: heroHeight }]}>
+                <Image
+                  source={HERO_RACK_IMAGE}
+                  style={{ position: 'absolute', top: 0, left: 0, width: heroWidth, height: heroHeight }}
+                  resizeMode="cover"
+                />
+                <View style={styles.heroCopy}>
+                  <Text style={styles.heroTitle}>Get More Orders{'\n'}from Verified Buyers</Text>
+                  <Text style={styles.heroSubtitle}>Receive RFQs, share quotations{'\n'}and grow your manufacturing business.</Text>
+                  <Pressable style={styles.catalogButton} onPress={() => setCatalogOpen(true)}>
+                    <Text style={styles.catalogButtonText}>Update Catalogue</Text>
+                    <MaterialCommunityIcons name="arrow-right" size={16} color={PURPLE} />
+                  </Pressable>
+                </View>
+              </View>
+              <View style={styles.heroDotsRow}>
+                <View style={[styles.heroDot, styles.heroDotActive]} />
+                <View style={styles.heroDot} />
               </View>
             </View>
 
             <Pressable style={styles.profileCard} onPress={() => navigate('profile')}>
-              <View style={styles.progressOuter}><View style={styles.progressInner}><Text style={styles.progressText}>{profileCompletion}%</Text></View></View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={styles.profileTitle}>Profile Completion</Text>
-                <Text style={styles.profileSubtitle}>Complete your business profile to get more RFQs and orders.</Text>
-                <View style={styles.profileLink}><Text style={styles.profileLinkText}>Complete Profile</Text><MaterialCommunityIcons name="arrow-right" size={23} color={PURPLE} /></View>
+              <View style={styles.progressOuter}>
+                <View style={styles.progressInner}>
+                  <Text style={styles.progressText}>{profileCompletion}%</Text>
+                </View>
               </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.profileTitle}>Complete Your Profile</Text>
+                <Text numberOfLines={2} style={styles.profileSubtitle}>Get more RFQs and orders from verified buyers.</Text>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={22} color={PURPLE} />
             </Pressable>
 
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Business Overview</Text>
-              <Pressable style={styles.rangeButton} onPress={() => setRangeOpen(true)}><Text style={styles.rangeText}>{range}</Text><MaterialCommunityIcons name="chevron-down" size={20} color="#7B8490" /></Pressable>
+              <Pressable style={styles.rangeButton} onPress={() => setRangeOpen(true)}>
+                <Text style={styles.rangeText}>{range}</Text>
+                <MaterialCommunityIcons name="chevron-down" size={18} color="#6B7280" />
+              </Pressable>
             </View>
             <View style={styles.statsGrid}>
-              <StatCard icon="file-document-outline" value={newRfqs.length} label="New RFQs" tone="purple" />
-              <StatCard icon="tag-outline" value={quotesPending} label="Quotes Pending" tone="amber" />
-              <StatCard icon="archive-outline" value={activeOrders.length} label="Active Orders" tone="green" />
-              <StatCard icon="layers-outline" value={pendingSamples} label="Samples Pending" tone="blue" />
+              <StatCard icon="file-document-outline" value={newRfqs.length} label="New RFQs" tone="purple" onPress={() => navigate('requests')} />
+              <StatCard icon="tag-outline" value={quotesPending} label="Quotes Pending" tone="amber" onPress={() => navigate('offers')} />
+              <StatCard icon="archive-outline" value={activeOrders.length} label="Active Orders" tone="green" onPress={() => navigate('orders')} />
+              <StatCard icon="layers-outline" value={pendingSamples} label="Samples Pending" tone="blue" onPress={() => navigate('samples')} />
             </View>
 
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Recent RFQs</Text>
-              <Pressable onPress={() => navigate('requests')} style={styles.viewAll}><Text style={styles.viewAllText}>View All RFQs</Text><MaterialCommunityIcons name="arrow-right" size={21} color={PURPLE} /></Pressable>
+              <Pressable onPress={() => navigate('requests')} style={styles.viewAll}>
+                <Text style={styles.viewAllText}>View All RFQs</Text>
+                <MaterialCommunityIcons name="arrow-right" size={17} color={PURPLE} />
+              </Pressable>
             </View>
             {displayRfqs.length === 0 ? (
               <View style={styles.emptyCard}><MaterialCommunityIcons name="inbox-outline" size={32} color="#A1A1AA" /><Text style={styles.emptyTitle}>No Buyer Requests Found</Text><Text style={styles.emptyText}>New RFQs shared with your supplier network will appear here.</Text></View>
             ) : displayRfqs.map(rfq => {
               const status = statusFor(rfq, orgId);
               const alreadyQuoted = Boolean(getSupplierQuote(rfq, orgId));
+              const canSendQuote = !alreadyQuoted && rfq.status === 'OPEN';
               return (
                 <View key={rfq.id} style={styles.rfqCard}>
-                  <View style={styles.rfqTop}><Text style={styles.rfqCode}>{rfqCode(rfq.id)}</Text><View style={[styles.statusPill, { backgroundColor: status.bg }]}><Text style={[styles.statusText, { color: status.color }]}>{status.label}</Text></View></View>
-                  <Text style={styles.rfqTitle}>{rfq.title || rfq.garmentType || 'Garment Order'}</Text>
-                  <Text style={styles.buyerText}>Buyer: <Text style={styles.buyerName}>{rfq.buyer?.name || 'Enterprise Buyer'}</Text></Text>
-                  <View style={styles.rfqMeta}><Text style={styles.metaText}>Quantity: <Text style={styles.metaStrong}>{Number(rfq.targetQuantity || rfq.items?.[0]?.quantity || 0).toLocaleString('en-IN')} {rfq.items?.[0]?.unit || 'pcs'}</Text></Text><Text style={styles.metaText}>Delivery: <Text style={styles.metaStrong}>{dateLabel(rfq.targetDate)}</Text></Text></View>
-                  <Pressable style={[styles.detailsButton, !alreadyQuoted && rfq.status === 'OPEN' && styles.sendQuoteButton]} onPress={() => { alreadyQuoted || rfq.status !== 'OPEN' ? setSelectedRfq(rfq) : openQuote(rfq); }}>
-                    <Text style={[styles.detailsButtonText, !alreadyQuoted && rfq.status === 'OPEN' && styles.sendQuoteText]}>{alreadyQuoted || rfq.status !== 'OPEN' ? 'View Details' : 'Send Quote'}</Text>
-                  </Pressable>
+                  <View style={styles.rfqProductRow}>
+                    {rfq.sampleImageUrl
+                      ? <Image source={{ uri: rfqImageUrl(rfq.sampleImageUrl) }} style={styles.rfqProductImage} resizeMode="contain" />
+                      : <View style={styles.rfqProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={38} color="#A78ACD" /></View>}
+                    <View style={styles.rfqProductInfo}>
+                      <View style={styles.rfqTop}>
+                        <Text style={styles.rfqCode}>{rfqCode(rfq.id)}</Text>
+                        <View style={[styles.statusPill, { backgroundColor: status.bg }]}>
+                          <Text style={[styles.statusText, { color: status.color }]}>{status.label}</Text>
+                        </View>
+                      </View>
+                      <Text numberOfLines={1} style={styles.rfqTitle}>{rfq.title || rfq.garmentType || 'Garment Order'}</Text>
+                      <Text numberOfLines={1} style={styles.buyerText}>Buyer: <Text style={styles.buyerName}>{rfq.buyer?.name || 'Enterprise Buyer'}</Text></Text>
+                      <View style={styles.rfqMeta}>
+                        <View style={styles.metaItem}>
+                          <MaterialCommunityIcons name="cube-outline" size={13} color="#6B7280" />
+                          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.metaText}>Qty: <Text style={styles.metaStrong}>{Number(rfq.targetQuantity || rfq.items?.[0]?.quantity || 0).toLocaleString('en-IN')} {rfq.items?.[0]?.unit || 'pcs'}</Text></Text>
+                        </View>
+                        <View style={styles.metaDivider} />
+                        <View style={styles.metaItem}>
+                          <MaterialCommunityIcons name="calendar-month-outline" size={13} color="#6B7280" />
+                          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.metaText}>Delivery: <Text style={styles.metaStrong}>{dateLabel(rfq.targetDate)}</Text></Text>
+                        </View>
+                      </View>
+                      <View style={[styles.rfqActions, !canSendQuote && styles.rfqActionsEnd]}>
+                        {canSendQuote && (
+                          <Pressable style={[styles.rfqActionButton, styles.sendQuoteButton]} onPress={() => openQuote(rfq)}>
+                            <MaterialCommunityIcons name="send" size={14} color="#FFFFFF" />
+                            <Text numberOfLines={1} adjustsFontSizeToFit style={styles.sendQuoteText}>Send Quote</Text>
+                          </Pressable>
+                        )}
+                        <Pressable
+                          style={[styles.rfqActionButton, styles.viewDetailsButton, !canSendQuote && styles.viewDetailsRight]}
+                          onPress={() => setSelectedRfq(rfq)}
+                        >
+                          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.viewDetailsText}>View Details</Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  </View>
                 </View>
               );
             })}
@@ -528,57 +592,71 @@ const styles = StyleSheet.create({
   headerCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: ui.accentSoft, alignItems: 'center', justifyContent: 'center' },
   notificationBadge: { position: 'absolute', right: -2, top: -4, minWidth: 21, height: 21, borderRadius: 11, backgroundColor: '#D62828', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 1, borderColor: ui.surface },
   notificationBadgeText: { color: ui.surface, fontSize: 10, fontWeight: '700' },
-  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 20, gap: 16, width: '100%', maxWidth: 840, alignSelf: 'center' },
-  hero: { minHeight: 0, borderRadius: 16, paddingHorizontal: 21, paddingVertical: 24, backgroundColor: ui.surface, borderWidth: 1, borderColor: ui.border, flexDirection: 'row', alignItems: 'center', overflow: 'hidden' },
-  heroCopy: { flex: 1, zIndex: 1 },
-
-  heroTitle: { color: '#0D1020', fontSize: 22, lineHeight: 29, fontWeight: '700', letterSpacing: -.8 },
-  heroSubtitle: { color: '#626B79', fontSize: 14, lineHeight: 21, marginTop: 11 },
-
-  catalogButton: { alignSelf: 'flex-start', minHeight: 51, paddingHorizontal: 17, borderRadius: 12, backgroundColor: PURPLE, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 19, elevation: 0 },
-  catalogButtonText: { color: ui.surface, fontSize: 15, fontWeight: '700' },
-  profileCard: { minHeight: 118, borderRadius: 16, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#EAE5F2', padding: 16, flexDirection: 'row', alignItems: 'center', gap: 15, elevation: 0 },
-  progressOuter: { width: 72, height: 72, borderRadius: 36, borderWidth: 6, borderColor: '#E9DFFF', borderTopColor: PURPLE, borderRightColor: PURPLE, borderBottomColor: PURPLE, alignItems: 'center', justifyContent: 'center' },
-  progressInner: { width: 58, height: 58, borderRadius: 29, backgroundColor: ui.surface, alignItems: 'center', justifyContent: 'center' },
-  progressText: { color: ui.ink, fontSize: 18, fontWeight: '700' },
-  profileTitle: { color: ui.ink, fontSize: 16, fontWeight: '700' },
-  profileSubtitle: { color: ui.muted, fontSize: 13, lineHeight: 19, marginTop: 5 },
-  profileLink: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8 },
-  profileLinkText: { color: PURPLE, fontSize: 14, fontWeight: '700' },
+  fullFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  content: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 20, gap: 13, width: '100%', maxWidth: 840, alignSelf: 'center' },
+  heroWrap: { gap: 8 },
+  hero: { minHeight: 212, borderRadius: 18, paddingHorizontal: 18, paddingVertical: 16, backgroundColor: '#6615E3', flexDirection: 'row', alignItems: 'center', overflow: 'hidden', position: 'relative', shadowColor: '#4B08C6', shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  heroRackImage: { position: 'absolute', right: -4, top: 0, bottom: 0, width: '56%', height: '100%' },
+  heroCopy: { flex: 1, maxWidth: '58%', zIndex: 2 },
+  heroTitle: { color: '#FFFFFF', fontSize: 19, lineHeight: 23, fontWeight: '800', letterSpacing: -0.4 },
+  heroSubtitle: { color: 'rgba(255,255,255,0.92)', fontSize: 11.5, lineHeight: 16, marginTop: 6 },
+  catalogButton: { alignSelf: 'flex-start', minHeight: 38, paddingHorizontal: 15, borderRadius: 999, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12, shadowColor: '#1B0747', shadowOpacity: 0.14, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  catalogButtonText: { color: '#141824', fontSize: 12.5, fontWeight: '700' },
+  heroDotsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  heroDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D5CEE5' },
+  heroDotActive: { backgroundColor: PURPLE },
+  profileCard: { borderRadius: 16, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#EDE9F5', paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 13, shadowColor: '#2E1A5B', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  progressOuter: { width: 58, height: 58, borderRadius: 29, borderWidth: 5, borderColor: '#E9DFFF', borderTopColor: PURPLE, borderRightColor: PURPLE, borderBottomColor: PURPLE, alignItems: 'center', justifyContent: 'center' },
+  progressInner: { width: 46, height: 46, borderRadius: 23, backgroundColor: ui.surface, alignItems: 'center', justifyContent: 'center' },
+  progressText: { color: '#141824', fontSize: 14.5, fontWeight: '800' },
+  profileTitle: { color: '#141824', fontSize: 15, fontWeight: '800' },
+  profileSubtitle: { color: '#5F6775', fontSize: 12, lineHeight: 17, marginTop: 2 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 2 },
-  sectionTitle: { color: ui.ink, fontSize: 18, fontWeight: '700' },
-  rangeButton: { minHeight: 43, paddingHorizontal: 13, borderRadius: 15, borderWidth: 1, borderColor: '#E0E3E9', backgroundColor: ui.surface, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  rangeText: { color: '#515B67', fontSize: 13, fontWeight: '700' },
+  sectionTitle: { color: '#141824', fontSize: 17, fontWeight: '800' },
+  rangeButton: { minHeight: 34, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: '#E3E5EC', backgroundColor: ui.surface, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  rangeText: { color: '#2E3440', fontSize: 12.5, fontWeight: '700' },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  statCard: { width: '48.5%', minHeight: 108, borderRadius: 16, borderWidth: 1, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  stat_purple: { backgroundColor: '#F8F5FE', borderColor: '#EFE6FF' },
-  stat_amber: { backgroundColor: '#FFFCF0', borderColor: '#F8EDC7' },
-  stat_green: { backgroundColor: '#F0FBF4', borderColor: '#D8F2E2' },
-  stat_blue: { backgroundColor: '#F1F7FF', borderColor: '#DDEBFA' },
-  statIcon_purple: { backgroundColor: '#F0E5FF' },
-  statIcon_amber: { backgroundColor: '#FFF1C8' },
-  statIcon_green: { backgroundColor: '#DDF8E9' },
-  statIcon_blue: { backgroundColor: '#E0EEFF' },
-  statIcon: { width: 43, height: 43, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  statValue: { color: ui.ink, fontSize: 25, fontWeight: '700' },
-  statLabel: { color: '#596273', fontSize: 13, lineHeight: 17, marginTop: 2 },
-  viewAll: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  statCard: { width: '48.3%', minHeight: 74, borderRadius: 16, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 9, shadowColor: '#2E1A5B', shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  stat_purple: { backgroundColor: '#F6F1FE', borderColor: '#EDE5FB' },
+  stat_amber: { backgroundColor: '#FFFDF3', borderColor: '#F8ECC4' },
+  stat_green: { backgroundColor: '#F2FBF5', borderColor: '#D3F0DE' },
+  stat_blue: { backgroundColor: '#F2F7FF', borderColor: '#D8E8FC' },
+  statIcon_purple: { backgroundColor: '#ECE0FD' },
+  statIcon_amber: { backgroundColor: '#FEF3CC' },
+  statIcon_green: { backgroundColor: '#DCF6E6' },
+  statIcon_blue: { backgroundColor: '#DFECFF' },
+  statIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  statValue: { color: '#141824', fontSize: 20, fontWeight: '800', lineHeight: 24 },
+  statLabel: { color: '#4B5563', fontSize: 11.5, lineHeight: 15, fontWeight: '500' },
+  viewAll: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   viewAllText: { color: PURPLE, fontSize: 13, fontWeight: '700' },
-  rfqCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: ui.border, padding: 16, gap: 11 },
-  rfqTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  rfqCode: { color: PURPLE, fontSize: 13, fontWeight: '700' },
-  statusPill: { borderRadius: 20, paddingHorizontal: 11, paddingVertical: 6 },
-  statusText: { fontSize: 13, fontWeight: '700' },
-  rfqTitle: { color: ui.ink, fontSize: 17, fontWeight: '700' },
-  buyerText: { color: ui.muted, fontSize: 13 },
-  buyerName: { color: '#222B38', fontWeight: '700' },
-  rfqMeta: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#EFF0F3', paddingVertical: 10, flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  metaText: { color: ui.muted, fontSize: 12, flexShrink: 1 },
-  metaStrong: { color: ui.ink, fontWeight: '700' },
-  detailsButton: { minHeight: 47, borderRadius: 14, borderWidth: 1, borderColor: '#E1E3E8', alignItems: 'center', justifyContent: 'center' },
-  detailsButtonText: { color: '#4B5563', fontSize: 14, fontWeight: '700' },
-  sendQuoteButton: { backgroundColor: PURPLE, borderColor: PURPLE },
-  sendQuoteText: { color: ui.surface },
+  rfqCard: { backgroundColor: ui.surface, borderRadius: 18, borderWidth: 1, borderColor: '#EAE5F2', padding: 11, shadowColor: '#2E1A5B', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  rfqProductRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+  rfqProductImage: { width: 126, height: 144, borderRadius: 12, backgroundColor: '#F3F4F6' },
+  rfqProductPlaceholder: { width: 126, height: 144, borderRadius: 12, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' },
+  rfqProductInfo: { flex: 1, minWidth: 0, justifyContent: 'space-between', gap: 3 },
+  rfqActions: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+  rfqActionsEnd: { justifyContent: 'flex-end' },
+  rfqActionButton: { flex: 1, minHeight: 34, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 8 },
+  viewDetailsButton: { borderWidth: 1.2, borderColor: '#6317E8', backgroundColor: '#FFFFFF' },
+  viewDetailsRight: { flex: 0, minWidth: 104, paddingHorizontal: 16 },
+  viewDetailsText: { color: PURPLE, fontSize: 11.5, fontWeight: '700' },
+  rfqTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  rfqCode: { color: PURPLE, fontSize: 13, fontWeight: '800' },
+  statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3.5 },
+  statusText: { fontSize: 11, fontWeight: '700' },
+  rfqTitle: { color: '#141824', fontSize: 15, fontWeight: '800', marginTop: 1 },
+  buyerText: { color: '#6B7280', fontSize: 11.5 },
+  buyerName: { color: '#1F2937', fontWeight: '700' },
+  rfqMeta: { paddingVertical: 3, flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 5 },
+  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1, minWidth: 0 },
+  metaDivider: { width: 1, height: 11, backgroundColor: '#E5E7EB' },
+  metaText: { color: '#4B5563', fontSize: 10.5, flexShrink: 1 },
+  metaStrong: { color: '#141824', fontWeight: '700' },
+  detailsButton: { minHeight: 42, borderRadius: 999, borderWidth: 1.3, borderColor: '#6317E8', alignItems: 'center', justifyContent: 'center' },
+  detailsButtonText: { color: '#4B5563', fontSize: 13, fontWeight: '700' },
+  sendQuoteButton: { backgroundColor: '#5B0EE8', borderColor: '#5B0EE8' },
+  sendQuoteText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '700' },
   secondaryDetails: { alignItems: 'center', paddingVertical: 4 },
   secondaryDetailsText: { color: PURPLE, fontSize: 13, fontWeight: '700' },
   emptyCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: ui.border, padding: 25, alignItems: 'center', gap: 9 },

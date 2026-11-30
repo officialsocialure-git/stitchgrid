@@ -89,20 +89,35 @@ export function AppBottomNav({ role, activeSection, onNavigate, onLayout }: Prop
               accessibilityRole="tab"
               accessibilityLabel={tab.label}
               accessibilityState={{ selected }}
-              style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.tab,
+                role === 'BUYER' && tab.section === 'rfq' && styles.rfqTab,
+                pressed && styles.pressed,
+              ]}
             >
-              <View style={{ position: 'relative' }}>
-                <MaterialCommunityIcons
-                  name={selected ? tab.selectedIcon : tab.icon}
-                  size={25}
-                  color={selected ? ui.accent : '#252B36'}
-                  accessible={false}
-                />
-                {role === 'BUYER' && tab.section === 'cart' && cartCount > 0 ? <View style={{ position: 'absolute', right: -10, top: -8, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: ui.accent, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontSize: 9, fontWeight: '900' }}>{cartCount > 99 ? '99+' : cartCount}</Text></View> : null}
-              </View>
-              <Text numberOfLines={1} style={[styles.label, selected && styles.selectedLabel]}>
-                {tab.label}
-              </Text>
+              {role === 'BUYER' && tab.section === 'rfq' ? (
+                <>
+                  <View style={styles.rfqButton}>
+                    <MaterialCommunityIcons name={selected ? tab.selectedIcon : tab.icon} size={29} color="#FFFFFF" accessible={false} />
+                  </View>
+                  <Text numberOfLines={1} style={styles.rfqLabel}>{tab.label}</Text>
+                </>
+              ) : (
+                <>
+                  <View style={{ position: 'relative' }}>
+                    <MaterialCommunityIcons
+                      name={selected ? tab.selectedIcon : tab.icon}
+                      size={25}
+                      color={selected ? ui.accent : '#252B36'}
+                      accessible={false}
+                    />
+                    {role === 'BUYER' && tab.section === 'cart' && cartCount > 0 ? <View style={{ position: 'absolute', right: -10, top: -8, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: ui.accent, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontSize: 9, fontWeight: '900' }}>{cartCount > 99 ? '99+' : cartCount}</Text></View> : null}
+                  </View>
+                  <Text numberOfLines={1} style={[styles.label, selected && styles.selectedLabel]}>
+                    {tab.label}
+                  </Text>
+                </>
+              )}
             </Pressable>
           );
         })}
@@ -125,9 +140,9 @@ const styles = StyleSheet.create({
   },
   bar: {
     flexDirection: 'row',
-    paddingTop: 7,
+    paddingTop: 9,
     paddingHorizontal: 5,
-    minHeight: 67,
+    minHeight: 82,
     maxWidth: 900,
     width: '100%',
     alignSelf: 'center',
@@ -141,6 +156,23 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingHorizontal: 2,
   },
+  rfqTab: { marginTop: -23, justifyContent: 'flex-start', gap: 3, zIndex: 2 },
+  rfqButton: {
+    width: 66,
+    height: 66,
+    borderRadius: 33,
+    backgroundColor: ui.accent,
+    borderWidth: 5,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: ui.accent,
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.24,
+    shadowRadius: 9,
+    elevation: 8,
+  },
+  rfqLabel: { color: ui.accent, fontSize: 12, lineHeight: 16, fontWeight: '800', textAlign: 'center' },
   label: { color: '#303746', fontSize: 12, lineHeight: 16, fontWeight: '500', textAlign: 'center' },
   selectedLabel: { color: ui.accent, fontWeight: '700' },
   pressed: { opacity: 0.62 },

@@ -300,7 +300,7 @@ export async function supplierSearch(req: Request, res: Response, next: NextFunc
           if (!itemTypes.some((type) => availableItems.some((value) => value.includes(type)))) return false;
         }
         if (minMoq !== null && Number.isFinite(minMoq)) {
-          const profileMoq = Number(category.includes('fabric') ? (profile as any)?.fabricMinimumOrderQuantity || 0 : (profile as any)?.minimumOrderQuantity || 0);
+          const profileMoq = Number(category.includes('fabric') ? ((profile as any)?.fabricMinimumOrderQuantity || (profile as any)?.fabricManufacturingCapabilities?.production?.minimumOrderQuantity || 0) : category.includes('trim') ? ((profile as any)?.minimumOrderQuantity || (profile as any)?.trimManufacturingCapabilities?.production?.minimumOrderQuantity || 0) : (profile as any)?.minimumOrderQuantity || 0);
           const catalogMoqs = category.includes("fabric") ? [] : (profile?.catalogItems ?? []).map((item: any) => Number(item.moq ?? item.minOrderQty ?? 0)).filter((value: number) => value > 0);
           const supplierMoq = profileMoq > 0 ? profileMoq : catalogMoqs.length ? Math.min(...catalogMoqs) : 0;
           if (!supplierMoq || supplierMoq > minMoq) return false;
@@ -331,8 +331,8 @@ export async function supplierSearch(req: Request, res: Response, next: NextFunc
           },
           categories: profile?.categories ?? [],
           capabilities: (profile as any)?.capabilities ?? [],
-          minimumOrderQuantity: (profile as any)?.minimumOrderQuantity ?? null,
-          fabricMinimumOrderQuantity: (profile as any)?.fabricMinimumOrderQuantity ?? null,
+          minimumOrderQuantity: (profile as any)?.minimumOrderQuantity ?? (category.includes('trim') ? (profile as any)?.trimManufacturingCapabilities?.production?.minimumOrderQuantity : null) ?? null,
+          fabricMinimumOrderQuantity: (profile as any)?.fabricMinimumOrderQuantity ?? (category.includes('fabric') ? (profile as any)?.fabricManufacturingCapabilities?.production?.minimumOrderQuantity : null) ?? null,
           sampleDevelopment: (profile as any)?.sampleDevelopment ?? false,
           machineryEquipment: (profile as any)?.machineryEquipment ?? [],
           catalogItems: profile?.catalogItems ?? [],
@@ -398,7 +398,7 @@ export async function getPublicSupplierProfile(req: Request, res: Response, next
             workforceResources: { orderBy: { resource: "asc" } },
             catalogItems: {
               where: { isActive: true },
-              select: { id: true, name: true, itemType: true, description: true, imageUrl: true, moq: true, unitPrice: true, maxUnitPrice: true, currency: true, gender: true, material: true, gsm: true, sizes: true, colors: true, images: { orderBy: { sortOrder: "asc" }, select: { id: true, imageUrl: true, sortOrder: true } }, priceTiers: { orderBy: { minQuantity: "asc" } } },
+              select: { id: true, name: true, itemType: true, businessCategory: true, description: true, imageUrl: true, moq: true, unitPrice: true, maxUnitPrice: true, currency: true, gender: true, material: true, gsm: true, sizes: true, colors: true, fabricDetails: true, trimDetails: true, images: { orderBy: { sortOrder: "asc" }, select: { id: true, imageUrl: true, sortOrder: true } }, priceTiers: { orderBy: { minQuantity: "asc" } } },
               orderBy: { createdAt: "desc" },
             },
             certifications: {
@@ -624,6 +624,7 @@ export async function updateOrganizationProfile(req: Request, res: Response, nex
         quality: z.array(z.string().trim().min(1).max(100)).max(40),
         certifications: z.array(z.string().trim().min(1).max(100)).max(30),
         customization: z.array(z.string().trim().min(1).max(100)).max(40),
+        workforce: z.array(z.object({ role: z.string().trim().min(1).max(100), availability: z.enum(['IN_HOUSE','OUTSOURCED','NOT_AVAILABLE']), headcount: z.number().int().min(0).max(100000).nullable().optional() })).max(30).optional(),
         factory: z.object({ areaSqFt: z.number().int().min(0).max(100000000).nullable().optional(), productionLines: z.number().int().min(0).max(100000).nullable().optional(), employees: z.number().int().min(0).max(1000000).nullable().optional(), experienceYears: z.number().int().min(0).max(150).nullable().optional() })
       }).optional(),
       businessCategories: z.array(z.enum(["Garments", "Fabrics", "Sampling", "Trims"])).max(4).optional(),

@@ -177,6 +177,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
   try {
     const query = z.object({
       category: z.string().trim().max(100).optional(),
+      businessCategory: z.enum(["Garments", "Fabrics", "Sampling", "Trims"]).optional(),
       gender: z.string().trim().max(30).optional(),
       q: z.string().trim().max(120).optional(),
       minMoq: z.coerce.number().int().positive().optional(),
@@ -193,13 +194,18 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       isActive: true,
       supplierProfile: { organization: { verificationStatus: "APPROVED", members: { some: { role: "SUPPLIER", isActive: true } } } }
     };
+    if (query.businessCategory) where.businessCategory = query.businessCategory;
     if (query.category) {
-      if (["Garments", "Fabrics", "Sampling", "Trims"].includes(query.category)) {
+      if (["Garments", "Fabrics", "Sampling", "Trims"].includes(query.category) && !query.businessCategory) {
         where.businessCategory = query.category;
       } else {
         const singular: Record<string, string> = { "t-shirts": "T-Shirt", "polo t-shirts": "Polo T-Shirt", "dresses": "Dress", "shirts": "Shirt", "hoodies": "Hoodie", "sweatshirts": "Sweatshirt", "tops": "Top", "kurtis": "Kurti", "trousers": "Trouser", "shorts": "Short", "skirts": "Skirt", "co-ord sets": "Co-ord Set", "tracksuits": "Tracksuit", "joggers": "Jogger", "leggings": "Legging", "jackets": "Jacket", "blazers": "Blazer", "sweaters": "Sweater" };
         const term = singular[query.category.toLowerCase()] || query.category;
-        where.itemType = { contains: term };
+        if (query.businessCategory) {
+          where.AND = [...(where.AND || []), { OR: [{ itemType: { contains: term } }, { name: { contains: term } }, { material: { contains: term } }] }];
+        } else {
+          where.itemType = { contains: term };
+        }
       }
     }
     if (query.gender && query.gender !== "All") where.gender = query.gender;

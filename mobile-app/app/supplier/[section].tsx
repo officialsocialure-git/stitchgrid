@@ -5,6 +5,7 @@ import { useLocalSearchParams } from 'expo-router';
 import SupplierDashboard from '@/features/supplier/SupplierDashboard';
 import SupplierRequestsScreen from '@/features/supplier/SupplierRequestsScreen';
 import SupplierMyOffersScreen from '@/features/supplier/SupplierMyOffersScreen';
+import SupplierOfferDetailsScreen from '@/features/supplier/SupplierOfferDetailsScreen';
 import SupplierMyOrdersScreen from '@/features/supplier/SupplierMyOrdersScreen';
 import BuyerOrderTrackingScreen from '@/features/buyer/BuyerOrderTrackingScreen';
 import BuyerSamplesScreen from '@/features/buyer/BuyerSamplesScreen';
@@ -64,6 +65,7 @@ export default function SupplierSectionScreen() {
   if (section === 'home' || !section) return <SupplierDashboard />;
   if (section === 'requests') return <SupplierRequestsScreen />;
   if (section === 'offers') return <SupplierMyOffersScreen />;
+  if (section === 'offer-details') return <SupplierOfferDetailsScreen />;
   if (section === 'orders') return <SupplierMyOrdersScreen />;
   if (section === 'tracking') return <BuyerOrderTrackingScreen />;
   if (section === 'samples') return <BuyerSamplesScreen />;

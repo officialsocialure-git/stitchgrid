@@ -2,20 +2,21 @@ import { ui } from '@/theme/ui';
 import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Image, Modal, Pressable, RefreshControl, ScrollView,
+  ActivityIndicator, FlatList, Image, ImageBackground, Modal, Pressable, RefreshControl, ScrollView,
   StyleSheet, Text, TextInput, View, Alert, Linking,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
-import { apiGet, apiRequest } from '@/services/api';
+import { apiGet, apiRequest, API_BASE_URL } from '@/services/api';
 import { AppHeader } from '@/components/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import SupplierQcSubmitModal from './SupplierQcSubmitModal';
 
 const PURPLE = ui.accent;
-const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
+const ORDERS_HERO = require('../../../assets/supplier-orders-hero.jpg');
+const imageUrl = (value?: string | null) => !value ? '' : /^https?:\/\//i.test(value) ? value : `${API_BASE_URL.replace('/api', '')}${value.startsWith('/') ? '' : '/'}${value}`;
 
 type OrderItem = { id: string; name: string; quantity: number; unitPrice?: number | string };
 type Milestone = { id: string; title: string; status: string; dueDate?: string | null; completedAt?: string | null };
@@ -27,6 +28,7 @@ type PurchaseOrder = {
   supplier?: { id: string; name: string; city?: string | null };
   items?: OrderItem[]; milestones?: Milestone[]; samples?: { id: string; status: string }[];
   paymentPlan?: { milestones: PaymentMilestone[] } | null;
+  quotation?: { rfq?: { sampleImageUrl?: string | null } | null } | null;
   deliveryAddressStatus?: string;
   deliveryRecipientName?: string | null; deliveryPhone?: string | null; deliveryAddressLine?: string | null;
   deliveryCity?: string | null; deliveryState?: string | null; deliveryPostalCode?: string | null; deliveryCountry?: string | null;
@@ -280,7 +282,7 @@ export default function SupplierMyOrdersScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadOrders(true); }} tintColor={PURPLE} />}
         extraData={updatingId}
         ListHeaderComponent={<>
-        <Text style={styles.pageTitle}>Purchase Orders (POs)</Text>
+        <ImageBackground source={ORDERS_HERO} style={styles.heroBanner} imageStyle={styles.heroBannerImage} resizeMode="cover"><View style={styles.heroInner}><View style={styles.heroCopy}><Text style={styles.pageTitle}>Purchase Orders</Text><Text style={styles.heroSubtitle}>Track, manage and fulfill your confirmed orders.</Text></View></View></ImageBackground>
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
             <MaterialCommunityIcons name="magnify" size={24} color="#68727F" />
@@ -306,6 +308,9 @@ export default function SupplierMyOrdersScreen() {
           const action = supplierAction(order);
           return (
             <View key={order.id} style={styles.orderCard}>
+              <View style={styles.productOverview}>
+                {imageUrl(order.quotation?.rfq?.sampleImageUrl) ? <Image source={{ uri: imageUrl(order.quotation?.rfq?.sampleImageUrl) }} style={styles.productImage} resizeMode="contain" /> : <View style={styles.productImagePlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={42} color="#A78ACD" /></View>}
+                <View style={styles.productDetails}>
               <View style={styles.metaRow}>
                 <Text style={styles.poNumber}>{order.poNumber}</Text>
                 <View style={[styles.statusPill, { backgroundColor: color.bg }]}><Text style={[styles.statusText, { color: color.fg }]}>{readableStatus(order.status)}</Text></View>
@@ -314,7 +319,9 @@ export default function SupplierMyOrdersScreen() {
               <Text style={styles.buyerLine}>Buyer: <Text style={styles.buyerName}>{order.buyer?.name || 'Buyer'}</Text></Text>
               <View style={styles.amountRow}>
                 <Text style={styles.amount}>{money(order.totalAmount, order.currency)}</Text>
-                <Text style={styles.targetDate}>Target: {dateLabel(order.expectedDate)}</Text>
+                <View style={styles.targetDateRow}><MaterialCommunityIcons name="calendar-month-outline" size={18} color="#68727F" /><Text style={styles.targetDate}>Target: {dateLabel(order.expectedDate)}</Text></View>
+              </View>
+                </View>
               </View>
               <View style={styles.progressPanel}>
                 <View style={styles.progressTextRow}>
@@ -357,13 +364,13 @@ export default function SupplierMyOrdersScreen() {
                   <MaterialCommunityIcons name="factory" size={27} color="#17202D" />
                   <Text style={styles.actionLabel}>Track Milestones</Text>
                 </Pressable>
-                <Pressable style={styles.actionItem} onPress={() => navigate('samples')}>
+                <Pressable style={styles.actionItem} onPress={() => navigate('samples', order.id)}>
                   <MaterialCommunityIcons name="hanger" size={27} color="#17202D" />
                   <Text style={styles.actionLabel}>View Samples</Text>
                 </Pressable>
                 <Pressable style={styles.actionItem} onPress={() => navigate('payments', order.id)}>
                   <MaterialCommunityIcons name="wallet-outline" size={27} color="#17202D" />
-                  <Text style={styles.actionLabel}>Secure Payment</Text>
+                  <Text style={styles.actionLabel}>Payment Status</Text>
                 </Pressable>
               </View>
             </View>
@@ -431,24 +438,34 @@ const styles = StyleSheet.create({
   logo: { width: 142, height: 34, flex: 1, marginHorizontal: 10 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   headerCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#F3EEFF', alignItems: 'center', justifyContent: 'center' },
-  content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 20, flexGrow: 1, width: '100%', maxWidth: 840, alignSelf: 'center' },
-  pageTitle: { fontSize: 22, lineHeight: 29, fontWeight: '700', color: ui.ink, marginBottom: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: ui.border },
+  content: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 20, flexGrow: 1, width: '100%', maxWidth: 840, alignSelf: 'center' },
+  pageTitle: { fontSize: 22, lineHeight: 28, fontWeight: '800', color: '#0F1523', marginBottom: 4, letterSpacing: -0.4 },
+  heroBanner: { marginHorizontal: -12, marginTop: -10, minHeight: 162, overflow: 'hidden', marginBottom: 12, backgroundColor: '#FFFFFF' },
+  heroBannerImage: { width: '100%', height: '100%' },
+  heroInner: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 20, justifyContent: 'flex-start' },
+  heroCopy: { maxWidth: '62%', zIndex: 1, gap: 2 },
+  heroSubtitle: { color: '#4B5563', fontSize: 13, lineHeight: 18.5, fontWeight: '500' },
   searchRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   searchBox: { flex: 1, minWidth: 0, height: 57, backgroundColor: ui.surface, borderRadius: 12, borderWidth: 1, borderColor: '#E0E3E9', paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 9, elevation: 0 },
   searchInput: { flex: 1, minWidth: 0, fontSize: 14, color: ui.ink, paddingVertical: 0 },
   filterButton: { width: 132, height: 57, backgroundColor: ui.surface, borderRadius: 12, borderWidth: 1, borderColor: '#E0E3E9', paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', elevation: 0 },
   filterText: { fontSize: 15, fontWeight: '700', color: ui.ink },
-  orderCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: ui.border, padding: 16, marginBottom: 12 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
+  orderCard: { backgroundColor: ui.surface, borderRadius: 18, borderWidth: 1, borderColor: '#ECEAF3', padding: 13, marginBottom: 13, elevation: 1, shadowColor: '#3B1A6D', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
+  productOverview: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 13 },
+  productImage: { width: 112, height: 142, borderRadius: 14, backgroundColor: '#F1EFF6' },
+  productImagePlaceholder: { width: 112, height: 142, borderRadius: 14, backgroundColor: '#F1EFF6', alignItems: 'center', justifyContent: 'center' },
+  productDetails: { flex: 1, minWidth: 0, justifyContent: 'center' },
+  targetDateRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 5 },
   poNumber: { color: '#5314B8', fontSize: 15, fontWeight: '700', letterSpacing: 0.2 },
   statusPill: { borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
   statusText: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
-  orderTitle: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: '#142033', marginBottom: 8 },
-  buyerLine: { color: '#6C7480', fontSize: 15, marginBottom: 12 },
+  orderTitle: { fontSize: 17, lineHeight: 22, fontWeight: '800', color: '#142033', marginBottom: 5 },
+  buyerLine: { color: '#6C7480', fontSize: 13, marginBottom: 7 },
   buyerName: { color: ui.ink, fontWeight: '700' },
   amountRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
-  amount: { color: '#5314B8', fontSize: 29, fontWeight: '700', letterSpacing: 0.2 },
-  targetDate: { color: '#69717D', fontSize: 13, fontWeight: '600', flexShrink: 0 },
+  amount: { color: '#5314B8', fontSize: 25, fontWeight: '800', letterSpacing: 0.1 },
+  targetDate: { color: '#69717D', fontSize: 11, fontWeight: '600', flexShrink: 1 },
   progressPanel: { backgroundColor: '#F6F2FF', borderRadius: 16, padding: 14, marginBottom: 12 },
   progressTextRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 10 },
   currentMilestone: { flex: 1, color: '#5314B8', fontSize: 14, lineHeight: 21, fontWeight: '700' },
@@ -468,9 +485,9 @@ const styles = StyleSheet.create({
   cancelledNotice: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: '#E9EBEF' },
   cancelledText: { color: '#B42318', fontSize: 13, fontWeight: '700' },
   cardDivider: { height: 1, backgroundColor: '#E9EBEF', marginVertical: 13 },
-  actionsRow: { flexDirection: 'row', alignItems: 'stretch', justifyContent: 'space-between', gap: 5 },
-  actionItem: { flex: 1, minHeight: 68, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 2 },
-  actionItemActive: { flex: 1, minHeight: 68, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, borderWidth: 1, borderColor: '#D8DCE2', paddingHorizontal: 2 },
+  actionsRow: { flexDirection: 'row', alignItems: 'stretch', justifyContent: 'space-between', gap: 7 },
+  actionItem: { flex: 1, minHeight: 68, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 3, backgroundColor: '#F3EEFF' },
+  actionItemActive: { flex: 1, minHeight: 68, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 3, backgroundColor: '#F3EEFF' },
   actionLabel: { fontSize: 12, fontWeight: '700', color: ui.ink, textAlign: 'center' },
   stateCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: ui.border, padding: 24, alignItems: 'center', gap: 9, marginTop: 12 },
   stateTitle: { fontSize: 16, fontWeight: '700', color: ui.ink, textAlign: 'center' },

@@ -19,6 +19,7 @@ import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 const PURPLE = ui.accent;
 const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
 const HERO_APPAREL_IMG = require('../../../assets/requests-hero-apparel.png');
+const SUPPLIER_SAMPLES_HERO_IMG = require('../../../assets/supplier-samples-hero.jpg');
 const SAMPLE_TYPES = ['Final Sample', 'First Sample', 'Color Sample', 'Size Set', 'Lab Dip'];
 const BUYER_TABS = ['All', 'New Samples', 'Checking', 'Approved', 'Changes Needed'];
 const SUPPLIER_TABS = ['All', 'To Make', 'Sent', 'Waiting for Buyer', 'Approved'];
@@ -48,6 +49,7 @@ type Sample = {
     buyer?: { id?: string; name?: string };
     supplier?: { id?: string; name?: string; city?: string };
     items?: { id: string; name: string; quantity: number }[];
+    quotation?: { rfq?: { id?: string; title?: string; sampleImageUrl?: string | null } | null } | null;
   };
 };
 type Order = {
@@ -112,7 +114,7 @@ export default function BuyerSamplesScreen() {
   const [headerHeight, setHeaderHeight] = useState(0);
   const [bottomHeight, setBottomHeight] = useState(0);
   const [selected, setSelected] = useState<Sample | null>(null);
-  const [detailsTab, setDetailsTab] = useState<'Sample Photos' | 'Details' | 'Supplier Note' | 'Buyer Note' | 'Files' | 'History'>('Sample Photos');
+  const [detailsTab, setDetailsTab] = useState<'Sample Photos' | 'Buyer Reference' | 'Details' | 'Supplier Note' | 'Buyer Note' | 'Files' | 'History'>('Sample Photos');
   const [localPhotos, setLocalPhotos] = useState<Attachment[]>([]);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [imageViewerOpen, setImageViewerOpen] = useState(false);
@@ -493,11 +495,15 @@ export default function BuyerSamplesScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadData(true); }} tintColor={PURPLE} />}
       >
-        <View style={styles.samplesHero}>
-          <View style={styles.samplesHeroRow}>
-            <View style={styles.samplesHeroCopy}>
-              <Text style={styles.samplesHeroTitle}>Samples</Text>
-              <Text style={styles.samplesHeroSubtitle}>Check product samples and approve them before making bulk order.</Text>
+        <ImageBackground source={SUPPLIER_SAMPLES_HERO_IMG} style={styles.supplierSamplesHero} imageStyle={styles.supplierSamplesHeroBg} resizeMode="cover">
+          <View style={styles.supplierSamplesHeroInner}>
+            <View style={styles.supplierSamplesHeroCopy}>
+              <Text style={styles.supplierSamplesHeroTitle}>Samples</Text>
+              <Text style={styles.supplierSamplesHeroSubtitle}>
+                {isSupplier
+                  ? 'Review prototype specifications, inspect buyer feedback, and dispatch physical samples.'
+                  : 'Check product samples and approve them before making bulk order.'}
+              </Text>
               {!isSupplier && (
                 <Pressable style={styles.heroRequestButton} onPress={() => {
                   const buyerOrders = orders.filter(order => order.status !== 'CANCELLED');
@@ -514,11 +520,8 @@ export default function BuyerSamplesScreen() {
                 </Pressable>
               )}
             </View>
-            <View style={styles.samplesHeroArt}>
-              <Image source={HERO_APPAREL_IMG} style={styles.samplesHeroImage} resizeMode="contain" />
-            </View>
           </View>
-        </View>
+        </ImageBackground>
 
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
@@ -558,8 +561,13 @@ export default function BuyerSamplesScreen() {
             <View key={sample.id} style={styles.sampleCard}>
               <View style={styles.sampleMainRow}>
                 <Pressable style={styles.samplePhotoWrap} onPress={() => openDetails(sample)} accessibilityRole="button" accessibilityLabel={`View ${productName(sample)} sample photos`}>
-                  {sample.photos?.[0]?.url ? <Image source={{ uri: absoluteUrl(sample.photos[0].url) }} style={styles.samplePhoto} resizeMode="cover" /> : <MaterialCommunityIcons name="tshirt-crew" size={40} color="#A77AD5" />}
-                  {(sample.photos?.length || 0) > 0 && <View style={styles.samplePhotoCount}><Text style={styles.samplePhotoCountText}>1/{sample.photos?.length}</Text></View>}
+                  {sample.photos?.[0]?.url ? (
+                    <Image source={{ uri: absoluteUrl(sample.photos[0].url) }} style={styles.samplePhoto} resizeMode="contain" />
+                  ) : sample.purchaseOrder?.quotation?.rfq?.sampleImageUrl ? (
+                    <Image source={{ uri: absoluteUrl(sample.purchaseOrder.quotation.rfq.sampleImageUrl) }} style={styles.samplePhoto} resizeMode="contain" />
+                  ) : <MaterialCommunityIcons name="tshirt-crew" size={40} color="#A77AD5" />}
+                  {(sample.photos?.length || 0) > 0 && <View style={styles.samplePhotoCount}><Text style={styles.samplePhotoCountText}>Actual Sample</Text></View>}
+                  {!(sample.photos?.length) && !!sample.purchaseOrder?.quotation?.rfq?.sampleImageUrl && <View style={styles.samplePhotoCount}><Text style={styles.samplePhotoCountText}>Buyer Reference</Text></View>}
                 </Pressable>
                 <View style={styles.sampleCardBody}>
                   <View style={styles.sampleCardHeading}>
@@ -741,9 +749,9 @@ export default function BuyerSamplesScreen() {
             <View style={styles.sheetHeader}><Pressable style={styles.detailBackButton} onPress={() => setSelected(null)}><MaterialCommunityIcons name="arrow-left" size={24} color="#273244" /><Text style={styles.sheetTitle}>Sample Details</Text></Pressable><View style={[styles.statusBadge, { backgroundColor: selected ? statusColors(selected.status).bg : '#FFF8E7', borderColor: selected ? statusColors(selected.status).border : '#F1E1A5' }]}><Text style={[styles.statusBadgeText, { color: selected ? statusColors(selected.status).text : '#8B5A00' }]}>{selected ? statusLabel(selected.status, !!isSupplier) : ''}</Text></View></View>
             {selected && <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={styles.photoHero}>
-                {localPhotos[activePhotoIndex]?.url ? <Pressable onPress={openImageViewer} accessibilityRole="button" accessibilityLabel="View sample photo full screen"><Image source={{ uri: absoluteUrl(localPhotos[activePhotoIndex].url) }} style={styles.heroImage} resizeMode="cover" /></Pressable> : <View style={styles.photoPlaceholder}><MaterialCommunityIcons name="hanger" size={34} color="#A8B1BE" /><Text style={styles.photoPlaceholderTitle}>Sample View (0/0)</Text><Text style={styles.photoPlaceholderText}>Photos pending from supplier</Text></View>}
+                {localPhotos[activePhotoIndex]?.url ? <Pressable onPress={openImageViewer} accessibilityRole="button" accessibilityLabel="View supplier sample photo full screen"><Image source={{ uri: absoluteUrl(localPhotos[activePhotoIndex].url) }} style={styles.heroImage} resizeMode="contain" /></Pressable> : selected.purchaseOrder?.quotation?.rfq?.sampleImageUrl ? <View style={styles.referenceHero}><Image source={{ uri: absoluteUrl(selected.purchaseOrder.quotation.rfq.sampleImageUrl) }} style={styles.heroImage} resizeMode="contain" /><View style={styles.referenceHeroLabel}><Text style={styles.photoCounterText}>BUYER REFERENCE · SUPPLIER PHOTOS PENDING</Text></View></View> : <View style={styles.photoPlaceholder}><MaterialCommunityIcons name="hanger" size={34} color="#A8B1BE" /><Text style={styles.photoPlaceholderTitle}>Sample View (0/0)</Text><Text style={styles.photoPlaceholderText}>Photos pending from supplier</Text></View>}
                 {localPhotos.length > 1 && <><Pressable style={styles.photoPrev} accessibilityRole="button" accessibilityLabel="Previous sample photo" onPress={() => setActivePhotoIndex(index => (index - 1 + localPhotos.length) % localPhotos.length)}><MaterialCommunityIcons name="chevron-left" size={28} color="#fff" /></Pressable><Pressable style={styles.photoNext} accessibilityRole="button" accessibilityLabel="Next sample photo" onPress={() => setActivePhotoIndex(index => (index + 1) % localPhotos.length)}><MaterialCommunityIcons name="chevron-right" size={28} color="#fff" /></Pressable></>}
-                {localPhotos.length > 0 && <View style={styles.photoCounter}><Text style={styles.photoCounterText}>{localPhotos[activePhotoIndex]?.label || 'Sample View'} ({activePhotoIndex + 1}/{localPhotos.length})</Text></View>}
+                {localPhotos.length > 0 && <View style={styles.photoCounter}><Text style={styles.photoCounterText}>{localPhotos[activePhotoIndex]?.label || 'Supplier Sample'} ({activePhotoIndex + 1}/{localPhotos.length})</Text></View>}
               </View>
               <View style={styles.detailTitleRow}>
                 <Text style={styles.detailProductTitle}>{productName(selected)}</Text>
@@ -759,7 +767,7 @@ export default function BuyerSamplesScreen() {
                 <Text style={styles.detailMetaText}>Sent on: <Text style={styles.strong}>{dateLabel(selected.createdAt)}</Text></Text>
               </View>
               <View style={styles.detailTabs}>
-                {(['Sample Photos', 'Details', isSupplier ? 'Buyer Note' : 'Supplier Note', 'Files', 'History'] as const).map(tab => <Pressable key={tab} onPress={() => setDetailsTab(tab)} style={[styles.detailTab, detailsTab === tab && styles.detailTabActive]}><Text style={[styles.detailTabText, detailsTab === tab && styles.detailTabTextActive]}>{tab}</Text></Pressable>)}
+                {(['Sample Photos', 'Buyer Reference', 'Details', isSupplier ? 'Buyer Note' : 'Supplier Note', 'Files', 'History'] as const).map(tab => <Pressable key={tab} onPress={() => setDetailsTab(tab)} style={[styles.detailTab, detailsTab === tab && styles.detailTabActive]}><Text style={[styles.detailTabText, detailsTab === tab && styles.detailTabTextActive]}>{tab}</Text></Pressable>)}
               </View>
               {detailsTab === 'Sample Photos' && (
                 <View style={styles.tabPanel}>
@@ -780,6 +788,17 @@ export default function BuyerSamplesScreen() {
                     <Text style={styles.sectionLabel}>SAMPLE PHOTOS</Text>
                     {localPhotos.length ? <View style={styles.photoGrid}>{localPhotos.map((photo, index) => <Pressable key={photo.url + index} accessibilityRole="button" accessibilityLabel={`Show sample photo ${index + 1} of ${localPhotos.length}${photo.label ? `, ${photo.label}` : ''}`} accessibilityState={{ selected: activePhotoIndex === index }} onPress={() => setActivePhotoIndex(index)}><Image accessible={false} source={{ uri: absoluteUrl(photo.url) }} style={[styles.photoThumb, activePhotoIndex === index && styles.photoThumbActive]} /></Pressable>)}</View> : <Text style={styles.emptyUpload}>The supplier has not uploaded sample photos yet.</Text>}
                   </>}
+                </View>
+              )}
+              {detailsTab === 'Buyer Reference' && (
+                <View style={styles.tabPanel}>
+                  <Text style={styles.sectionLabel}>BUYER'S ORIGINAL RFQ REFERENCE</Text>
+                  {selected.purchaseOrder?.quotation?.rfq?.sampleImageUrl ? (
+                    <Image source={{ uri: absoluteUrl(selected.purchaseOrder.quotation.rfq.sampleImageUrl) }} style={styles.buyerReferenceImage} resizeMode="contain" />
+                  ) : (
+                    <Text style={styles.emptyText}>Buyer did not upload a reference image with this RFQ.</Text>
+                  )}
+                  <Text style={styles.uploadHelp}>This is the design reference shared by the buyer. Supplier's actual sample photos are shown separately under Sample Photos.</Text>
                 </View>
               )}
               {detailsTab === 'Details' && (
@@ -884,6 +903,12 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 24, gap: 11, width: '100%', maxWidth: 840, alignSelf: 'center' },
   pageHeading: { gap: 5 },
   samplesHero: { paddingVertical: 4 },
+  supplierSamplesHero: { marginHorizontal: -14, marginTop: -10, minHeight: 152, overflow: 'hidden', backgroundColor: '#FFFFFF' },
+  supplierSamplesHeroBg: { width: '100%', height: '100%' },
+  supplierSamplesHeroInner: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 18, justifyContent: 'flex-start' },
+  supplierSamplesHeroCopy: { maxWidth: '58%', zIndex: 1, gap: 5 },
+  supplierSamplesHeroTitle: { fontSize: 23, fontWeight: '800', color: '#0F1523', letterSpacing: -0.4 },
+  supplierSamplesHeroSubtitle: { fontSize: 12.5, lineHeight: 18, color: '#4B5563' },
   samplesHeroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   samplesHeroCopy: { flex: 1, minWidth: 0, gap: 4 },
   samplesHeroTitle: { fontSize: 26, fontWeight: '800', color: '#111625', letterSpacing: -0.6 },
@@ -1013,6 +1038,9 @@ const styles = StyleSheet.create({
   viewerHint: { position: 'absolute', bottom: 32, alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: 'rgba(255,255,255,.14)' },
   viewerHintText: { color: '#FFFFFF', fontSize: 12 },
   heroImage: { width: '100%', height: '100%' },
+  referenceHero: { flex: 1, backgroundColor: '#F4F0FA' },
+  referenceHeroLabel: { position: 'absolute', left: 10, right: 10, bottom: 10, borderRadius: 10, backgroundColor: 'rgba(28,18,45,.72)', paddingVertical: 7, paddingHorizontal: 10, alignItems: 'center' },
+  buyerReferenceImage: { width: '100%', height: 260, borderRadius: 16, backgroundColor: '#F4F0FA' },
   photoPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 7 },
   photoPlaceholderTitle: { fontSize: 16, fontWeight: '700', color: '#F4F5F7' },
   photoPlaceholderText: { fontSize: 13, color: '#A9B2C0' },

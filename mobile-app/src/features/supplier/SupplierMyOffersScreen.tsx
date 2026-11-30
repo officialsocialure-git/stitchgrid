@@ -1,58 +1,51 @@
 import { ui } from '@/theme/ui';
-import { SourcingTabs } from '@/components/SourcingTabs';
-import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, ImageBackground, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { apiGet } from '@/services/api';
+import { apiGet, API_BASE_URL } from '@/services/api';
 import { AppHeader } from '@/components/AppHeader';
+import { AppBottomNav } from '@/components/AppBottomNav';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 
 const PURPLE = ui.accent;
-const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
+const HERO = require('../../../assets/requests-quote-hero.jpg');
 
 type Quote = {
   id: string; supplierOrgId: string; totalAmount: number | string; currency?: string;
   leadTimeDays?: number; sampleCost?: number | string | null; sampleLeadDays?: number | null;
-  moq?: number | null; terms?: string | null; status: string;
+  moq?: number | null; terms?: string | null; status: string; validityUntil?: string | null; updatedAt?: string;
   items?: { id?: string; description?: string; quantity?: number; unitPrice?: number | string }[];
 };
 type Rfq = {
-  id: string; title: string; status: string; targetQuantity?: number;
-  targetDate?: string | null; fabricSpec?: string | null; description?: string | null;
-  destination?: string | null; deliveryLocation?: string | null;
-  buyer?: { id?: string; name?: string; city?: string | null };
-  items?: { id?: string; name?: string; quantity?: number; unit?: string }[];
-  quotations?: Quote[];
+  id: string; title: string; status: string; targetQuantity?: number; targetDate?: string | null;
+  targetPrice?: number | string | null; sampleImageUrl?: string | null; quotations?: Quote[];
 };
+type OfferRow = { rfq: Rfq; quote: Quote; status: 'Pending' | 'Accepted' | 'Rejected' | 'Expired' };
+const FILTERS = ['All', 'Pending', 'Accepted', 'Rejected'] as const;
+
 const money = (value: number | string | null | undefined, currency = 'INR') => {
-  try { return new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(Number(value || 0)); }
-  catch { return '₹' + Number(value || 0).toLocaleString('en-IN'); }
+  const amount = Number(value || 0);
+  try { return new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount); }
+  catch { return '₹' + amount.toLocaleString('en-IN'); }
 };
 const dateLabel = (value?: string | null) => {
   if (!value) return 'Not specified';
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? 'Not specified' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Not specified' : date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 };
-const rfqCode = (id: string) => `RFQ #RFQ-${String(id || '').slice(-4).toUpperCase()}`;
+const code = (id: string) => `RFQ #RFQ-${String(id || '').slice(-4).toUpperCase()}`;
+const imageUrl = (value?: string | null) => !value ? '' : /^https?:\/\//i.test(value) ? value : `${API_BASE_URL.replace('/api', '')}${value.startsWith('/') ? '' : '/'}${value}`;
 
 export default function SupplierMyOffersScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const [orgId, setOrgId] = useState('');
-  const [orgName, setOrgName] = useState('');
-  const [rfqs, setRfqs] = useState<Rfq[]>([]);
-  const [activeId, setActiveId] = useState('');
+  const [rows, setRows] = useState<OfferRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [headerHeight, setHeaderHeight] = useState(0);
-  const [bottomHeight, setBottomHeight] = useState(0);
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
+  const [search, setSearch] = useState('');
 
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
@@ -63,149 +56,172 @@ export default function SupplierMyOffersScreen() {
       const member = JSON.parse(raw);
       const id = member?.organizationId || member?.organization?.id;
       if (member?.role !== 'SUPPLIER' || !id) throw new Error('Active supplier membership not found. Please sign in again.');
-      setOrgId(id);
-      setOrgName(member?.organization?.name || member?.organizationName || 'Your Supplier Company');
       const data = await apiGet<Rfq[]>(`/rfqs?organizationId=${encodeURIComponent(id)}`);
-      const rows = Array.isArray(data) ? data : [];
-      const withOffers = rows.filter(r => (r.quotations || []).some(q => q.supplierOrgId === id));
-      setRfqs(withOffers);
-      setActiveId(previous => withOffers.some(r => r.id === previous) ? previous : withOffers[0]?.id || '');
+      const now = Date.now();
+      const next = (Array.isArray(data) ? data : []).flatMap(rfq => {
+        const quote = (rfq.quotations || []).find(item => item.supplierOrgId === id);
+        if (!quote) return [];
+        const expired = !!quote.validityUntil && new Date(quote.validityUntil).getTime() < now && quote.status !== 'ACCEPTED';
+        const status: OfferRow['status'] = expired ? 'Expired'
+          : quote.status === 'ACCEPTED' ? 'Accepted'
+          : quote.status === 'REJECTED' || rfq.status === 'AWARDED' ? 'Rejected'
+          : 'Pending';
+        return [{ rfq, quote, status }];
+      });
+      next.sort((a,b) => new Date(b.quote.updatedAt || b.rfq.targetDate || 0).getTime() - new Date(a.quote.updatedAt || a.rfq.targetDate || 0).getTime());
+      setRows(next);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to load your submitted offers.');
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
+      setError(e instanceof Error ? e.message : 'Unable to load your offers.');
+    } finally { setLoading(false); setRefreshing(false); }
   }, []);
 
-  useEffect(() => {
-    void load();
-    const timer = setInterval(() => { void load(true); }, 60000);
-    return () => clearInterval(timer);
-  }, [load]);
-
+  useEffect(() => { void load(); }, [load]);
   useRealtimeRefresh(load, ['*']);
 
-  const active = rfqs.find(r => r.id === activeId) || null;
-  const quote = useMemo(() => active?.quotations?.find(q => q.supplierOrgId === orgId) || null, [active, orgId]);
-  const awarded = quote?.status === 'ACCEPTED';
-  const rejected = quote?.status === 'REJECTED';
-  const withdrawn = quote?.status === 'WITHDRAWN';
-  const quoteStatusLabel = awarded ? 'AWARDED TO YOU' : rejected ? 'NOT SELECTED' : withdrawn ? 'WITHDRAWN' : quote?.status?.replaceAll('_', ' ') || 'SUBMITTED';
-  const unitPrice = Number(quote?.items?.[0]?.unitPrice || (Number(active?.targetQuantity || 0) ? Number(quote?.totalAmount || 0) / Number(active?.targetQuantity) : 0));
-  const destination = active?.deliveryLocation || active?.destination || 'Destination not specified';
+  const counts = useMemo(() => ({
+    All: rows.length,
+    Pending: rows.filter(x => x.status === 'Pending').length,
+    Accepted: rows.filter(x => x.status === 'Accepted').length,
+    Rejected: rows.filter(x => x.status === 'Rejected').length,
+    Expired: rows.filter(x => x.status === 'Expired').length,
+  }), [rows]);
+  const visible = useMemo(() => rows.filter(row => {
+    if (filter !== 'All' && row.status !== filter) return false;
+    const q = search.trim().toLowerCase();
+    return !q || [code(row.rfq.id), row.rfq.id, row.rfq.title].some(v => String(v || '').toLowerCase().includes(q));
+  }), [rows, filter, search]);
 
-  const navigate = (section: string) => {
-    setMenuOpen(false);
-    if (section === 'home') router.replace('/workspace?role=SUPPLIER' as any);
-    else router.push({ pathname: '/supplier/[section]', params: { section } } as any);
-  };
+  const openDetails = (rfqId: string) => router.push({ pathname: '/supplier/[section]', params: { section: 'offer-details', rfqId } } as any);
+  const openRevise = (rfqId: string) => router.push({ pathname: '/supplier/[section]', params: { section: 'requests', quoteRfqId: rfqId } } as any);
+  const navigate = (section: string) => section === 'home'
+    ? router.replace('/workspace?role=SUPPLIER' as any)
+    : router.push({ pathname: '/supplier/[section]', params: { section } } as any);
+
+  const statusStyle = (status: OfferRow['status']) => status === 'Accepted'
+    ? { bg: '#DDF8E5', fg: '#07952D' }
+    : status === 'Rejected' ? { bg: '#FDE6E6', fg: '#C52222' }
+    : status === 'Expired' ? { bg: '#ECEEF2', fg: '#667085' }
+    : { bg: '#FFF0C5', fg: '#A85A00' };
 
   return (
     <View style={styles.screen}>
-      <AppHeader
-        role="SUPPLIER"
-        activeSection="offers"
-        onLayout={e => setHeaderHeight(e.nativeEvent.layout.height)}
-      />
-
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}>
-        <SourcingTabs role="SUPPLIER" active="offers" />
-        {loading ? <View style={styles.state}><ActivityIndicator size="large" color={PURPLE}/><Text style={styles.muted}>Loading your offers...</Text></View>
-        : error ? <View style={styles.state}><MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#8994A1"/><Text style={styles.stateTitle}>Couldn't load My Offers</Text><Text style={styles.muted}>{error}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
-        : !active || !quote ? <View style={styles.state}><MaterialCommunityIcons name="file-document-outline" size={38} color="#9AA1AA"/><Text style={styles.stateTitle}>No offers submitted yet</Text><Text style={styles.muted}>Your submitted quotations for Buyer Requests will appear here.</Text><Pressable style={styles.primaryButton} onPress={() => navigate('requests')}><Text style={styles.primaryText}>Browse Buyer Requests</Text></Pressable></View>
-        : <>
-          <View style={styles.contextCard}>
-            <View style={styles.pillRow}>
-              <Text style={styles.rfqPill}>{rfqCode(active.id)}</Text>
-              <Text style={[styles.statusPill, awarded ? styles.awardedPill : rejected ? styles.rejectedPill : withdrawn ? styles.withdrawnPill : styles.submittedPill]}>{quoteStatusLabel}</Text>
+      <AppHeader role="SUPPLIER" activeSection="offers" />
+      <FlatList
+        data={visible}
+        keyExtractor={item => item.quote.id}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
+        ListHeaderComponent={<>
+          <ImageBackground source={HERO} style={styles.hero} imageStyle={styles.heroBg} resizeMode="cover">
+            <View style={styles.heroCopy}>
+              <Text style={styles.heroTitle}>My Offers (Quotes)</Text>
+              <Text style={styles.heroSubtitle}>Track and manage all the quotes you have submitted to buyers.</Text>
             </View>
-            {rfqs.length > 1 && <Pressable style={styles.picker} onPress={() => setPickerOpen(true)}>
-              <Text numberOfLines={1} style={styles.pickerText}>{active.title} ({rfqs.length} offers)</Text>
-              <MaterialCommunityIcons name="chevron-down" size={22} color="#68727F"/>
-            </Pressable>}
-            <Text style={styles.rfqTitle}>{active.title}</Text>
-            <Text style={styles.description}>Target Delivery: {dateLabel(active.targetDate)} • Destination: {destination}{active.fabricSpec ? ` • ${active.fabricSpec}` : ''}</Text>
-            <View style={styles.actions}>
-              <Pressable style={styles.backButton} onPress={() => navigate('requests')}>
-                <MaterialCommunityIcons name="arrow-left" size={21} color="#202633"/>
-                <Text style={styles.backText}>Back to Buyer Requests</Text>
-              </Pressable>
-              {awarded && <Pressable style={styles.ordersButton} onPress={() => navigate('orders')}>
-                <MaterialCommunityIcons name="archive-outline" size={20} color="#FFFFFF"/>
-                <Text style={styles.ordersText}>Go to Orders →</Text>
-              </Pressable>}
-            </View>
+          </ImageBackground>
+          <View style={styles.filterRow}>
+            {FILTERS.map(item => <Pressable key={item} onPress={() => setFilter(item)} style={[styles.filterPill, filter === item && styles.filterActive]}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.filterText, filter === item && styles.filterTextActive]}>{item} ({counts[item]})</Text>
+            </Pressable>)}
           </View>
-
-          <View style={styles.quoteCard}>
-            <View style={styles.quoteTop}>
-              <View style={styles.bestBadge}><MaterialCommunityIcons name="check-decagram" size={19} color="#5314B8"/><Text style={styles.bestText}>{awarded ? 'AWARDED QUOTATION' : 'YOUR SUBMITTED OFFER'}</Text></View>
-              <MaterialCommunityIcons name="radiobox-marked" size={23} color="#1683D8"/>
+          <View style={styles.searchRow}>
+            <View style={styles.searchBox}>
+              <MaterialCommunityIcons name="magnify" size={20} color="#6B7280"/>
+              <TextInput value={search} onChangeText={setSearch} placeholder="Search by RFQ ID or product..." placeholderTextColor="#7A8190" style={styles.searchInput}/>
+              {search.length > 0 && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#9AA1AA"/></Pressable>}
             </View>
-            <Text style={styles.supplierName}>{orgName}</Text>
-            <Text style={styles.location}>{active.buyer?.name || 'Buyer'}{active.buyer?.city ? ` • ${active.buyer.city}` : ''}</Text>
-            <View style={styles.pricePanel}>
-              <View style={styles.priceLine}><Text style={styles.price}>{money(unitPrice, quote.currency)}</Text><Text style={styles.perPiece}> / piece</Text></View>
-              <Text style={styles.total}>{money(quote.totalAmount, quote.currency)} Total</Text>
-            </View>
-            <View style={styles.rows}>
-              <View style={styles.specRow}><Text style={styles.specLabel}>Bulk Production</Text><Text style={styles.specValue}>{quote.leadTimeDays || '—'} Days</Text></View>
-              <View style={styles.specRow}><Text style={styles.specLabel}>Pre-Prod Sample</Text><Text style={styles.specValue}>{quote.sampleLeadDays || 7} Days</Text></View>
-              <View style={styles.specRow}><Text style={styles.specLabel}>Fabric Spec</Text><Text style={styles.specValueFlex}>{active.fabricSpec || 'As per RFQ'}</Text></View>
-              <View style={styles.specRow}><Text style={styles.specLabel}>Payment Terms</Text><Text style={styles.specValueFlex}>{quote.terms || 'To be mutually agreed'}</Text></View>
-              {!!quote.moq && <View style={styles.specRow}><Text style={styles.specLabel}>Minimum Order</Text><Text style={styles.specValue}>{Number(quote.moq).toLocaleString('en-IN')} pcs</Text></View>}
-              {Number(quote.sampleCost || 0) > 0 && <View style={styles.specRow}><Text style={styles.specLabel}>Sample Cost</Text><Text style={styles.specValue}>{money(quote.sampleCost, quote.currency)}</Text></View>}
-            </View>
-            <View style={styles.cardFooter}>
-              {awarded ? <Pressable style={styles.awardedButton} onPress={() => navigate('orders')}>
-                <MaterialCommunityIcons name="check-decagram" size={22} color="#FFFFFF"/><Text style={styles.awardedText}>Awarded to You • Go to Orders →</Text>
-              </Pressable> : rejected ? <View style={styles.rejectedBanner}><MaterialCommunityIcons name="close-circle-outline" size={20} color="#B42318"/><Text style={styles.rejectedText}>Buyer selected another supplier for this RFQ</Text></View> : withdrawn ? <View style={styles.rejectedBanner}><MaterialCommunityIcons name="alert-circle-outline" size={20} color="#8A5A00"/><Text style={styles.rejectedText}>This quotation was withdrawn</Text></View> : <View style={styles.submittedBanner}><MaterialCommunityIcons name="check-all" size={20} color="#087653"/><Text style={styles.submittedText}>{quote.status === "REVISED" ? "Revised quotation submitted • Awaiting buyer decision" : "Quotation submitted to buyer • Awaiting decision"}</Text></View>}
-            </View>
+            <Pressable style={styles.filterButton} onPress={() => { setFilter('All'); setSearch(''); }}><MaterialCommunityIcons name="tune-variant" size={20} color="#374151"/></Pressable>
           </View>
+          {loading && <View style={styles.state}><ActivityIndicator size="large" color={PURPLE}/><Text style={styles.muted}>Loading your submitted quotes...</Text></View>}
+          {!!error && !loading && <View style={styles.state}><Text style={styles.stateTitle}>Couldn't load My Offers</Text><Text style={styles.muted}>{error}</Text><Pressable onPress={() => void load()} style={styles.retry}><Text style={styles.retryText}>Try Again</Text></Pressable></View>}
         </>}
-      </ScrollView>
-
-      <AppBottomNav role="SUPPLIER" activeSection="offers" onNavigate={navigate} onLayout={e => setBottomHeight(e.nativeEvent.layout.height)} />
-
-
-
-      <Modal visible={pickerOpen} transparent animationType="slide" onRequestClose={() => setPickerOpen(false)}>
-        <Pressable style={styles.modalBackdrop} onPress={() => setPickerOpen(false)}>
-          <Pressable style={styles.pickerSheet} onPress={() => {}}>
-            <View style={styles.handle}/>
-            <Text style={styles.pickerTitle}>Select Your Offer</Text>
-            <FlatList
-              data={rfqs}
-              keyExtractor={r => r.id}
-              style={{ flexGrow: 0, flexShrink: 1, maxHeight: 340 }}
-              keyboardShouldPersistTaps="handled"
-              renderItem={({ item: r }) => <Pressable style={styles.pickerItem} accessibilityRole="radio" accessibilityState={{ checked: r.id === activeId }} onPress={() => { setActiveId(r.id); setPickerOpen(false); }}><View style={{ flex: 1 }}><Text style={styles.pickerItemTitle}>{r.title}</Text><Text style={styles.muted}>{rfqCode(r.id)}</Text></View><MaterialCommunityIcons name={r.id === activeId ? 'radiobox-marked' : 'radiobox-blank'} size={22} color={PURPLE}/></Pressable>}
-              ListEmptyComponent={<Text style={styles.muted}>No submitted offers yet.</Text>}
-            />
-          </Pressable>
-        </Pressable>
-      </Modal>
+        renderItem={({ item }) => {
+          const tone = statusStyle(item.status);
+          const qty = Number(item.rfq.targetQuantity || item.quote.items?.[0]?.quantity || 0);
+          const unitPrice = Number(item.quote.items?.[0]?.unitPrice || (qty ? Number(item.quote.totalAmount) / qty : 0));
+          const canRevise = item.rfq.status === 'OPEN' && item.quote.status !== 'ACCEPTED' && item.quote.status !== 'REJECTED' && item.status !== 'Expired';
+          return <View style={styles.card}>
+            <View style={styles.cardRow}>
+              {imageUrl(item.rfq.sampleImageUrl) ? <Image source={{ uri: imageUrl(item.rfq.sampleImageUrl) }} style={styles.productImage} resizeMode="contain"/> : <View style={styles.imagePlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={38} color="#A78ACD"/></View>}
+              <View style={styles.cardInfo}>
+                <View style={styles.cardTop}><Text numberOfLines={1} style={styles.rfqCode}>{code(item.rfq.id)}</Text><View style={[styles.statusBadge,{backgroundColor:tone.bg}]}><Text numberOfLines={1} style={[styles.statusText,{color:tone.fg}]}>{item.status}</Text></View></View>
+                <Text numberOfLines={1} style={styles.productTitle}>{item.rfq.title}</Text>
+                <View style={styles.quoteSummaryRow}>
+                  <Text numberOfLines={1} adjustsFontSizeToFit style={styles.quoteLine}>Your Quote: <Text style={styles.quoteStrong}>{money(unitPrice,item.quote.currency)} / pc</Text></Text>
+                  <View style={styles.metaDivider} />
+                  <Text numberOfLines={1} adjustsFontSizeToFit style={styles.quoteLine}>Total: <Text style={styles.quoteStrong}>{money(item.quote.totalAmount,item.quote.currency)}</Text></Text>
+                </View>
+                <View style={styles.metaRow}>
+                  <View style={styles.metaItem}>
+                    <MaterialCommunityIcons name="cube-outline" size={13} color="#6B7280" />
+                    <Text numberOfLines={1} adjustsFontSizeToFit style={styles.metaText}>Qty: <Text style={styles.metaStrong}>{qty.toLocaleString('en-IN')} pcs</Text></Text>
+                  </View>
+                  <View style={styles.metaDivider} />
+                  <View style={styles.metaItem}>
+                    <MaterialCommunityIcons name="calendar-month-outline" size={13} color="#6B7280" />
+                    <Text numberOfLines={1} adjustsFontSizeToFit style={styles.metaText}>Delivery: <Text style={styles.metaStrong}>{dateLabel(item.rfq.targetDate)}</Text></Text>
+                  </View>
+                </View>
+                <View style={[styles.cardActions, !canRevise && styles.cardActionsEnd]}>
+                  {canRevise && <Pressable style={styles.sendButton} onPress={() => openRevise(item.rfq.id)}><MaterialCommunityIcons name="send" size={14} color="#FFFFFF"/><Text numberOfLines={1} adjustsFontSizeToFit style={styles.sendText}>Revise Quote</Text></Pressable>}
+                  <Pressable style={[styles.detailsButton, !canRevise && styles.detailsRight]} onPress={() => openDetails(item.rfq.id)}><Text numberOfLines={1} adjustsFontSizeToFit style={styles.detailsText}>View Details</Text></Pressable>
+                </View>
+              </View>
+            </View>
+          </View>;
+        }}
+        ListEmptyComponent={!loading && !error ? <View style={styles.state}><MaterialCommunityIcons name="file-document-outline" size={38} color="#9AA1AA"/><Text style={styles.stateTitle}>{rows.length ? 'No matching offers' : 'No offers submitted yet'}</Text><Text style={styles.muted}>{rows.length ? 'Try another status or search term.' : 'Your submitted quotations for Buyer Requests will appear here.'}</Text></View> : undefined}
+      />
+      <AppBottomNav role="SUPPLIER" activeSection="offers" onNavigate={navigate}/>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen:{flex:1,backgroundColor:ui.canvas},
-  header:{minHeight:72,backgroundColor:ui.surface,borderBottomWidth:1,borderBottomColor:ui.border,paddingHorizontal:18,paddingBottom:10,flexDirection:'row',alignItems:'center',gap:12},
-  headerButton:{width:38,height:42,alignItems:'center',justifyContent:'center'},logo:{width:142,height:34,flex:1},headerActions:{flexDirection:'row',gap:9},headerCircle:{width:38,height:38,borderRadius:19,backgroundColor:'#F5F0FF',alignItems:'center',justifyContent:'center'},
-  content:{paddingHorizontal:16,paddingTop:16,paddingBottom:20,gap:16,width:'100%',maxWidth:840,alignSelf:'center'},
-  contextCard:{backgroundColor:ui.surface,borderRadius:16,padding:20,borderWidth:1,borderColor:ui.border,shadowColor:'#101828',shadowOpacity: 0,shadowRadius:8,elevation: 0},
-  pillRow:{flexDirection:'row',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:14},rfqPill:{backgroundColor:'#F0E6FF',color:'#5314B8',overflow:'hidden',borderRadius:20,paddingHorizontal:13,paddingVertical:7,fontSize:13,fontWeight: '700'},statusPill:{overflow:'hidden',borderRadius:20,paddingHorizontal:12,paddingVertical:7,fontSize: 12,fontWeight: '700'},awardedPill:{backgroundColor:'#E5F8EF',color:'#087653'},submittedPill:{backgroundColor:'#E8F5FF',color:'#2367A5'},rejectedPill:{backgroundColor:'#FEECEB',color:'#B42318'},withdrawnPill:{backgroundColor:'#FFF4D6',color:'#8A5A00'},
-  picker:{minHeight:43,borderWidth:1,borderColor:ui.border,borderRadius:22,paddingHorizontal:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:13},pickerText:{fontSize:14,fontWeight:'700',color:'#26313D',flex:1},rfqTitle:{fontSize:21,fontWeight: '700',lineHeight:34,color:'#142033',marginBottom:8},description:{fontSize:14,lineHeight:23,color:ui.muted},
-  actions:{flexDirection:'row',gap:10,marginTop:20},backButton:{flex:1,minHeight:52,borderWidth:1,borderColor:'#D9DDE4',borderRadius:13,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:7,paddingHorizontal:8},backText:{fontSize:13,fontWeight: '700',color:ui.ink,flexShrink:1,textAlign:'center'},ordersButton:{flex:1,minHeight:52,backgroundColor:'#5700B8',borderRadius:13,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:6,paddingHorizontal:8},ordersText:{fontSize:13,fontWeight: '700',color:ui.surface},
-  quoteCard:{backgroundColor:ui.surface,borderWidth:1.5,borderColor:'#8A52C9',borderRadius:16,padding:18,shadowColor:'#4B168C',shadowOpacity: 0,shadowRadius:8,elevation: 0},quoteTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:18},bestBadge:{flexDirection:'row',alignItems:'center',gap:7,backgroundColor:'#F0E3FF',borderRadius:22,paddingHorizontal:12,paddingVertical:8},bestText:{fontSize: 12,fontWeight: '700',color:'#5314B8'},supplierName:{fontSize:19,fontWeight: '700',color:'#17212F'},location:{fontSize:14,color:ui.muted,marginTop:5},
-  pricePanel:{backgroundColor:'#E8F3FF',borderRadius:16,padding:14,marginTop:12,marginBottom:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},priceLine:{flexDirection:'row',alignItems:'baseline',flexShrink:1},price:{fontSize:27,fontWeight: '700',color:'#5314B8'},perPiece:{fontSize:14,color:ui.muted},total:{fontSize:13,fontWeight: '700',color:'#1C2938',flexShrink:0},
-  rows:{gap:0},specRow:{minHeight:53,borderBottomWidth:1,borderBottomColor:'#E8EBF0',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},specLabel:{fontSize:14,color:ui.muted,flex:1},specValue:{fontSize:14,fontWeight: '700',color:'#26313D'},specValueFlex:{fontSize:13,fontWeight:'700',color:'#26313D',textAlign:'right',flex:1.25},
-  cardFooter:{borderTopWidth:1,borderTopColor:'#E9ECF0',paddingTop:17,marginTop:18},awardedButton:{minHeight:54,backgroundColor:'#07966B',borderRadius:13,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,paddingHorizontal:10},awardedText:{fontSize:14,fontWeight: '700',color:ui.surface,textAlign:'center'},submittedBanner:{minHeight:48,backgroundColor:'#EAF8F1',borderRadius:12,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,paddingHorizontal:10},submittedText:{fontSize:13,fontWeight: '700',color:'#087653',textAlign:'center'},rejectedBanner:{minHeight:48,backgroundColor:'#FFF0EF',borderRadius:12,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,paddingHorizontal:10},rejectedText:{fontSize:13,fontWeight: '700',color:'#A52820',textAlign:'center'},
-  state:{minHeight:300,alignItems:'center',justifyContent:'center',padding:26,gap:12},stateTitle:{fontSize:18,fontWeight: '700',color:ui.ink},muted:{fontSize:13,color:'#707B89',textAlign:'center',lineHeight:20},retry:{backgroundColor:PURPLE,borderRadius:12,paddingHorizontal:22,paddingVertical:12},retryText:{fontSize:14,fontWeight: '700',color:ui.surface},primaryButton:{backgroundColor:PURPLE,borderRadius:12,paddingHorizontal:18,paddingVertical:13},primaryText:{fontSize:14,fontWeight: '700',color:ui.surface},
-  bottomNav:{minHeight:76,backgroundColor:ui.surface,borderTopWidth:1,borderTopColor:'#E8EBF0',paddingTop:9,paddingHorizontal:7,flexDirection:'row',justifyContent:'space-around'},navItem:{flex:1,alignItems:'center',justifyContent:'center',gap:4},navLabel:{fontSize: 12,color:ui.muted,fontWeight:'700'},
-  drawerLayer:{position:'absolute',left:0,right:0,zIndex:20,flexDirection:'row'},drawer:{width:'65%',backgroundColor:ui.surface,paddingHorizontal:16,paddingTop:24,elevation: 0},backdrop:{flex:1,backgroundColor:'rgba(0,0,0,.35)'},drawerItem:{minHeight:57,borderRadius:13,paddingHorizontal:13,flexDirection:'row',alignItems:'center',gap:14},drawerActive:{backgroundColor: PURPLE},drawerText:{fontSize:15,fontWeight:'700',color:'#586372'},drawerTextActive:{color:ui.surface},
-  modalBackdrop:{flex:1,backgroundColor:'rgba(15,20,30,.35)',justifyContent:'flex-end'},pickerSheet:{backgroundColor:ui.surface,borderTopLeftRadius:24,borderTopRightRadius:24,padding:20,paddingBottom:35,maxHeight:'75%'},handle:{width:42,height:5,borderRadius:5,backgroundColor:'#D8DCE3',alignSelf:'center',marginBottom:18},pickerTitle:{fontSize:19,fontWeight: '700',color:ui.ink,marginBottom:12},pickerItem:{minHeight:62,borderBottomWidth:1,borderBottomColor:'#EEF0F3',flexDirection:'row',alignItems:'center',gap:12},pickerItemTitle:{fontSize:14,fontWeight: '700',color:ui.ink}
+  screen:{flex:1,backgroundColor:'#F7F7FA'},
+  content:{paddingHorizontal:14,paddingTop:10,paddingBottom:22,width:'100%',maxWidth:840,alignSelf:'center'},
+  hero:{marginHorizontal:-14,marginTop:-10,minHeight:158,overflow:'hidden',paddingHorizontal:16,paddingTop:14,paddingBottom:16,marginBottom:12,justifyContent:'flex-start',backgroundColor:'#FFFFFF'},
+  heroBg:{width:'100%',height:'100%'},
+  heroCopy:{maxWidth:'56%',zIndex:1},
+  heroTitle:{fontSize:22,fontWeight:'800',color:'#0F1523',letterSpacing:-0.4},
+  heroSubtitle:{fontSize:13,color:'#4B5563',marginTop:5,lineHeight:18.5},
+  filterRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:7,marginBottom:12},
+  filterPill:{flex:1,minHeight:36,paddingHorizontal:6,borderRadius:999,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#E5E7EB',alignItems:'center',justifyContent:'center'},
+  filterActive:{backgroundColor:'#EFE5FF',borderColor:'#EFE5FF'},
+  filterText:{fontSize:12,fontWeight:'700',color:'#1F2937'},
+  filterTextActive:{color:PURPLE,fontWeight:'700'},
+  searchRow:{flexDirection:'row',gap:9,marginBottom:12},
+  searchBox:{height:44,flex:1,backgroundColor:ui.surface,borderWidth:1,borderColor:'#E3E5EC',borderRadius:999,paddingHorizontal:14,flexDirection:'row',alignItems:'center',gap:8},
+  searchInput:{flex:1,fontSize:13,color:'#141824'},
+  filterButton:{width:46,height:44,borderRadius:14,backgroundColor:ui.surface,borderWidth:1,borderColor:'#E3E5EC',alignItems:'center',justifyContent:'center'},
+  card:{backgroundColor:ui.surface,borderWidth:1,borderColor:'#ECEAF2',borderRadius:18,padding:12,marginBottom:12,shadowColor:'#2E1A5B',shadowOpacity:0.06,shadowRadius:10,shadowOffset:{width:0,height:3},elevation:2},
+  cardRow:{flexDirection:'row',alignItems:'center',gap:12},
+  productImage:{width:106,height:124,borderRadius:12,backgroundColor:'#F2F3F7',overflow:'hidden',flexShrink:0},
+  imagePlaceholder:{width:106,height:124,borderRadius:12,backgroundColor:'#F2F3F7',alignItems:'center',justifyContent:'center',flexShrink:0},
+  cardInfo:{flex:1,minWidth:0,justifyContent:'space-between',gap:4},
+  cardTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6},
+  rfqCode:{fontSize:13,fontWeight:'800',color:PURPLE,flexShrink:1},
+  statusBadge:{paddingHorizontal:11,paddingVertical:4,borderRadius:999,flexShrink:0},
+  statusText:{fontSize:11.5,fontWeight:'700'},
+  productTitle:{fontSize:16,fontWeight:'800',color:'#141824'},
+  quoteSummaryRow:{flexDirection:'row',alignItems:'center',gap:6,flexWrap:'nowrap'},
+  quoteLine:{fontSize:11.5,color:'#4B5563',flexShrink:1},
+  quoteStrong:{fontWeight:'700',color:PURPLE},
+  metaRow:{flexDirection:'row',alignItems:'center',flexWrap:'nowrap',gap:5,paddingVertical:2},
+  metaItem:{flexDirection:'row',alignItems:'center',gap:3,flexShrink:1,minWidth:0},
+  metaDivider:{width:1,height:11,backgroundColor:'#E5E7EB'},
+  metaText:{fontSize:11,color:'#4B5563',flexShrink:1},
+  metaStrong:{fontWeight:'700',color:'#141824'},
+  cardActions:{flexDirection:'row',alignItems:'center',gap:8,marginTop:5},
+  cardActionsEnd:{justifyContent:'flex-end'},
+  sendButton:{flex:1,minHeight:36,backgroundColor:'#5B0EE8',borderRadius:999,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,paddingHorizontal:8},
+  sendText:{fontSize:12,fontWeight:'700',color:'#FFFFFF'},
+  detailsButton:{flex:1,minHeight:36,borderWidth:1.2,borderColor:'#6317E8',backgroundColor:'#FFFFFF',borderRadius:999,alignItems:'center',justifyContent:'center',paddingHorizontal:10},
+  detailsRight:{flex:0,minWidth:114,paddingHorizontal:16},
+  detailsText:{fontSize:12,fontWeight:'700',color:PURPLE},
+  state:{minHeight:220,alignItems:'center',justifyContent:'center',padding:24,gap:11},
+  stateTitle:{fontSize:17,fontWeight:'900',color:'#172033'},
+  muted:{fontSize:13,color:'#667085',textAlign:'center',lineHeight:20},
+  retry:{backgroundColor:PURPLE,borderRadius:12,paddingHorizontal:20,paddingVertical:11},
+  retryText:{fontSize:13,fontWeight:'800',color:'#FFFFFF'},
 });
