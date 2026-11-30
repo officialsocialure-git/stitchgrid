@@ -120,7 +120,7 @@ export default function OrganizationSettingsScreen(){
     <Field label="COUNTRY" value={country} onChange={setCountry} placeholder="Country"/>
     <Field label="REGISTERED ADDRESS / FACTORY LOCATION" value={address} onChange={setAddress} placeholder="Enter registered or factory address"/>
     {role==='SUPPLIER'&&<Field label="SERVICEABLE REGIONS" value={serviceableRegions} onChange={setServiceableRegions} placeholder="e.g. Delhi NCR, UP, Haryana, Pan-India"/>}
-    {role==='SUPPLIER'&&(<> <View style={s.separator}/><Text style={s.sectionTitle}>Manufacturing Capabilities</Text>
+    {role==='SUPPLIER'&&(<><View style={s.separator}/><Text style={s.sectionTitle}>Manufacturing Capabilities</Text>
      <Field label="YEARS IN BUSINESS" value={years} onChange={setYears} placeholder="e.g. 12"/>
      <Field label="MONTHLY PRODUCTION CAPACITY (PCS)" value={capacity} onChange={setCapacity} placeholder="e.g. 50000"/>
      <Field label="FACTORY BIO / EQUIPMENT & SPECIALIZATIONS" value={description} onChange={setDescription} placeholder="Describe machinery, facilities and specialization"/>

@@ -72,7 +72,7 @@ export function AppHeader({
   onBack,
   title,
   showLogo = true,
-  showCart = true,
+  showCart,
   onCartPress,
   unreadCount: propUnread,
   onNotificationPress,
@@ -320,7 +320,7 @@ export function AppHeader({
                 <MaterialCommunityIcons name="account-outline" size={25} color="#111827" />
               </Pressable>
 
-              {showCart && (
+              {role === 'BUYER' && showCart !== false && (
                 <Pressable
                   onPress={() => {
                     closeMenu();

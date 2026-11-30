@@ -559,7 +559,9 @@ export default function BuyerDashboard() {
       const query = params.toString();
       const data = await apiGet<any[]>(`/suppliers${query ? `?${query}` : ''}`);
       if (requestId !== supplierRequestId.current) return;
-      setSuppliers(Array.isArray(data) ? data.map(parseSupplier) : []);
+      setSuppliers(Array.isArray(data)
+        ? data.map(parseSupplier).filter(supplier => !/^sup[abc]\s+org\s+test-/i.test(supplier.name.trim()))
+        : []);
     } catch (error) {
       if (requestId !== supplierRequestId.current) return;
       setSuppliers([]);
@@ -816,8 +818,8 @@ export default function BuyerDashboard() {
             </View>
             <View style={styles.productCategoryGrid}>
               {([
-                { label: 'Hoodies', image: require('../../../assets/categories/clothing/hoddies.png') },
                 { label: 'T-Shirts', image: require('../../../assets/categories/clothing/tshirts.png') },
+                { label: 'Dresses', image: require('../../../assets/categories/clothing/dress.png') },
                 { label: 'Shirts', image: require('../../../assets/categories/clothing/shirt.png') },
               ] as const).map(item => (
                 <Pressable
@@ -1178,11 +1180,11 @@ const styles = StyleSheet.create({
   productCategoryViewAll:{flexDirection:'row',alignItems:'center',gap:1,paddingVertical:3,paddingLeft:8},
   productCategoryViewAllText:{fontSize:12,fontWeight:'800',color:PURPLE},
   productCategoryGrid:{flexDirection:'row',gap:8},
-  productCategoryItem:{flex:1,minWidth:0,backgroundColor:'#FFFFFF',borderRadius:12,borderWidth:1,borderColor:'#EEEAF5',padding:5,alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  productCategoryItem:{flex:1,minWidth:0,minHeight:136,backgroundColor:'#FFFFFF',borderRadius:13,borderWidth:1,borderColor:'#EEEAF5',padding:6,alignItems:'center',justifyContent:'center',overflow:'hidden'},
   productCategoryItemPressed:{opacity:.78,transform:[{scale:.97}]},
-  productCategoryArtwork:{width:'100%',height:82,borderRadius:9,backgroundColor:'#F5F2FA',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  productCategoryArtwork:{width:'100%',height:104,borderRadius:10,backgroundColor:'#F5F2FA',alignItems:'center',justifyContent:'center',overflow:'hidden'},
   productCategoryPhoto:{width:'100%',height:'100%'},
-  productCategoryLabel:{fontSize:12,fontWeight:'800',color:ui.ink,textAlign:'center',marginTop:6,marginBottom:2},
+  productCategoryLabel:{fontSize:12.5,fontWeight:'800',color:ui.ink,textAlign:'center',marginTop:6,marginBottom:2},
 
   trendySection:{gap:9,marginTop:0,marginBottom:0},
   trendyHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:1},

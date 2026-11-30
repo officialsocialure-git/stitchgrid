@@ -194,17 +194,51 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       isActive: true,
       supplierProfile: { organization: { verificationStatus: "APPROVED", members: { some: { role: "SUPPLIER", isActive: true } } } }
     };
-    if (query.businessCategory) where.businessCategory = query.businessCategory;
+    if (query.businessCategory) {
+      // Include older catalog items that predate the businessCategory field,
+      // but only when their supplier has the requested business category enabled.
+      where.AND = [...(where.AND || []), {
+        OR: [
+          { businessCategory: query.businessCategory },
+          // Also include products created before the catalog businessCategory
+          // field was populated, or whose supplier profile is the source of truth.
+          { supplierProfile: { businessCategories: { some: { category: query.businessCategory } } } }
+        ]
+      }];
+    }
     if (query.category) {
       if (["Garments", "Fabrics", "Sampling", "Trims"].includes(query.category) && !query.businessCategory) {
         where.businessCategory = query.category;
       } else {
-        const singular: Record<string, string> = { "t-shirts": "T-Shirt", "polo t-shirts": "Polo T-Shirt", "dresses": "Dress", "shirts": "Shirt", "hoodies": "Hoodie", "sweatshirts": "Sweatshirt", "tops": "Top", "kurtis": "Kurti", "trousers": "Trouser", "shorts": "Short", "skirts": "Skirt", "co-ord sets": "Co-ord Set", "tracksuits": "Tracksuit", "joggers": "Jogger", "leggings": "Legging", "jackets": "Jacket", "blazers": "Blazer", "sweaters": "Sweater" };
-        const term = singular[query.category.toLowerCase()] || query.category;
+        const categoryTerms: Record<string, string[]> = {
+          "t-shirts": ["T-Shirt", "T-Shirts"], "polo t-shirts": ["Polo T-Shirt", "Polo T-Shirts"],
+          "dresses": ["Dress", "Dresses"], "shirts": ["Shirt", "Shirts"], "hoodies": ["Hoodie", "Hoodies"],
+          "sweatshirts": ["Sweatshirt", "Sweatshirts"], "tops": ["Top", "Tops"], "kurtis": ["Kurti", "Kurtis"],
+          "trousers": ["Trouser", "Trousers"], "shorts": ["Short", "Shorts"], "skirts": ["Skirt", "Skirts"],
+          "co-ord sets": ["Co-ord Set", "Co-ord Sets"], "tracksuits": ["Tracksuit", "Tracksuits"],
+          "joggers": ["Jogger", "Joggers"], "leggings": ["Legging", "Leggings"], "jackets": ["Jacket", "Jackets"],
+          "blazers": ["Blazer", "Blazers"], "sweaters": ["Sweater", "Sweaters"],
+          "buttons": ["Button", "Buttons"], "zippers": ["Zipper", "Zippers"], "threads": ["Thread", "Threads"],
+          "labels & tags": ["Label", "Labels", "Tag", "Tags"],
+          "elastic bands": ["Elastic", "Elastic Band", "Elastic Bands"],
+          "laces & ribbons": ["Lace", "Laces", "Ribbon", "Ribbons"],
+          "drawstrings": ["Drawstring", "Drawstrings", "Cord", "Cords"],
+          "buckles & fasteners": ["Buckle", "Buckles", "Fastener", "Fasteners"],
+          "hooks & eyelets": ["Hook", "Hooks", "Eyelet", "Eyelets"],
+          "patches & badges": ["Patch", "Patches", "Badge", "Badges"],
+          "interlining": ["Interlining", "Fusing"], "velcro": ["Velcro", "Hook & Loop"]
+        };
+        const terms = categoryTerms[query.category.toLowerCase()] || [query.category];
+        const categoryMatches = terms.flatMap(term => [
+          { itemType: { contains: term } },
+          { name: { contains: term } },
+          { material: { contains: term } },
+          { description: { contains: term } }
+        ]);
         if (query.businessCategory) {
-          where.AND = [...(where.AND || []), { OR: [{ itemType: { contains: term } }, { name: { contains: term } }, { material: { contains: term } }] }];
+          where.AND = [...(where.AND || []), { OR: categoryMatches }];
         } else {
-          where.itemType = { contains: term };
+          where.itemType = { contains: terms[0] };
         }
       }
     }
