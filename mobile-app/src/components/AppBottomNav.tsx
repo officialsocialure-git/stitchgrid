@@ -20,7 +20,7 @@ const BUYER_TABS: Tab[] = [
 
 const SUPPLIER_TABS: Tab[] = [
   { section: 'home', label: 'Home', icon: 'home-outline', selectedIcon: 'home' },
-  { section: 'requests', label: 'Offers', icon: 'file-document-outline', selectedIcon: 'file-document' },
+  { section: 'offers', label: 'My Offers', icon: 'tag-outline', selectedIcon: 'tag' },
   { section: 'orders', label: 'Orders', icon: 'package-variant-closed', selectedIcon: 'package-variant' },
   { section: 'chat', label: 'Chats', icon: 'message-text-outline', selectedIcon: 'message-text' },
   { section: 'business-profile', label: 'Profile', icon: 'account-outline', selectedIcon: 'account' },
@@ -60,7 +60,7 @@ export function AppBottomNav({ role, activeSection, onNavigate, onLayout }: Prop
       : activeSection === 'rfq' ? 'rfq'
         : activeSection === 'tracking' || activeSection === 'samples' || activeSection === 'payments' ? 'orders'
           : activeSection
-    : activeSection === 'offers' ? 'requests'
+    : activeSection === 'offers' ? 'offers'
       : activeSection === 'tracking' || activeSection === 'samples' || activeSection === 'payments' ? 'orders'
         : activeSection === 'profile' || activeSection === 'account-settings' || activeSection === 'organization-settings' ? 'business-profile'
           : activeSection;

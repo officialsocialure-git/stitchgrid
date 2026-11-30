@@ -3,7 +3,7 @@ import { SourcingTabs } from '@/components/SourcingTabs';
 import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Alert, Image, Modal, Pressable, RefreshControl, ScrollView,
+  ActivityIndicator, FlatList, Alert, Image, ImageBackground, Modal, Pressable, RefreshControl, ScrollView,
   StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -75,13 +75,20 @@ export default function SupplierRequestsScreen() {
     try {
       const raw = await SecureStore.getItemAsync('sg_membership');
       if (!raw) throw new Error('Supplier session not found. Please sign in again.');
-      const m = JSON.parse(raw);
-      if (m.role !== 'SUPPLIER' || !(m.organizationId || m.organization?.id)) throw new Error('Active supplier membership not found. Please sign in again.');
+      let m: any = null;
+      try { m = JSON.parse(raw); } catch { throw new Error('Invalid supplier session. Please sign in again.'); }
+      if (m?.role !== 'SUPPLIER' || !(m?.organizationId || m?.organization?.id)) throw new Error('Active supplier membership not found. Please sign in again.');
       setMembership(m);
-      const rows = await apiGet<Rfq[]>(`/rfqs?organizationId=${encodeURIComponent(m.organizationId || m.organization.id)}`);
-      setRfqs(Array.isArray(rows) ? rows : []);
-      const seen = await SecureStore.getItemAsync('sg_supplier_viewed_rfqs');
-      setViewed(seen ? JSON.parse(seen) : []);
+      const rows = await apiGet<Rfq[] | { data?: Rfq[] }>(`/rfqs?organizationId=${encodeURIComponent(m.organizationId || m.organization.id)}`);
+      const normalized = Array.isArray(rows) ? rows : Array.isArray((rows as any)?.data) ? (rows as any).data : [];
+      setRfqs(normalized);
+      try {
+        const seen = await SecureStore.getItemAsync('sg_supplier_viewed_rfqs');
+        const parsed = seen ? JSON.parse(seen) : [];
+        setViewed(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        setViewed([]);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to load buyer requests.');
     } finally { setLoading(false); setRefreshing(false); }
@@ -200,19 +207,21 @@ export default function SupplierRequestsScreen() {
         activeSection="requests"
       />
       <FlatList
+        style={styles.list}
         data={loading || error ? [] : visible}
-        keyExtractor={rfq => rfq.id}
+        keyExtractor={(rfq, index) => rfq?.id || String(index)}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
-        ListHeaderComponent={<>
-        <View style={styles.heroBanner}>
-          <Image source={REQUESTS_HERO_IMG} style={[StyleSheet.absoluteFillObject, styles.heroBannerBg]} resizeMode="cover" />
-          <View style={styles.heroBannerCopy}>
-            <Text style={styles.title}>Buyer Requests</Text>
-            <Text style={styles.subtitle}>View buyer requirements and send your price quote.</Text>
+        ListHeaderComponent={<View>
+        <ImageBackground source={REQUESTS_HERO_IMG} style={styles.heroBanner} imageStyle={styles.heroBannerBg} resizeMode="cover">
+          <View style={styles.heroBannerInner}>
+            <View style={styles.heroBannerCopy}>
+              <Text style={styles.title}>Buyer Requests</Text>
+              <Text style={styles.subtitle}>View buyer requirements and send your price quote.</Text>
+            </View>
           </View>
-        </View>
+        </ImageBackground>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScroll} contentContainerStyle={styles.tabs}>
           {tabItems.map(item => (
@@ -241,7 +250,7 @@ export default function SupplierRequestsScreen() {
           <View style={styles.chipRow}>{['ALL','New','Viewed','Quote Sent'].map(v => <Pressable key={v} onPress={() => setFilterStatus(v)} style={[styles.chip, filterStatus === v && styles.chipActive]}><Text style={[styles.chipText, filterStatus === v && styles.chipTextActive]}>{v === 'ALL' ? 'All' : v}</Text></Pressable>)}</View>
           <Pressable onPress={() => { setCategory('ALL'); setLocation('ALL'); setFilterStatus('ALL'); setSearch(''); }}><Text style={styles.clearFilters}>Clear all filters</Text></Pressable>
         </View>}
-        </>}
+        </View>}
         ListEmptyComponent={loading ? <View style={styles.state}><ActivityIndicator size="large" color={PURPLE} /><Text style={styles.stateText}>Loading buyer requests...</Text></View>
           : error ? <View style={styles.state}><MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#9099A5" /><Text style={styles.stateTitle}>Couldn't load buyer requests</Text><Text style={styles.stateText}>{error}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
           : <View style={styles.state}><MaterialCommunityIcons name="file-search-outline" size={34} color="#9099A5" /><Text style={styles.stateTitle}>No buyer requests found</Text><Text style={styles.stateText}>Try changing your search or filters, or check back shortly.</Text></View>}
@@ -506,9 +515,11 @@ const styles = StyleSheet.create({
   fullFill:{position:'absolute',top:0,left:0,width:'100%',height:'100%'},
   header:{minHeight:58,backgroundColor:ui.surface,borderBottomWidth:1,borderBottomColor:ui.border,paddingHorizontal:14,paddingBottom:5,flexDirection:'row',alignItems:'center',gap:12},
   headerButton:{width:38,height:42,alignItems:'center',justifyContent:'center'},logo:{width:142,height:34,flex:1},headerRight:{flexDirection:'row',gap:9},headerCircle:{width:38,height:38,borderRadius:19,backgroundColor:'#F5F0FF',alignItems:'center',justifyContent:'center'},
-  content:{paddingHorizontal:14,paddingTop:10,paddingBottom:22,width:'100%',maxWidth:840,alignSelf:'center'},
-  heroBanner:{marginHorizontal:-14,marginTop:-10,minHeight:162,overflow:'hidden',paddingHorizontal:16,paddingTop:12,paddingBottom:18,marginBottom:12,justifyContent:'flex-start',backgroundColor:'#FFFFFF'},
+  list:{flex:1},
+  content:{paddingHorizontal:14,paddingTop:10,paddingBottom:22,flexGrow:1},
+  heroBanner:{marginHorizontal:-14,marginTop:-10,minHeight:162,overflow:'hidden',marginBottom:12,backgroundColor:'#FFFFFF'},
   heroBannerBg:{width:'100%',height:'100%'},
+  heroBannerInner:{paddingHorizontal:16,paddingTop:12,paddingBottom:18,justifyContent:'flex-start'},
   heroBannerCopy:{maxWidth:'55%',zIndex:1},
   title:{fontSize:22,fontWeight:'800',color:'#0F1523',letterSpacing:-0.4},
   subtitle:{fontSize:13,color:'#4B5563',marginTop:5,lineHeight:18.5},

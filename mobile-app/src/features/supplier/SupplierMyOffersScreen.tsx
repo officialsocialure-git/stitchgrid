@@ -1,6 +1,6 @@
 import { ui } from '@/theme/ui';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, ImageBackground, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
 import { useRouter } from 'expo-router';
@@ -53,12 +53,14 @@ export default function SupplierMyOffersScreen() {
     try {
       const raw = await SecureStore.getItemAsync('sg_membership');
       if (!raw) throw new Error('Supplier session not found. Please sign in again.');
-      const member = JSON.parse(raw);
+      let member: any = null;
+      try { member = JSON.parse(raw); } catch { throw new Error('Invalid supplier session. Please sign in again.'); }
       const id = member?.organizationId || member?.organization?.id;
       if (member?.role !== 'SUPPLIER' || !id) throw new Error('Active supplier membership not found. Please sign in again.');
-      const data = await apiGet<Rfq[]>(`/rfqs?organizationId=${encodeURIComponent(id)}`);
+      const rawData = await apiGet<Rfq[] | { data?: Rfq[] }>(`/rfqs?organizationId=${encodeURIComponent(id)}`);
+      const data: Rfq[] = Array.isArray(rawData) ? rawData : Array.isArray((rawData as any)?.data) ? (rawData as any).data : [];
       const now = Date.now();
-      const next = (Array.isArray(data) ? data : []).flatMap(rfq => {
+      const next: OfferRow[] = data.flatMap((rfq: Rfq) => {
         const quote = (rfq.quotations || []).find(item => item.supplierOrgId === id);
         if (!quote) return [];
         const expired = !!quote.validityUntil && new Date(quote.validityUntil).getTime() < now && quote.status !== 'ACCEPTED';
@@ -107,19 +109,21 @@ export default function SupplierMyOffersScreen() {
     <View style={styles.screen}>
       <AppHeader role="SUPPLIER" activeSection="offers" />
       <FlatList
-        data={visible}
-        keyExtractor={item => item.quote.id}
+        style={styles.list}
+        data={loading || error ? [] : visible}
+        keyExtractor={(item, index) => item.quote?.id || item.rfq?.id || String(index)}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
-        ListHeaderComponent={<>
-          <View style={styles.hero}>
-            <Image source={HERO} style={[StyleSheet.absoluteFillObject, styles.heroBg]} resizeMode="cover" />
-            <View style={styles.heroCopy}>
-              <Text style={styles.heroTitle}>My Offers (Quotes)</Text>
-              <Text style={styles.heroSubtitle}>Track and manage all the quotes you have submitted to buyers.</Text>
+        ListHeaderComponent={<View>
+          <ImageBackground source={HERO} style={styles.hero} imageStyle={styles.heroBg} resizeMode="cover">
+            <View style={styles.heroInner}>
+              <View style={styles.heroCopy}>
+                <Text style={styles.heroTitle}>My Offers (Quotes)</Text>
+                <Text style={styles.heroSubtitle}>Track and manage all the quotes you have submitted to buyers.</Text>
+              </View>
             </View>
-          </View>
+          </ImageBackground>
           <View style={styles.filterRow}>
             {FILTERS.map(item => <Pressable key={item} onPress={() => setFilter(item)} style={[styles.filterPill, filter === item && styles.filterActive]}>
               <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.filterText, filter === item && styles.filterTextActive]}>{item} ({counts[item]})</Text>
@@ -133,9 +137,7 @@ export default function SupplierMyOffersScreen() {
             </View>
             <Pressable style={styles.filterButton} onPress={() => { setFilter('All'); setSearch(''); }}><MaterialCommunityIcons name="tune-variant" size={20} color="#374151"/></Pressable>
           </View>
-          {loading && <View style={styles.state}><ActivityIndicator size="large" color={PURPLE}/><Text style={styles.muted}>Loading your submitted quotes...</Text></View>}
-          {!!error && !loading && <View style={styles.state}><Text style={styles.stateTitle}>Couldn't load My Offers</Text><Text style={styles.muted}>{error}</Text><Pressable onPress={() => void load()} style={styles.retry}><Text style={styles.retryText}>Try Again</Text></Pressable></View>}
-        </>}
+        </View>}
         renderItem={({ item }) => {
           const tone = statusStyle(item.status);
           const qty = Number(item.rfq.targetQuantity || item.quote.items?.[0]?.quantity || 0);
@@ -171,7 +173,9 @@ export default function SupplierMyOffersScreen() {
             </View>
           </View>;
         }}
-        ListEmptyComponent={!loading && !error ? <View style={styles.state}><MaterialCommunityIcons name="file-document-outline" size={38} color="#9AA1AA"/><Text style={styles.stateTitle}>{rows.length ? 'No matching offers' : 'No offers submitted yet'}</Text><Text style={styles.muted}>{rows.length ? 'Try another status or search term.' : 'Your submitted quotations for Buyer Requests will appear here.'}</Text></View> : undefined}
+        ListEmptyComponent={loading ? <View style={styles.state}><ActivityIndicator size="large" color={PURPLE}/><Text style={styles.muted}>Loading your submitted quotes...</Text></View>
+          : error ? <View style={styles.state}><MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#9099A5"/><Text style={styles.stateTitle}>Couldn't load My Offers</Text><Text style={styles.muted}>{error}</Text><Pressable onPress={() => void load()} style={styles.retry}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
+          : <View style={styles.state}><MaterialCommunityIcons name="file-document-outline" size={38} color="#9AA1AA"/><Text style={styles.stateTitle}>{rows.length ? 'No matching offers' : 'No offers submitted yet'}</Text><Text style={styles.muted}>{rows.length ? 'Try another status or search term.' : 'Your submitted quotations for Buyer Requests will appear here.'}</Text></View>}
       />
       <AppBottomNav role="SUPPLIER" activeSection="offers" onNavigate={navigate}/>
     </View>
@@ -180,9 +184,11 @@ export default function SupplierMyOffersScreen() {
 
 const styles = StyleSheet.create({
   screen:{flex:1,backgroundColor:'#F7F7FA'},
-  content:{paddingHorizontal:14,paddingTop:10,paddingBottom:22,width:'100%',maxWidth:840,alignSelf:'center'},
-  hero:{marginHorizontal:-14,marginTop:-10,minHeight:158,overflow:'hidden',paddingHorizontal:16,paddingTop:14,paddingBottom:16,marginBottom:12,justifyContent:'flex-start',backgroundColor:'#FFFFFF'},
+  list:{flex:1},
+  content:{paddingHorizontal:14,paddingTop:10,paddingBottom:22,flexGrow:1},
+  hero:{marginHorizontal:-14,marginTop:-10,minHeight:158,overflow:'hidden',marginBottom:12,backgroundColor:'#FFFFFF'},
   heroBg:{width:'100%',height:'100%'},
+  heroInner:{paddingHorizontal:16,paddingTop:14,paddingBottom:16,justifyContent:'flex-start'},
   heroCopy:{maxWidth:'56%',zIndex:1},
   heroTitle:{fontSize:22,fontWeight:'800',color:'#0F1523',letterSpacing:-0.4},
   heroSubtitle:{fontSize:13,color:'#4B5563',marginTop:5,lineHeight:18.5},

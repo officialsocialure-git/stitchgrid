@@ -1,6 +1,6 @@
 import { ui } from '@/theme/ui';
 import { AppBottomNav } from '@/components/AppBottomNav';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator, Alert, Animated, Easing, FlatList, Image, Modal, PanResponder, Pressable, RefreshControl, ScrollView, StyleSheet,
   Text, TextInput, View, useWindowDimensions,
@@ -179,6 +179,7 @@ function shuffleReels<T>(items: T[]): T[] {
 function ReelSlide({
   reel,
   active,
+  preload = false,
   width,
   height,
   muted = true,
@@ -188,6 +189,7 @@ function ReelSlide({
 }: {
   reel: SupplierReel;
   active: boolean;
+  preload?: boolean;
   width: number;
   height: number;
   muted?: boolean;
@@ -200,20 +202,44 @@ function ReelSlide({
     instance.muted = muted;
   });
   const [paused, setPaused] = useState(!active);
+  const primedRef = useRef(false);
 
   useEffect(() => {
-    player.muted = muted;
+    try { player.muted = muted; } catch {}
   }, [muted, player]);
 
   useEffect(() => {
     if (active) {
+      primedRef.current = true;
       setPaused(false);
-      player.play();
+      try { player.play(); } catch {}
     } else {
       setPaused(true);
-      player.pause();
+      try { player.pause(); } catch {}
     }
   }, [active, player]);
+
+  // Prime adjacent non-active reel once on load so TextureView displays frame 0 before swipe.
+  useEffect(() => {
+    if (active || !preload || primedRef.current) return;
+    let stopTimer: ReturnType<typeof setTimeout> | undefined;
+    const sub = player.addListener('statusChange', ({ status }) => {
+      if (status === 'readyToPlay' && !primedRef.current && !active) {
+        primedRef.current = true;
+        try {
+          player.muted = true;
+          player.play();
+          stopTimer = setTimeout(() => {
+            try { player.pause(); } catch {}
+          }, 120);
+        } catch {}
+      }
+    });
+    return () => {
+      if (stopTimer) clearTimeout(stopTimer);
+      sub.remove();
+    };
+  }, [active, preload, player]);
 
   const logo = reel.organization.businessMedia?.[0]?.url;
   const logoUrl = logo ? (logo.startsWith('http') ? logo : `${API_BASE_URL.replace('/api', '')}${logo.startsWith('/') ? '' : '/'}${logo}`) : '';
@@ -221,7 +247,13 @@ function ReelSlide({
 
   return (
     <View style={[styles.reelCard, fullscreen && styles.reelCardFullscreen, { width, height }]}>
-      <VideoView player={player} style={styles.fullFill} contentFit="cover" nativeControls={false} />
+      <VideoView
+        player={player}
+        style={styles.fullFill}
+        contentFit="cover"
+        surfaceType="textureView"
+        nativeControls={false}
+      />
       <Pressable
         style={styles.fullFill}
         onPress={() => {
@@ -323,7 +355,7 @@ function ReelStackedDeck({
     const target = direction === 'left' ? -swipeDistance : swipeDistance;
     Animated.timing(dragX, {
       toValue: target,
-      duration: 240,
+      duration: 210,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start(({ finished }) => {
@@ -331,12 +363,21 @@ function ReelStackedDeck({
         const cur = activeRef.current;
         const next = direction === 'left' ? (cur + 1) % n : (cur - 1 + n) % n;
         onChangeIndex(next);
+      } else {
+        dragX.setValue(0);
+        setDragDir(null);
+        isAnimating.current = false;
       }
-      dragX.setValue(0);
-      setDragDir(null);
-      isAnimating.current = false;
     });
   }, [n, swipeDistance, dragX, onChangeIndex]);
+
+  // Reset dragX synchronously in the exact same commit frame as the new safeActive
+  // so cards never snap back for 1-2 frames between animation end and state update.
+  useLayoutEffect(() => {
+    dragX.setValue(0);
+    setDragDir(null);
+    isAnimating.current = false;
+  }, [safeActive, dragX]);
 
   const panResponder = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) =>
@@ -446,69 +487,61 @@ function ReelStackedDeck({
     outputRange: [1, 0.9, 0.35],
   });
 
-  const slots = [
-    {
-      slot: 'left',
-      reel: prevReel,
-      index: prevIdx,
-      key: `left-${prevReel.id}`,
-      zIndex: dragDir === 'right' ? 4 : 1,
-      style: {
-        transform: [{ translateX: leftTranslateX }, { scale: leftScale }],
-        opacity: leftOpacity,
-      },
-      onPress: () => commitSwipe('right'),
-      isActive: false,
-    },
-    ...(n > 2 ? [{
-      slot: 'right',
-      reel: nextReel,
-      index: nextIdx,
-      key: `right-${nextReel.id}`,
-      zIndex: dragDir === 'left' ? 4 : 1,
-      style: {
-        transform: [{ translateX: rightTranslateX }, { scale: rightScale }],
-        opacity: rightOpacity,
-      },
-      onPress: () => commitSwipe('left'),
-      isActive: false,
-    }] : []),
-    {
-      slot: 'center',
-      reel: centerReel,
-      index: safeActive,
-      key: `center-${centerReel.id}`,
-      zIndex: dragDir ? 2 : 3,
-      style: {
-        transform: [{ translateX: centerTranslateX }, { scale: centerScale }],
-        opacity: centerOpacity,
-      },
-      onPress: () => onPressActive(safeActive),
-      isActive: !reelModalOpen,
-    },
-  ];
+  const hiddenStyle = {
+    transform: [{ translateX: 0 }, { scale: 0.8 }],
+    opacity: 0,
+  };
 
   return (
     <View style={[styles.reelDeckStage, { height: cardHeight + 16 }]} {...panResponder.panHandlers}>
-      {slots.map(item => (
-        <Animated.View
-          key={item.key}
-          style={[
-            styles.reelAnimatedSlot,
-            { width: cardWidth, height: cardHeight, zIndex: item.zIndex },
-            item.style,
-          ]}
-        >
-          <ReelSlide
-            reel={item.reel}
-            active={item.isActive}
-            width={cardWidth}
-            height={cardHeight}
-            onPressCard={item.onPress}
-            onOpenSupplier={() => onOpenSupplier(item.reel)}
-          />
-        </Animated.View>
-      ))}
+      {reels.map((reel, index) => {
+        const isCenter = index === safeActive;
+        const isRight = n > 2 ? index === nextIdx : index === prevIdx;
+        const isLeft = n > 2 && index === prevIdx;
+        const zIndex = isCenter
+          ? (dragDir ? 2 : 4)
+          : isLeft
+            ? (dragDir === 'right' ? 5 : 2)
+            : isRight
+              ? (dragDir === 'left' ? 5 : 2)
+              : 0;
+        const slotStyle = isCenter
+          ? { transform: [{ translateX: centerTranslateX }, { scale: centerScale }], opacity: centerOpacity }
+          : isLeft
+            ? { transform: [{ translateX: leftTranslateX }, { scale: leftScale }], opacity: leftOpacity }
+            : isRight
+              ? { transform: [{ translateX: rightTranslateX }, { scale: rightScale }], opacity: rightOpacity }
+              : hiddenStyle;
+        const onPressCard = isCenter
+          ? () => onPressActive(safeActive)
+          : isLeft
+            ? () => commitSwipe('right')
+            : isRight
+              ? () => commitSwipe('left')
+              : undefined;
+
+        return (
+          <Animated.View
+            key={reel.id}
+            pointerEvents={isCenter || isLeft || isRight ? 'auto' : 'none'}
+            style={[
+              styles.reelAnimatedSlot,
+              { width: cardWidth, height: cardHeight, zIndex },
+              slotStyle,
+            ]}
+          >
+            <ReelSlide
+              reel={reel}
+              active={isCenter && !reelModalOpen}
+              preload={isLeft || isRight}
+              width={cardWidth}
+              height={cardHeight}
+              onPressCard={onPressCard}
+              onOpenSupplier={() => onOpenSupplier(reel)}
+            />
+          </Animated.View>
+        );
+      })}
     </View>
   );
 }
@@ -856,7 +889,7 @@ export default function BuyerDashboard() {
             <View style={styles.productCategoryGrid}>
               {([
                 { label: 'Denim', image: require('../../../assets/categories/fabrics/denim.png'), tint: '#E6F0FC' },
-                { label: 'Cotton', image: require('../../../assets/categories/fabrics/cotton.png'), tint: '#F2F5E8' },
+                { label: 'Woven', image: require('../../../assets/categories/fabrics/woven.png'), tint: '#EAF4F1' },
                 { label: 'Knitted', image: require('../../../assets/categories/fabrics/knitted.png'), tint: '#F5EAF4' },
               ] as const).map(item => (
                 <Pressable

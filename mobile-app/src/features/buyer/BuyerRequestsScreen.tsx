@@ -245,7 +245,7 @@ export default function BuyerRequestsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
         ListHeaderComponent={<>
         <View style={[styles.bannerHero, bannerUrl ? styles.bannerHeroWithImage : null]}>
-          {bannerUrl ? <Image source={{ uri: bannerUrl }} style={[StyleSheet.absoluteFillObject, styles.bannerBackgroundImage]} resizeMode="cover" /> : null}
+          {bannerUrl ? <Image source={{ uri: bannerUrl }} style={[styles.fullFill, styles.bannerBackgroundImage]} resizeMode="cover" /> : null}
           {bannerUrl ? (
             <LinearGradient
               colors={['rgba(250,247,255,0.95)', 'rgba(250,247,255,0.78)', 'rgba(250,247,255,0.2)'] as const}

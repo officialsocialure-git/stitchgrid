@@ -2,7 +2,7 @@ import { ui } from '@/theme/ui';
 import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl,
+  ActivityIndicator, Alert, Dimensions, Image, ImageBackground, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl,
   ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -495,8 +495,7 @@ export default function BuyerSamplesScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadData(true); }} tintColor={PURPLE} />}
       >
-        <View style={styles.supplierSamplesHero}>
-          <Image source={SUPPLIER_SAMPLES_HERO_IMG} style={[StyleSheet.absoluteFillObject, styles.supplierSamplesHeroBg]} resizeMode="cover" />
+        <ImageBackground source={SUPPLIER_SAMPLES_HERO_IMG} style={styles.supplierSamplesHero} imageStyle={styles.supplierSamplesHeroBg} resizeMode="cover">
           <View style={styles.supplierSamplesHeroInner}>
             <View style={styles.supplierSamplesHeroCopy}>
               <Text style={styles.supplierSamplesHeroTitle}>Samples</Text>
@@ -522,7 +521,7 @@ export default function BuyerSamplesScreen() {
               )}
             </View>
           </View>
-        </View>
+        </ImageBackground>
 
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>

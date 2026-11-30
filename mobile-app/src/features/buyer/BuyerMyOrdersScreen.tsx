@@ -2,7 +2,7 @@ import { ui } from '@/theme/ui';
 import { AppBottomNav } from '@/components/AppBottomNav';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Dimensions, Image, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, Share,
+  ActivityIndicator, Alert, Dimensions, Image, ImageBackground, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, Share,
   ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -343,14 +343,15 @@ export default function BuyerMyOrdersScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadOrders(true); }} tintColor={PURPLE} />}
       >
-        <View style={styles.ordersHero}>
-          <Image source={require('../../../assets/images/order-banner.png')} style={[StyleSheet.absoluteFillObject, styles.ordersHeroBackground]} resizeMode="cover" />
-          <View style={styles.ordersHeroCopy}>
-            <Text style={styles.ordersHeroTitle}>Manage Your Purchase Orders</Text>
-            <Text style={styles.ordersHeroDescription}>Create, track and manage all your production orders in one place.</Text>
-            <Pressable style={styles.ordersHeroButton} onPress={() => navigate('requests')}><MaterialCommunityIcons name="plus" size={25} color="#FFFFFF" /><Text style={styles.ordersHeroButtonText}>New PO</Text></Pressable>
+        <ImageBackground source={require('../../../assets/images/order-banner.png')} style={styles.ordersHero} imageStyle={styles.ordersHeroBackground} resizeMode="cover">
+          <View style={styles.ordersHeroInner}>
+            <View style={styles.ordersHeroCopy}>
+              <Text style={styles.ordersHeroTitle}>Manage Your Purchase Orders</Text>
+              <Text style={styles.ordersHeroDescription}>Create, track and manage all your production orders in one place.</Text>
+              <Pressable style={styles.ordersHeroButton} onPress={() => navigate('requests')}><MaterialCommunityIcons name="plus" size={25} color="#FFFFFF" /><Text style={styles.ordersHeroButtonText}>New PO</Text></Pressable>
+            </View>
           </View>
-        </View>
+        </ImageBackground>
         <Pressable disabled>
         <Text style={styles.pageTitle}>My Orders</Text>
         {orders.length > 0 && (
@@ -716,8 +717,9 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: ui.accentSoft, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 16, paddingBottom: 24, gap: 16, width: '100%', maxWidth: 840, alignSelf: 'center' },
-  ordersHero: { height: 205, borderRadius: 20, overflow: 'hidden', backgroundColor: '#F0E4FB', flexDirection: 'row', alignItems: 'center', position: 'relative', paddingVertical: 16, paddingLeft: 18, paddingRight: 8, marginBottom: 3 },
-  ordersHeroBackground: { borderRadius: 20 },
+  ordersHero: { height: 205, borderRadius: 20, overflow: 'hidden', backgroundColor: '#F0E4FB', marginBottom: 3 },
+  ordersHeroBackground: { width: '100%', height: '100%', borderRadius: 20 },
+  ordersHeroInner: { flex: 1, justifyContent: 'center', paddingVertical: 16, paddingLeft: 18, paddingRight: 8 },
   ordersHeroCopy: { width: '52%', zIndex: 3, gap: 8 },
   ordersHeroTitle: { color: '#24104F', fontSize: 22, lineHeight: 25, fontWeight: '800' },
   ordersHeroDescription: { color: '#28184B', fontSize: 13, lineHeight: 18, fontWeight: '500' },

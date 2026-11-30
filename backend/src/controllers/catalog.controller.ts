@@ -196,13 +196,16 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
     };
     if (query.businessCategory) {
       // Include older catalog items that predate the businessCategory field,
-      // but only when their supplier has the requested business category enabled.
+      // when their supplier has the requested business category enabled, or
+      // when querying a specific Trims subcategory (strictly filtered by itemType below).
+      const allowLegacyTrims = query.businessCategory === "Trims" && Boolean(query.category && !["Trims", "All"].includes(query.category));
       where.AND = [...(where.AND || []), {
         OR: [
           { businessCategory: query.businessCategory },
           // Also include products created before the catalog businessCategory
           // field was populated, or whose supplier profile is the source of truth.
-          { supplierProfile: { businessCategories: { some: { category: query.businessCategory } } } }
+          { supplierProfile: { businessCategories: { some: { category: query.businessCategory } } } },
+          ...(allowLegacyTrims ? [{ businessCategory: null }] : [])
         ]
       }];
     }
@@ -231,7 +234,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "zippers": ["Zippers", "Zipper", "Zip", "Coil Zipper", "Nylon Zipper", "Metal Zipper", "Plastic Zipper", "Invisible Zipper", "Moulded Zipper", "Molded Zipper"],
           "threads": ["Threads", "Thread", "Sewing Thread", "Embroidery Thread", "Overlock Thread", "Polyester Thread", "Cotton Thread"],
           "labels & tags": ["Labels & Tags", "Labels", "Label", "Tags", "Tag", "Woven Labels", "Printed Labels", "Care Labels", "Size Labels", "Brand Labels", "Hang Tags", "Price Tags"],
-          "elastic bands": ["Elastic Bands", "Elastic Band", "Elastic", "Elastic Tape", "Waistband Elastic", "Braided Elastic", "Knitted Elastic", "Woven Elastic"],
+          "elastic bands": ["Elastic Bands", "Elastic Band", "Elastic", "Elastic Tape", "Tape", "Waistband Elastic", "Braided Elastic", "Knitted Elastic", "Woven Elastic"],
           "laces & ribbons": ["Laces & Ribbons", "Laces", "Lace", "Ribbons", "Ribbon", "Satin Ribbon", "Cotton Lace", "Decorative Lace", "Piping"],
           "drawstrings": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord", "Drawcord", "Hoodie Cord", "Round Cord", "Flat Cord"],
           "drawstrings & cords": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord", "Drawcord", "Hoodie Cord", "Round Cord", "Flat Cord"],
