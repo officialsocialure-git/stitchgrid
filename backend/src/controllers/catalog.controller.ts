@@ -197,15 +197,15 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
     if (query.businessCategory) {
       // Include older catalog items that predate the businessCategory field,
       // when their supplier has the requested business category enabled, or
-      // when querying a specific Trims subcategory (strictly filtered by itemType below).
-      const allowLegacyTrims = query.businessCategory === "Trims" && Boolean(query.category && !["Trims", "All"].includes(query.category));
+      // when querying a specific Garments/Trims subcategory (strictly filtered by itemType below).
+      const allowLegacySubcategory = ["Garments", "Trims"].includes(query.businessCategory) && Boolean(query.category && !["Garments", "Trims", "All"].includes(query.category));
       where.AND = [...(where.AND || []), {
         OR: [
           { businessCategory: query.businessCategory },
           // Also include products created before the catalog businessCategory
           // field was populated, or whose supplier profile is the source of truth.
           { supplierProfile: { businessCategories: { some: { category: query.businessCategory } } } },
-          ...(allowLegacyTrims ? [{ businessCategory: null }] : [])
+          ...(allowLegacySubcategory ? [{ businessCategory: null }] : [])
         ]
       }];
     }
@@ -214,21 +214,39 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
         where.businessCategory = query.category;
       } else {
         const categoryTerms: Record<string, string[]> = {
-          // Garments: exact supplier category labels and their buyer-facing aliases.
-          "t-shirts": ["T-Shirts", "T-Shirt"], "polo t-shirts": ["Polo T-Shirts", "Polo T-Shirt"],
-          "polo shirts": ["Polo Shirts", "Polo Shirt", "Polo T-Shirts", "Polo T-Shirt"],
-          "dresses": ["Dresses", "Dress"], "shirts": ["Shirts", "Shirt"], "hoodies": ["Hoodies", "Hoodie"],
-          "sweatshirts": ["Sweatshirts", "Sweatshirt"], "tops": ["Tops", "Top"], "kurtis": ["Kurtis", "Kurti"],
-          "trousers": ["Trousers", "Trouser"], "shorts": ["Shorts", "Short"], "skirts": ["Skirts", "Skirt"],
-          "co-ord sets": ["Co-ord Sets", "Co-ord Set"], "tracksuits": ["Tracksuits", "Tracksuit"],
-          "joggers": ["Joggers", "Jogger"], "leggings": ["Leggings", "Legging"], "jackets": ["Jackets", "Jacket"],
-          "blazers": ["Blazers", "Blazer"], "sweaters": ["Sweaters", "Sweater"], "jeans": ["Jeans", "Jean"],
-          "denim & jeans": ["Jeans", "Denim", "Denim & Jeans"], "denim wear": ["Denim Wear", "Denim", "Jeans"],
-          "activewear": ["Activewear", "Active Wear", "Sportswear"], "kidswear": ["Kidswear", "Kids Wear"],
-          "kids wear": ["Kids Wear", "Kidswear"], "ethnic wear": ["Ethnic Wear"],
-          "suits": ["Suits", "Suit"], "nightwear": ["Nightwear", "Night Wear", "Sleepwear"],
-          "innerwear": ["Innerwear", "Inner Wear"], "uniforms": ["Uniforms", "Uniform"],
-          "cargo pants": ["Cargo Pants", "Cargo Pant"], "polo": ["Polo"],
+          // Garments: exact supplier category labels, multi-tag variants, and buyer-facing aliases.
+          "t-shirts": ["T-Shirts", "T-Shirt", "Tee", "Tees"],
+          "polo t-shirts": ["Polo T-Shirts", "Polo T-Shirt", "Polo Shirts", "Polo Shirt", "Polo"],
+          "polo shirts": ["Polo Shirts", "Polo Shirt", "Polo T-Shirts", "Polo T-Shirt", "Polo"],
+          "dresses": ["Dresses", "Dress"],
+          "shirts": ["Shirts", "Shirt", "Formal Shirts", "Formal Shirt", "Casual Shirts", "Casual Shirt"],
+          "hoodies": ["Hoodies", "Hoodie", "Hoddies", "Hoddie"],
+          "sweatshirts": ["Sweatshirts", "Sweatshirt"],
+          "tops": ["Tops", "Top", "Crop Top", "Crop Tops"],
+          "kurtis": ["Kurtis", "Kurti"],
+          "trousers": ["Trousers", "Trouser", "Pants", "Pant", "Chinos", "Cargo", "Cargo Pant", "Cargo Pants"],
+          "shorts": ["Shorts", "Short"],
+          "skirts": ["Skirts", "Skirt", "Scirts", "Scirt"],
+          "co-ord sets": ["Co-ord Sets", "Co-ord Set", "Coord Set", "Coord Sets"],
+          "tracksuits": ["Tracksuits", "Tracksuit", "Track Suit"],
+          "joggers": ["Joggers", "Jogger", "Track Pants", "Track Pant"],
+          "leggings": ["Leggings", "Legging"],
+          "jackets": ["Jackets", "Jacket"],
+          "blazers": ["Blazers", "Blazer"],
+          "sweaters": ["Sweaters", "Sweater", "Pullover", "Cardigan"],
+          "jeans": ["Jeans", "Jean", "Denim Jeans"],
+          "denim & jeans": ["Jeans", "Denim", "Denim & Jeans"],
+          "denim wear": ["Denim Wear", "Denim Jacket", "Denim Jeans", "Jeans", "Jean"],
+          "activewear": ["Activewear", "Active Wear", "Sportswear", "Gym Wear"],
+          "kidswear": ["Kidswear", "Kids Wear", "Kids"],
+          "kids wear": ["Kids Wear", "Kidswear", "Kids"],
+          "ethnic wear": ["Ethnic Wear", "Ethnic", "Kurta", "Lehenga", "Saree"],
+          "suits": ["Suits", "Suit"],
+          "nightwear": ["Nightwear", "Night Wear", "Sleepwear", "Pajama", "Pajamas"],
+          "innerwear": ["Innerwear", "Inner Wear", "Underwear", "Boxers", "Briefs"],
+          "uniforms": ["Uniforms", "Uniform", "Workwear"],
+          "cargo pants": ["Cargo Pants", "Cargo Pant", "Cargo"],
+          "polo": ["Polo"],
           // Trims: buyer categories also include common supplier product-name variants.
           "buttons": ["Buttons", "Button", "Snap Buttons", "Press Buttons", "Shank Buttons", "Rivet Buttons", "Jeans Buttons"],
           "zippers": ["Zippers", "Zipper", "Zip", "Coil Zipper", "Nylon Zipper", "Metal Zipper", "Plastic Zipper", "Invisible Zipper", "Moulded Zipper", "Molded Zipper"],
@@ -268,13 +286,20 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "rib": ["Rib", "Rib Knit"],
           "spandex / elastane": ["Spandex / Elastane", "Spandex", "Elastane", "Lycra", "Stretch Fabric"]
         };
-        const terms = categoryTerms[query.category.toLowerCase()] || [query.category];
-        // Fabrics and Trims may use descriptive itemType labels (e.g. Cotton Jersey,
-        // Poplin, Metal Buttons or Nylon Zippers). Match aliases within itemType only;
-        // never use material/name/description, which could mix unrelated categories.
-        const categoryMatches = ["Fabrics", "Trims"].includes(query.businessCategory || "")
-          ? terms.map(term => ({ itemType: { contains: term } }))
-          : [{ itemType: { in: terms } }];
+        const lowerCat = query.category.toLowerCase();
+        const terms = categoryTerms[lowerCat] || [query.category];
+        // Fabrics, Trims, and comma-separated Garments may use descriptive itemType labels.
+        // For "shirts", avoid matching "T-Shirt" / "Sweatshirt" / "Overshirt" via substring.
+        const categoryMatches = lowerCat === "shirts"
+          ? [
+              { itemType: { in: terms } },
+              { itemType: { startsWith: "Shirt," } },
+              { itemType: { startsWith: "Shirts," } },
+              { itemType: { contains: ", Shirt" } },
+            ]
+          : ["Fabrics", "Trims", "Garments"].includes(query.businessCategory || "")
+            ? terms.map(term => ({ itemType: { contains: term } }))
+            : [{ itemType: { in: terms } }];
         where.AND = [...(where.AND || []), { OR: categoryMatches }];
       }
     }
