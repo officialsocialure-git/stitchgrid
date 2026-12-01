@@ -1,346 +1,287 @@
-import { ui } from '@/theme/ui';
-import { STITCHGRID_LOGO } from '@/theme/assets';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
   Image,
-  Modal,
-  Platform,
+  ImageBackground,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
-import { MaterialCommunityIcons, FontAwesome } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  getRememberedIdentifier,
-  getRememberMePreference,
-  login,
-  requestPasswordReset,
-  saveRememberedIdentifier,
-  saveRememberMePreference,
-} from '@/services/auth';
+import { STITCHGRID_LOGO } from '@/theme/assets';
 
-const PURPLE = ui.accent;
-const DEEP_PURPLE = ui.accentPressed;
+const WELCOME_BG = require('../assets/welcome-bg.jpg');
+const CARD_FABRICS = require('../assets/welcome-fabrics.jpg');
+const CARD_SHIRTS = require('../assets/welcome-shirts.jpg');
+const CARD_SEWING = require('../assets/welcome-sewing.jpg');
 
-
-export default function LoginScreen() {
+export default function WelcomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const compact = height < 760;
-  const [identifier, setIdentifier] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [forgotOpen, setForgotOpen] = useState(false);
-  const [forgotIdentifier, setForgotIdentifier] = useState('');
-  const [forgotLoading, setForgotLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
-
-  useEffect(() => {
-    Promise.all([getRememberedIdentifier(), getRememberMePreference()])
-      .then(([savedIdentifier, savedRememberMe]) => {
-        if (savedIdentifier) setIdentifier(savedIdentifier);
-        setRememberMe(savedRememberMe);
-      })
-      .catch(() => undefined);
-  }, []);
-
-  const handleLogin = async () => {
-    setError('');
-    const cleanIdentifier = identifier.trim();
-    if (!cleanIdentifier) {
-      setError('Please enter your registered email address or mobile number.');
-      return;
-    }
-    if (!password) {
-      setError('Please enter your account password.');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await Promise.all([
-        saveRememberedIdentifier(rememberMe ? cleanIdentifier : null),
-        saveRememberMePreference(rememberMe),
-      ]);
-      const result = await login(cleanIdentifier, password);
-      const admin = result.memberships?.find((item) => item.role === 'ADMIN');
-      const membership = admin || result.activeMembership;
-      if (membership?.role === 'BUYER') router.replace('/workspace?role=BUYER');
-      else if (membership?.role === 'SUPPLIER') router.replace('/workspace?role=SUPPLIER');
-      else if (membership?.role === 'ADMIN') router.replace('/workspace?role=ADMIN');
-      else router.replace('/workspace?role=UNKNOWN');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to sign in. Please verify your credentials.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
-    setError('Google Login testing will be enabled in the development build. For now, please use email and password to test the app in Expo Go.');
-  };
-
-  const handleForgotPassword = async () => {
-    const value = forgotIdentifier.trim();
-    if (!value) {
-      Alert.alert('Required', 'Please enter your registered email or mobile number.');
-      return;
-    }
-    setForgotLoading(true);
-    try {
-      const result = await requestPasswordReset(value);
-      Alert.alert('Password reset', result.message || 'If an active account exists, password reset instructions have been generated.');
-      setForgotOpen(false);
-    } catch (e) {
-      Alert.alert('Unable to reset password', e instanceof Error ? e.message : 'Please try again.');
-    } finally {
-      setForgotLoading(false);
-    }
-  };
+  const compact = height < 740;
+  const stageWidth = Math.min(width - 28, 380);
+  const sideCardSize = Math.round(stageWidth * (compact ? 0.30 : 0.32));
+  const centerCardWidth = Math.round(stageWidth * (compact ? 0.36 : 0.38));
+  const centerCardHeight = Math.round(centerCardWidth * 1.24);
 
   return (
-    <View style={styles.screen}>
-      <KeyboardAvoidingView
-        style={styles.keyboard}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <ImageBackground source={WELCOME_BG} style={styles.screen} imageStyle={styles.bgImage} resizeMode="cover">
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingTop: Math.max(insets.top, 14) + (compact ? 4 : 12),
+            paddingBottom: Math.max(insets.bottom, 16) + (compact ? 14 : 24),
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+        bounces={false}
       >
-        <ScrollView
-          contentContainerStyle={[
-            styles.scrollContent,
-            {
-              paddingTop: Math.max(insets.top, 12),
-              paddingBottom: Math.max(insets.bottom, 12),
-            },
-          ]}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          bounces={false}
-          alwaysBounceVertical={false}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.brand}>
-            <View style={styles.logoFrame}>
-              <Image
-                source={STITCHGRID_LOGO}
-                style={styles.logoImage}
-                resizeMode="contain"
-                accessibilityLabel="STITCHGRID - The Garment Manufacturing Network"
-              />
+        <View style={[styles.container, { maxWidth: 420 }]}>
+          <Image
+            source={STITCHGRID_LOGO}
+            style={[styles.logo, compact && { height: 50, marginBottom: 10 }]}
+            resizeMode="contain"
+            accessibilityLabel="STITCHGRID - The Garment Manufacturing Network"
+          />
+
+          <View style={[styles.collageStage, { width: stageWidth, height: centerCardHeight + 18 }]}>
+            <View style={styles.sparkLeft}>
+              <View style={[styles.sparkLine, { transform: [{ rotate: '48deg' }] }]} />
+              <View style={[styles.sparkLine, { transform: [{ rotate: '22deg' }], marginTop: 4, marginLeft: 5 }]} />
+              <View style={[styles.sparkLine, { transform: [{ rotate: '-6deg' }], marginTop: 4, marginLeft: 2 }]} />
             </View>
-            <Text style={styles.tagline}>The operating network for garment manufacturing</Text>
+            <View style={styles.sparkRight}>
+              <View style={[styles.sparkLine, { transform: [{ rotate: '-42deg' }] }]} />
+              <View style={[styles.sparkLine, { transform: [{ rotate: '-18deg' }], marginTop: 4, marginRight: 5 }]} />
+              <View style={[styles.sparkLine, { transform: [{ rotate: '8deg' }], marginTop: 4, marginRight: 2 }]} />
+            </View>
+
+            <View style={[styles.cardLeft, { width: sideCardSize, height: sideCardSize }]}>
+              <Image source={CARD_FABRICS} style={styles.cardImage} resizeMode="cover" />
+            </View>
+
+            <View style={[styles.cardRight, { width: sideCardSize, height: sideCardSize }]}>
+              <Image source={CARD_SEWING} style={styles.cardImage} resizeMode="cover" />
+            </View>
+
+            <View style={[styles.cardCenter, { width: centerCardWidth, height: centerCardHeight }]}>
+              <Image source={CARD_SHIRTS} style={styles.cardImage} resizeMode="cover" />
+            </View>
           </View>
-          <View style={[styles.card, { width: Math.min(width - 32, 460), padding: compact ? 18 : 22 }]}>
-            <View style={styles.welcomeBlock}>
-              <Text style={styles.welcomeTitle}>Welcome Back</Text>
-              <Text style={styles.welcomeSubtitle}>Sign in to your STITCHGRID account</Text>
+
+          <View style={[styles.headlineBlock, compact && { marginTop: 10 }]}>
+            <Text style={[styles.headlineDark, compact && { fontSize: 21, lineHeight: 27 }]}>
+              The Operating Network for
+            </Text>
+            <View style={styles.headlinePurpleWrap}>
+              <Text style={[styles.headlinePurple, compact && { fontSize: 21, lineHeight: 27 }]}>
+                Garment Manufacturing
+              </Text>
+              <View style={styles.brushUnderline} />
             </View>
+          </View>
 
-            {!!error && (
-              <View style={styles.errorBox}>
-                <MaterialCommunityIcons name="alert-circle-outline" size={19} color="#BE123C" />
-                <Text style={styles.errorText}>{error}</Text>
-              </View>
-            )}
+          <Text style={[styles.subtitle, compact && { fontSize: 12.5, lineHeight: 18, marginTop: 8 }]}>
+            Connect with verified manufacturers, discover suppliers, manage RFQs, samples, orders and payments — all in one network.
+          </Text>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>REGISTERED EMAIL OR MOBILE NUMBER</Text>
-              <View style={[styles.inputShell, styles.identifierShell]}>
-                <MaterialCommunityIcons name="account-outline" size={22} color={PURPLE} />
-                <TextInput
-                  accessibilityLabel="Registered email or mobile number"
-                  autoComplete="username"
-                  value={identifier}
-                  onChangeText={setIdentifier}
-                  placeholder="name@company.com or mobile number"
-                  placeholderTextColor={ui.muted}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  keyboardType="email-address"
-                  returnKeyType="next"
-                  style={styles.input}
-                />
-              </View>
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>ACCOUNT PASSWORD</Text>
-              <View style={styles.inputShell}>
-                <MaterialCommunityIcons name="lock-outline" size={22} color={PURPLE} />
-                <TextInput
-                  accessibilityLabel="Account password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="••••••••••"
-                  placeholderTextColor={ui.muted}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  returnKeyType="done"
-                  onSubmitEditing={handleLogin}
-                  style={styles.input}
-                />
-                <Pressable onPress={() => setShowPassword((value) => !value)} style={styles.iconAction} accessibilityRole="button" accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}>
-                  <MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={25} color="#626B75" />
-                </Pressable>
-              </View>
-            </View>
-
-            <View style={styles.optionsRow}>
-              <Pressable style={styles.rememberRow} onPress={() => setRememberMe((value) => !value)} accessibilityRole="checkbox" accessibilityState={{ checked: rememberMe }}>
-                <View style={[styles.checkbox, rememberMe && styles.checkboxChecked]}>
-                  {rememberMe && <MaterialCommunityIcons name="check" size={17} color="#FFFFFF" />}
-                </View>
-                <Text style={styles.rememberText}>Remember me</Text>
-              </Pressable>
-              <Pressable style={styles.forgotAction} onPress={() => { setForgotIdentifier(identifier); setForgotOpen(true); }}>
-                <Text style={styles.forgotText}>Forgot Password?</Text>
-              </Pressable>
-            </View>
-
-            <Pressable style={[styles.signInButton, loading && styles.buttonDisabled]} onPress={handleLogin} disabled={loading} accessibilityRole="button">
-              {loading ? <ActivityIndicator color="#FFFFFF" /> : (
-                <>
-                  <Text style={styles.signInText}>Sign In</Text>
-                  <MaterialCommunityIcons name="arrow-right" size={28} color="#FFFFFF" />
-                </>
-              )}
+          <View style={[styles.actionsBlock, compact && { marginTop: 16, gap: 10 }]}>
+            <Pressable
+              style={({ pressed }) => [styles.primaryBtn, compact && styles.btnCompact, pressed && styles.pressed]}
+              onPress={() => router.push('/account-type' as any)}
+              accessibilityRole="button"
+              accessibilityLabel="Create Account"
+            >
+              <Text style={styles.primaryBtnText}>Create Account</Text>
+              <MaterialCommunityIcons name="arrow-right" size={20} color="#FFFFFF" />
             </Pressable>
-
-            <View style={styles.orRow}>
-              <View style={styles.orLine} />
-              <Text style={styles.orText}>OR</Text>
-              <View style={styles.orLine} />
-            </View>
 
             <Pressable
-              style={[styles.googleButton, googleLoading && styles.buttonDisabled]}
-              onPress={handleGoogleLogin}
-              disabled={googleLoading}
+              style={({ pressed }) => [styles.secondaryBtn, compact && styles.btnCompact, pressed && styles.pressed]}
+              onPress={() => router.push('/login' as any)}
               accessibilityRole="button"
-              accessibilityLabel="Login with Google"
+              accessibilityLabel="Sign In to Account"
             >
-              {googleLoading ? (
-                <ActivityIndicator color="#4285F4" />
-              ) : (
-                <>
-                  <FontAwesome name="google" size={22} color="#4285F4" />
-                  <Text style={styles.googleText}>Login with Google</Text>
-                </>
-              )}
+              <Text style={styles.secondaryBtnText}>Sign In to Account</Text>
             </Pressable>
+          </View>
 
-            <View style={styles.footer}>
-              <Text style={styles.footerMuted}>New to STITCHGRID?</Text>
-              <Pressable style={styles.registerLink} onPress={() => router.push('/register')} accessibilityRole="link">
-                <Text style={styles.registerText}>Register Organization</Text>
-                <MaterialCommunityIcons name="arrow-right" size={23} color={PURPLE} />
-              </Pressable>
+          <View style={[styles.trustRow, compact && { marginTop: 18 }]}>
+            <View style={styles.trustItem}>
+              <View style={[styles.trustIconBox, styles.trustMint]}>
+                <MaterialCommunityIcons name="shield-check-outline" size={20} color="#10B981" />
+              </View>
+              <Text style={styles.trustLabel}>Verified{'\n'}Suppliers</Text>
+            </View>
+            <View style={styles.trustDivider} />
+            <View style={styles.trustItem}>
+              <View style={[styles.trustIconBox, styles.trustLavender]}>
+                <MaterialCommunityIcons name="layers" size={20} color="#7C3AED" />
+              </View>
+              <Text style={styles.trustLabel}>Secure{'\n'}Transactions</Text>
+            </View>
+            <View style={styles.trustDivider} />
+            <View style={styles.trustItem}>
+              <View style={[styles.trustIconBox, styles.trustMint]}>
+                <MaterialCommunityIcons name="lan" size={20} color="#10B981" />
+              </View>
+              <Text style={styles.trustLabel}>End-to-End{'\n'}Manufacturing</Text>
             </View>
           </View>
 
-        </ScrollView>
-      </KeyboardAvoidingView>
-
-      <Modal visible={forgotOpen} transparent animationType="fade" onRequestClose={() => setForgotOpen(false)}>
-        <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView contentContainerStyle={styles.modalScrollContent} keyboardShouldPersistTaps="handled" bounces={false}>
-            <View style={styles.modalCard}>
-              <View style={styles.modalTitleRow}>
-                <MaterialCommunityIcons name="lock-reset" size={23} color={PURPLE} />
-                <Text style={styles.modalTitle}>Reset Account Password</Text>
-                <Pressable onPress={() => setForgotOpen(false)} style={styles.modalClose} accessibilityRole="button" accessibilityLabel="Close password reset">
-                  <MaterialCommunityIcons name="close" size={22} color="#6B7280" />
-                </Pressable>
+          <View style={[styles.socialPill, compact && { marginTop: 14 }]}>
+            <View style={styles.avatarRow}>
+              <View style={[styles.avatarCircle, { backgroundColor: '#FDE68A' }]}>
+                <MaterialCommunityIcons name="account" size={15} color="#92400E" />
               </View>
-              <Text style={styles.modalDescription}>Enter your registered email address or mobile number.</Text>
-              <TextInput
-                accessibilityLabel="Password reset email or mobile number"
-                value={forgotIdentifier}
-                onChangeText={setForgotIdentifier}
-                placeholder="Email or mobile number"
-                placeholderTextColor={ui.muted}
-                autoCapitalize="none"
-                style={styles.modalInput}
-              />
-              <Pressable style={styles.signInButton} onPress={handleForgotPassword} disabled={forgotLoading} accessibilityRole="button">
-                {forgotLoading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.signInText}>Continue</Text>}
-              </Pressable>
+              <View style={[styles.avatarCircle, styles.avatarOverlap, { backgroundColor: '#DDD6FE' }]}>
+                <MaterialCommunityIcons name="account" size={15} color="#5B21B6" />
+              </View>
+              <View style={[styles.avatarCircle, styles.avatarOverlap, { backgroundColor: '#BAE6FD' }]}>
+                <MaterialCommunityIcons name="account" size={15} color="#075985" />
+              </View>
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </Modal>
-    </View>
+            <Text style={styles.socialText}>
+              <Text style={styles.socialCount}>500+ </Text>
+              Active Members
+            </Text>
+          </View>
+
+          <View style={[styles.footerRow, compact && { marginTop: 12 }]}>
+            <Text style={styles.footerText}>Made for the Garment Industry </Text>
+            <MaterialCommunityIcons name="heart" size={14} color="#EF4444" />
+          </View>
+        </View>
+      </ScrollView>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: ui.canvas },
-  keyboard: { flex: 1 },
-  scrollContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  brand: { width: '100%', maxWidth: 460, alignItems: 'center', marginBottom: 12 },
-  logoFrame: { width: '100%', height: 60, alignItems: 'center', justifyContent: 'center' },
-  logoImage: { width: '86%', height: 60 },
-  tagline: { color: ui.body, fontSize: 13, lineHeight: 18, textAlign: 'center', marginTop: 4 },
-  card: {
-    backgroundColor: ui.surface,
+  screen: { flex: 1, backgroundColor: '#FFFFFF' },
+  bgImage: { width: '100%', height: '100%' },
+  scrollContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
+  container: { width: '100%', alignItems: 'center' },
+  logo: { width: '76%', maxWidth: 260, height: 58, marginBottom: 14 },
+  collageStage: { position: 'relative', alignItems: 'center', justifyContent: 'center', marginVertical: 4 },
+  sparkLeft: { position: 'absolute', left: 10, top: 8, zIndex: 4 },
+  sparkRight: { position: 'absolute', right: 10, top: 10, zIndex: 4, alignItems: 'flex-end' },
+  sparkLine: { width: 12, height: 2.2, borderRadius: 2, backgroundColor: '#6D28D9' },
+  cardLeft: {
+    position: 'absolute',
+    left: 6,
+    top: 22,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: ui.border,
+    borderWidth: 2.5,
+    borderColor: '#FFFFFF',
+    backgroundColor: '#F3EEFF',
+    overflow: 'hidden',
+    transform: [{ rotate: '-8deg' }],
+    shadowColor: '#2E1065',
+    shadowOpacity: 0.14,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+    zIndex: 1,
   },
-  welcomeBlock: { alignItems: 'center', marginBottom: 14 },
-  welcomeTitle: { color: ui.ink, fontSize: 25, lineHeight: 31, fontWeight: '700' },
-  welcomeSubtitle: { color: ui.body, fontSize: 14, lineHeight: 20, marginTop: 3, textAlign: 'center' },
-  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 11, borderRadius: 12, backgroundColor: '#FFF1F2', borderWidth: 1, borderColor: '#FECDD3', marginBottom: 16 },
-  errorText: { flex: 1, color: '#9F1239', fontSize: 13, lineHeight: 17 },
-  fieldGroup: { marginBottom: 12 },
-  label: { color: ui.ink, fontSize: 13, fontWeight: '600', marginBottom: 6 },
-  inputShell: { minHeight: 52, borderRadius: 12, borderWidth: 1, borderColor: ui.border, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: ui.surface },
-  identifierShell: { borderWidth: 1, borderColor: ui.border },
-  input: { flex: 1, minWidth: 0, minHeight: 48, color: ui.ink, fontSize: 16, paddingVertical: 6 },
-  optionsRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8, marginBottom: 6 },
-  rememberRow: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 44 },
-  forgotAction: { minHeight: 44, justifyContent: 'center' },
-  iconAction: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  checkbox: { width: 21, height: 21, borderRadius: 3, borderWidth: 1.5, borderColor: '#B6B6BE', alignItems: 'center', justifyContent: 'center' },
-  checkboxChecked: { backgroundColor: '#8A2BD0', borderColor: '#8A2BD0' },
-  rememberText: { color: ui.body, fontSize: 14 },
-  forgotText: { color: ui.accent, fontSize: 14, fontWeight: '600' },
-  signInButton: { minHeight: 52, borderRadius: 12, backgroundColor: ui.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  buttonDisabled: { opacity: 0.7 },
-  signInText: { color: ui.surface, fontSize: 16, fontWeight: '700' },
-  orRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 10 },
-  orLine: { flex: 1, height: 1, backgroundColor: ui.border },
-  orText: { color: ui.muted, fontSize: 12, fontWeight: '600', paddingHorizontal: 12 },
-  googleButton: { minHeight: 52, borderWidth: 1, borderColor: ui.border, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: ui.surface },
-  googleText: { color: '#252630', fontSize: 15, fontWeight: '600' },
-  footer: { marginTop: 12, paddingTop: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap', columnGap: 8 },
-  footerMuted: { color: '#777E89', fontSize: 13 },
-  registerLink: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  registerText: { color: '#7132A7', fontSize: 13, fontWeight: '700' },
-  stepPill: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F0E6FB', borderColor: '#E7D5F8', borderWidth: 1, borderRadius: 28, paddingVertical: 8, paddingHorizontal: 18 },
-  stepNumber: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#7921C5', alignItems: 'center', justifyContent: 'center' },
-  stepNumberText: { color: ui.surface, fontSize: 14, fontWeight: '700' },
-  stepText: { color: '#54217E', fontSize: 14, fontWeight: '700' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(15, 10, 25, 0.48)' },
-  modalScrollContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  modalCard: { width: '100%', maxWidth: 420, backgroundColor: ui.surface, borderRadius: 20, padding: 20, gap: 12 },
-  modalTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  modalTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: '#252330' },
-  modalClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  modalDescription: { color: '#646B76', fontSize: 13, lineHeight: 19 },
-  modalInput: { height: 52, borderRadius: 12, borderWidth: 1, borderColor: '#DDD6E5', paddingHorizontal: 13, color: '#24212A' },
+  cardRight: {
+    position: 'absolute',
+    right: 6,
+    top: 24,
+    borderRadius: 16,
+    borderWidth: 2.5,
+    borderColor: '#FFFFFF',
+    backgroundColor: '#F3EEFF',
+    overflow: 'hidden',
+    transform: [{ rotate: '7deg' }],
+    shadowColor: '#2E1065',
+    shadowOpacity: 0.14,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+    zIndex: 1,
+  },
+  cardCenter: {
+    borderRadius: 18,
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    backgroundColor: '#F3EEFF',
+    overflow: 'hidden',
+    transform: [{ rotate: '-1.5deg' }],
+    shadowColor: '#2E1065',
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
+    zIndex: 3,
+  },
+  cardImage: { width: '100%', height: '100%' },
+  headlineBlock: { marginTop: 14, alignItems: 'center' },
+  headlineDark: { fontSize: 24, lineHeight: 30, fontWeight: '800', color: '#111625', textAlign: 'center', letterSpacing: -0.4 },
+  headlinePurpleWrap: { alignItems: 'center' },
+  headlinePurple: { fontSize: 24, lineHeight: 30, fontWeight: '800', color: '#5B0EE8', textAlign: 'center', letterSpacing: -0.4 },
+  brushUnderline: { width: 128, height: 4, borderRadius: 999, backgroundColor: '#7C3AED', alignSelf: 'flex-end', marginRight: 6, marginTop: 2, transform: [{ rotate: '-1.2deg' }], opacity: 0.85 },
+  subtitle: { marginTop: 10, fontSize: 13.5, lineHeight: 20, color: '#4B5563', textAlign: 'center', maxWidth: 332 },
+  actionsBlock: { width: '92%', alignSelf: 'center', marginTop: 22, gap: 12 },
+  primaryBtn: {
+    width: '100%',
+    height: 52,
+    borderRadius: 999,
+    backgroundColor: '#5B0EE8',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    shadowColor: '#4C1D95',
+    shadowOpacity: 0.28,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 5,
+  },
+  btnCompact: { height: 46 },
+  primaryBtnText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  secondaryBtn: {
+    width: '100%',
+    height: 52,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.4,
+    borderColor: '#6D28D9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryBtnText: { fontSize: 16, fontWeight: '700', color: '#4C1D95' },
+  pressed: { opacity: 0.86, transform: [{ scale: 0.99 }] },
+  trustRow: { width: '100%', marginTop: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  trustItem: { flex: 1, alignItems: 'center', gap: 6 },
+  trustIconBox: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  trustMint: { backgroundColor: '#E6F9F0' },
+  trustLavender: { backgroundColor: '#F1EAFF' },
+  trustLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600', color: '#1F2937', textAlign: 'center' },
+  trustDivider: { width: 1, height: 34, backgroundColor: '#E5E7EB' },
+  socialPill: {
+    marginTop: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#F6F2FC',
+    borderWidth: 1,
+    borderColor: '#EAE3F7',
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+  },
+  avatarRow: { flexDirection: 'row', alignItems: 'center' },
+  avatarCircle: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  avatarOverlap: { marginLeft: -7 },
+  socialText: { fontSize: 13, fontWeight: '600', color: '#1F2937' },
+  socialCount: { fontWeight: '800', color: '#5B0EE8' },
+  footerRow: { marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  footerText: { fontSize: 12.5, fontWeight: '500', color: '#374151' },
 });

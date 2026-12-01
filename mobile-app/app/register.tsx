@@ -6,7 +6,7 @@ AccessibilityInfo, ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal,
 Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { signup, SignupPayload } from '@/services/auth';
 
@@ -63,12 +63,13 @@ style={styles.input}
 
 export default function RegisterScreen() {
 const router = useRouter();
+const { type } = useLocalSearchParams<{ type?: string }>();
+const role: Role = type === 'SUPPLIER' ? 'Manufacturer' : 'Brand / Buyer';
 const insets = useSafeAreaInsets();
 const { width } = useWindowDimensions();
 const [step, setStep] = useState<1 | 2>(1);
 const [fullName, setFullName] = useState('');
 const [organizationName, setOrganizationName] = useState('');
-const [role, setRole] = useState<Role>('Brand / Buyer');
 const [email, setEmail] = useState('');
 const [phone, setPhone] = useState('');
 const [password, setPassword] = useState('');
@@ -200,16 +201,6 @@ keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" bounces={false
 {!!error && <View style={styles.error}><MaterialCommunityIcons name="alert-circle-outline" size={19} color="#BE123C" /><Text style={styles.errorText}>{error}</Text></View>}
 <Field label="CONTACT PERSON FULL NAME *" value={fullName} onChangeText={setFullName} placeholder="Amit Sharma" icon="account-outline" />
 <Field label="REGISTERED ORGANIZATION NAME *" value={organizationName} onChangeText={setOrganizationName} placeholder="Asha Apparel Mills Pvt Ltd" icon="domain" />
-<View style={styles.field}>
-<Text style={styles.label}>ORGANIZATION ROLE *</Text>
-<View style={styles.roleGroup}>
-{(['Brand / Buyer','Manufacturer'] as Role[]).map(item => (
-<Pressable key={item} onPress={() => setRole(item)} style={[styles.roleOption, role === item && styles.roleActive]}>
-<Text style={[styles.roleText, role === item && styles.roleTextActive]}>{item}</Text>
-</Pressable>
-))}
-</View>
-</View>
 <Field label="WORK EMAIL *" value={email} onChangeText={setEmail} placeholder="amit@ashapparel.in" keyboardType="email-address" icon="email-outline" />
 <Field label="MOBILE NUMBER *" value={phone} onChangeText={setPhone} placeholder="+91 9876543210" keyboardType="phone-pad" icon="phone-outline" />
 <Field label="PASSWORD (MIN 10 CHARACTERS) *" value={password} onChangeText={setPassword} placeholder="••••••••••••" secureTextEntry={!showPassword}
@@ -291,7 +282,7 @@ return <Pressable key={item} onPress={() => toggle(item, processes, setProcesses
 )}
 <View style={styles.footer}>
 <Text style={styles.footerMuted}>Already registered?</Text>
-<Pressable onPress={() => router.replace('/')}><Text style={styles.signInLink}>Sign In  ›</Text></Pressable>
+<Pressable onPress={() => router.replace('/login' as any)}><Text style={styles.signInLink}>Sign In  ›</Text></Pressable>
 </View>
 </View>
 </ScrollView>
@@ -317,13 +308,12 @@ setPicker(null);
 }
 
 const styles = StyleSheet.create({
-screen:{flex:1,backgroundColor:ui.canvas}, scroll:{alignItems:'center',paddingHorizontal:16},
+screen:{flex:1,backgroundColor:ui.canvas}, scroll:{flexGrow:1,justifyContent:'center',alignItems:'center',paddingHorizontal:16},
 card:{backgroundColor:ui.surface,borderRadius:16,borderWidth:1,borderColor:'#E9E5EF',padding:20,shadowColor:'#1B1230',shadowOpacity: 0,shadowRadius:18,shadowOffset:{width:0,height:8},elevation: 0},
 brand:{alignItems:'center',marginBottom:12},logo:{width:'76%',height:48},registrationTitle:{fontSize:21,lineHeight:27,fontWeight: '700',color:'#17172D',textAlign:'center',marginTop:7},tagline:{fontSize:13,lineHeight:19,color:'#66717F',textAlign:'center',marginTop:5},
 field:{marginBottom:12},label:{fontSize: 12,fontWeight:'700',letterSpacing:.85,color:'#3E4650',marginBottom:7},labelSmall:{fontSize:13,fontWeight:'700',color:'#596571',marginBottom:7},
 inputWrap:{minHeight:52,borderRadius:12,borderWidth:1,borderColor:'#DCD6E7',paddingHorizontal:14,flexDirection:'row',alignItems:'center',backgroundColor:ui.surface,shadowColor:'#000',shadowOpacity: 0,shadowRadius:2,shadowOffset:{width:0,height:1},elevation: 0},
-input:{flex:1,minHeight:50,fontSize:14,color:'#242631',paddingVertical:8},roleGroup:{flexDirection:'row',backgroundColor:'#F5F1FA',padding:4,borderRadius:16,borderWidth:1,borderColor:'#E7DFF0'},
-roleOption:{flex:1,minHeight:52,borderRadius:12,alignItems:'center',justifyContent:'center',paddingHorizontal:6},roleActive:{backgroundColor:'#6816C8'},roleText:{fontSize:13,fontWeight:'700',color:'#52606C',textAlign:'center'},roleTextActive:{color:ui.surface},
+input:{flex:1,minHeight:50,fontSize:14,color:'#242631',paddingVertical:8},
 primaryButton:{minHeight:56,borderRadius:12,backgroundColor:PURPLE,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:14,marginTop:4,shadowColor:PURPLE,shadowOpacity: 0,shadowRadius:8,shadowOffset:{width:0,height:4},elevation: 0},
 primaryText:{fontSize:15,fontWeight:'700',color:ui.surface},footer:{borderTopWidth:1,borderTopColor:'#F0F0F2',marginTop:18,paddingTop:15,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,flexWrap:'wrap'},
 footerMuted:{fontSize:14,color:ui.muted},signInLink:{fontSize:15,color:PURPLE,fontWeight: '700'},error:{flexDirection:'row',gap:8,alignItems:'center',padding:12,borderRadius:12,backgroundColor:'#FFF1F2',borderColor:'#FECDD3',borderWidth:1,marginBottom:18},errorText:{flex:1,color:'#9F1239',fontSize:13,lineHeight:19},
