@@ -567,8 +567,10 @@ export default function BuyerDashboard() {
   const dashboardScrollRef = useRef<ScrollViewInstance | null>(null);
   const heroSlideRef = useRef<ScrollViewInstance | null>(null);
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
-  const [trendyCollections, setTrendyCollections] = useState<{ id: string; name: string; description?: string | null; imageUrl: string; organization: { id: string; name: string; city?: string | null } }[]>([]);
+  const [trendyCollections, setTrendyCollections] = useState<{ id: string; name: string; description?: string | null; imageUrl: string; organization: { id: string; name: string; city?: string | null; businessMedia?: { url: string }[] } }[]>([]);
   const [refreshingTrendy, setRefreshingTrendy] = useState(false);
+  const [activeTrendyIndex, setActiveTrendyIndex] = useState(1);
+  const trendyScrollRef = useRef<ScrollViewInstance | null>(null);
   const [supplierReels, setSupplierReels] = useState<SupplierReel[]>([]);
   const [supplierReelTotal, setSupplierReelTotal] = useState(0);
   const [activeReelIndex, setActiveReelIndex] = useState(0);
@@ -613,7 +615,15 @@ export default function BuyerDashboard() {
   useRealtimeRefresh(loadSuppliers, ['*']);
 
   const visibleSuppliers = useMemo(() => suppliers, [suppliers]);
-  const displayedTrendingCollections = trendyCollections.slice(0, 3);
+  const displayedTrendingCollections = trendyCollections.slice(0, 10);
+  const trendyAvailableWidth = Math.min(width, 840) - 32 - 16;
+  const trendyCardWidth = Math.max(92, Math.floor(trendyAvailableWidth / 3.12));
+  const trendyCenterWidth = Math.max(trendyCardWidth, trendyAvailableWidth - trendyCardWidth * 2);
+  const trendyCardHeight = Math.round(trendyCardWidth * 1.5);
+  const trendyCenterHeight = Math.round(trendyCenterWidth * 1.5);
+  const safeActiveTrendy = displayedTrendingCollections.length
+    ? Math.min(displayedTrendingCollections.length - 1, activeTrendyIndex)
+    : 0;
   const refreshTrendingCollections = useCallback(async () => {
     const nextSeed = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     setRefreshingTrendy(true);
@@ -810,26 +820,96 @@ export default function BuyerDashboard() {
 
         <View style={styles.trendySection}>
           <View style={styles.trendyHeader}>
-            <View style={styles.trendyTitleRow}>
-              <Text style={styles.trendyTitle}>Trending Collection</Text>
-              <MaterialCommunityIcons name="crown" size={19} color="#8B5CF6" />
+            <View style={styles.trendyTitleBlock}>
+              <View style={styles.trendyTitleRow}>
+                <Text style={styles.trendyTitle}>Trending Collection</Text>
+                <MaterialCommunityIcons name="crown" size={19} color="#6D28D9" />
+              </View>
+              <Text style={styles.trendySubtitle}>Explore popular products from trusted suppliers</Text>
             </View>
             <Pressable onPress={() => router.push('/buyer/trendy-collections' as any)} style={styles.trendyViewAll}>
               <Text style={styles.trendyViewAllText}>View All</Text>
-              <MaterialCommunityIcons name="chevron-right" size={17} color="#172033" />
+              <MaterialCommunityIcons name="arrow-right" size={16} color={PURPLE} />
             </Pressable>
           </View>
-          {trendyCollections.length ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.trendyList}>
-              {displayedTrendingCollections.map(collection => (
-                <Pressable key={collection.id} style={styles.trendyCard} onPress={() => router.push({ pathname: '/buyer/supplier-preview/[organizationId]', params: { organizationId: collection.organization.id, collectionImageUrl: collection.imageUrl } } as any)}>
-                  <View style={styles.trendyImageWrap}>
-                    <Image source={{ uri: collection.imageUrl.startsWith('http') ? collection.imageUrl : `${API_BASE_URL.replace('/api', '')}${collection.imageUrl.startsWith('/') ? '' : '/'}${collection.imageUrl}` }} style={styles.trendyImage} resizeMode="contain" />
-                  </View>
-                  <Text numberOfLines={1} style={styles.trendySupplierName}>{collection.organization.name}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
+          {displayedTrendingCollections.length ? (
+            <>
+              <ScrollView
+                ref={trendyScrollRef}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                decelerationRate="fast"
+                snapToInterval={trendyCardWidth + 8}
+                contentContainerStyle={styles.trendyList}
+                onScroll={event => {
+                  const step = trendyCardWidth + 8;
+                  const offsetX = event.nativeEvent.contentOffset.x;
+                  const centerOffset = displayedTrendingCollections.length >= 3 ? 1 : 0;
+                  const idx = Math.min(
+                    displayedTrendingCollections.length - 1,
+                    Math.max(0, Math.round(offsetX / step) + centerOffset),
+                  );
+                  if (idx !== activeTrendyIndex) setActiveTrendyIndex(idx);
+                }}
+                scrollEventThrottle={32}
+              >
+                {displayedTrendingCollections.map((collection, index) => {
+                  const isHighlighted = index === safeActiveTrendy;
+                  const cardImg = collection.imageUrl.startsWith('http')
+                    ? collection.imageUrl
+                    : `${API_BASE_URL.replace('/api', '')}${collection.imageUrl.startsWith('/') ? '' : '/'}${collection.imageUrl}`;
+                  const supplierLogo = suppliers.find(supplier => supplier.organizationId === collection.organization.id)?.logoUrl;
+                  const logoUri = supplierLogo || '';
+
+                  return (
+                    <Pressable
+                      key={collection.id}
+                      style={[
+                        styles.trendyCard,
+                        {
+                          width: isHighlighted ? trendyCenterWidth : trendyCardWidth,
+                          height: isHighlighted ? trendyCenterHeight : trendyCardHeight,
+                        },
+                        isHighlighted && styles.trendyCardActive,
+                      ]}
+                      onPress={() => router.push({ pathname: '/buyer/supplier-preview/[organizationId]', params: { organizationId: collection.organization.id, collectionImageUrl: collection.imageUrl } } as any)}
+                    >
+                      <Image source={{ uri: cardImg }} style={styles.trendyImage} resizeMode="cover" />
+                      {isHighlighted && (
+                        <View style={styles.trendyCrownBadge}>
+                          <MaterialCommunityIcons name="crown" size={13} color="#FFFFFF" />
+                        </View>
+                      )}
+                      <View style={styles.trendyLogoBadge}>
+                        {logoUri ? (
+                          <Image source={{ uri: logoUri }} style={styles.trendyLogoImg} resizeMode="cover" />
+                        ) : (
+                          <MaterialCommunityIcons name="factory" size={13} color={PURPLE} />
+                        )}
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+              <View style={styles.trendyDotsRow}>
+                {displayedTrendingCollections.map((collection, index) => {
+                  const active = index === safeActiveTrendy;
+                  return (
+                    <Pressable
+                      key={collection.id}
+                      onPress={() => {
+                        setActiveTrendyIndex(index);
+                        const step = trendyCardWidth + 8;
+                        const targetOffset = Math.max(0, (index - (displayedTrendingCollections.length >= 3 ? 1 : 0)) * step);
+                        trendyScrollRef.current?.scrollTo({ x: targetOffset, animated: true });
+                      }}
+                    >
+                      <View style={[styles.trendyDot, active && styles.trendyDotActive]} />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </>
           ) : (
             <View style={styles.trendyEmpty}><MaterialCommunityIcons name="crown-outline" size={21} color="#9A8CB3" /><Text style={styles.trendyEmptyText}>Featured supplier collections will appear here after admin approval.</Text></View>
           )}
@@ -1221,19 +1301,24 @@ const styles = StyleSheet.create({
   productCategoryPhoto:{width:'100%',height:'100%'},
   productCategoryLabel:{fontSize:12.5,fontWeight:'800',color:ui.ink,textAlign:'center',marginTop:6,marginBottom:2},
 
-  trendySection:{gap:9,marginTop:0,marginBottom:0},
-  trendyHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:1},
+  trendySection:{gap:10,marginTop:2,marginBottom:2},
+  trendyHeader:{flexDirection:'row',alignItems:'flex-start',justifyContent:'space-between',paddingHorizontal:1},
+  trendyTitleBlock:{flex:1,minWidth:0,gap:2},
   trendyTitleRow:{flexDirection:'row',alignItems:'center',gap:7},
-  trendyTitle:{fontSize:18,fontWeight:'800',color:'#151B29',letterSpacing:-.3},
-  trendyViewAll:{flexDirection:'row',alignItems:'center',gap:1,paddingVertical:3},
-  trendyViewAllText:{fontSize:12,fontWeight:'700',color:'#172033'},
-  trendyList:{gap:10,paddingBottom:3},
-  trendyCard:{width:132,backgroundColor:'#FFFFFF',borderRadius:14,borderWidth:1,borderColor:'#E9E5F0',padding:7,shadowColor:'#4C1D95',shadowOpacity:.07,shadowRadius:5,shadowOffset:{width:0,height:2},elevation:1},
-  trendyImageWrap:{height:124,borderRadius:10,backgroundColor:'#F5F2F8',overflow:'hidden',position:'relative'},
-  trendyImage:{width:'100%',height:'100%',backgroundColor:'#F5F2F8',transform:[{scale:1.18}]},
- 
-  trendyProductName:{fontSize:11,fontWeight:'800',color:'#202839',marginTop:6},
-  trendySupplierName:{fontSize:9,fontWeight:'600',color:'#7B8493',marginTop:2},
+  trendyTitle:{fontSize:19,fontWeight:'800',color:'#111625',letterSpacing:-.3},
+  trendySubtitle:{fontSize:12,color:'#6B7280'},
+  trendyViewAll:{flexDirection:'row',alignItems:'center',gap:3,paddingVertical:3},
+  trendyViewAllText:{fontSize:13,fontWeight:'700',color:PURPLE},
+  trendyList:{gap:8,paddingVertical:Math.round(8),alignItems:'center'},
+  trendyCard:{borderRadius:16,backgroundColor:'#F3F1F8',borderWidth:1,borderColor:'#EAE6F2',overflow:'hidden',position:'relative'},
+  trendyCardActive:{borderWidth:2,borderColor:'#7C3AED',shadowColor:'#6D28D9',shadowOpacity:.22,shadowRadius:8,shadowOffset:{width:0,height:3},elevation:4},
+  trendyImage:{width:'100%',height:'100%',backgroundColor:'#F3F1F8'},
+  trendyCrownBadge:{position:'absolute',top:8,right:8,width:24,height:24,borderRadius:12,backgroundColor:'#F59E0B',alignItems:'center',justifyContent:'center',shadowColor:'#000000',shadowOpacity:.18,shadowRadius:4,shadowOffset:{width:0,height:1},elevation:2},
+  trendyLogoBadge:{position:'absolute',left:7,bottom:7,width:27,height:27,borderRadius:14,backgroundColor:'rgba(255,255,255,0.96)',borderWidth:1,borderColor:'#EEE8FA',alignItems:'center',justifyContent:'center',overflow:'hidden',shadowColor:'#1E1B4B',shadowOpacity:.12,shadowRadius:4,shadowOffset:{width:0,height:1},elevation:2},
+  trendyLogoImg:{width:'100%',height:'100%'},
+  trendyDotsRow:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,marginTop:-2},
+  trendyDot:{width:6,height:6,borderRadius:3,backgroundColor:'#D1D5DB'},
+  trendyDotActive:{width:16,height:6,borderRadius:3,backgroundColor:'#5B0EE8'},
   trendyEmpty:{minHeight:62,borderWidth:1,borderStyle:'dashed',borderColor:'#DDD5EA',borderRadius:12,backgroundColor:'#FAF8FD',paddingHorizontal:12,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:9},
   trendyEmptyText:{flex:1,fontSize:11,lineHeight:16,color:'#7B718D'},
   fullFill:{position:'absolute',top:0,left:0,right:0,bottom:0},

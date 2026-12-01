@@ -11,7 +11,7 @@ import { apiGet, apiPost, apiRequest, API_BASE_URL } from '@/services/api';
 type Collection = { id: string; name?: string; description?: string | null; imageUrl: string; images?: string[] | null; isActive: boolean; status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN'; moderationNote?: string | null };
 type Upload = { url: string; filename: string };
 const purple = ui.accent;
-const mediaUrl = (url?: string | null) => !url ? '' : url.startsWith('http') ? url : `${API_BASE_URL.replace('/api', '')}${url.startsWith('/') ? '' : '/'}${url}`;
+const mediaUrl = (url?: string | null) => !url ? '' : url.startsWith('http') || url.startsWith('data:') ? url : `${API_BASE_URL.replace('/api', '')}${url.startsWith('/') ? '' : '/'}${url}`;
 
 export default function SupplierTrendyCollectionScreen() {
   const router = useRouter();
@@ -22,57 +22,74 @@ export default function SupplierTrendyCollectionScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const savedImages = item?.images?.length ? item.images : item?.imageUrl ? [item.imageUrl] : [];
   const load = useCallback(async () => {
     setLoading(true); setError('');
     try {
       const data = await apiGet<Collection | null>('/trendy-collections/mine');
       setItem(data);
+      setPhotos(data?.images?.length ? data.images : data?.imageUrl ? [data.imageUrl] : []);
       setIsActive(!!data?.isActive);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load your collection.'); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const choosePhotos = async () => {
+  const choosePhotos = async (mode: 'add' | 'replace', replaceIndex?: number) => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) { Alert.alert('Permission required', 'Allow photo library access to choose collection images.'); return; }
+    const remaining = Math.max(0, 5 - photos.length);
+    if (mode === 'add' && remaining === 0) {
+      Alert.alert('Maximum 5 images', 'You can upload up to 5 photos for one product.');
+      return;
+    }
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: 5,
-      quality: 0.82, base64: true,
+      mediaTypes: ['images'],
+      allowsMultipleSelection: mode === 'add',
+      selectionLimit: mode === 'add' ? remaining : 1,
+      quality: 0.82,
+      base64: true,
     });
-    if (!result.canceled) {
-      const selected = result.assets.filter(asset => !!asset.base64).slice(0, 5)
-        .map(asset => `data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`);
-      if (selected.length) setPhotos(selected);
-      if (result.assets.length > 5) Alert.alert('Maximum 5 images', 'Only the first 5 selected images will be used.');
+    if (result.canceled) return;
+    const selected = result.assets.filter(asset => !!asset.base64)
+      .map(asset => `data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`);
+    if (!selected.length) return;
+    if (mode === 'replace' && typeof replaceIndex === 'number') {
+      setPhotos(current => current.map((photo, index) => index === replaceIndex ? selected[0] : photo));
+      return;
+    }
+    setPhotos(current => [...current, ...selected].slice(0, 5));
+    if (result.assets.length > remaining) {
+      Alert.alert('Maximum 5 images', `Only ${remaining} more image(s) can be added.`);
     }
   };
 
   const save = async () => {
-    if (!photos.length && !savedImages.length) { Alert.alert('Collection images required', 'Upload 1 to 5 collection images before saving.'); return; }
+    if (!photos.length) { Alert.alert('Collection images required', 'Upload at least 1 image before saving.'); return; }
     setSaving(true);
     try {
-      let images = savedImages;
-      if (photos.length) {
-        const uploadedImages: string[] = [];
-        for (let index = 0; index < photos.length; index += 1) {
-          const uploaded = await apiPost<Upload>('/upload', {
-            filename: `trendy-collection-${Date.now()}-${index + 1}.jpg`,
-            data: photos[index], label: 'TRENDY_COLLECTION',
-          }, 120000);
-          uploadedImages.push(uploaded.url);
+      const images: string[] = [];
+      for (let index = 0; index < photos.length; index += 1) {
+        const photo = photos[index];
+        if (!photo.startsWith('data:')) {
+          images.push(photo);
+          continue;
         }
-        images = uploadedImages;
+        const uploaded = await apiPost<Upload>('/upload', {
+          filename: `trendy-collection-${Date.now()}-${index + 1}.jpg`,
+          data: photo, label: 'TRENDY_COLLECTION',
+        }, 120000);
+        images.push(uploaded.url);
       }
       const saved = await apiRequest<Collection>('/trendy-collections/mine', {
         method: 'PUT',
         body: { imageUrl: images[0], images, isActive },
         timeoutMs: 180000,
       });
-      setItem(saved); setPhotos([]); setIsActive(!!saved.isActive);
+      setItem(saved);
+      setPhotos(saved.images?.length ? saved.images : [saved.imageUrl]);
+      setIsActive(!!saved.isActive);
       Alert.alert('Collection submitted', saved.status === 'PENDING'
-        ? 'Your 1–5 collection images have been sent for admin review. They will appear to buyers after approval.'
+        ? 'Your collection images have been sent for admin review. They will appear to buyers after approval.'
         : 'Your collection images have been saved.');
     } catch (e) { Alert.alert('Unable to save collection', e instanceof Error ? e.message : 'Please try again.'); }
     finally { setSaving(false); }
@@ -82,15 +99,16 @@ export default function SupplierTrendyCollectionScreen() {
     if (!item || item.status !== 'APPROVED') { Alert.alert('Approval required', 'Your collection must be approved by an admin before you can publish it.'); return; }
     setSaving(true);
     try {
+      const persistedImages = item.images?.length ? item.images : [item.imageUrl];
       const saved = await apiRequest<Collection>('/trendy-collections/mine', {
-        method: 'PUT', body: { imageUrl: savedImages[0], images: savedImages, isActive: value },
+        method: 'PUT', body: { imageUrl: persistedImages[0], images: persistedImages, isActive: value },
       });
       setItem(saved); setIsActive(saved.isActive);
     } catch (e) { Alert.alert('Unable to update status', e instanceof Error ? e.message : 'Please try again.'); }
     finally { setSaving(false); }
   };
 
-  const displayedImages = photos.length ? photos : savedImages.map(mediaUrl);
+  const displayedImages = photos.map(mediaUrl);
   const statusLabel = item?.status === 'APPROVED' ? 'Approved' : item?.status === 'REJECTED' ? 'Rejected' : item?.status === 'HIDDEN' ? 'Hidden by admin' : item ? 'Pending admin review' : 'Not submitted';
   const statusColor = item?.status === 'APPROVED' ? '#16804A' : item?.status === 'REJECTED' || item?.status === 'HIDDEN' ? '#B42318' : '#9A6708';
 
@@ -105,16 +123,23 @@ export default function SupplierTrendyCollectionScreen() {
         {!!error && <View style={s.error}><Text style={s.errorText}>{error}</Text><Pressable onPress={() => void load()}><Text style={s.retry}>Retry</Text></Pressable></View>}
         <View style={s.card}>
           <View style={s.cardHead}><Text style={s.cardTitle}>Collection Gallery</Text><Text style={s.optional}>{displayedImages.length}/5 images</Text></View>
-          <Pressable style={s.imagePicker} onPress={() => void choosePhotos()} disabled={saving}>
-            {displayedImages.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.gallery}>
-              {displayedImages.map((uri,index)=><View key={`${index}-${uri.slice(-24)}`} style={s.thumbWrap}>
-                <Image source={{uri: photos.length ? uri : uri}} style={s.thumb} resizeMode="cover"/>
-                <View style={s.number}><Text style={s.numberText}>{index+1}</Text></View>
-              </View>)}
-            </ScrollView> : <View style={s.placeholder}><MaterialCommunityIcons name="image-multiple-outline" size={38} color={purple}/><Text style={s.pickText}>Select Collection Images</Text><Text style={s.hint}>Choose 1 to 5 images · JPG / PNG / WEBP</Text></View>}
-            <View style={s.changePhoto}><MaterialCommunityIcons name="camera-plus-outline" size={15} color="#fff"/><Text style={s.changeText}>{displayedImages.length ? 'Replace Images' : 'Choose Images'}</Text></View>
-          </Pressable>
-          <Text style={s.helper}>The first image is used as the cover on the buyer home screen. All selected images appear in the full-screen swipe gallery.</Text>
+          <Text style={s.imageSizeNotice}>Upload images in size 1200 × 1800 px (Portrait)</Text>
+          <View style={s.gallery}>
+            {displayedImages.map((uri,index)=><View key={`${index}-${uri.slice(-24)}`} style={[s.thumbWrap,index === 0 && s.coverThumb]}>
+              <Image source={{uri}} style={s.thumb} resizeMode="cover"/>
+              <View style={s.number}><Text style={s.numberText}>{index+1}</Text></View>
+              {index === 0 && <View style={s.coverBadge}><MaterialCommunityIcons name="crown" size={10} color="#fff"/><Text style={s.coverBadgeText}>Front · Cover</Text></View>}
+              <Pressable style={s.replacePhoto} onPress={() => void choosePhotos('replace',index)} disabled={saving}>
+                <MaterialCommunityIcons name="refresh" size={13} color="#fff"/><Text style={s.changeText}>Replace</Text>
+              </Pressable>
+            </View>)}
+            {displayedImages.length < 5 && <Pressable style={s.addPhoto} onPress={() => void choosePhotos('add')} disabled={saving}>
+              <MaterialCommunityIcons name="plus-circle-outline" size={27} color={purple}/>
+              <Text style={s.addPhotoText}>Add Images</Text>
+              <Text style={s.addPhotoHint}>Up to {5-displayedImages.length} more</Text>
+            </Pressable>}
+            {!displayedImages.length && <Text style={s.hint}>Add 1 to 5 photos of the same product.</Text>}
+          </View>
           {item && <View style={s.statusBox}><View style={{flex:1}}><Text style={s.statusTitle}>Admin review status</Text><Text style={[s.statusValue,{color:statusColor}]}>{statusLabel}</Text>{!!item.moderationNote && <Text style={s.moderationNote}>{item.moderationNote}</Text>}</View><MaterialCommunityIcons name={item.status === 'APPROVED' ? 'check-decagram' : 'clock-outline'} size={22} color={statusColor}/></View>}
           <View style={s.activeRow}><View style={{flex:1}}><Text style={s.statusTitle}>Publish collection</Text><Text style={s.mutedSmall}>{item?.status === 'APPROVED' ? 'Show or hide your approved collection on the buyer home page.' : 'Available after admin approval.'}</Text></View><Switch value={isActive} onValueChange={toggleActive} disabled={saving || item?.status !== 'APPROVED'} trackColor={{false:'#D0D5DD',true:'#C8B5FF'}} thumbColor={isActive ? purple : '#F9FAFB'}/></View>
           <Pressable style={[s.save,saving && {opacity:0.65}]} onPress={() => void save()} disabled={saving}>{saving ? <ActivityIndicator color="#fff"/> : <><MaterialCommunityIcons name="cloud-upload-outline" size={17} color="#fff"/><Text style={s.saveText}>{item ? 'Save Gallery' : 'Submit Collection'}</Text></>}</Pressable>
@@ -128,5 +153,5 @@ export default function SupplierTrendyCollectionScreen() {
 const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:ui.canvas},content:{padding:14,paddingBottom:28,gap:13,maxWidth:840,width:'100%',alignSelf:'center'},
  center:{flex:1,alignItems:'center',justifyContent:'center',gap:9},intro:{backgroundColor:'#F3EEFF',borderRadius:13,padding:13,flexDirection:'row',alignItems:'center',gap:11},introIcon:{width:42,height:42,borderRadius:12,backgroundColor:'#fff',alignItems:'center',justifyContent:'center'},title:{fontSize:15,fontWeight:'900',color:'#202B3C'},muted:{fontSize:11,color:'#7D8796',lineHeight:17},mutedSmall:{fontSize:10,color:'#7D8796',lineHeight:15,marginTop:3},
- card:{backgroundColor:'#fff',borderRadius:14,borderWidth:1,borderColor:'#E7E7EF',padding:13,gap:10},cardHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},cardTitle:{fontSize:14,fontWeight:'900',color:'#253044'},optional:{fontSize:10,color:'#8992A0'},imagePicker:{minHeight:190,borderRadius:11,backgroundColor:'#F7F4FC',borderWidth:1,borderColor:'#DED3F4',overflow:'hidden',justifyContent:'center'},gallery:{padding:9,gap:9,alignItems:'center'},thumbWrap:{width:112,height:155,borderRadius:9,overflow:'hidden',backgroundColor:'#F0ECF7'},thumb:{width:'100%',height:'100%'},number:{position:'absolute',top:6,left:6,width:23,height:23,borderRadius:12,backgroundColor:'rgba(0,0,0,0.65)',alignItems:'center',justifyContent:'center'},numberText:{fontSize:11,color:'#fff',fontWeight:'900'},placeholder:{alignItems:'center',gap:8,padding:22},pickText:{fontSize:12,fontWeight:'800',color:purple},hint:{fontSize:10,color:'#8992A0'},changePhoto:{alignSelf:'flex-end',margin:9,backgroundColor:'rgba(24,20,35,.82)',borderRadius:8,paddingHorizontal:10,paddingVertical:7,flexDirection:'row',alignItems:'center',gap:5},changeText:{fontSize:10,fontWeight:'800',color:'#fff'},helper:{fontSize:10,color:'#7D8796',lineHeight:15},statusBox:{backgroundColor:'#FAF9FC',borderRadius:10,padding:11,flexDirection:'row',alignItems:'center',borderWidth:1,borderColor:'#EEEAF5'},statusTitle:{fontSize:12,fontWeight:'800',color:'#263044'},statusValue:{fontSize:11,fontWeight:'800',marginTop:3},moderationNote:{fontSize:10,color:'#7D8796',marginTop:4},activeRow:{flexDirection:'row',alignItems:'center',paddingVertical:7,borderTopWidth:1,borderTopColor:'#F0EEF4'},save:{height:45,backgroundColor:purple,borderRadius:10,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,marginTop:2},saveText:{fontSize:12,fontWeight:'900',color:'#fff'},footnote:{fontSize:10,color:'#8992A0',lineHeight:15,textAlign:'center',paddingHorizontal:8},error:{backgroundColor:'#FEF3F2',padding:12,borderRadius:9},errorText:{fontSize:11,color:'#B42318'},retry:{fontSize:11,color:purple,fontWeight:'900',marginTop:5}
+ card:{backgroundColor:'#fff',borderRadius:14,borderWidth:1,borderColor:'#E7E7EF',padding:13,gap:10},cardHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},cardTitle:{fontSize:14,fontWeight:'900',color:'#253044'},optional:{fontSize:10,color:'#8992A0'},imageSizeNotice:{fontSize:11,fontWeight:'800',color:'#E32636',marginTop:-5,marginBottom:1},gallery:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'flex-start'},thumbWrap:{width:'31%',aspectRatio:2/3,borderRadius:10,overflow:'hidden',backgroundColor:'#F0ECF7',borderWidth:1,borderColor:'#E5E0EF',position:'relative'},coverThumb:{borderWidth:2,borderColor:purple},thumb:{width:'100%',height:'100%'},number:{position:'absolute',top:6,left:6,width:22,height:22,borderRadius:12,backgroundColor:'rgba(0,0,0,0.68)',alignItems:'center',justifyContent:'center'},numberText:{fontSize:11,color:'#fff',fontWeight:'900'},coverBadge:{position:'absolute',top:6,left:32,backgroundColor:purple,borderRadius:10,paddingHorizontal:6,paddingVertical:4,flexDirection:'row',alignItems:'center',gap:3},coverBadgeText:{fontSize:8,fontWeight:'900',color:'#fff'},replacePhoto:{position:'absolute',bottom:6,left:6,right:6,minHeight:29,borderRadius:7,backgroundColor:'rgba(24,20,35,0.86)',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},changeText:{fontSize:10,fontWeight:'800',color:'#fff'},addPhoto:{width:'31%',aspectRatio:2/3,borderRadius:10,borderWidth:1.5,borderStyle:'dashed',borderColor:purple,backgroundColor:'#FAF8FF',alignItems:'center',justifyContent:'center',padding:5,gap:5},addPhotoText:{fontSize:11,fontWeight:'900',color:purple,textAlign:'center'},addPhotoHint:{fontSize:9,color:'#8992A0',textAlign:'center'},hint:{fontSize:10,color:'#8992A0'},statusBox:{backgroundColor:'#FAF9FC',borderRadius:10,padding:11,flexDirection:'row',alignItems:'center',borderWidth:1,borderColor:'#EEEAF5'},statusTitle:{fontSize:12,fontWeight:'800',color:'#263044'},statusValue:{fontSize:11,fontWeight:'800',marginTop:3},moderationNote:{fontSize:10,color:'#7D8796',marginTop:4},activeRow:{flexDirection:'row',alignItems:'center',paddingVertical:7,borderTopWidth:1,borderTopColor:'#F0EEF4'},save:{height:45,backgroundColor:purple,borderRadius:10,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,marginTop:2},saveText:{fontSize:12,fontWeight:'900',color:'#fff'},footnote:{fontSize:10,color:'#8992A0',lineHeight:15,textAlign:'center',paddingHorizontal:8},error:{backgroundColor:'#FEF3F2',padding:12,borderRadius:9},errorText:{fontSize:11,color:'#B42318'},retry:{fontSize:11,color:purple,fontWeight:'900',marginTop:5}
 });
