@@ -4,10 +4,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search, RefreshCw, Download, ChevronLeft, ChevronRight, MoreHorizontal,
   Users, UserRound, Store, X, ShieldCheck, LoaderCircle, CheckCircle2,
-  Clock3, Ban, ArrowUp, Filter, Building2, Eye, Pencil, UserCog, Trash2,
+  Clock3, Ban, ArrowUp, Filter, SlidersHorizontal, Building2, Eye, Pencil, UserCog, Trash2,
   RotateCcw, Check, AlertTriangle
 } from "lucide-react";
-import { adminService } from "@/features/admin/admin.service";
+import { adminService, type AdminUserRemovalImpact } from "@/features/admin/admin.service";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import * as XLSX from "xlsx";
 
@@ -90,7 +90,14 @@ export default function UsersPage() {
   const [editEmail, setEditEmail] = useState("");
   const [roleTarget, setRoleTarget] = useState<UserRow | null>(null);
   const [roleValue, setRoleValue] = useState<"BUYER" | "SUPPLIER" | "ADMIN">("BUYER");
-  const [confirmTarget, setConfirmTarget] = useState<{ user: UserRow; action: "status" | "delete"; nextActive?: boolean } | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{ user: UserRow; action: "status"; nextActive?: boolean } | null>(null);
+  const [removalTarget, setRemovalTarget] = useState<UserRow | null>(null);
+  const [removalImpact, setRemovalImpact] = useState<AdminUserRemovalImpact | null>(null);
+  const [removalLoading, setRemovalLoading] = useState(false);
+  const [removalCandidates, setRemovalCandidates] = useState<UserRow[]>([]);
+  const [transferRecipientId, setTransferRecipientId] = useState("");
+  const [removalMode, setRemovalMode] = useState<"TRANSFER_ACCESS" | "KEEP_ORGANIZATION">("KEEP_ORGANIZATION");
+  const [successMessage, setSuccessMessage] = useState("");
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [detailActivity, setDetailActivity] = useState<any[]>([]);
@@ -238,6 +245,28 @@ export default function UsersPage() {
     setActionError("");
   };
 
+  const openRemoveDialog = async (u: UserRow) => {
+    setRemovalTarget(u);
+    setRemovalImpact(null);
+    setTransferRecipientId("");
+    setRemovalMode("KEEP_ORGANIZATION");
+    setRemovalLoading(true);
+    setMenuFor(null);
+    setActionError("");
+    try {
+      const [impact, candidates] = await Promise.all([
+        adminService.userRemovalImpact(u.id),
+        adminService.users(new URLSearchParams({ page: "1", limit: "100", active: "ACTIVE", role: "ALL" }))
+      ]);
+      setRemovalImpact(impact);
+      setRemovalCandidates((candidates.items || []).filter((candidate: UserRow) => candidate.id !== u.id && candidate.isActive));
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : "Unable to check this account's linked records.");
+    } finally {
+      setRemovalLoading(false);
+    }
+  };
+
   const openUserDetails = async (u: UserRow) => {
     setSelected(u);
     setDetailTab("overview");
@@ -275,14 +304,47 @@ export default function UsersPage() {
 
   const executeUserAction = async () => {
     if (!confirmTarget) return;
-    const { user, action } = confirmTarget;
+    const { user } = confirmTarget;
     setActionBusy(true); setActionError("");
     try {
-      if (action === "status") await adminService.updateUserStatus(user.id, Boolean(confirmTarget.nextActive));
-      else await adminService.deleteUser(user.id);
+      await adminService.updateUserStatus(user.id, Boolean(confirmTarget.nextActive));
       setConfirmTarget(null); refresh();
     } catch (e) { setActionError(e instanceof Error ? e.message : "Unable to complete this action."); }
     finally { setActionBusy(false); }
+  };
+
+  const executeUserRemoval = async () => {
+    if (!removalTarget || !removalImpact) return;
+    if (removalImpact.requiresAccessTransfer && removalMode === "TRANSFER_ACCESS" && !transferRecipientId) {
+      setActionError("Select an active account to receive this user's organization access.");
+      return;
+    }
+    setActionBusy(true);
+    setActionError("");
+    try {
+      const result = await adminService.removeUser(
+        removalTarget.id,
+        removalMode,
+        removalMode === "TRANSFER_ACCESS" ? transferRecipientId : undefined
+      );
+      const message = result.mode === "HARD_DELETE"
+        ? `${removalTarget.fullName} was permanently deleted.`
+        : `${removalTarget.fullName}'s personal account details were anonymized and business history was preserved.`;
+      const transferNote = result.transferredOrganizations
+        ? ` Organization access transferred for ${result.transferredOrganizations} membership(s).`
+        : result.removalMode === "KEEP_ORGANIZATION"
+          ? " Organization and business records were kept; the removed user's access was revoked."
+          : "";
+      setSuccessMessage(message + transferNote);
+      setRemovalTarget(null);
+      setRemovalImpact(null);
+      setTransferRecipientId("");
+      refresh();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : "Unable to remove this account.");
+    } finally {
+      setActionBusy(false);
+    }
   };
 
   const roleTabs = [
@@ -294,10 +356,16 @@ export default function UsersPage() {
 
   return (
     <section className="space-y-5 sm:space-y-6">
+      {successMessage && (
+        <div role="status" className="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+          <span>{successMessage}</span>
+          <button type="button" onClick={()=>setSuccessMessage("")} aria-label="Dismiss success message" className="shrink-0 font-bold">×</button>
+        </div>
+      )}
       {/* Mobile reference-style hero */}
       <div className="sm:hidden overflow-hidden rounded-2xl bg-gradient-to-r from-[#4B10C8] via-[#6818E8] to-[#8B42F4] px-5 py-5 text-white shadow-sm">
         <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0"><h1 className="text-[25px] font-bold leading-tight tracking-tight text-white">User Management</h1><p className="mt-2 max-w-[260px] text-[13px] leading-5 text-white/90">Manage platform users, their roles, organizations and account access.</p></div>
+          <div className="min-w-0"><h1 className="text-[25px] font-bold leading-tight tracking-tight !text-white">User Management</h1><p className="mt-2 max-w-[260px] text-[13px] leading-5 text-white/90">Manage platform users, their roles, organizations and account access.</p></div>
           <Users size={54} strokeWidth={1.4} className="shrink-0 text-white/70" />
         </div>
       </div>
@@ -389,14 +457,35 @@ export default function UsersPage() {
         </div>
       </div>
 
-      {/* Mobile compact statistics */}
-      <div className="grid grid-cols-4 gap-2 sm:hidden">
+      {/* Mobile quick filters: total users, buyers and suppliers */}
+      <div className="grid grid-cols-3 gap-2 sm:hidden">
         {[
-          { label: "Total", value: overview?.users ?? total, icon: Users, tone: "text-[#5B13EC] bg-[#F0EAFE]" },
-          { label: "Buyers", value: overview?.buyers ?? "—", icon: UserRound, tone: "text-blue-600 bg-blue-50" },
-          { label: "Suppliers", value: overview?.suppliers ?? "—", icon: Store, tone: "text-violet-600 bg-violet-50" },
-          { label: "Admins", value: adminCount ?? "—", icon: ShieldCheck, tone: "text-[#48586C] bg-slate-100" },
-        ].map((item) => <div key={item.label} className="min-w-0 rounded-xl border border-[#E2E6ED] bg-white p-2.5 shadow-[0_2px_8px_rgba(24,35,50,0.03)]"><div className={`mb-2 grid h-8 w-8 place-items-center rounded-lg ${item.tone}`}><item.icon size={17}/></div><p className="truncate text-[10px] font-semibold text-[#48586C]">{item.label}</p><p className="mt-0.5 text-lg font-bold leading-none text-[#182332]">{loading ? "—" : item.value}</p></div>)}
+          { label: "Total", value: overview?.users ?? total, icon: Users, tone: "text-[#5B13EC] bg-[#F0EAFE]", role: "ALL" },
+          { label: "Buyers", value: overview?.buyers ?? "—", icon: UserRound, tone: "text-blue-600 bg-blue-50", role: "BUYER" },
+          { label: "Suppliers", value: overview?.suppliers ?? "—", icon: Store, tone: "text-violet-600 bg-violet-50", role: "SUPPLIER" },
+        ].map((item) => {
+          const isSelected = role === item.role;
+          return (
+            <button
+              key={item.label}
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => {
+                setRole(item.role);
+                setPage(1);
+              }}
+              className={`min-w-0 rounded-xl border p-2.5 text-left shadow-[0_2px_8px_rgba(24,35,50,0.03)] transition hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B13EC] ${isSelected ? "border-[#5B13EC] bg-[#F8F4FF] ring-1 ring-[#5B13EC]/15" : "border-[#E2E6ED] bg-white"}`}
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${item.tone}`}><item.icon size={21} strokeWidth={2}/></span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-[10px] font-semibold leading-4 text-[#48586C]">{item.label}</span>
+                  <span className="mt-0.5 text-xl font-bold leading-none text-[#182332]">{loading ? "—" : item.value}</span>
+                </span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Main Container Card */}
@@ -417,8 +506,8 @@ export default function UsersPage() {
           </button>
         </div>
 
-        {/* Filter Tabs Row */}
-        <div className="flex flex-nowrap gap-2 overflow-x-auto px-3 pt-3 pb-3 sm:flex-wrap sm:px-6 sm:pt-4 no-scrollbar">
+        {/* Role quick-tabs are hidden on mobile; role filtering remains available in the Filters sheet. */}
+        <div className="hidden flex-nowrap gap-2 overflow-x-auto px-3 pt-3 pb-3 sm:flex sm:flex-wrap sm:px-6 sm:pt-4 no-scrollbar">
           {roleTabs.map((tab) => {
             const activeTab = role === tab.value;
             return (
@@ -451,7 +540,7 @@ export default function UsersPage() {
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Search name, email or company..." className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-xs outline-none focus:border-[#5B13EC]" />
             </div>
-            <button onClick={() => setFiltersOpen(true)} className="relative inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#5B13EC] bg-white px-3 text-xs font-bold text-[#5B13EC]"><Filter size={15}/> Filters{activeFilterCount > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#5B13EC] px-1 text-[10px] text-white">{activeFilterCount}</span>}</button>
+            <button type="button" onClick={() => setFiltersOpen(true)} aria-label="Open filters" title="Filters" className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#5B13EC] bg-white text-[#5B13EC] transition hover:bg-[#F7F2FF]"><SlidersHorizontal size={18}/>{activeFilterCount > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#5B13EC] px-1 text-[10px] font-bold text-white">{activeFilterCount}</span>}</button>
             <button onClick={exportUsers} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-[#5B13EC] px-3 text-xs font-bold text-white"><Download size={15}/> Export</button>
           </div>
           {activeFilterCount > 0 && <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[10px] text-[#48586C]">
@@ -580,7 +669,7 @@ export default function UsersPage() {
                     <button onClick={() => { setEditTarget(u); setEditName(u.fullName); setEditEmail(u.email || ""); setMenuFor(null); setActionError(""); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-[#182332] hover:bg-[#F6F7FA]"><Pencil size={15}/> Edit User</button>
                     <button onClick={() => { setRoleTarget(u); setRoleValue((roleOf(u) === "ADMIN" || roleOf(u) === "SUPPLIER" ? roleOf(u) : "BUYER") as "BUYER" | "SUPPLIER" | "ADMIN"); setMenuFor(null); setActionError(""); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-[#182332] hover:bg-[#F6F7FA]"><UserCog size={15}/> Change Role <ChevronRight size={14} className="ml-auto"/></button>
                     <button onClick={() => { toggleUser(u); }} className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold hover:bg-rose-50 ${u.isActive ? "text-rose-600" : "text-emerald-700"}`}><Ban size={15}/>{u.isActive ? "Deactivate Account" : "Activate Account"}</button>
-                    <button onClick={() => { setConfirmTarget({ user: u, action: "delete" }); setMenuFor(null); setActionError(""); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50"><Trash2 size={15}/> Delete User</button>
+                    <button onClick={() => { void openRemoveDialog(u); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50"><Trash2 size={15}/> Delete User</button>
                   </div></>}
                   <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[10px] text-[#64748B]">
                     <span>Joined {new Date(u.createdAt).toLocaleDateString("en-US")}</span>
@@ -695,7 +784,7 @@ export default function UsersPage() {
                             <button onClick={() => { setEditTarget(u); setEditName(u.fullName); setEditEmail(u.email || ""); setMenuFor(null); setActionError(""); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"><Pencil size={14}/> Edit User</button>
                             <button onClick={() => { setRoleTarget(u); setRoleValue((roleOf(u) === "ADMIN" || roleOf(u) === "SUPPLIER" ? roleOf(u) : "BUYER") as "BUYER" | "SUPPLIER" | "ADMIN"); setMenuFor(null); setActionError(""); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"><UserCog size={14}/> Change Role <ChevronRight size={13} className="ml-auto"/></button>
                             <button onClick={() => toggleUser(u)} className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold ${u.isActive ? "text-rose-600 hover:bg-rose-50" : "text-emerald-700 hover:bg-emerald-50"}`}><Ban size={14}/>{u.isActive ? "Deactivate Account" : "Activate Account"}</button>
-                            <button onClick={() => { setConfirmTarget({ user: u, action: "delete" }); setMenuFor(null); setActionError(""); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50"><Trash2 size={14}/> Delete User</button>
+                            <button onClick={() => { void openRemoveDialog(u); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50"><Trash2 size={14}/> Delete User</button>
                           </div>
                         )}
                       </td>
@@ -952,16 +1041,130 @@ export default function UsersPage() {
         </div>
       )}
 
-      {/* Status / delete confirmation */}
+      {/* Activate / deactivate confirmation */}
       {confirmTarget && (
         <div className="fixed inset-0 z-[120] flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onClick={()=>!actionBusy&&setConfirmTarget(null)}>
           <section role="alertdialog" aria-modal="true" className="w-full max-w-md rounded-t-3xl bg-white p-6 text-center shadow-2xl sm:rounded-2xl" onClick={(e)=>e.stopPropagation()}>
-            <span className={`mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full ${confirmTarget.action==="delete"?"bg-rose-50 text-rose-600":"bg-amber-50 text-amber-600"}`}>{confirmTarget.action==="delete"?<Trash2 size={29}/>:<AlertTriangle size={29}/>}</span>
-            <h2 className="text-xl font-bold text-[#182332]">{confirmTarget.action==="delete"?"Delete User?":confirmTarget.nextActive?"Activate Account?":"Deactivate Account?"}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-500">{confirmTarget.action==="delete"?"Permanent deletion is allowed only when the account has no organization memberships or authored business records. Existing business data is protected.":confirmTarget.nextActive?"This will restore the user's access to STITCHGRID.":"This will disable the user's access to STITCHGRID. You can activate the account again later."}</p>
+            <span className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-amber-50 text-amber-600"><AlertTriangle size={29}/></span>
+            <h2 className="text-xl font-bold text-[#182332]">{confirmTarget.nextActive?"Activate Account?":"Deactivate Account?"}</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-500">{confirmTarget.nextActive?"This will restore the user's access to STITCHGRID.":"This will disable the user's access to STITCHGRID. You can activate the account again later."}</p>
             <p className="mt-2 text-sm font-bold text-[#182332]">{confirmTarget.user.fullName}</p>
             {actionError && <p className="mt-3 rounded-xl bg-rose-50 p-3 text-left text-xs text-rose-700">{actionError}</p>}
-            <div className="mt-6 grid grid-cols-2 gap-2"><button onClick={()=>setConfirmTarget(null)} disabled={actionBusy} className="h-11 rounded-xl border border-[#E2E6ED] text-sm font-bold text-slate-700">Cancel</button><button onClick={executeUserAction} disabled={actionBusy} className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-white disabled:opacity-60 ${confirmTarget.action==="delete"||!confirmTarget.nextActive?"bg-rose-600":"bg-[#5B13EC]"}`}>{actionBusy?<LoaderCircle size={16} className="animate-spin"/>:""}{confirmTarget.action==="delete"?"Delete":confirmTarget.nextActive?"Activate":"Deactivate"}</button></div>
+            <div className="mt-6 grid grid-cols-2 gap-2"><button onClick={()=>setConfirmTarget(null)} disabled={actionBusy} className="h-11 rounded-xl border border-[#E2E6ED] text-sm font-bold text-slate-700">Cancel</button><button onClick={executeUserAction} disabled={actionBusy} className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-white disabled:opacity-60 ${confirmTarget.nextActive?"bg-[#5B13EC]":"bg-rose-600"}`}>{actionBusy?<LoaderCircle size={16} className="animate-spin"/>:""}{confirmTarget.nextActive?"Activate":"Deactivate"}</button></div>
+          </section>
+        </div>
+      )}
+
+      {/* Account removal impact and access-transfer dialog */}
+      {removalTarget && (
+        <div className="fixed inset-0 z-[125] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-4" onClick={()=>!actionBusy&&setRemovalTarget(null)}>
+          <section role="alertdialog" aria-modal="true" aria-labelledby="remove-user-title" className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6" onClick={(e)=>e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-rose-50 text-rose-600"><Trash2 size={23}/></span>
+                <div><h2 id="remove-user-title" className="text-lg font-bold text-[#182332]">Remove User</h2><p className="mt-0.5 text-xs text-slate-500">Review linked data before continuing</p></div>
+              </div>
+              <button type="button" disabled={actionBusy} onClick={()=>setRemovalTarget(null)} aria-label="Close remove user dialog" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-100"><X size={19}/></button>
+            </div>
+
+            <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50 p-3">
+              <p className="text-sm font-bold text-[#182332]">{removalTarget.fullName}</p>
+              <p className="mt-0.5 text-xs text-slate-500">{removalTarget.email || removalTarget.phone || "No contact details"}</p>
+            </div>
+
+            {removalLoading ? (
+              <div className="grid min-h-40 place-items-center text-sm font-medium text-slate-500"><span className="flex items-center gap-2"><LoaderCircle size={18} className="animate-spin"/> Checking organization and business records…</span></div>
+            ) : removalImpact ? (
+              <div className="mt-4 space-y-3">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                  {[
+                    {label:"Organizations",value:removalImpact.memberships.length},
+                    {label:"RFQs",value:removalImpact.organizationBusinessData.rfqs},
+                    {label:"Orders",value:removalImpact.organizationBusinessData.orders},
+                    {label:"Products",value:removalImpact.organizationBusinessData.catalogItems},
+                    {label:"Quotes",value:removalImpact.organizationBusinessData.quotations}
+                  ].map((item)=><div key={item.label} className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-[10px] font-semibold text-slate-500">{item.label}</p><p className="mt-1 text-xl font-bold text-[#182332]">{item.value}</p></div>)}
+                </div>
+
+                {removalImpact.memberships.length > 0 && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+                    <p className="text-xs font-bold text-amber-900">Choose what happens to this user's organization access</p>
+                    <div className="mt-2 space-y-2">
+                      {removalImpact.memberships.map((membership)=><div key={membership.id} className="flex items-center justify-between gap-2 text-xs text-amber-900"><span className="min-w-0 truncate font-semibold">{membership.organizationName}</span><span className="shrink-0 rounded-full bg-white/80 px-2 py-1 font-bold">{membership.role} · {membership.otherActiveMembers} other active</span></div>)}
+                    </div>
+                  </div>
+                )}
+
+                {removalImpact.transferAllowed && removalImpact.requiresAccessTransfer && (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => { setRemovalMode("KEEP_ORGANIZATION"); setTransferRecipientId(""); setActionError(""); }}
+                      className={`w-full rounded-xl border p-3 text-left transition ${removalMode === "KEEP_ORGANIZATION" ? "border-[#5B13EC] bg-[#F7F3FF] ring-1 ring-[#5B13EC]" : "border-slate-200 bg-white"}`}
+                    >
+                      <span className="flex items-center justify-between gap-2 text-xs font-bold text-[#182332]">
+                        Remove user, keep organization
+                        <span className={`h-4 w-4 rounded-full border-2 ${removalMode === "KEEP_ORGANIZATION" ? "border-[#5B13EC] bg-[#5B13EC] ring-2 ring-white" : "border-slate-300"}`} />
+                      </span>
+                      <span className="mt-1 block text-[11px] leading-4 text-slate-500">Revoke this user's access and deactivate their membership. Organization, products, quotations and business history remain unchanged. No new member is assigned.</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setRemovalMode("TRANSFER_ACCESS"); setActionError(""); }}
+                      className={`w-full rounded-xl border p-3 text-left transition ${removalMode === "TRANSFER_ACCESS" ? "border-[#5B13EC] bg-[#F7F3FF] ring-1 ring-[#5B13EC]" : "border-slate-200 bg-white"}`}
+                    >
+                      <span className="flex items-center justify-between gap-2 text-xs font-bold text-[#182332]">
+                        Transfer organization access
+                        <span className={`h-4 w-4 rounded-full border-2 ${removalMode === "TRANSFER_ACCESS" ? "border-[#5B13EC] bg-[#5B13EC] ring-2 ring-white" : "border-slate-300"}`} />
+                      </span>
+                      <span className="mt-1 block text-[11px] leading-4 text-slate-500">Give the same Buyer/Supplier memberships to another active STITCHGRID user before removing this account.</span>
+                    </button>
+                    {removalMode === "TRANSFER_ACCESS" && (
+                      <label className="block text-xs font-bold text-[#334155]">
+                        Select recipient
+                        <select value={transferRecipientId} onChange={(event)=>setTransferRecipientId(event.target.value)} className="mt-1.5 h-12 w-full rounded-xl border border-[#E2E6ED] bg-white px-3 text-sm font-medium outline-none focus:border-[#5B13EC]">
+                          <option value="">Choose an active STITCHGRID user</option>
+                          {removalCandidates.map((candidate)=><option key={candidate.id} value={candidate.id}>{candidate.fullName}{candidate.email ? ` · ${candidate.email}` : ""}</option>)}
+                        </select>
+                        {removalCandidates.length === 0 && <span className="mt-2 block rounded-lg bg-amber-50 p-2 text-[11px] font-semibold text-amber-800">No other active user accounts are available. Choose “Remove user, keep organization” or activate another account first.</span>}
+                      </label>
+                    )}
+                    {removalMode === "KEEP_ORGANIZATION" && (
+                      <div className="rounded-lg border border-blue-100 bg-blue-50 p-3 text-[11px] leading-4 text-blue-900">The organization will remain in STITCHGRID with no active membership for this user. Admin can arrange access for a new authorized member separately.</div>
+                    )}
+                  </div>
+                )}
+
+                {removalImpact.hasAdminMembership && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs leading-5 text-rose-800">This account has an Admin membership. Admin access cannot be transferred through this flow; change its role first. The last active Admin is always protected.</div>
+                )}
+
+                {removalImpact.directHistory && Object.values(removalImpact.directHistory).some((count)=>count>0) && (
+                  <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs leading-5 text-blue-900">
+                    <p className="font-bold">Historical activity will be preserved</p>
+                    <p className="mt-1">Messages: {removalImpact.directHistory.messages} · Disputes: {removalImpact.directHistory.disputes} · Order events: {removalImpact.directHistory.orderEvents} · Quality reports: {removalImpact.directHistory.qualityReports} · Conversation states: {removalImpact.directHistory.conversationReadStates}</p>
+                    <p className="mt-1">Personal details will be anonymized so these records remain connected and auditable.</p>
+                  </div>
+                )}
+
+                {!removalImpact.requiresAccessTransfer && !removalImpact.canHardDelete && (
+                  <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs leading-5 text-blue-900">This account has historical business activity. Its personal details will be anonymized; the business history and audit trail will remain available.</div>
+                )}
+              </div>
+            ) : (
+              <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">Unable to check linked records. Please close and retry; no account changes have been made.</div>
+            )}
+
+            {actionError && <p className="mt-3 rounded-xl bg-rose-50 p-3 text-xs leading-5 text-rose-700">{actionError}</p>}
+
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              <button type="button" onClick={()=>setRemovalTarget(null)} disabled={actionBusy} className="h-12 rounded-xl border border-[#E2E6ED] text-sm font-bold text-slate-700 disabled:opacity-50">Cancel</button>
+              <button type="button" onClick={executeUserRemoval} disabled={actionBusy || removalLoading || !removalImpact || (removalImpact.requiresAccessTransfer && (!removalImpact.transferAllowed || (removalMode === "TRANSFER_ACCESS" && !transferRecipientId)))} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-rose-600 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-45">
+                {actionBusy ? <LoaderCircle size={17} className="animate-spin"/> : <Trash2 size={16}/>}
+                {actionBusy ? "Processing…" : removalImpact?.canHardDelete ? "Permanently Delete" : removalImpact?.requiresAccessTransfer && removalMode === "TRANSFER_ACCESS" ? "Transfer & Remove" : "Remove User"}
+              </button>
+            </div>
+            <p className="mt-3 text-center text-[10px] leading-4 text-slate-400">The backend rechecks permissions and linked records before making any change.</p>
           </section>
         </div>
       )}

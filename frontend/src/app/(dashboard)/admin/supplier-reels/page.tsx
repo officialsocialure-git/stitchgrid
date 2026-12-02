@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/services/api";
+import { CheckCircle2, Clock3, Clapperboard, Search, XCircle } from "lucide-react";
 
 type Reel = {
   id: string;
@@ -26,11 +27,12 @@ type Reel = {
 type Result = { items: Reel[]; total: number; stats: { pending: number; approved: number; rejected: number } };
 
 export default function AdminSupplierReelsPage() {
-  const [status, setStatus] = useState("PENDING");
+  const [status, setStatus] = useState("ALL");
   const [data, setData] = useState<Result>({ items: [], total: 0, stats: { pending: 0, approved: 0, rejected: 0 } });
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState("");
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -61,40 +63,67 @@ export default function AdminSupplierReelsPage() {
     }
   };
 
+  const visibleItems = data.items.filter(reel => {
+    const term = query.trim().toLowerCase();
+    if (!term) return true;
+    return reel.title.toLowerCase().includes(term) || reel.organization.name.toLowerCase().includes(term);
+  });
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-[#5B13EC]">Marketplace moderation</p>
-          <h1 className="mt-1 text-2xl font-extrabold text-[#182332]">Supplier Reels</h1>
-          <p className="mt-1 text-sm text-[#667085]">Review collection videos before they appear in buyer Viral Trends.</p>
-        </div>
-        <button onClick={() => void load()} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Refresh</button>
-      </div>
-
-      <div className="grid grid-cols-3 gap-3">
-        {[
-          { label: "Pending Review", value: data.stats.pending, tone: "amber" },
-          { label: "Approved & Active", value: data.stats.approved, tone: "emerald" },
-          { label: "Rejected", value: data.stats.rejected, tone: "rose" },
-        ].map(card => (
-          <div key={card.label} className="rounded-2xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-semibold text-slate-500">{card.label}</p>
-            <p className="mt-2 text-2xl font-extrabold text-slate-900">{card.value}</p>
+      <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#4B0FCB] via-[#6415E8] to-[#8538F5] px-5 py-6 shadow-[0_12px_30px_rgba(91,19,236,0.18)] sm:px-7 sm:py-8">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/85 sm:text-xs">Marketplace moderation</p>
+            <h1 className="mt-2 !text-white text-2xl font-extrabold tracking-tight sm:text-3xl">Supplier Reels</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-white/90 sm:text-base">Review collection videos before they appear in buyer Viral Trends.</p>
           </div>
+          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15 text-white ring-1 ring-white/20 sm:h-20 sm:w-20">
+            <Clapperboard size={34}/>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-4 gap-2 sm:gap-3">
+        {[
+          { label: "Total", value: "ALL", count: data.total, icon: Clapperboard, tone: "violet" },
+          { label: "Pending", value: "PENDING", count: data.stats.pending, icon: Clock3, tone: "amber" },
+          { label: "Approved", value: "APPROVED", count: data.stats.approved, icon: CheckCircle2, tone: "emerald" },
+          { label: "Rejected", value: "REJECTED", count: data.stats.rejected, icon: XCircle, tone: "rose" },
+        ].map(card => (
+          <button
+            key={card.value}
+            type="button"
+            onClick={() => setStatus(card.value)}
+            className={`flex h-[76px] min-w-0 items-center gap-1.5 rounded-2xl border px-2 py-2 text-left shadow-[0_2px_8px_rgba(24,35,50,0.035)] transition sm:h-[82px] sm:gap-2.5 sm:px-3 ${status === card.value ? "border-[#7B35F2] bg-white ring-1 ring-[#7B35F2]" : "border-[#E0E3F2] bg-white hover:border-violet-200"}`}
+          >
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${card.tone === "violet" ? "bg-violet-50 text-violet-700" : card.tone === "amber" ? "bg-amber-50 text-amber-500" : card.tone === "emerald" ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"}`}>
+              <card.icon size={17}/>
+            </span>
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="whitespace-nowrap text-[9px] font-semibold leading-tight tracking-[-0.02em] text-slate-600 sm:text-xs sm:tracking-normal">{card.label}</span>
+              <span className="text-[21px] font-extrabold leading-none text-[#182332] sm:text-2xl">{card.count}</span>
+            </span>
+          </button>
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {["PENDING", "APPROVED", "REJECTED", "HIDDEN", "ALL"].map(value => (
-          <button key={value} onClick={() => setStatus(value)} className={`rounded-full px-4 py-2 text-xs font-bold transition ${status === value ? "bg-[#5B13EC] text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}>{value === "ALL" ? "All Reels" : value}</button>
-        ))}
+      <div className="rounded-2xl border border-[#E0E3F2] bg-white p-3.5 shadow-[0_3px_12px_rgba(24,35,50,0.035)] sm:p-4">
+        <div className="relative">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18}/>
+          <input
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            placeholder="Search reels, supplier..."
+            className="h-12 w-full rounded-xl border border-[#DDE2F0] bg-white pl-11 pr-4 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#5B13EC] focus:ring-2 focus:ring-violet-100"
+          />
+        </div>
       </div>
 
       {error && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</div>}
       {loading ? <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">Loading supplier Reels…</div> :
-        data.items.length ? <div className="grid gap-4 lg:grid-cols-2">
-          {data.items.map(reel => (
+        visibleItems.length ? <div className="grid gap-4 lg:grid-cols-2">
+          {visibleItems.map(reel => (
             <article key={reel.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <div className="grid gap-4 p-4 sm:grid-cols-[160px_1fr]">
                 <video src={reel.videoUrl} controls playsInline preload="metadata" className="aspect-[9/16] max-h-[290px] w-full rounded-xl bg-slate-950 object-contain" />
@@ -126,7 +155,7 @@ export default function AdminSupplierReelsPage() {
               </div>
             </article>
           ))}
-        </div> : <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center"><p className="font-bold text-slate-800">No Reels in this view</p><p className="mt-1 text-sm text-slate-500">Supplier-submitted collection videos will appear here for moderation.</p></div>}
+        </div> : <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center"><p className="font-bold text-slate-800">{query ? "No matching Reels found" : "No Reels in this view"}</p><p className="mt-1 text-sm text-slate-500">{query ? "Try another reel title or supplier name." : "Supplier-submitted collection videos will appear here for moderation."}</p></div>}
     </div>
   );
 }

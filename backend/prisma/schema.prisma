@@ -114,6 +114,8 @@ model User {
   emailVerified Boolean              @default(false)
   phoneVerified Boolean              @default(false)
   isActive      Boolean              @default(true)
+  isDeleted     Boolean              @default(false)
+  deletedAt     DateTime?
   createdAt     DateTime             @default(now())
   updatedAt     DateTime             @updatedAt
   memberships   OrganizationMember[]
@@ -132,6 +134,7 @@ model Organization {
   serviceableRegions     String?                 @db.Text
   country                String?
   verificationStatus     VerificationStatus      @default(PENDING)
+  verificationArchivedAt DateTime?
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
   members                OrganizationMember[]

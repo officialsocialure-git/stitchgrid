@@ -187,8 +187,16 @@ export const marketplaceService = {
   },
 
   // 9. Admin Functions
-  listAdminOrganizations: async () => {
-    return api.get<any[]>("/admin/organizations");
+  listAdminOrganizations: async (includeArchived = false) => {
+    return api.get<any[]>(`/admin/organizations${includeArchived ? "?archived=true" : ""}`);
+  },
+
+  archiveVerificationOrganization: async (organizationId: string) => {
+    return api.patch(`/admin/organizations/${organizationId}/verification-archive`, {});
+  },
+
+  restoreVerificationOrganization: async (organizationId: string) => {
+    return api.patch(`/admin/organizations/${organizationId}/verification-restore`, {});
   },
 
   updateVerificationStatus: async (organizationId: string, status: "APPROVED" | "REJECTED", note?: string) => {

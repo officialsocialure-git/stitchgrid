@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "../config/prisma";
 import { AppError, sendOk } from "../utils/http";
@@ -16,20 +17,92 @@ const pageQuery = z.object({
 export async function adminOverview(_req: Request, res: Response, next: NextFunction) {
   try {
     const [users, buyers, suppliers, openRfqs, activeOrders, pendingVerifications, openDisputes, paidTransactions, pendingTransactions, pendingPaymentSetups, openRefundRequests, recentActivity] = await Promise.all([
-      prisma.user.count(),
+      prisma.user.count({ where: { isDeleted: false } }),
       prisma.organizationMember.count({ where: { role: "BUYER", isActive: true } }),
       prisma.organizationMember.count({ where: { role: "SUPPLIER", isActive: true } }),
       prisma.rfq.count({ where: { status: "OPEN" } }),
       prisma.purchaseOrder.count({ where: { status: { notIn: ["COMPLETED", "CANCELLED"] } } }),
       prisma.organization.count({ where: { verificationStatus: "PENDING", members: { some: { role: "SUPPLIER", isActive: true } } } }),
       prisma.dispute.count({ where: { status: { in: ["OPEN", "UNDER_REVIEW"] } } }),
-      prisma.paymentTransaction.count({ where: { provider: "RAZORPAY", status: "PAID" } }),
-      prisma.paymentTransaction.count({ where: { provider: "RAZORPAY", status: "PENDING" } }),
+      prisma.paymentTransaction.count({ where: { provider: { in: ["RAZORPAY", "MOCK_TEST"] }, status: "PAID", OR: [{ signatureVerified: true }, { provider: "MOCK_TEST" }] } }),
+      prisma.paymentTransaction.count({ where: { provider: { in: ["RAZORPAY", "MOCK_TEST"] }, status: "PENDING" } }),
       prisma.supplierPaymentProfile.count({ where: { status: "PENDING" } }),
       prisma.paymentRefund.count({ where: { status: "REQUESTED" } }),
       prisma.auditLog.findMany({ take: 8, orderBy: { createdAt: "desc" }, include: { user: { select: { fullName: true, email: true } } } }),
     ]);
     return sendOk(res, { users, buyers, suppliers, openRfqs, activeOrders, pendingVerifications, openDisputes, paidTransactions, pendingTransactions, pendingPaymentSetups, openRefundRequests, recentActivity });
+  } catch (error) { next(error); }
+}
+
+const adminAnalyticsQuery = z.object({
+  range: z.enum(["7D", "30D", "90D", "365D"]).default("30D"),
+});
+
+export async function adminAnalytics(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { range } = adminAnalyticsQuery.parse(req.query);
+    const dayCount = range === "7D" ? 7 : range === "90D" ? 90 : range === "365D" ? 365 : 30;
+    const start = new Date();
+    start.setUTCHours(0, 0, 0, 0);
+    start.setUTCDate(start.getUTCDate() - (dayCount - 1));
+    const end = new Date(start);
+    end.setUTCDate(end.getUTCDate() + dayCount);
+
+    const [orders, payments] = await Promise.all([
+      prisma.purchaseOrder.findMany({
+        where: { createdAt: { gte: start, lt: end } },
+        select: { createdAt: true },
+      }),
+      prisma.paymentTransaction.findMany({
+        where: {
+          provider: { in: ["RAZORPAY", "MOCK_TEST"] },
+          status: "PAID",
+          currency: "INR",
+          AND: [
+            { OR: [{ signatureVerified: true }, { provider: "MOCK_TEST" }] },
+            {
+              OR: [
+                { capturedAt: { gte: start, lt: end } },
+                { capturedAt: null, createdAt: { gte: start, lt: end } },
+              ],
+            },
+          ],
+        },
+        select: { amount: true, capturedAt: true, createdAt: true },
+      }),
+    ]);
+
+    const points = Array.from({ length: dayCount }, (_, index) => {
+      const date = new Date(start);
+      date.setUTCDate(date.getUTCDate() + index);
+      const key = date.toISOString().slice(0, 10);
+      return {
+        date: key,
+        label: date.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }),
+        orders: 0,
+        revenue: 0,
+      };
+    });
+    const pointsByDate = new Map(points.map((point) => [point.date, point]));
+
+    for (const order of orders) {
+      const point = pointsByDate.get(order.createdAt.toISOString().slice(0, 10));
+      if (point) point.orders += 1;
+    }
+
+    for (const payment of payments) {
+      const paidAt = payment.capturedAt ?? payment.createdAt;
+      const point = pointsByDate.get(paidAt.toISOString().slice(0, 10));
+      if (point) point.revenue += Number(payment.amount);
+    }
+
+    return sendOk(res, {
+      range,
+      currency: "INR",
+      totalOrders: orders.length,
+      totalRevenue: payments.reduce((total, payment) => total + Number(payment.amount), 0),
+      points,
+    });
   } catch (error) { next(error); }
 }
 
@@ -81,7 +154,7 @@ export async function adminUsers(req: Request, res: Response, next: NextFunction
       joinedTo: z.coerce.date().optional(),
       lastActive: z.enum(["ALL", "7D", "30D"]).default("ALL")
     }).parse(req.query);
-    const where: any = {};
+    const where: any = { isDeleted: false };
     if (parsed.q) where.OR = [
       { fullName: { contains: parsed.q } }, { email: { contains: parsed.q } }, { phone: { contains: parsed.q } },
       { memberships: { some: { organization: { name: { contains: parsed.q } } } } }
@@ -129,6 +202,7 @@ export async function adminUpdateUserStatus(req: Request, res: Response, next: N
     if (userId === req.auth?.userId && !isActive) throw new AppError(400, "You cannot deactivate your own admin account");
     const target = await prisma.user.findUnique({ where: { id: userId }, include: { memberships: true } });
     if (!target) throw new AppError(404, "User not found");
+    if (target.isDeleted) throw new AppError(410, "This account has been removed and cannot be reactivated.");
     if (!isActive && target.memberships.some(m => m.role === "ADMIN" && m.isActive)) {
       const activeAdminMemberships = await prisma.organizationMember.findMany({ where: { role: "ADMIN", isActive: true }, select: { userId: true }, distinct: ["userId"] });
       if (activeAdminMemberships.length <= 1) throw new AppError(400, "The last active admin cannot be deactivated");
@@ -149,7 +223,7 @@ export async function adminUserDetails(req: Request, res: Response, next: NextFu
         where: { id: userId },
         select: {
           id: true, fullName: true, email: true, phone: true, isActive: true,
-          emailVerified: true, phoneVerified: true, createdAt: true, updatedAt: true,
+          emailVerified: true, phoneVerified: true, isDeleted: true, deletedAt: true, createdAt: true, updatedAt: true,
           memberships: { include: { organization: { select: { id: true, name: true, verificationStatus: true } } } }
         }
       }),
@@ -172,8 +246,8 @@ export async function adminUpdateUser(req: Request, res: Response, next: NextFun
       email: z.string().trim().email().max(190).nullable()
     }).parse(req.body);
     const userId = String(req.params.userId);
-    const target = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true } });
-    if (!target) throw new AppError(404, "User not found");
+    const target = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true, isDeleted: true } });
+    if (!target || target.isDeleted) throw new AppError(404, "Active user account not found.");
     if (input.email) {
       const existing = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
       if (existing && existing.id !== userId) throw new AppError(409, "This email address is already used by another account.");
@@ -199,7 +273,7 @@ export async function adminUpdateUserRole(req: Request, res: Response, next: Nex
       where: { id: userId },
       include: { memberships: { where: { isActive: true } } }
     });
-    if (!target) throw new AppError(404, "User not found");
+    if (!target || target.isDeleted) throw new AppError(404, "Active user account not found.");
     if (target.memberships.length !== 1) {
       throw new AppError(409, "Role can only be changed when the user has exactly one active organization membership. Review memberships first.");
     }
@@ -240,28 +314,241 @@ export async function adminUpdateUserRole(req: Request, res: Response, next: Nex
   } catch (error) { next(error); }
 }
 
+type UserRemovalCounts = {
+  messages: number;
+  disputes: number;
+  orderEvents: number;
+  qualityReports: number;
+  conversationReadStates: number;
+};
+
+async function getUserRemovalCounts(userId: string, db: any = prisma): Promise<UserRemovalCounts> {
+  const [messages, disputes, orderEvents, qualityReports, conversationReadStates] = await Promise.all([
+    db.message.count({ where: { senderUserId: userId } }),
+    db.dispute.count({ where: { raisedByUserId: userId } }),
+    db.orderEvent.count({ where: { actorUserId: userId } }),
+    db.qualityCheckReport.count({ where: { OR: [{ supplierUserId: userId }, { reviewedByUserId: userId }] } }),
+    db.conversationReadState.count({ where: { userId } })
+  ]);
+  return { messages, disputes, orderEvents, qualityReports, conversationReadStates };
+}
+
+export async function adminUserRemovalImpact(req: Request, res: Response, next: NextFunction) {
+  try {
+    const userId = String(req.params.userId);
+    const target = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        fullName: true,
+        isActive: true,
+        isDeleted: true,
+        memberships: {
+          include: { organization: { select: { id: true, name: true } } },
+          orderBy: { createdAt: "asc" }
+        }
+      }
+    });
+    if (!target || target.isDeleted) throw new AppError(404, "Active user account not found.");
+
+    const counts = await getUserRemovalCounts(userId);
+    const organizationIds = [...new Set(target.memberships.map((membership) => membership.organizationId))];
+    const [rfqs, orders, catalogItems, quotations, activeMembersByOrganization] = await Promise.all([
+      organizationIds.length ? prisma.rfq.count({ where: { buyerOrgId: { in: organizationIds } } }) : 0,
+      organizationIds.length ? prisma.purchaseOrder.count({ where: { OR: [{ buyerOrgId: { in: organizationIds } }, { supplierOrgId: { in: organizationIds } }] } }) : 0,
+      organizationIds.length ? prisma.catalogItem.count({ where: { supplierProfile: { organizationId: { in: organizationIds } } } }) : 0,
+      organizationIds.length ? prisma.quotation.count({ where: { OR: [{ buyerOrgId: { in: organizationIds } }, { supplierOrgId: { in: organizationIds } }] } }) : 0,
+      organizationIds.length ? prisma.organizationMember.findMany({
+        where: { organizationId: { in: organizationIds }, isActive: true, userId: { not: userId } },
+        select: { organizationId: true, userId: true }
+      }) : []
+    ]);
+    const activeMemberIdsByOrganization = new Map<string, Set<string>>();
+    for (const membership of activeMembersByOrganization) {
+      const userIds = activeMemberIdsByOrganization.get(membership.organizationId) ?? new Set<string>();
+      userIds.add(membership.userId);
+      activeMemberIdsByOrganization.set(membership.organizationId, userIds);
+    }
+    const activeMemberCounts = new Map([...activeMemberIdsByOrganization.entries()].map(([organizationId, userIds]) => [organizationId, userIds.size] as const));
+    const hasAdminMembership = target.memberships.some((membership) => membership.role === "ADMIN");
+    const hasDirectHistory = Object.values(counts).some((count) => count > 0);
+    const canHardDelete = target.memberships.length === 0 && !hasDirectHistory;
+
+    return sendOk(res, {
+      user: { id: target.id, fullName: target.fullName, isActive: target.isActive },
+      canHardDelete,
+      requiresAccessTransfer: target.memberships.length > 0,
+      transferAllowed: target.memberships.length > 0 && !hasAdminMembership,
+      hasAdminMembership,
+      directHistory: counts,
+      organizationBusinessData: { rfqs, orders, catalogItems, quotations },
+      memberships: target.memberships.map((membership) => ({
+        id: membership.id,
+        organizationId: membership.organizationId,
+        organizationName: membership.organization.name,
+        role: membership.role,
+        isActive: membership.isActive,
+        otherActiveMembers: activeMemberCounts.get(membership.organizationId) ?? 0
+      })),
+      recommendation: canHardDelete ? "HARD_DELETE" : target.memberships.length ? (hasAdminMembership ? "DEACTIVATE_ADMIN" : "TRANSFER_ACCESS") : "ANONYMIZE"
+    });
+  } catch (error) { next(error); }
+}
+
+const removeUserSchema = z.object({
+  mode: z.enum(["TRANSFER_ACCESS", "KEEP_ORGANIZATION"]).default("KEEP_ORGANIZATION"),
+  targetUserId: z.string().trim().min(1).optional()
+});
+
+export async function adminRemoveUser(req: Request, res: Response, next: NextFunction) {
+  try {
+    const userId = String(req.params.userId);
+    const { mode, targetUserId } = removeUserSchema.parse(req.body ?? {});
+    if (userId === req.auth?.userId) throw new AppError(400, "You cannot remove your own administrator account.");
+
+    const result = await prisma.$transaction(async (tx) => {
+      const target = await tx.user.findUnique({
+        where: { id: userId },
+        include: { memberships: { include: { organization: { select: { id: true, name: true } } } } }
+      });
+      if (!target || target.isDeleted) throw new AppError(404, "Active user account not found.");
+
+      // Block new authenticated activity immediately after this transaction commits.
+      await tx.user.update({ where: { id: userId }, data: { isActive: false } });
+
+      const hasAdminMembership = target.memberships.some((membership) => membership.role === "ADMIN");
+      if (hasAdminMembership) {
+        const activeAdminMembership = target.memberships.some((membership) => membership.role === "ADMIN" && membership.isActive);
+        if (activeAdminMembership) {
+          const activeAdmins = await tx.organizationMember.findMany({
+            where: { role: "ADMIN", isActive: true },
+            select: { userId: true },
+            distinct: ["userId"]
+          });
+          if (activeAdmins.length <= 1) throw new AppError(409, "The last active administrator cannot be removed.");
+        }
+        throw new AppError(409, "Admin access must be changed through the role-management workflow before this account can be removed.");
+      }
+
+      if (target.memberships.length > 0 && mode === "TRANSFER_ACCESS" && !targetUserId) {
+        throw new AppError(400, "Select an active recipient for organization access transfer.", "USER_ACCESS_TRANSFER_REQUIRED");
+      }
+      if (mode === "TRANSFER_ACCESS" && target.memberships.length === 0) {
+        throw new AppError(400, "This account has no organization memberships to transfer.");
+      }
+      if (mode === "KEEP_ORGANIZATION" && targetUserId) {
+        throw new AppError(400, "Do not select a recipient when keeping the organization without this user.");
+      }
+
+      let transferredOrganizations = 0;
+      if (mode === "TRANSFER_ACCESS" && targetUserId) {
+        if (targetUserId === userId) {
+          throw new AppError(400, "Choose a different active platform account as the access-transfer recipient.");
+        }
+        const recipient = await tx.user.findUnique({
+          where: { id: targetUserId },
+          select: { id: true, fullName: true, isActive: true, isDeleted: true }
+        });
+        if (!recipient || !recipient.isActive || recipient.isDeleted) {
+          throw new AppError(404, "The selected recipient account is not active.");
+        }
+
+        for (const membership of target.memberships) {
+          const existing = await tx.organizationMember.findUnique({
+            where: {
+              userId_organizationId_role: {
+                userId: recipient.id,
+                organizationId: membership.organizationId,
+                role: membership.role
+              }
+            }
+          });
+          if (existing) {
+            if (membership.isActive && !existing.isActive) {
+              await tx.organizationMember.update({ where: { id: existing.id }, data: { isActive: true } });
+            }
+            await tx.organizationMember.update({ where: { id: membership.id }, data: { isActive: false } });
+          } else {
+            await tx.organizationMember.create({
+              data: { userId: recipient.id, organizationId: membership.organizationId, role: membership.role, isActive: membership.isActive }
+            });
+            await tx.organizationMember.update({ where: { id: membership.id }, data: { isActive: false } });
+          }
+          await tx.auditLog.create({
+            data: {
+              action: "ADMIN_USER_ORGANIZATION_ACCESS_TRANSFERRED",
+              entityType: "OrganizationMember",
+              entityId: membership.id,
+              actorUserId: req.auth!.userId,
+              organizationId: membership.organizationId,
+              metadata: { fromUserId: userId, toUserId: recipient.id, role: membership.role }
+            }
+          });
+          transferredOrganizations += 1;
+        }
+      }
+
+      const directHistory = await getUserRemovalCounts(userId, tx);
+      const hasDirectHistory = Object.values(directHistory).some((count) => count > 0);
+      await tx.notification.deleteMany({ where: { userId } });
+      await tx.refreshToken.deleteMany({ where: { userId } });
+
+      // Keep the user row whenever memberships exist: transfer mode retains inactive
+      // membership history, while keep-organization mode intentionally retains the
+      // organization with its former member deactivated. Hard-delete only standalone users.
+      const mustPreserveUserRecord = hasDirectHistory || target.memberships.length > 0;
+      if (!mustPreserveUserRecord) {
+        await tx.user.delete({ where: { id: userId } });
+        await tx.auditLog.create({
+          data: {
+            action: "ADMIN_USER_DELETED",
+            entityType: "User",
+            entityId: userId,
+            actorUserId: req.auth!.userId,
+            metadata: { mode: "HARD_DELETE", transferredOrganizations, removalMode: mode }
+          }
+        });
+        return { id: userId, removed: true, mode: "HARD_DELETE" as const, removalMode: mode, transferredOrganizations };
+      }
+
+      await tx.organizationMember.updateMany({ where: { userId, isActive: true }, data: { isActive: false } });
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          fullName: `Removed User ${userId.slice(-6)}`,
+          email: null,
+          phone: null,
+          passwordHash: randomBytes(48).toString("hex"),
+          emailVerified: false,
+          phoneVerified: false,
+          isActive: false,
+          isDeleted: true,
+          deletedAt: new Date()
+        }
+      });
+      await tx.auditLog.create({
+        data: {
+          action: "ADMIN_USER_ANONYMIZED",
+          entityType: "User",
+          entityId: userId,
+          actorUserId: req.auth!.userId,
+          metadata: { mode: "ANONYMIZED", transferredOrganizations, removalMode: mode }
+        }
+      });
+      return { id: userId, removed: true, mode: "ANONYMIZED" as const, removalMode: mode, transferredOrganizations };
+    });
+
+    emitToRole("ADMIN", "admin:user_updated", { userId });
+    return sendOk(res, result);
+  } catch (error) { next(error); }
+}
+
 export async function adminDeleteUser(req: Request, res: Response, next: NextFunction) {
   try {
     const userId = String(req.params.userId);
-    if (userId === req.auth?.userId) throw new AppError(400, "You cannot delete your own administrator account.");
-    const target = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, memberships: { select: { id: true } } } });
-    if (!target) throw new AppError(404, "User not found");
-    const [messageCount, disputeCount, orderEventCount, qualityReportCount] = await Promise.all([
-      prisma.message.count({ where: { senderUserId: userId } }),
-      prisma.dispute.count({ where: { raisedByUserId: userId } }),
-      prisma.orderEvent.count({ where: { actorUserId: userId } }),
-      prisma.qualityCheckReport.count({ where: { OR: [{ supplierUserId: userId }, { reviewedByUserId: userId }] } })
-    ]);
-    if (target.memberships.length || messageCount || disputeCount || orderEventCount || qualityReportCount) {
-      throw new AppError(409, "This account is linked to organization or business activity. Deactivate it instead to preserve STITCHGRID records.");
-    }
-    await prisma.$transaction([
-      prisma.notification.deleteMany({ where: { userId } }),
-      prisma.user.delete({ where: { id: userId } })
-    ]);
-    await audit("ADMIN_USER_DELETED", "User", userId, req.auth!.userId);
-    emitToRole("ADMIN", "admin:user_updated", { userId });
-    return sendOk(res, { id: userId, deleted: true });
+    const result = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, isDeleted: true } });
+    if (!result || result.isDeleted) throw new AppError(404, "Active user account not found.");
+    throw new AppError(409, "Use the account-removal workflow to review linked business data before deleting this user.");
   } catch (error) { next(error); }
 }
 
@@ -430,7 +717,26 @@ export async function adminOrders(req: Request, res: Response, next: NextFunctio
       samples: { orderBy: { createdAt: "desc" as const } },
       qcReports: { orderBy: { submittedAt: "desc" as const } },
       paymentPlan: { include: { milestones: { orderBy: { sequence: "asc" as const } } } },
-      paymentTransactions: { select: { id: true, amount: true, currency: true, status: true, createdAt: true } }
+      paymentTransactions: { select: { id: true, amount: true, currency: true, status: true, createdAt: true } },
+      quotation: {
+        select: {
+          rfq: {
+            select: {
+              sampleImageUrl: true,
+              items: {
+                select: {
+                  catalogItem: {
+                    select: {
+                      imageUrl: true,
+                      images: { orderBy: { sortOrder: "asc" as const }, take: 1, select: { imageUrl: true } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     };
     const [items, total, totalOrders, pending, sample, production, qc, dispatched, delivered, cancelled] = await Promise.all([
       prisma.purchaseOrder.findMany({ where, include: baseInclude, orderBy: { createdAt: "desc" }, skip: (parsed.page - 1) * parsed.limit, take: parsed.limit }),

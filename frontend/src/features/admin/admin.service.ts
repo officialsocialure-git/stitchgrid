@@ -8,13 +8,73 @@ export type AdminPageResult<T = any> = {
   pages: number;
 };
 
+export type AdminAnalyticsRange = "7D" | "30D" | "90D" | "365D";
+
+export type AdminAnalyticsPoint = {
+  date: string;
+  label: string;
+  orders: number;
+  revenue: number;
+};
+
+export type AdminAnalyticsResult = {
+  range: AdminAnalyticsRange;
+  currency: "INR";
+  totalOrders: number;
+  totalRevenue: number;
+  points: AdminAnalyticsPoint[];
+};
+
+export type AdminUserRemovalImpact = {
+  user: { id: string; fullName: string; isActive: boolean };
+  canHardDelete: boolean;
+  requiresAccessTransfer: boolean;
+  transferAllowed: boolean;
+  hasAdminMembership: boolean;
+  directHistory: {
+    messages: number;
+    disputes: number;
+    orderEvents: number;
+    qualityReports: number;
+    conversationReadStates: number;
+  };
+  organizationBusinessData: {
+    rfqs: number;
+    orders: number;
+    catalogItems: number;
+    quotations: number;
+  };
+  memberships: Array<{
+    id: string;
+    organizationId: string;
+    organizationName: string;
+    role: "BUYER" | "SUPPLIER" | "ADMIN";
+    isActive: boolean;
+    otherActiveMembers: number;
+  }>;
+  recommendation: "HARD_DELETE" | "DEACTIVATE_ADMIN" | "TRANSFER_ACCESS" | "ANONYMIZE";
+};
+
+export type AdminUserRemovalResult = {
+  id: string;
+  removed: true;
+  mode: "HARD_DELETE" | "ANONYMIZED";
+  removalMode: "TRANSFER_ACCESS" | "KEEP_ORGANIZATION";
+  transferredOrganizations: number;
+};
+
 export const adminService = {
   overview: () => api.get<any>("/admin/overview"),
+  analytics: (range: AdminAnalyticsRange) =>
+    api.get<AdminAnalyticsResult>(`/admin/analytics?range=${range}`),
   users: (params: URLSearchParams) => api.get<AdminPageResult>(`/admin/users?${params.toString()}`),
   user: (id: string) => api.get<any>(`/admin/users/${id}`),
   updateUser: (id: string, input: { fullName: string; email: string | null }) => api.patch(`/admin/users/${id}`, input),
   updateUserRole: (id: string, role: "BUYER" | "SUPPLIER" | "ADMIN") => api.patch(`/admin/users/${id}/role`, { role }),
   deleteUser: (id: string) => api.delete(`/admin/users/${id}`),
+  userRemovalImpact: (id: string) => api.get<AdminUserRemovalImpact>(`/admin/users/${id}/removal-impact`),
+  removeUser: (id: string, mode: "TRANSFER_ACCESS" | "KEEP_ORGANIZATION", targetUserId?: string) =>
+    api.post<AdminUserRemovalResult>(`/admin/users/${id}/remove`, { mode, ...(targetUserId ? { targetUserId } : {}) }),
   organization: (id: string) => api.get<any>(`/admin/organizations/${id}`),
   organizationActivity: (id: string) => api.get<any[]>(`/admin/organizations/${id}/activity`),
   updateUserStatus: (id: string, isActive: boolean) => api.patch(`/admin/users/${id}/status`, { isActive }),

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Package, Clock3, Truck, CheckCircle2, Search, RefreshCw, Download,
-  ChevronLeft, ChevronRight, Eye, MoreHorizontal, X, LoaderCircle, Filter,
+  ChevronLeft, ChevronRight, Eye, MoreHorizontal, X, LoaderCircle, SlidersHorizontal,
   ArrowUp, CheckSquare, Square, Layers3, Factory, ShieldCheck, XCircle, MapPin
 } from "lucide-react";
 import { adminService } from "@/features/admin/admin.service";
@@ -27,6 +27,12 @@ type Order = {
   buyer?: { id: string; name: string };
   supplier?: { id: string; name: string };
   items?: { id: string; name: string; quantity: number; unitPrice: number | string }[];
+  quotation?: {
+    rfq?: {
+      sampleImageUrl?: string | null;
+      items?: { catalogItem?: { imageUrl?: string | null; images?: { imageUrl: string }[] } | null }[];
+    };
+  };
   milestones?: { id: string; title: string; status: string; dueDate?: string | null; completedAt?: string | null }[];
   samples?: { id: string; status: string; createdAt: string; notes?: string | null }[];
   qcReports?: { id: string; status: string; totalQuantity: number; inspectedQuantity: number; passedQuantity: number; defectiveQuantity: number; checklist: Record<string, boolean>; photos: string[]; defectivePhotos?: string[] | null; remarks?: string | null; buyerFeedback?: string | null; submittedAt: string }[];
@@ -244,7 +250,7 @@ export default function OrdersPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="hidden items-center gap-2.5 sm:flex">
           <button
             onClick={exportCsv}
             disabled={!data.items.length}
@@ -264,71 +270,71 @@ export default function OrdersPage() {
       {/* 4 KPI Summary Cards */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         {/* Card 1: Total Orders */}
-        <div className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl bg-[#F3EFFC] text-[#5B13EC]">
+        <button type="button" onClick={() => { setTab("ALL"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "ALL" && orderStatus === "ALL"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "ALL" && orderStatus === "ALL" ? "border-[#5B13EC] ring-1 ring-[#5B13EC]" : "border-slate-200/80"}`}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg sm:h-12 sm:w-12 sm:rounded-2xl bg-[#F3EFFC] text-[#5B13EC]">
             <Package size={22} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Orders</p>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-slate-900">
+              <span className="text-xl font-black text-slate-900 sm:text-2xl">
                 {loading ? "—" : data.stats.total}
               </span>
               <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
                 <ArrowUp size={11} /> +12%
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">All purchase orders</p>
+            
           </div>
-        </div>
+        </button>
 
         {/* Card 2: In Progress */}
-        <div className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl bg-[#FFFBEB] text-[#D97706]">
+        <button type="button" onClick={() => { setTab("IN_PROGRESS"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "IN_PROGRESS"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "IN_PROGRESS" ? "border-[#5B13EC] ring-1 ring-[#5B13EC]" : "border-slate-200/80"}`}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg sm:h-12 sm:w-12 sm:rounded-2xl bg-[#FFFBEB] text-[#D97706]">
             <Clock3 size={22} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">In Progress</p>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-slate-900">
+              <span className="text-xl font-black text-slate-900 sm:text-2xl">
                 {loading ? "—" : data.stats.production + data.stats.sample + data.stats.qc}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Active production orders</p>
+            
           </div>
-        </div>
+        </button>
 
         {/* Card 3: Dispatched */}
-        <div className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl bg-[#EFF6FF] text-[#2563EB]">
+        <button type="button" onClick={() => { setTab("DISPATCHED"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "DISPATCHED"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "DISPATCHED" ? "border-[#5B13EC] ring-1 ring-[#5B13EC]" : "border-slate-200/80"}`}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg sm:h-12 sm:w-12 sm:rounded-2xl bg-[#EFF6FF] text-[#2563EB]">
             <Truck size={22} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Dispatched</p>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-slate-900">
+              <span className="text-xl font-black text-slate-900 sm:text-2xl">
                 {loading ? "—" : data.stats.dispatched}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Orders shipped to buyer</p>
+            <p className="mt-1 hidden text-xs text-slate-400 sm:block">Orders shipped to buyer</p>
           </div>
-        </div>
+        </button>
 
         {/* Card 4: Completed */}
-        <div className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl bg-[#ECFDF5] text-[#059669]">
+        <button type="button" onClick={() => { setTab("DELIVERED"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "DELIVERED"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "DELIVERED" ? "border-[#5B13EC] ring-1 ring-[#5B13EC]" : "border-slate-200/80"}`}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg sm:h-12 sm:w-12 sm:rounded-2xl bg-[#ECFDF5] text-[#059669]">
             <CheckCircle2 size={22} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Completed</p>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-slate-900">
+              <span className="text-xl font-black text-slate-900 sm:text-2xl">
                 {loading ? "—" : data.stats.delivered}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Successfully delivered</p>
+            <p className="mt-1 hidden text-xs text-slate-400 sm:block">Successfully delivered</p>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Main Container Card */}
@@ -374,13 +380,25 @@ export default function OrdersPage() {
             </div>
             <button
               type="button"
+              aria-label="Filters"
+              title="Filters"
               aria-expanded={showMobileFilters}
               aria-controls="mobile-orders-filters"
               onClick={() => setShowMobileFilters((value) => !value)}
-              className={`relative inline-flex h-12 shrink-0 items-center gap-2 rounded-2xl border px-3.5 text-sm font-bold transition ${showMobileFilters ? "border-[#5B13EC] bg-[#F3EDFF] text-[#5B13EC]" : "border-slate-200 bg-white text-slate-700"}`}
+              className={`relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border transition ${showMobileFilters ? "border-[#5B13EC] bg-[#F3EDFF] text-[#5B13EC]" : "border-slate-200 bg-white text-slate-700"}`}
             >
-              <Filter size={17} /> Filters
+              <SlidersHorizontal size={20} />
               {(tab !== "ALL" || paymentStatus !== "ALL" || dateRange !== "ALL") && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#5B13EC] px-1 text-[10px] text-white">{Number(tab !== "ALL") + Number(paymentStatus !== "ALL") + Number(dateRange !== "ALL")}</span>}
+            </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={!data.items.length}
+              aria-label="Export orders"
+              title="Export orders"
+              className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#5B13EC] text-white shadow-sm transition hover:bg-[#4C0EC9] disabled:opacity-50"
+            >
+              <Download size={18} />
             </button>
           </div>
 
@@ -515,11 +533,21 @@ export default function OrdersPage() {
             {data.items.map((order) => {
               const progress = getMilestoneProgress(order.status);
               const pBadge = getPaymentBadge(order);
+              const productImage =
+                order.quotation?.rfq?.items?.map((item) => item.catalogItem?.imageUrl || item.catalogItem?.images?.[0]?.imageUrl).find(Boolean) ||
+                order.quotation?.rfq?.sampleImageUrl ||
+                null;
               return (
                 <article key={order.id} className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#F1EAFE] text-[#5B13EC]"><Package size={21} /></span>
+                      <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-[#F8F6FC] text-[#5B13EC]">
+                        {productImage ? (
+                          <img src={productImage} alt={order.items?.[0]?.name || "Order product"} className="h-full w-full object-cover" />
+                        ) : (
+                          <Package size={23} />
+                        )}
+                      </span>
                       <div className="min-w-0"><p className="truncate text-sm font-extrabold text-slate-900">{order.poNumber}</p><p className="mt-0.5 text-[10px] text-slate-400">{new Date(order.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</p></div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">

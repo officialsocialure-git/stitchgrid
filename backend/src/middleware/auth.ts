@@ -13,8 +13,8 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
   try {
     const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as AuthUser;
     if (!payload?.userId) return next(new AppError(401, "Invalid access token", "INVALID_TOKEN"));
-    const account = await prisma.user.findUnique({ where: { id: payload.userId }, select: { isActive: true } });
-    if (!account?.isActive) return next(new AppError(401, "Account is inactive or no longer available", "ACCOUNT_INACTIVE"));
+    const account = await prisma.user.findUnique({ where: { id: payload.userId }, select: { isActive: true, isDeleted: true } });
+    if (!account?.isActive || account.isDeleted) return next(new AppError(401, "Account is inactive or no longer available", "ACCOUNT_INACTIVE"));
     req.auth = payload;
     next();
   } catch {
@@ -28,8 +28,8 @@ export async function optionalAuthenticate(req: Request, _res: Response, next: N
   try {
     const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as AuthUser;
     if (payload?.userId) {
-      const account = await prisma.user.findUnique({ where: { id: payload.userId }, select: { isActive: true } });
-      if (account?.isActive) {
+      const account = await prisma.user.findUnique({ where: { id: payload.userId }, select: { isActive: true, isDeleted: true } });
+      if (account?.isActive && !account.isDeleted) {
         req.auth = payload;
       }
     }
@@ -44,7 +44,7 @@ export function requireRole(...roles: string[]) {
     if (req.auth.role === "ADMIN" && roles.includes("ADMIN")) {
       try {
         const [user, membership] = await Promise.all([
-          prisma.user.findUnique({ where: { id: req.auth.userId }, select: { isActive: true } }),
+          prisma.user.findUnique({ where: { id: req.auth.userId }, select: { isActive: true, isDeleted: true } }),
           prisma.organizationMember.findFirst({
             where: { userId: req.auth.userId, role: "ADMIN", isActive: true, ...(req.auth.organizationId ? { organizationId: req.auth.organizationId } : {}) },
             select: { id: true }

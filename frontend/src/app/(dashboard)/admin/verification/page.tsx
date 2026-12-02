@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import {
   Search, RefreshCw, Download, Clock3, CheckCircle2, XCircle, Building2,
   ChevronLeft, ChevronRight, LoaderCircle, MapPin, Users, ArrowUp, X,
-  Filter, FileSpreadsheet, FileText, ShieldCheck, Eye, Check
+  Filter, SlidersHorizontal, FileSpreadsheet, FileText, ShieldCheck, Check,
+  MoreVertical, Trash2
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { marketplaceService } from "@/services/marketplace.service";
@@ -19,6 +20,7 @@ type VerificationItem = {
   createdAt: string;
   taxId?: string | null;
   verificationStatus: string;
+  businessMedia?: { url: string; mediaType: string }[];
   members?: any[];
 };
 
@@ -42,6 +44,9 @@ export default function VerificationPage() {
   const [selectedOrg, setSelectedOrg] = useState<VerificationItem | null>(null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [mobileExportOpen, setMobileExportOpen] = useState(false);
+  const [actionMenuId, setActionMenuId] = useState<string | null>(null);
+  const [pendingArchive, setPendingArchive] = useState<VerificationItem | null>(null);
+  const [archiveBusy, setArchiveBusy] = useState(false);
   const [exportFormat, setExportFormat] = useState<"xlsx" | "csv" | "pdf">("xlsx");
   const [exportFields, setExportFields] = useState<string[]>(["name", "businessType", "taxId", "status", "submitted", "location"]);
   const [exportBusy, setExportBusy] = useState(false);
@@ -57,7 +62,7 @@ export default function VerificationPage() {
     setLoading(true);
     setError("");
     try {
-      const rows = await marketplaceService.listAdminOrganizations();
+      const rows = await marketplaceService.listAdminOrganizations(false);
       setItems(Array.isArray(rows) ? rows : []);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to load verification requests.");
@@ -141,6 +146,22 @@ export default function VerificationPage() {
       window.alert(e instanceof Error ? e.message : "Verification update failed.");
     } finally {
       setBusy("");
+    }
+  };
+
+  const executeArchiveAction = async () => {
+    if (!pendingArchive) return;
+    setArchiveBusy(true);
+    try {
+      await marketplaceService.archiveVerificationOrganization(pendingArchive.id);
+      setPendingArchive(null);
+      setActionMenuId(null);
+      setPage(1);
+      await load();
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : "Could not remove this application from Verification.");
+    } finally {
+      setArchiveBusy(false);
     }
   };
 
@@ -572,6 +593,15 @@ export default function VerificationPage() {
                               </button>
                             </>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => setPendingArchive(o)}
+                            title="Remove from Verification"
+                            className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                          >
+                            <Trash2 size={13}/>
+                            Remove
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -723,24 +753,37 @@ export default function VerificationPage() {
         <div className="overflow-hidden rounded-[24px] bg-gradient-to-br from-[#4C0CCB] via-[#6515E8] to-[#873BFA] p-5 text-white shadow-lg shadow-violet-200/60">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="text-[21px] font-extrabold tracking-tight">Business Verification</h1>
-              <p className="mt-1.5 max-w-[235px] text-xs leading-5 text-white/85">Review and verify buyer &amp; supplier businesses.</p>
+              <h1 className="!text-white text-[21px] font-extrabold tracking-tight">Business Verification</h1>
+              <p className="mt-1.5 max-w-[235px] text-xs leading-5 text-white/85">Review and verify buyer & supplier businesses.</p>
             </div>
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15 text-white"><ShieldCheck size={34}/></span>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-4 gap-2">
           {[
-            { label: "Total Applications", value: counts.ALL, icon: Users, tone: "bg-violet-50 text-[#5B13EC]" },
-            { label: "Pending", value: counts.PENDING, icon: Clock3, tone: "bg-amber-50 text-amber-600" },
-            { label: "Approved", value: counts.APPROVED, icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-600" },
-            { label: "Rejected", value: counts.REJECTED, icon: XCircle, tone: "bg-rose-50 text-rose-600" },
+            { key: "ALL", label: "Total", value: counts.ALL, icon: Users, tone: "bg-violet-50 text-[#5B13EC]" },
+            { key: "PENDING", label: "Pending", value: counts.PENDING, icon: Clock3, tone: "bg-amber-50 text-amber-600" },
+            { key: "APPROVED", label: "Approved", value: counts.APPROVED, icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-600" },
+            { key: "REJECTED", label: "Rejected", value: counts.REJECTED, icon: XCircle, tone: "bg-rose-50 text-rose-600" },
           ].map((stat) => (
-            <div key={stat.label} className="flex min-h-[94px] items-center gap-3 rounded-2xl border border-[#E2E6ED] bg-white p-3 shadow-[0_2px_8px_rgba(24,35,50,0.03)]">
-              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${stat.tone}`}><stat.icon size={21}/></span>
-              <div className="min-w-0"><p className="text-[10px] font-semibold leading-4 text-[#64748B]">{stat.label}</p><p className="mt-0.5 text-2xl font-extrabold leading-none text-[#182332]">{loading ? "—" : stat.value}</p></div>
-            </div>
+            <button
+              key={stat.label}
+              type="button"
+              onClick={() => {
+                setTab(stat.key);
+                setStatusFilter("ALL");
+                setPage(1);
+              }}
+              aria-pressed={tab === stat.key && statusFilter === "ALL"}
+              className={`flex min-w-0 min-h-[68px] w-full items-center gap-1 rounded-xl border bg-white px-1.5 py-1 text-left shadow-[0_2px_8px_rgba(24,35,50,0.03)] transition active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5B13EC] ${tab === stat.key && statusFilter === "ALL" ? "border-[#5B13EC] ring-1 ring-[#5B13EC]/20" : "border-[#E2E6ED] hover:border-violet-200"}`}
+            >
+              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${stat.tone}`}><stat.icon size={18}/></span>
+              <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                <span className="whitespace-nowrap text-[9px] font-semibold leading-3 text-[#64748B]">{stat.label}</span>
+                <span className="text-[19px] font-extrabold leading-none text-[#182332]">{loading ? "—" : stat.value}</span>
+              </span>
+            </button>
           ))}
         </div>
 
@@ -750,7 +793,7 @@ export default function VerificationPage() {
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/>
               <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search business, GST or email..." className="h-11 w-full rounded-xl border border-[#D9DDEA] bg-white pl-9 pr-2 text-xs text-[#182332] outline-none placeholder:text-slate-400 focus:border-[#5B13EC]"/>
             </div>
-            <button onClick={() => setMobileFiltersOpen(true)} className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#5B13EC] bg-white px-3 text-xs font-bold text-[#5B13EC]"><Filter size={15}/> Filters</button>
+            <button onClick={() => setMobileFiltersOpen(true)} aria-label="Open filters" title="Filters" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#5B13EC] bg-white text-[#5B13EC]"><SlidersHorizontal size={19}/></button>
             <button onClick={() => { setExportDone(false); setExportError(""); setMobileExportOpen(true); }} disabled={!filtered.length} className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#5B13EC] px-3 text-xs font-bold text-white shadow-sm disabled:opacity-50"><Download size={15}/> Export</button>
           </div>
           {(businessType !== "ALL" || submitted !== "ALL" || statusFilter !== "ALL") && (
@@ -776,27 +819,60 @@ export default function VerificationPage() {
               const typeName = org.businessType || roleNames.join(" / ") || "Business";
               const approved = org.verificationStatus === "APPROVED";
               const rejected = org.verificationStatus === "REJECTED";
+              const profileMedia =
+                org.businessMedia?.find((media) => media.mediaType === "COMPANY_LOGO") ||
+                org.businessMedia?.find((media) => media.mediaType === "COMPANY_PHOTO") ||
+                org.businessMedia?.find((media) => media.mediaType === "FACTORY_PHOTO");
+              const profileImage = profileMedia?.url;
               return (
-                <article key={org.id} className="overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white shadow-[0_2px_10px_rgba(24,35,50,0.035)]">
-                  <button onClick={() => router.push(`/admin/verification/${org.id}`)} className="w-full p-4 text-left">
+                <article key={org.id} className="relative overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white shadow-[0_2px_10px_rgba(24,35,50,0.035)]">
+                  <div onClick={() => router.push(`/admin/verification/${org.id}`)} className="w-full cursor-pointer p-4 text-left">
                     <div className="flex items-start gap-3">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#F0E7FF] text-sm font-extrabold text-[#5B13EC]">{(org.name || "B").slice(0,1).toUpperCase()}</span>
+                      <span className="relative grid h-[76px] w-[68px] shrink-0 place-items-center overflow-hidden rounded-2xl border border-[#E7DDFB] bg-[#F0E7FF] text-lg font-extrabold text-[#5B13EC]">
+                        {(org.name || "B").slice(0,1).toUpperCase()}
+                        {profileImage && <img src={profileImage} alt={`${org.name} company profile`} className={`absolute inset-0 h-full w-full bg-white ${profileMedia?.mediaType === "COMPANY_LOGO" ? "object-contain p-1.5" : "object-cover"}`} onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+                      </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="break-words text-sm font-extrabold text-[#182332]">{org.name}</p>
-                          <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${approved ? "bg-emerald-50 text-emerald-700" : rejected ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700"}`}>{labelStatus(org.verificationStatus)}</span>
+                          <p className="min-w-0 break-words text-sm font-extrabold leading-5 text-[#182332]">{org.name}</p>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${approved ? "bg-emerald-50 text-emerald-700" : rejected ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700"}`}>{labelStatus(org.verificationStatus)}</span>
+                            <button
+                              type="button"
+                              aria-label="More application actions"
+                              onClick={(event) => { event.stopPropagation(); setActionMenuId((current) => current === org.id ? null : org.id); }}
+                              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E2E6ED] bg-white text-slate-500 hover:border-violet-200 hover:text-[#5B13EC]"
+                            ><MoreVertical size={17}/></button>
+                          </div>
                         </div>
                         <p className="mt-1 flex items-center gap-1 text-xs text-[#64748B]"><MapPin size={12}/>{[org.city, org.country].filter(Boolean).join(", ") || "Location not provided"}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-1.5"><span className="rounded-full bg-[#F0E7FF] px-2.5 py-1 text-[10px] font-bold text-[#5B13EC]">{typeName}</span>{roleNames.map((role) => <span key={role} className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">{role}</span>)}</div>
                       </div>
-                      <span className="pt-1 text-slate-400"><Eye size={17}/></span>
                     </div>
                     <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#EEF0F4] pt-3">
-                      <div><p className="text-[10px] font-semibold text-slate-400">Submitted</p><p className="mt-1 text-xs font-bold text-[#334155]">{new Date(org.createdAt).toLocaleDateString()}</p></div>
+                      <div><p className="text-[10px] font-semibold text-slate-400">Submitted Date</p><p className="mt-1 text-xs font-bold text-[#334155]">{new Date(org.createdAt).toLocaleDateString()}</p></div>
                       <div><p className="text-[10px] font-semibold text-slate-400">GST / Tax ID</p><p className="mt-1 break-all font-mono text-xs font-bold text-[#334155]">{org.taxId || "Not provided"}</p></div>
                     </div>
-                  </button>
-                  <div className="border-t border-[#EEF0F4] bg-[#FCFCFE] px-4 py-2.5"><button onClick={() => router.push(`/admin/verification/${org.id}`)} className="inline-flex w-full items-center justify-center gap-2 text-xs font-bold text-[#5B13EC]">View Application Details <ChevronRight size={15}/></button></div>
+                  </div>
+                  <div className="flex items-center justify-end border-t border-[#EEF0F4] bg-[#FCFCFE] px-3 py-2">
+                    <button
+                      type="button"
+                      onClick={() => router.push(`/admin/verification/${org.id}`)}
+                      className="inline-flex min-h-8 items-center justify-center gap-1 rounded-lg border border-violet-100 bg-white px-3 py-1.5 text-[11px] font-bold text-[#5B13EC] transition hover:border-[#5B13EC] hover:bg-violet-50"
+                    >View Details <ChevronRight size={13}/></button>
+                    {actionMenuId === org.id && (
+                      <div className="absolute right-3 top-14 z-30 w-56 rounded-xl border border-[#E2E6ED] bg-white p-1.5 shadow-xl">
+                        <button
+                          type="button"
+                          onClick={() => { setPendingArchive(org); setActionMenuId(null); }}
+                          className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                        >
+                          <Trash2 size={15}/>
+                          Remove from Verification
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </article>
               );
             })}
@@ -812,6 +888,53 @@ export default function VerificationPage() {
           </div>
         </div>
       </div>
+
+      {pendingArchive && (
+        <div
+          className="fixed inset-0 z-[190] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[2px]"
+          onClick={() => !archiveBusy && setPendingArchive(null)}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="verification-archive-title"
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-50 text-amber-700">
+              <Trash2 size={23}/>
+            </div>
+            <h2 id="verification-archive-title" className="mt-4 text-lg font-extrabold text-[#182332]">
+              Remove from Verification?
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Remove {pendingArchive.name} from the Verification page only? The organization account and all its business data will remain unchanged.
+            </p>
+            {(
+              <div className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-xs leading-5 text-emerald-800">
+                The organization account and its members remain active. Products, RFQs, quotations, orders, payments and all business records are not deleted or deactivated.
+              </div>
+            )}
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={archiveBusy}
+                onClick={() => setPendingArchive(null)}
+                className="h-11 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 disabled:opacity-50"
+              >Cancel</button>
+              <button
+                type="button"
+                disabled={archiveBusy}
+                onClick={executeArchiveAction}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-rose-600 text-sm font-bold text-white disabled:opacity-60"
+              >
+                {archiveBusy ? <LoaderCircle size={16} className="animate-spin"/> : <Trash2 size={16}/>}
+                {archiveBusy ? "Please wait…" : "Remove"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-[150] flex items-stretch justify-center bg-white md:hidden" onClick={() => setMobileFiltersOpen(false)}>

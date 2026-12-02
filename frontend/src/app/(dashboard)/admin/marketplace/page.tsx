@@ -84,6 +84,7 @@ export default function MarketplacePage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [activeListing, setActiveListing] = useState<Listing | null>(null);
+  const [imagePreview, setImagePreview] = useState<{ src: string; alt: string } | null>(null);
   const [mobileDetailTab, setMobileDetailTab] = useState<"OVERVIEW" | "SPECIFICATIONS" | "MEDIA" | "ACTIVITY">("OVERVIEW");
   const [filterOpen, setFilterOpen] = useState(false);
   const [activityLogs, setActivityLogs] = useState<any[]>([]);
@@ -123,6 +124,15 @@ export default function MarketplacePage() {
       .catch(() => { if (alive) setActivityLogs([]); });
     return () => { alive = false; };
   }, [activeListing, mobileDetailTab]);
+  useEffect(() => {
+    if (!imagePreview) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setImagePreview(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [imagePreview]);
+
   useRealtimeSync({
     topics: ["catalog", "marketplace", "admin:stats_updated"],
     onSync: refresh,
@@ -232,9 +242,18 @@ export default function MarketplacePage() {
             </header>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-28 pt-4">
               <div className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-3">
-                <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100">
-                  {(activeListing.imageUrl || activeListing.images?.[0]?.imageUrl) ? <img src={activeListing.imageUrl || activeListing.images?.[0]?.imageUrl || ""} alt={activeListing.name} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-slate-400"><Package size={30} /></div>}
-                </div>
+                <button
+                  type="button"
+                  disabled={!(activeListing.imageUrl || activeListing.images?.[0]?.imageUrl)}
+                  onClick={() => {
+                    const src = activeListing.imageUrl || activeListing.images?.[0]?.imageUrl;
+                    if (src) setImagePreview({ src, alt: activeListing.name });
+                  }}
+                  className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 disabled:cursor-default"
+                  aria-label={`View ${activeListing.name} image`}
+                >
+                  {(activeListing.imageUrl || activeListing.images?.[0]?.imageUrl) ? <img src={activeListing.imageUrl || activeListing.images?.[0]?.imageUrl || ""} alt={activeListing.name} className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-slate-400"><Package size={30} /></span>}
+                </button>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-base font-bold text-slate-900">{activeListing.name}</h3>
                   <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><Store size={14} /> {activeListing.supplierProfile?.organization?.name || "Supplier"}</p>
@@ -299,7 +318,7 @@ export default function MarketplacePage() {
                   <h3 className="mb-3 text-base font-bold text-slate-900">Uploaded Listing Images</h3>
                   {(activeListing.images?.length || activeListing.imageUrl) ? (
                     <div className="grid grid-cols-2 gap-3">
-                      {(activeListing.imageUrl ? [{ imageUrl: activeListing.imageUrl }] : []).concat(activeListing.images || []).map((image, index) => <a key={image.imageUrl + index} href={image.imageUrl} target="_blank" rel="noreferrer" className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50"><img src={image.imageUrl} alt={activeListing.name + " image " + (index + 1)} className="aspect-square w-full object-cover" /><span className="block px-2 py-1.5 text-xs text-slate-600">Image {index + 1} · Open</span></a>)}
+                      {(activeListing.imageUrl ? [{ imageUrl: activeListing.imageUrl }] : []).concat(activeListing.images || []).map((image, index) => <button type="button" key={image.imageUrl + index} onClick={() => setImagePreview({ src: image.imageUrl, alt: activeListing.name + " image " + (index + 1) })} className="group overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-left"><img src={image.imageUrl} alt={activeListing.name + " image " + (index + 1)} className="aspect-square w-full object-cover transition duration-200 group-hover:scale-[1.02]" /><span className="block px-2 py-1.5 text-xs text-slate-600">Image {index + 1} · View</span></button>)}
                     </div>
                   ) : <div className="rounded-xl bg-slate-50 px-4 py-10 text-center text-sm text-slate-500"><ImageIcon size={28} className="mx-auto mb-2 text-slate-400" />No images uploaded for this listing.</div>}
                 </div>
@@ -342,15 +361,29 @@ export default function MarketplacePage() {
                   const statusLabel = item.moderationStatus === "APPROVED" ? "Approved" : item.moderationStatus === "PENDING" ? "Pending" : "Rejected";
                   const statusTone = item.moderationStatus === "APPROVED" ? "bg-emerald-100 text-emerald-700" : item.moderationStatus === "PENDING" ? "bg-amber-100 text-amber-700" : "bg-rose-100 text-rose-700";
                   return (
-                    <button
+                    <div
                       key={item.id}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => { setActiveListing(item); setMobileDetailTab("OVERVIEW"); setShowRejectNote(false); }}
-                      className="w-full rounded-2xl border border-[#E5E7F3] bg-white p-2.5 text-left shadow-[0_1px_5px_rgba(30,35,90,0.05)] transition active:bg-slate-50"
+                      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActiveListing(item); setMobileDetailTab("OVERVIEW"); setShowRejectNote(false); } }}
+                      className="w-full cursor-pointer rounded-2xl border border-[#E5E7F3] bg-white p-2.5 text-left shadow-[0_1px_5px_rgba(30,35,90,0.05)] transition active:bg-slate-50"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <div className="h-[76px] w-[76px] shrink-0 overflow-hidden rounded-xl bg-slate-100">
-                          {imageSrc ? <img src={imageSrc} alt={item.name} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-slate-400"><Package size={26} /></div>}
-                        </div>
+                        <button
+                          type="button"
+                          disabled={!imageSrc}
+                          aria-label={imageSrc ? `View ${item.name} image` : `No image available for ${item.name}`}
+                          onClick={(event) => { event.stopPropagation(); if (imageSrc) setImagePreview({ src: imageSrc, alt: item.name }); }}
+                          className="group relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-xl bg-slate-100 disabled:cursor-default"
+                        >
+                          {imageSrc ? (
+                            <>
+                              <img src={imageSrc} alt={item.name} className="h-full w-full object-cover transition duration-200 group-hover:scale-105" />
+                              <span className="absolute inset-0 flex items-center justify-center bg-slate-950/0 text-white opacity-0 transition group-hover:bg-slate-950/30 group-hover:opacity-100"><ImageIcon size={20}/></span>
+                            </>
+                          ) : <span className="flex h-full items-center justify-center text-slate-400"><Package size={26} /></span>}
+                        </button>
                         <div className="min-w-0 flex-1">
                           <div className="flex min-w-0 items-center gap-1.5">
                             <h3 className="min-w-0 flex-1 truncate text-[13px] font-extrabold leading-5 text-[#101936]">{item.name}</h3>
@@ -375,7 +408,7 @@ export default function MarketplacePage() {
                           )}
                         </div>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -654,9 +687,23 @@ export default function MarketplacePage() {
 
                       {/* Product Name */}
                       <td className="px-4 py-3.5">
-                        <span className="font-bold text-slate-900 block max-w-[200px] truncate">
-                          {item.name}
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            disabled={!(item.imageUrl || item.images?.[0]?.imageUrl)}
+                            onClick={() => {
+                              const src = item.imageUrl || item.images?.[0]?.imageUrl;
+                              if (src) setImagePreview({ src, alt: item.name });
+                            }}
+                            className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50 disabled:cursor-default"
+                            aria-label={`View ${item.name} image`}
+                          >
+                            {(item.imageUrl || item.images?.[0]?.imageUrl) ? <img src={item.imageUrl || item.images?.[0]?.imageUrl || ""} alt={item.name} className="h-full w-full object-cover" /> : <Package size={18} className="m-auto text-slate-400"/>}
+                          </button>
+                          <span className="block max-w-[200px] truncate font-bold text-slate-900">
+                            {item.name}
+                          </span>
+                        </div>
                       </td>
 
                       {/* Supplier */}
@@ -802,6 +849,32 @@ export default function MarketplacePage() {
         </div>
       </div>
       </div>
+
+      {imagePreview && (
+        <div
+          className="fixed inset-0 z-[160] flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-sm"
+          onClick={() => setImagePreview(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Product image preview"
+        >
+          <button
+            type="button"
+            onClick={() => setImagePreview(null)}
+            aria-label="Close image preview"
+            className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+          ><X size={22}/></button>
+          <div className="flex max-h-full max-w-full flex-col items-center gap-3" onClick={(event) => event.stopPropagation()}>
+            <img
+              src={imagePreview.src}
+              alt={imagePreview.alt}
+              className="max-h-[82vh] max-w-[92vw] rounded-xl object-contain shadow-2xl"
+            />
+            <p className="max-w-[90vw] truncate text-sm font-semibold text-white/90">{imagePreview.alt}</p>
+            <p className="text-xs text-white/60">Tap outside or press Esc to close</p>
+          </div>
+        </div>
+      )}
 
       {/* Review Modal */}
       {activeListing && (

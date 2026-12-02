@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   FileText, Hourglass, CheckCircle2, XCircle, Search, RefreshCw, Download,
   ChevronLeft, ChevronRight, MoreHorizontal, Eye, LoaderCircle, ArrowUp,
-  Plus, CheckSquare, Square, Clock3, X, SlidersHorizontal
+  CheckSquare, Square, Clock3, X, SlidersHorizontal, Image as ImageIcon, ZoomIn
 } from "lucide-react";
 import { adminService } from "@/features/admin/admin.service";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
@@ -16,6 +16,7 @@ type Rfq = {
   garmentType?: string | null;
   targetQuantity: number;
   targetDate?: string | null;
+  sampleImageUrl?: string | null;
   createdAt: string;
   status: string;
   buyer?: { id: string; name: string; city?: string | null };
@@ -42,7 +43,6 @@ export default function AdminRfqsPage() {
     categories: [],
   });
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState("ALL");
   const [category, setCategory] = useState("ALL");
   const [status, setStatus] = useState("ALL");
   const [dateRange, setDateRange] = useState("ALL");
@@ -52,6 +52,7 @@ export default function AdminRfqsPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [activeRfq, setActiveRfq] = useState<Rfq | null>(null);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const [busyId, setBusyId] = useState("");
   const [menuId, setMenuId] = useState<string | null>(null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -73,7 +74,7 @@ export default function AdminRfqsPage() {
         page: String(page),
         limit: String(PAGE_SIZE),
         q: query.trim(),
-        status: tab === "ALL" ? status : tab,
+        status,
         category,
         dateRange,
       });
@@ -98,18 +99,7 @@ export default function AdminRfqsPage() {
       alive = false;
       clearTimeout(timer);
     };
-  }, [page, query, tab, category, status, dateRange, refreshKey]);
-
-  const tabs = useMemo(
-    () => [
-      { value: "ALL", label: "All RFQs", count: data.stats.total, icon: FileText },
-      { value: "OPEN", label: "Open", count: data.stats.open, icon: Hourglass },
-      { value: "IN_PROGRESS", label: "In Progress", count: data.stats.inProgress, icon: RefreshCw },
-      { value: "AWARDED", label: "Awarded", count: data.stats.awarded, icon: CheckCircle2 },
-      { value: "CLOSED", label: "Closed", count: data.stats.closed, icon: XCircle },
-    ],
-    [data.stats]
-  );
+  }, [page, query, category, status, dateRange, refreshKey]);
 
   const toggleSelectAll = () => {
     if (selectedIds.length === data.items.length) {
@@ -162,7 +152,6 @@ export default function AdminRfqsPage() {
 
   const reset = () => {
     setQuery("");
-    setTab("ALL");
     setCategory("ALL");
     setStatus("ALL");
     setDateRange("ALL");
@@ -182,26 +171,17 @@ export default function AdminRfqsPage() {
           </p>
         </div>
 
-        <Link
-          href="/rfqs"
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#5B13EC] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#4C0EC9]"
-        >
-          <Plus size={16} /> Create RFQ
-        </Link>
       </div>
 
       {/* Mobile RFQ hero — intentionally text/icon only, no product imagery. */}
       <div className="overflow-hidden rounded-[22px] bg-gradient-to-br from-[#4B0BCB] via-[#6415E8] to-[#7B2CF5] p-5 text-white shadow-[0_10px_24px_rgba(91,19,236,0.18)] md:hidden">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-[21px] font-extrabold tracking-tight">RFQs (Buyer Requests)</h1>
+            <h1 className="!text-white text-[21px] font-extrabold tracking-tight">RFQs (Buyer Requests)</h1>
             <p className="mt-1 max-w-[250px] text-[13px] leading-5 text-white/85">Monitor buyer requirements, supplier responses and RFQ progress.</p>
           </div>
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15"><FileText size={27} /></span>
         </div>
-        <Link href="/rfqs" className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#5B13EC] shadow-sm">
-          <Plus size={17} /> Create RFQ
-        </Link>
       </div>
 
       {/* 4 KPI Summary Cards */}
@@ -277,81 +257,50 @@ export default function AdminRfqsPage() {
       {/* Mobile KPI cards */}
       <div className="grid grid-cols-2 gap-2.5 md:hidden">
         {[
-          { label: "Total RFQs", value: data.stats.total, icon: FileText, tone: "bg-[#F0EAFE] text-[#5B13EC]" },
-          { label: "Open RFQs", value: data.stats.open, icon: Hourglass, tone: "bg-amber-50 text-amber-600" },
-          { label: "Awarded", value: data.stats.awarded, icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-600" },
-          { label: "Closed", value: data.stats.closed, icon: XCircle, tone: "bg-rose-50 text-rose-600" },
+          { label: "Total RFQs", value: data.stats.total, status: "ALL", icon: FileText, tone: "bg-[#F0EAFE] text-[#5B13EC]" },
+          { label: "Open RFQs", value: data.stats.open, status: "OPEN", icon: Hourglass, tone: "bg-amber-50 text-amber-600" },
+          { label: "Awarded", value: data.stats.awarded, status: "AWARDED", icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-600" },
+          { label: "Closed", value: data.stats.closed, status: "CLOSED", icon: XCircle, tone: "bg-rose-50 text-rose-600" },
         ].map((metric) => (
-          <div key={metric.label} className="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_2px_8px_rgba(24,35,50,0.03)]">
+          <button
+            type="button"
+            key={metric.label}
+            onClick={() => { setStatus(metric.status); setPage(1); }}
+            aria-label={`Show ${metric.label}`}
+            aria-pressed={status === metric.status}
+            className={`flex min-w-0 items-center gap-3 rounded-2xl border bg-white p-3.5 text-left shadow-[0_2px_8px_rgba(24,35,50,0.03)] transition active:scale-[.98] hover:border-[#5B13EC]/50 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/30 ${status === metric.status ? "border-[#5B13EC] ring-1 ring-[#5B13EC]/20" : "border-slate-200"}`}
+          >
             <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${metric.tone}`}><metric.icon size={20} /></span>
-            <div className="min-w-0">
-              <p className="truncate text-[11px] font-semibold text-slate-500">{metric.label}</p>
-              <p className="mt-0.5 text-[22px] font-extrabold leading-6 text-slate-900">{loading ? "—" : metric.value}</p>
-            </div>
-          </div>
+            <span className="min-w-0">
+              <span className="block truncate text-[11px] font-semibold text-slate-500">{metric.label}</span>
+              <span className="mt-0.5 block text-[22px] font-extrabold leading-6 text-slate-900">{loading ? "—" : metric.value}</span>
+            </span>
+          </button>
         ))}
       </div>
 
       {/* Main Container Card */}
       <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-        {/* Tabs Row with Export & Refresh Actions — desktop */}
-        <div className="hidden flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4 md:flex">
-          <div className="flex flex-wrap gap-2.5">
-            {tabs.map((t) => {
-              const active = tab === t.value;
-              return (
-                <button
-                  key={t.value}
-                  onClick={() => {
-                    setTab(t.value);
-                    setPage(1);
-                  }}
-                  className={`inline-flex h-9 items-center gap-2 rounded-xl px-4 text-xs font-bold transition ${
-                    active
-                      ? "bg-[#5B13EC] text-white shadow-xs"
-                      : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  <t.icon size={15} />
-                  <span>{t.label}</span>
-                  <span className={active ? "text-white/80" : "text-slate-400"}>
-                    ({t.count})
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={exportCsv}
-              disabled={!data.items.length}
-              className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
-            >
-              <Download size={15} /> Export
-            </button>
-            <button
-              onClick={refresh}
-              className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
-            >
-              <RefreshCw size={14} /> Refresh
-            </button>
-          </div>
+        {/* Desktop actions — status tabs removed */}
+        <div className="hidden items-center justify-end gap-2 border-b border-slate-100 px-6 py-4 md:flex">
+          <button
+            onClick={exportCsv}
+            disabled={!data.items.length}
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+          >
+            <Download size={15} /> Export
+          </button>
+          <button
+            onClick={refresh}
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+          >
+            <RefreshCw size={14} /> Refresh
+          </button>
         </div>
 
-        {/* Mobile status filters */}
+        {/* Search and filters — status tab strip removed */}
         <div className="border-b border-slate-100 p-3 md:hidden">
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {tabs.map((t) => {
-              const active = tab === t.value;
-              return (
-                <button key={t.value} onClick={() => { setTab(t.value); setPage(1); }} className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition ${active ? "bg-[#5B13EC] text-white shadow-sm" : "border border-slate-200 bg-white text-slate-600"}`}>
-                  <t.icon size={14} /> {t.label.replace(" RFQs", "")} <span className={active ? "text-white/75" : "text-slate-400"}>({t.count})</span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-3 flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
               <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Search RFQ, buyer or product..." className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-[13px] outline-none focus:border-[#5B13EC]" />
@@ -459,7 +408,7 @@ export default function AdminRfqsPage() {
           </button>
         </div>
 
-        {/* Mobile RFQ cards — text-only, no product images */}
+        {/* Mobile RFQ cards with buyer sample reference image */}
         <div className="space-y-3 p-3 md:hidden">
           {error ? (
             <div className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}<button onClick={refresh} className="ml-2 font-bold underline">Try again</button></div>
@@ -472,31 +421,74 @@ export default function AdminRfqsPage() {
             const isAwarded = item.status === "AWARDED";
             const isOpen = item.status === "OPEN";
             return (
-              <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_2px_8px_rgba(24,35,50,0.035)]">
-                <div className="flex items-start justify-between gap-2">
+              <article key={item.id} className="relative overflow-visible rounded-2xl border border-slate-200 bg-white shadow-[0_3px_12px_rgba(24,35,50,0.045)]">
+                <div className="flex gap-3.5 p-3.5">
+                  <button
+                    type="button"
+                    disabled={!item.sampleImageUrl}
+                    onClick={() => item.sampleImageUrl && setPreviewImageUrl(item.sampleImageUrl)}
+                    aria-label={item.sampleImageUrl ? `View sample image for ${item.title}` : "No sample image provided"}
+                    className={`relative h-[104px] w-[88px] shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 ${item.sampleImageUrl ? "cursor-zoom-in" : "cursor-default"}`}
+                  >
+                    {item.sampleImageUrl ? (
+                      <>
+                        <img src={item.sampleImageUrl} alt={`Buyer sample for ${item.title}`} className="h-full w-full object-cover" />
+                        <span className="absolute bottom-1 right-1 grid h-6 w-6 place-items-center rounded-full bg-slate-950/65 text-white"><ZoomIn size={13} /></span>
+                      </>
+                    ) : (
+                      <span className="flex h-full flex-col items-center justify-center gap-1 text-slate-400"><ImageIcon size={22} /><span className="text-[9px] font-medium">No sample</span></span>
+                    )}
+                  </button>
                   <div className="min-w-0 flex-1">
-                    <p className="break-words text-[14px] font-extrabold leading-5 text-slate-900">{item.title}</p>
-                    <p className="mt-1 font-mono text-[10px] text-slate-400">RFQ-2026-{item.id.slice(0, 5).toUpperCase()}</p>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="break-words text-[14px] font-extrabold leading-5 text-slate-900">{item.title}</p>
+                        <p className="mt-1 font-mono text-[10px] text-slate-400">RFQ-2026-{item.id.slice(0, 5).toUpperCase()}</p>
+                      </div>
+                      <div className="relative flex shrink-0 items-center gap-1.5">
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[9px] font-bold ${isAwarded ? "bg-emerald-50 text-emerald-700" : isOpen ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>
+                          {isAwarded ? <CheckCircle2 size={10} /> : <Clock3 size={10} />}{item.status.replace("_", " ")}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`More actions for ${item.title}`}
+                          aria-expanded={menuId === item.id}
+                          onClick={() => setMenuId(menuId === item.id ? null : item.id)}
+                          className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        >
+                          <MoreHorizontal size={17} />
+                        </button>
+                        {menuId === item.id && (
+                          <div className="absolute right-0 top-10 z-30 min-w-[132px] rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                            <button
+                              type="button"
+                              onClick={() => { closeRfq(item); setMenuId(null); }}
+                              disabled={busyId === item.id || item.status === "CLOSED"}
+                              className="w-full rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              {busyId === item.id ? "Updating…" : "Close RFQ"}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <p className="mt-2 truncate text-[12px] font-semibold text-slate-700">{item.buyer?.name || "Corporate Buyer"}</p>
+                    <span className="mt-1.5 inline-flex max-w-full truncate rounded-full bg-[#F2ECFF] px-2.5 py-1 text-[10px] font-bold text-[#5B13EC]">{item.garmentType || "Apparel"}</span>
                   </div>
-                  <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${isAwarded ? "bg-emerald-50 text-emerald-700" : isOpen ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>
-                    {isAwarded ? <CheckCircle2 size={11} /> : <Clock3 size={11} />}{item.status.replace("_", " ")}
-                  </span>
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-xs">
-                  <div className="min-w-0"><p className="text-[10px] font-medium text-slate-400">Buyer</p><p className="mt-0.5 truncate font-semibold text-slate-700">{item.buyer?.name || "Corporate Buyer"}</p></div>
-                  <div className="min-w-0"><p className="text-[10px] font-medium text-slate-400">Category</p><p className="mt-0.5 truncate font-semibold text-slate-700">{item.garmentType || "Apparel"}</p></div>
-                  <div><p className="text-[10px] font-medium text-slate-400">Quantity</p><p className="mt-0.5 font-semibold text-slate-700">{Number(item.targetQuantity || 0).toLocaleString("en-IN")} pcs</p></div>
-                  <div><p className="text-[10px] font-medium text-slate-400">Responses</p><Link href={`/admin/rfqs/${item.id}`} className="mt-0.5 inline-block font-bold text-[#5B13EC]">{quotesCount} {quotesCount === 1 ? "Quote" : "Quotes"}</Link></div>
+
+                <div className="mx-3.5 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-slate-100 py-3.5">
+                  <div><p className="text-[10px] font-medium text-slate-400">Quantity</p><p className="mt-0.5 text-[13px] font-bold text-slate-800">{Number(item.targetQuantity || 0).toLocaleString("en-IN")} pcs</p></div>
+                  <div><p className="text-[10px] font-medium text-slate-400">Supplier responses</p><p className="mt-0.5 text-[13px] font-bold text-[#5B13EC]">{quotesCount} {quotesCount === 1 ? "Quote" : "Quotes"}</p></div>
                 </div>
-                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
-                  <span className="text-[10px] text-slate-400">Created {new Date(item.createdAt).toLocaleDateString("en-IN")}</span>
+
+                <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-3.5 py-3">
+                  <span className="text-[10px] leading-4 text-slate-500">Created<br /><strong className="font-semibold text-slate-700">{new Date(item.createdAt).toLocaleDateString("en-IN")}</strong></span>
                   <div className="flex items-center gap-2">
-                    <Link href={`/admin/rfqs/${item.id}?tab=RESPONSES`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#5B13EC] bg-white px-3 text-xs font-bold text-[#5B13EC]"><FileText size={14} /> View Quotes ({quotesCount})</Link>
-                    <Link href={`/admin/rfqs/${item.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#5B13EC] px-3 text-xs font-bold text-white"><Eye size={14} /> Details</Link>
-                    <button aria-label={`More actions for ${item.title}`} onClick={() => setMenuId(menuId === item.id ? null : item.id)} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600"><MoreHorizontal size={17} /></button>
+                    <Link href={`/admin/rfqs/${item.id}?tab=RESPONSES`} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#5B13EC]/35 bg-white px-3 text-[11px] font-bold text-[#5B13EC]"><FileText size={13} /> Quotes</Link>
+                    <Link href={`/admin/rfqs/${item.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#5B13EC] px-3 text-[11px] font-bold text-white shadow-sm"><Eye size={13} /> Details</Link>
                   </div>
                 </div>
-                {menuId === item.id && <div className="mt-2 flex justify-end border-t border-slate-100 pt-2"><button onClick={() => closeRfq(item)} disabled={busyId === item.id || item.status === "CLOSED"} className="rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40">{busyId === item.id ? "Updating…" : "Close RFQ"}</button></div>}
               </article>
             );
           })}
@@ -735,6 +727,32 @@ export default function AdminRfqsPage() {
           </div>
         </div>
       </div>
+
+      {/* Buyer sample image preview */}
+      {previewImageUrl && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm"
+          onClick={() => setPreviewImageUrl(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Buyer sample image preview"
+        >
+          <button
+            type="button"
+            onClick={() => setPreviewImageUrl(null)}
+            aria-label="Close image preview"
+            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"
+          >
+            <X size={21} />
+          </button>
+          <img
+            src={previewImageUrl}
+            alt="Buyer-provided RFQ sample"
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[88vh] max-w-full rounded-xl object-contain shadow-2xl"
+          />
+        </div>
+      )}
 
       {/* RFQ Quick View Modal */}
       {activeRfq && (

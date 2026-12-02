@@ -1920,14 +1920,21 @@ export async function adminVerification(req: Request, res: Response, next: NextF
   } catch (e) { next(e); }
 }
 
-export async function listAdminOrganizations(_req: Request, res: Response, next: NextFunction) {
+export async function listAdminOrganizations(req: Request, res: Response, next: NextFunction) {
   try {
+    const includeArchived = req.query.archived === "true";
     const orgs = await prisma.organization.findMany({
+      where: { verificationArchivedAt: includeArchived ? { not: null } : null },
       include: {
         members: {
           include: {
             user: { select: { id: true, fullName: true, email: true, phone: true } }
           }
+        },
+        businessMedia: {
+          where: { mediaType: { in: ["COMPANY_LOGO", "COMPANY_PHOTO", "FACTORY_PHOTO"] } },
+          orderBy: [{ mediaType: "asc" }, { sortOrder: "asc" }],
+          select: { url: true, mediaType: true }
         },
         supplierProfile: {
           include: {
@@ -1946,5 +1953,52 @@ export async function listAdminOrganizations(_req: Request, res: Response, next:
       orderBy: { createdAt: "desc" }
     });
     return sendOk(res, orgs);
+  } catch (e) { next(e); }
+}
+
+export async function archiveVerificationOrganization(req: Request, res: Response, next: NextFunction) {
+  try {
+    const organizationId = Array.isArray(req.params.organizationId) ? req.params.organizationId[0] : req.params.organizationId;
+    const organization = await prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { id: true, name: true, verificationArchivedAt: true }
+    });
+    if (!organization) throw new AppError(404, "Organization not found.");
+    if (organization.verificationArchivedAt) throw new AppError(409, "This application is already removed from the verification list.");
+
+    const archivedAt = new Date();
+    await prisma.organization.update({
+      where: { id: organizationId },
+      data: { verificationArchivedAt: archivedAt }
+    });
+    await audit("VERIFICATION_APPLICATION_ARCHIVED", "Organization", organizationId, req.auth!.userId, organizationId, {
+      scope: "VERIFICATION_LIST_ONLY",
+      organizationName: organization.name
+    });
+    emitGlobalSync("admin:verification_archived", { organizationId });
+    return sendOk(res, { organizationId, archived: true, archivedAt });
+  } catch (e) { next(e); }
+}
+
+export async function restoreVerificationOrganization(req: Request, res: Response, next: NextFunction) {
+  try {
+    const organizationId = Array.isArray(req.params.organizationId) ? req.params.organizationId[0] : req.params.organizationId;
+    const organization = await prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { id: true, name: true, verificationArchivedAt: true }
+    });
+    if (!organization) throw new AppError(404, "Organization not found.");
+    if (!organization.verificationArchivedAt) throw new AppError(409, "This application is already active in the verification list.");
+
+    await prisma.organization.update({
+      where: { id: organizationId },
+      data: { verificationArchivedAt: null }
+    });
+    await audit("VERIFICATION_APPLICATION_RESTORED", "Organization", organizationId, req.auth!.userId, organizationId, {
+      scope: "VERIFICATION_LIST_ONLY",
+      organizationName: organization.name
+    });
+    emitGlobalSync("admin:verification_restored", { organizationId });
+    return sendOk(res, { organizationId, restored: true });
   } catch (e) { next(e); }
 }

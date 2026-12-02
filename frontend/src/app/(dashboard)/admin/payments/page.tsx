@@ -223,99 +223,86 @@ export default function PaymentsPage() {
 
   return (
     <section className="space-y-4 md:space-y-6">
-      {/* Payments overview hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#321078] via-[#5B13EC] to-[#7C3AED] p-5 text-white shadow-lg shadow-violet-900/10 sm:p-6">
-        <div className="pointer-events-none absolute -right-8 -top-12 h-44 w-44 rounded-full border-[24px] border-white/10" />
-        <div className="relative flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/90"><Wallet size={13} /> Finance workspace</div>
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Payments & Payouts</h1>
-            <p className="mt-1 max-w-xl text-xs leading-relaxed text-violet-100 sm:text-sm">Manage transactions, milestone payments, collections and supplier payouts.</p>
-          </div>
+      {/* Compact payments overview */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#321078] via-[#5B13EC] to-[#7C3AED] p-4 text-white shadow-lg shadow-violet-900/10 sm:p-6">
+        <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border-[26px] border-white/10" />
+        <div className="relative flex items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/90"><Wallet size={13} /> Finance workspace</div>
           <div className="flex shrink-0 gap-2">
-            <button onClick={exportCsv} disabled={!data.items.length} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-3.5 text-xs font-bold text-[#5B13EC] shadow-sm transition hover:bg-violet-50 disabled:opacity-50"><Download size={15} /> Export</button>
-            <button onClick={refresh} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3.5 text-xs font-bold text-white transition hover:bg-white/20"><RefreshCw size={15} /> <span className="hidden sm:inline">Refresh</span></button>
+            <button onClick={exportCsv} disabled={!data.items.length} aria-label="Export transactions" title="Export transactions" className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl bg-white px-3 text-xs font-bold text-[#5B13EC] shadow-sm transition hover:bg-violet-50 disabled:opacity-50"><Download size={14} /><span>Export</span></button>
+            <button onClick={refresh} aria-label="Refresh payments" className="grid h-9 w-9 place-items-center rounded-xl border border-white/30 bg-white/10 text-white transition hover:bg-white/20"><RefreshCw size={15} /></button>
           </div>
         </div>
-        <div className="relative mt-4 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-amber-100">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/30 bg-amber-300/15 px-2.5 py-1.5"><AlertTriangle size={13} /> TEST PAYMENT MODE</span>
-          <span className="text-white/80">Mock transactions are simulated. No real money is collected or transferred.</span>
+        <div className="relative mt-3">
+          <h1 className="!text-2xl font-extrabold tracking-tight text-white sm:!text-3xl">Payments & Payouts</h1>
+          <p className="mt-1 max-w-xl text-xs leading-relaxed text-violet-100 sm:text-sm">Manage transactions, milestone payments, collections and supplier payouts.</p>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-900">
-        <span><strong>Supplier payouts paused:</strong> Bank settlement is not active in test mode.</span>
-        <button onClick={() => setShowOnboardingModal(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-2 font-bold text-amber-800 hover:bg-amber-100"><UserCheck size={14} /> Supplier setup</button>
       </div>
 
       {/* 4 KPI Summary Cards */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         {/* Card 1: Total Collections */}
-        <div className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#F3EFFC] text-[#5B13EC] sm:h-12 sm:w-12 sm:rounded-2xl">
+        <div className="flex min-w-0 min-h-[126px] flex-col items-start gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:border-violet-200 hover:shadow-sm sm:min-h-[150px] sm:p-4">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#F3EFFC] text-[#5B13EC]">
             <Coins size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Collections</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-xs sm:tracking-wider">Total Collections</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-2xl font-black font-mono text-slate-900">
                 {loading ? "—" : formatMoney(data.stats.verifiedCollections)}
               </span>
               
             </div>
-            <p className="mt-1 text-[10px] text-slate-400 sm:text-xs">Successful records · incl. test mode</p>
+            
           </div>
         </div>
 
         {/* Card 2: Pending Payments */}
-        <div className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FFFBEB] text-[#D97706] sm:h-12 sm:w-12 sm:rounded-2xl">
+        <div className="flex min-w-0 min-h-[126px] flex-col items-start gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:border-violet-200 hover:shadow-sm sm:min-h-[150px] sm:p-4">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FFFBEB] text-[#D97706]">
             <Clock3 size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending Payments</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-xs sm:tracking-wider">Pending Payments</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-2xl font-black font-mono text-slate-900">
                 {loading ? "—" : formatMoney(data.stats.pendingAmount)}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
-              {data.stats.pendingCount} Orders Awaiting confirmation
-            </p>
+            
           </div>
         </div>
 
         {/* Card 3: Supplier Payouts */}
-        <div className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#ECFDF5] text-[#059669] sm:h-12 sm:w-12 sm:rounded-2xl">
+        <div className="flex min-w-0 min-h-[126px] flex-col items-start gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:border-violet-200 hover:shadow-sm sm:min-h-[150px] sm:p-4">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#ECFDF5] text-[#059669]">
             <Landmark size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Recorded Transfers</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-xs sm:tracking-wider">Recorded Transfers</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-2xl font-black font-mono text-slate-900">
                 {loading ? "—" : data.stats.supplierTransferRefs}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Provider transfer references recorded</p>
+            
           </div>
         </div>
 
         {/* Card 4: Refunds */}
-        <div className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FEF2F2] text-[#DC2626] sm:h-12 sm:w-12 sm:rounded-2xl">
+        <div className="flex min-w-0 min-h-[126px] flex-col items-start gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs transition hover:border-violet-200 hover:shadow-sm sm:min-h-[150px] sm:p-4">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FEF2F2] text-[#DC2626]">
             <RotateCcw size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Refunds</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-xs sm:tracking-wider">Refunds</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-2xl font-black font-mono text-slate-900">
                 {loading ? "—" : formatMoney(data.stats.refundAmount)}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
-              {data.stats.refundCount} Requests Processed / Pending
-            </p>
+            
           </div>
         </div>
       </div>
@@ -323,7 +310,7 @@ export default function PaymentsPage() {
       {/* Main Container Card */}
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
         {/* Tabs Row */}
-        <div className="flex gap-2.5 overflow-x-auto border-b border-slate-100 px-3 py-3 sm:flex-wrap sm:px-6 sm:py-4">
+        <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto border-b border-slate-100 px-3 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:px-6 sm:py-4">
           {tabs.map((t) => {
             const active = tab === t.value;
             return (
@@ -333,7 +320,7 @@ export default function PaymentsPage() {
                   setTab(t.value);
                   setPage(1);
                 }}
-                className={`inline-flex h-9 items-center gap-2 rounded-xl px-3.5 text-xs font-bold transition ${
+                className={`inline-flex h-9 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold transition ${
                   active
                     ? "bg-[#5B13EC] text-white shadow-xs"
                     : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
@@ -358,7 +345,8 @@ export default function PaymentsPage() {
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Search transaction or order ID..." className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-xs outline-none focus:border-[#5B13EC]" />
             </div>
-            <button type="button" onClick={() => setShowMobileFilters(v => !v)} aria-expanded={showMobileFilters} className={`relative inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold ${showMobileFilters ? "border-[#5B13EC] bg-[#F3EDFF] text-[#5B13EC]" : "border-slate-200 bg-white text-slate-700"}`}><Filter size={15} /> Filters {(status !== "ALL" || dateRange !== "ALL") && <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#5B13EC] px-1 text-[9px] text-white">{Number(status !== "ALL") + Number(dateRange !== "ALL")}</span>}</button>
+            <button type="button" onClick={() => setShowMobileFilters(v => !v)} aria-label="Filters" title="Filters" aria-expanded={showMobileFilters} className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-xl border ${showMobileFilters ? "border-[#5B13EC] bg-[#F3EDFF] text-[#5B13EC]" : "border-slate-200 bg-white text-slate-700"}`}><Filter size={19} />{(status !== "ALL" || dateRange !== "ALL") && <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#5B13EC] px-1 text-[9px] text-white">{Number(status !== "ALL") + Number(dateRange !== "ALL")}</span>}</button>
+            <button type="button" onClick={exportCsv} disabled={!data.items.length} aria-label="Export transactions" title="Export transactions" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#5B13EC] text-white shadow-sm transition hover:bg-[#4A0FC5] disabled:opacity-50"><Download size={19} /></button>
           </div>
           {showMobileFilters && <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-white p-3">
             <label className="text-[11px] font-bold text-slate-600">Payment Status<select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700"><option value="ALL">All Statuses</option><option value="PAID">Success / Paid</option><option value="PENDING">Pending</option><option value="FAILED">Failed</option><option value="REFUNDED">Refunded</option><option value="REFUND_REQUESTED">Refund Requested</option></select></label>

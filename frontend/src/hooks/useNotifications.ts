@@ -64,5 +64,10 @@ export function useNotifications() {
     );
   }, []);
 
-  return { notifications, unreadCount, unreadSampleCount, refresh, markRead };
+  const clearAll = useCallback(async () => {
+    await api.delete<{ deleted: number }>("/notifications");
+    setNotifications([]);
+  }, []);
+
+  return { notifications, unreadCount, unreadSampleCount, refresh, markRead, clearAll };
 }

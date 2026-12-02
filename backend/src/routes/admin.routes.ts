@@ -3,8 +3,8 @@ import { listAdminSupplierReels, moderateSupplierReel } from "../controllers/sup
 import { authenticate, requireRole } from "../middleware/auth";
 import {
   adminCatalog, adminDisputes, adminOrderDetails, adminOrders, adminOrganizationActivity, adminOrganizationDetails, adminOverview, adminPayments, adminSupplierPaymentSetups, adminReviewSupplierPaymentSetup,
-  adminRfqDetails, adminRfqs, adminUpdateRfqStatus, adminUpdateUserStatus, adminUsers,
-  adminUserDetails, adminUpdateUser, adminUpdateUserRole, adminDeleteUser, adminUpdateCatalogStatus
+  adminRfqDetails, adminRfqs, adminUpdateRfqStatus, adminUpdateUserStatus, adminUsers, adminAnalytics,
+  adminUserDetails, adminUpdateUser, adminUpdateUserRole, adminDeleteUser, adminUserRemovalImpact, adminRemoveUser, adminUpdateCatalogStatus
 } from "../controllers/admin.controller";
 import { adminAuditLogs } from "../controllers/workflow.controller";
 import { adminListPaymentRefunds, adminProcessPaymentRefund } from "../controllers/payment.controller";
@@ -14,11 +14,14 @@ import { listAdminTrendyCollections, moderateTrendyCollection } from "../control
 const router = Router();
 router.use(authenticate, requireRole("ADMIN"));
 router.get("/overview", adminOverview);
+router.get("/analytics", adminAnalytics);
 router.get("/users", adminUsers);
 router.get("/users/:userId", adminUserDetails);
 router.patch("/users/:userId", adminUpdateUser);
 router.patch("/users/:userId/role", adminUpdateUserRole);
 router.patch("/users/:userId/status", adminUpdateUserStatus);
+router.get("/users/:userId/removal-impact", adminUserRemovalImpact);
+router.post("/users/:userId/remove", adminRemoveUser);
 router.delete("/users/:userId", adminDeleteUser);
 router.get("/organizations/:organizationId/activity", adminOrganizationActivity);
 router.get("/organizations/:organizationId", adminOrganizationDetails);

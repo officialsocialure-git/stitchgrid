@@ -7,7 +7,8 @@ import { getMyTrendyCollection, upsertMyTrendyCollection, listPublicTrendyCollec
 import { createCatalogItem, listMyCatalogItems, updateCatalogItem, deleteCatalogItem, listMarketplaceProducts, listMarketplaceFilterOptions, getMarketplaceProduct } from "../controllers/catalog.controller";
 import { createCertification, listMyCertifications, updateCertification, deleteCertification } from "../controllers/certification.controller";
 import {
-  adminVerification, createPurchaseOrder, createRfq, deleteRfq, getPurchaseOrderDetails,
+  adminVerification, archiveVerificationOrganization, restoreVerificationOrganization,
+  createPurchaseOrder, createRfq, deleteRfq, getPurchaseOrderDetails,
   getRfqDetails, inviteSupplier, listAdminOrganizations, listMyRfqs, listPurchaseOrders,
   submitQuote, supplierSearch, updateOrderStatus, upsertSupplierProfile,
   getOrganizationProfile, updateOrganizationProfile, updateQuotationStatus, reviseSupplierQuotation,
@@ -74,4 +75,6 @@ router.post("/purchase-orders/:orderId/delivery-address/request", requestDeliver
 router.put("/purchase-orders/:orderId/delivery-address", submitDeliveryAddress);
 router.get("/admin/organizations", requireRole("ADMIN"), listAdminOrganizations);
 router.patch("/admin/organizations/:organizationId/verification", requireRole("ADMIN"), adminVerification);
+router.patch("/admin/organizations/:organizationId/verification-archive", requireRole("ADMIN"), archiveVerificationOrganization);
+router.patch("/admin/organizations/:organizationId/verification-restore", requireRole("ADMIN"), restoreVerificationOrganization);
 export default router;

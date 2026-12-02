@@ -10,7 +10,7 @@ import { authService } from "@/services/auth.service";
 import { useNotifications } from "@/hooks/useNotifications";
 import {
   Bell, ChevronDown, FileText, Headset, Home, Layers3, LogOut, Menu, Package,
-  Search, Settings, ShieldCheck, Users, Wallet, X, MoreHorizontal, Image as ImageIcon, Film
+  Search, Settings, ShieldCheck, Users, Wallet, X, MoreHorizontal, Image as ImageIcon, Film, Trash2
 } from "lucide-react";
 
 const links = [
@@ -100,12 +100,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [clearingNotifications, setClearingNotifications] = useState(false);
 
   const handleLogout = () => {
     authService.logout();
     router.replace("/login");
   };
-  const { notifications, unreadCount, markRead } = useNotifications();
+  const { notifications, unreadCount, markRead, clearAll } = useNotifications();
 
   useEffect(() => {
     if (!loading && (!user || membership?.role !== "ADMIN")) router.replace("/dashboard");
@@ -202,40 +203,76 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-                  <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-                    <p className="text-sm font-bold">Notifications</p>
-                    <span className="text-xs text-slate-500">{unreadCount} unread</span>
+                <div className="fixed inset-x-3 top-[76px] z-[60] mx-auto flex max-h-[min(72dvh,560px)] w-auto max-w-[420px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.18)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:mx-0 sm:max-h-[min(70vh,560px)] sm:w-[380px]">
+                  <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-900">Notifications</p>
+                      <p className="mt-0.5 text-xs text-slate-500">{unreadCount} unread · {notifications.length} total</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!notifications.length || clearingNotifications) return;
+                        if (!window.confirm("Clear all notifications? This cannot be undone.")) return;
+                        setClearingNotifications(true);
+                        try {
+                          await clearAll();
+                        } catch (error) {
+                          console.error("Failed to clear notifications:", error);
+                        } finally {
+                          setClearingNotifications(false);
+                        }
+                      }}
+                      disabled={!notifications.length || clearingNotifications}
+                      className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Trash2 size={14} />
+                      {clearingNotifications ? "Clearing…" : "Clear all"}
+                    </button>
                   </div>
-                  <div className="max-h-[360px] overflow-y-auto">
+                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                     {notifications.length ? (
                       notifications.slice(0, 12).map((item) => (
                         <button
                           key={item.id}
+                          type="button"
                           onClick={async () => {
                             try {
                               if (!item.readAt) await markRead(item.id);
+                            } catch (error) {
+                              console.error("Failed to mark notification as read:", error);
                             } finally {
                               setNotificationsOpen(false);
                               router.push("/admin/support");
                             }
                           }}
-                          className="block w-full border-b border-slate-100 px-4 py-3 text-left hover:bg-slate-50"
+                          className={`block w-full border-b border-slate-100 px-4 py-3.5 text-left transition hover:bg-slate-50 sm:px-5 ${item.readAt ? "bg-white" : "bg-[#F8F5FF]"}`}
                         >
-                          <span className="flex items-center gap-2 text-sm font-semibold">
-                            {!item.readAt && <span className="h-2 w-2 rounded-full bg-[#5B13EC]" />}
-                            {item.title}
+                          <span className="flex min-w-0 items-start gap-2.5">
+                            {!item.readAt && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#5B13EC]" />}
+                            <span className="min-w-0 flex-1 break-words text-sm font-semibold leading-5 text-slate-900 [overflow-wrap:anywhere]">{item.title}</span>
                           </span>
-                          <span className="mt-1 block text-xs leading-5 text-slate-500">{item.body}</span>
-                          <span className="mt-1 block text-[10px] text-slate-400">
+                          <span className="mt-1.5 block break-words text-xs leading-5 text-slate-600 [overflow-wrap:anywhere]">{item.body}</span>
+                          <span className="mt-2 block text-[10px] font-medium text-slate-400">
                             {new Date(item.createdAt).toLocaleString()}
                           </span>
                         </button>
                       ))
                     ) : (
-                      <p className="p-6 text-center text-sm text-slate-500">No notifications yet.</p>
+                      <div className="grid min-h-36 place-items-center px-6 py-8 text-center">
+                        <div>
+                          <Bell size={24} className="mx-auto mb-2 text-slate-300" />
+                          <p className="text-sm font-semibold text-slate-700">You’re all caught up</p>
+                          <p className="mt-1 text-xs text-slate-500">New platform updates will appear here.</p>
+                        </div>
+                      </div>
                     )}
                   </div>
+                  {notifications.length > 12 && (
+                    <p className="shrink-0 border-t border-slate-100 px-4 py-2 text-center text-[11px] text-slate-500">
+                      Showing the latest 12 of {notifications.length} notifications
+                    </p>
+                  )}
                 </div>
               )}
             </div>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Clock3, Eye, EyeOff, Image as ImageIcon, LoaderCircle, RefreshCw, Search, ShieldCheck, XCircle } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { CheckCircle2, Eye, EyeOff, Image as ImageIcon, LoaderCircle, Search, SlidersHorizontal, X, XCircle } from "lucide-react";
 import { adminService } from "@/features/admin/admin.service";
 
 type Collection = {
@@ -26,6 +26,8 @@ export default function AdminTrendyCollectionsPage() {
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [imagePreview, setImagePreview] = useState<{ src: string; alt: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -34,17 +36,18 @@ export default function AdminTrendyCollectionsPage() {
       setItems(Array.isArray(result) ? result : result?.items || []);
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to load Trendy Collections."); }
     finally { setLoading(false); }
-  }, [tab]);
+  }, []);
 
   useEffect(() => { void load(); }, [load]);
 
-  const counts = useMemo(() => ({
-    ALL: items.length,
-    PENDING: items.filter(x => x.status === "PENDING").length,
-    APPROVED: items.filter(x => x.status === "APPROVED").length,
-    REJECTED: items.filter(x => x.status === "REJECTED").length,
-    HIDDEN: items.filter(x => x.status === "HIDDEN").length,
-  }), [items]);
+  useEffect(() => {
+    if (!imagePreview) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setImagePreview(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [imagePreview]);
 
   const visible = items.filter(item => {
     const matchesTab = tab === "ALL" || item.status === tab;
@@ -80,18 +83,52 @@ export default function AdminTrendyCollectionsPage() {
   };
 
   return <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6">
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><div className="flex items-center gap-2"><ShieldCheck className="text-[#5B13EC]" size={22}/><h1 className="text-2xl font-extrabold text-[#182332]">Trendy Collection Moderation</h1></div><p className="mt-1 text-sm text-slate-500">Review supplier collection images before they appear to buyers.</p></div>
-      <button onClick={() => void load()} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700"><RefreshCw size={15}/> Refresh</button>
+    <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#4B0FCB] via-[#6415E8] to-[#8538F5] px-5 py-6 shadow-[0_10px_28px_rgba(91,19,236,0.18)] sm:px-7 sm:py-8">
+      <div className="flex items-center gap-3">
+        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/15 text-white ring-1 ring-white/20 sm:h-14 sm:w-14">
+          <ImageIcon size={25}/>
+        </div>
+        <div className="min-w-0">
+          <h1 className="!text-white text-2xl font-extrabold tracking-tight sm:text-3xl">Trending Collection</h1>
+          <p className="mt-1 text-sm leading-5 text-white/90">Review and manage supplier collections before they appear to buyers.</p>
+        </div>
+      </div>
     </div>
 
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {([{label:"Loaded",value:items.length,icon:ImageIcon},{label:"Pending",value:counts.PENDING,icon:Clock3},{label:"Approved",value:counts.APPROVED,icon:CheckCircle2},{label:"Rejected / Hidden",value:counts.REJECTED+counts.HIDDEN,icon:XCircle}] as const).map(x => <div key={x.label} className="rounded-2xl border border-slate-200 bg-white p-4"><div className="flex items-center justify-between text-xs font-semibold text-slate-500">{x.label}<x.icon size={17}/></div><p className="mt-2 text-2xl font-extrabold text-slate-900">{x.value}</p></div>)}
-    </div>
-
-    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap gap-2">{tabs.map(value => <button key={value} onClick={() => setTab(value)} className={`rounded-xl px-3 py-2 text-xs font-bold ${tab === value ? "bg-[#5B13EC] text-white" : "bg-slate-100 text-slate-600"}`}>{value}</button>)}</div>
-      <div className="relative min-w-[220px]"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search supplier..." className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#5B13EC]"/></div>
+    <div className="relative rounded-2xl border border-slate-200 bg-white p-4">
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16}/>
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search supplier..." className="h-12 w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#5B13EC]"/>
+        </div>
+        <button
+          type="button"
+          onClick={() => setFilterOpen(open => !open)}
+          aria-label="Filter collections by status"
+          aria-expanded={filterOpen}
+          className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl border transition ${filterOpen || tab !== "PENDING" ? "border-[#5B13EC] bg-[#F3EDFF] text-[#5B13EC]" : "border-slate-200 bg-white text-slate-600 hover:border-[#5B13EC] hover:text-[#5B13EC]"}`}
+        >
+          <SlidersHorizontal size={20}/>
+        </button>
+      </div>
+      {filterOpen && (
+        <div className="absolute right-4 top-[calc(100%-2px)] z-30 w-[min(300px,calc(100%-2rem))] rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Filter by status</p>
+            <button type="button" onClick={() => setFilterOpen(false)} className="text-xs font-semibold text-slate-400 hover:text-slate-700">Close</button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {tabs.map(value => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => { setTab(value); setFilterOpen(false); }}
+                className={`rounded-lg px-3 py-2.5 text-xs font-bold transition ${tab === value ? "bg-[#5B13EC] text-white" : "bg-slate-100 text-slate-600 hover:bg-violet-50 hover:text-[#5B13EC]"}`}
+              >{value}</button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
 
     {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{notice}</div>}
@@ -99,7 +136,24 @@ export default function AdminTrendyCollectionsPage() {
 
     {loading ? <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-slate-500"><LoaderCircle className="animate-spin"/> Loading collections...</div> : visible.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center"><ImageIcon className="mx-auto text-slate-300" size={32}/><p className="mt-3 text-sm font-semibold text-slate-600">No collections found</p><p className="mt-1 text-xs text-slate-400">Supplier submissions will appear here for review.</p></div> :
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{visible.map(item => <article key={item.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="relative aspect-[4/3] bg-slate-100"><img src={item.imageUrl} alt={`${item.organization.name} Trendy Collection`} className="h-full w-full object-cover"/><div className="absolute left-3 top-3">{badge(item.status)}</div></div>
+        <div className="relative aspect-[4/3] overflow-hidden bg-[#F8F7FB]">
+          <button
+            type="button"
+            onClick={() => setImagePreview({ src: item.imageUrl, alt: `${item.organization.name} Trending Collection` })}
+            className="group absolute inset-0 flex h-full w-full items-center justify-center p-3 sm:p-4"
+            aria-label={`View collection image from ${item.organization.name}`}
+          >
+            <img
+              src={item.imageUrl}
+              alt={`${item.organization.name} Trending Collection`}
+              className="h-full w-full rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+            />
+            <span className="absolute inset-0 flex items-center justify-center bg-slate-950/0 text-white opacity-0 transition group-hover:bg-slate-950/25 group-hover:opacity-100">
+              <span className="rounded-full bg-slate-950/65 px-3 py-2 text-xs font-semibold">View image</span>
+            </span>
+          </button>
+          <div className="pointer-events-none absolute left-3 top-3">{badge(item.status)}</div>
+        </div>
         <div className="space-y-3 p-4">
           <div><h2 className="font-bold text-slate-900">{item.organization.name}</h2><p className="mt-1 text-[11px] text-slate-500">Supplier verification: {item.organization.verificationStatus} · Submitted {new Date(item.createdAt).toLocaleDateString()}</p></div>
           {item.moderationNote && <p className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">Note: {item.moderationNote}</p>}
@@ -111,5 +165,33 @@ export default function AdminTrendyCollectionsPage() {
           </div>
         </div>
       </article>)}</div>}
+
+    {imagePreview && (
+      <div
+        className="fixed inset-0 z-[160] flex items-center justify-center bg-slate-950/90 p-3 backdrop-blur-sm sm:p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Trending collection image preview"
+        onClick={() => setImagePreview(null)}
+      >
+        <button
+          type="button"
+          onClick={() => setImagePreview(null)}
+          aria-label="Close image preview"
+          className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+        >
+          <X size={22}/>
+        </button>
+        <div className="flex max-h-full max-w-full flex-col items-center gap-3" onClick={event => event.stopPropagation()}>
+          <img
+            src={imagePreview.src}
+            alt={imagePreview.alt}
+            className="max-h-[84vh] max-w-[94vw] rounded-xl object-contain shadow-2xl"
+          />
+          <p className="max-w-[90vw] truncate text-sm font-semibold text-white">{imagePreview.alt}</p>
+          <p className="text-xs text-white/60">Click outside or press Esc to close</p>
+        </div>
+      </div>
+    )}
   </div>;
 }
