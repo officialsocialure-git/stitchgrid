@@ -10,6 +10,75 @@ const priceTierSchema = z.object({
   maxQuantity: z.coerce.number().int().positive().nullable().optional(),
   unitPrice: z.coerce.number().positive(),
 });
+const customAttributesSchema = z.array(z.object({
+  name: z.string().trim().min(1).max(80),
+  value: z.string().trim().min(1).max(250),
+})).max(30).superRefine((attributes, context) => {
+  const names = attributes.map(attribute => attribute.name.toLocaleLowerCase());
+  if (new Set(names).size !== names.length) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "Custom attribute names must be unique.", path: [] });
+  }
+});
+const deliveryTermsSchema = z.object({
+  destination: z.string().trim().min(2).max(3),
+  tiers: z.array(z.object({
+    minQuantity: z.coerce.number().int().positive(),
+    leadTimeDays: z.coerce.number().int().positive().optional(),
+    negotiable: z.boolean().optional(),
+  }).refine(tier => Boolean(tier.negotiable) || tier.leadTimeDays !== undefined, { message: "Enter lead time days or mark the tier as negotiable." })).max(4),
+  shippingNote: z.string().max(500).optional(),
+}).superRefine((delivery, context) => {
+  delivery.tiers.forEach((tier, index) => {
+    if (index > 0 && tier.minQuantity <= delivery.tiers[index - 1].minQuantity) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Each delivery tier must have a higher minimum quantity than the previous tier.", path: ["tiers", index, "minQuantity"] });
+    }
+  });
+});
+const a1ContentSchema = z.object({
+  title: z.string().trim().min(2).max(100),
+  subtitle: z.string().trim().max(240).optional(),
+  heroImageUrl: z.string().url().max(2000),
+  tiles: z.array(z.object({
+    key: z.enum(["details", "variants", "process", "packaging", "customization"]),
+    title: z.string().trim().min(2).max(60),
+    description: z.string().trim().min(2).max(120),
+    imageUrl: z.string().url().max(2000),
+  })).max(5),
+}).nullable();
+
+const productDetailsSchema = z.record(z.string(), z.unknown()).superRefine((details, context) => {
+  if (details.customAttributes !== undefined) {
+    const parsed = customAttributesSchema.safeParse(details.customAttributes);
+    if (!parsed.success) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: parsed.error.issues.map(issue => issue.message).join("; "),
+        path: ["customAttributes"],
+      });
+    }
+  }
+  if (details.deliveryTerms !== undefined) {
+    const parsed = deliveryTermsSchema.safeParse(details.deliveryTerms);
+    if (!parsed.success) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: parsed.error.issues.map(issue => issue.message).join("; "),
+        path: ["deliveryTerms"],
+      });
+    }
+  }
+  if (details.a1Content !== undefined) {
+    const parsed = a1ContentSchema.safeParse(details.a1Content);
+    if (!parsed.success) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: parsed.error.issues.map(issue => issue.message).join("; "),
+        path: ["a1Content"],
+      });
+    }
+  }
+});
+
 const priceTiersSchema = z.array(priceTierSchema).max(5).superRefine((tiers, context) => {
   tiers.forEach((tier, index) => {
     if (index > 0 && tier.minQuantity <= tiers[index - 1].minQuantity) {
@@ -39,7 +108,7 @@ const productFields = {
   priceTiers: priceTiersSchema.optional().default([]),
   fabricDetails: z.record(z.string(), z.unknown()).optional(),
   trimDetails: z.record(z.string(), z.unknown()).optional(),
-  productDetails: z.record(z.string(), z.unknown()).optional(),
+  productDetails: productDetailsSchema.optional(),
 };
 
 export async function listMyCatalogItems(req: Request, res: Response, next: NextFunction) {
@@ -127,7 +196,7 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       priceTiers: priceTiersSchema.optional(),
       fabricDetails: z.record(z.string(), z.unknown()).nullable().optional(),
       trimDetails: z.record(z.string(), z.unknown()).nullable().optional(),
-      productDetails: z.record(z.string(), z.unknown()).nullable().optional(),
+      productDetails: productDetailsSchema.nullable().optional(),
     }).refine(value => Object.keys(value).length > 0, "At least one field is required").refine(value => value.maxUnitPrice == null || value.unitPrice == null || value.maxUnitPrice >= value.unitPrice, { message: "Maximum price must be greater than or equal to minimum price", path: ["maxUnitPrice"] }).parse(req.body);
     const item = await prisma.catalogItem.findUnique({ where: { id: String(req.params.itemId) }, include: { supplierProfile: true } });
     if (!item) throw new AppError(404, "Product not found");
