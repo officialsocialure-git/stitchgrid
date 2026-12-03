@@ -87,6 +87,64 @@ const priceTiersSchema = z.array(priceTierSchema).max(5).superRefine((tiers, con
   });
 });
 
+const fabricDetailsSchema = z.object({
+  composition: z.string().max(240).optional(),
+  construction: z.union([z.enum(["Knitted", "Woven", "Non-woven"]), z.literal("")]).optional(),
+  gsm: z.number().int().positive().max(2000).nullable().optional(),
+  width: z.string().max(80).optional(),
+  yarnCount: z.string().max(80).optional(),
+  weaveKnitType: z.string().max(120).optional(),
+  stretchability: z.enum(["Non-stretch", "2-way stretch", "4-way stretch"]).optional(),
+  finish: z.string().max(120).optional(),
+  pattern: z.string().max(120).optional(),
+  priceUnit: z.enum(["Meter", "Kg", "Yard"]).optional(),
+  bulkPricing: z.array(z.object({
+    minQuantity: z.coerce.number().int().positive(),
+    unitPrice: z.coerce.number().positive(),
+    priceUnit: z.enum(["Meter", "Kg", "Yard"]).optional(),
+  })).max(5).superRefine((tiers, context) => {
+    tiers.forEach((tier, index) => {
+      if (index > 0 && tier.minQuantity <= tiers[index - 1].minQuantity) {
+        context.addIssue({ code: z.ZodIssueCode.custom, message: "Each fabric bulk tier must have a higher minimum quantity than the previous tier.", path: [index, "minQuantity"] });
+      }
+    });
+  }).optional(),
+  sampleAvailable: z.boolean().optional(),
+  samplePrice: z.number().positive().nullable().optional(),
+  leadTime: z.string().max(80).optional(),
+  stockType: z.enum(["READY_STOCK", "MADE_TO_ORDER"]).optional(),
+  availableQuantity: z.number().positive().nullable().optional(),
+  colours: z.array(z.string().trim().min(1).max(50)).max(40).optional(),
+  customization: z.boolean().optional(),
+  customDyeing: z.boolean().optional(),
+  customPrinting: z.boolean().optional(),
+  privateLabel: z.boolean().optional(),
+  notes: z.string().max(2000).optional(),
+}).passthrough();
+
+const trimDetailsSchema = z.object({
+  material: z.string().max(120).optional(),
+  size: z.string().max(100).optional(),
+  width: z.string().max(80).optional(),
+  thickness: z.string().max(80).optional(),
+  finish: z.string().max(120).optional(),
+  shape: z.string().max(120).optional(),
+  priceUnit: z.enum(["Piece", "Meter", "Set", "Roll", "Pair"]).optional(),
+  colors: z.array(z.string().trim().min(1).max(50)).max(40).optional(),
+  stockType: z.enum(["READY_STOCK", "MADE_TO_ORDER"]).optional(),
+  availableQuantity: z.number().positive().nullable().optional(),
+  sampleAvailable: z.boolean().optional(),
+  samplePrice: z.number().positive().nullable().optional(),
+  leadTime: z.string().max(80).optional(),
+  packaging: z.string().max(500).optional(),
+  notes: z.string().max(2000).optional(),
+  customColours: z.boolean().optional(),
+  customSize: z.boolean().optional(),
+  customLogo: z.boolean().optional(),
+  printing: z.boolean().optional(),
+  privateLabel: z.boolean().optional(),
+}).passthrough();
+
 const productFields = {
   name: z.string().trim().min(2).max(180),
   itemType: z.string().trim().min(2).max(100),
@@ -106,8 +164,8 @@ const productFields = {
   manufacturingType: z.string().max(80).optional(),
   customization: z.boolean().optional().default(false),
   priceTiers: priceTiersSchema.optional().default([]),
-  fabricDetails: z.record(z.string(), z.unknown()).optional(),
-  trimDetails: z.record(z.string(), z.unknown()).optional(),
+  fabricDetails: fabricDetailsSchema.optional(),
+  trimDetails: trimDetailsSchema.optional(),
   productDetails: productDetailsSchema.optional(),
 };
 
@@ -123,8 +181,14 @@ export async function listMyCatalogItems(req: Request, res: Response, next: Next
     const profile = await prisma.supplierProfile.findUnique({ where: { organizationId }, select: { id: true } });
     if (!profile) return sendOk(res, []);
     const businessCategory = String(req.query.businessCategory || "");
+    const categoryFilter = businessCategory === "Garments"
+      // Older garment products were saved before businessCategory was added.
+      // Keep those legacy rows visible in the Garments portfolio without
+      // changing their stored data or mixing other explicitly tagged categories.
+      ? { OR: [{ businessCategory: "Garments" }, { businessCategory: null }] }
+      : businessCategory ? { businessCategory } : {};
     const items = await prisma.catalogItem.findMany({
-      where: { supplierProfileId: profile.id, ...(businessCategory ? { businessCategory } : {}) },
+      where: { supplierProfileId: profile.id, ...categoryFilter },
       include: { images: { orderBy: { sortOrder: "asc" } }, priceTiers: { orderBy: { minQuantity: "asc" } } },
       orderBy: { createdAt: "desc" }
     });
@@ -194,8 +258,8 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       manufacturingType: z.string().max(80).nullable().optional(), customization: z.boolean().optional(),
       additionalImageUrls: z.array(z.string().url().max(2000)).max(8).optional(),
       priceTiers: priceTiersSchema.optional(),
-      fabricDetails: z.record(z.string(), z.unknown()).nullable().optional(),
-      trimDetails: z.record(z.string(), z.unknown()).nullable().optional(),
+      fabricDetails: fabricDetailsSchema.nullable().optional(),
+      trimDetails: trimDetailsSchema.nullable().optional(),
       productDetails: productDetailsSchema.nullable().optional(),
     }).refine(value => Object.keys(value).length > 0, "At least one field is required").refine(value => value.maxUnitPrice == null || value.unitPrice == null || value.maxUnitPrice >= value.unitPrice, { message: "Maximum price must be greater than or equal to minimum price", path: ["maxUnitPrice"] }).parse(req.body);
     const item = await prisma.catalogItem.findUnique({ where: { id: String(req.params.itemId) }, include: { supplierProfile: true } });
@@ -467,6 +531,13 @@ export async function getMarketplaceProduct(req: Request, res: Response, next: N
     if (!item) throw new AppError(404, "Product not found or no longer available");
 
     const organizationId = item.supplierProfile.organizationId;
+    // Fetch the supplier gallery directly by its organization ID so Product Details
+    // receives the same saved media records used by the public Supplier Profile screen.
+    const supplierBusinessMedia = await prisma.businessMedia.findMany({
+      where: { organizationId },
+      orderBy: [{ mediaType: "asc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
+      select: { id: true, mediaType: true, url: true, sortOrder: true }
+    });
     const [sameSupplierProducts, relatedProducts, ratingSummary, ratingBreakdown, recentReviews] = await Promise.all([
       prisma.catalogItem.findMany({
         where: {
@@ -484,8 +555,13 @@ export async function getMarketplaceProduct(req: Request, res: Response, next: N
       prisma.catalogItem.findMany({
         where: {
           id: { not: item.id }, supplierProfileId: { not: item.supplierProfileId },
-          businessCategory: item.businessCategory, isActive: true, moderationStatus: "APPROVED",
-          supplierProfile: { organization: { verificationStatus: "APPROVED", members: { some: { role: "SUPPLIER", isActive: true } } } }
+          businessCategory: item.businessCategory,
+          itemType: item.itemType,
+          isActive: true, moderationStatus: "APPROVED",
+          supplierProfile: {
+            organizationId: { not: organizationId },
+            organization: { verificationStatus: "APPROVED", members: { some: { role: "SUPPLIER", isActive: true } } }
+          }
         },
         include: {
           images: { orderBy: { sortOrder: "asc" }, take: 1 },
@@ -512,6 +588,7 @@ export async function getMarketplaceProduct(req: Request, res: Response, next: N
 
     return sendOk(res, {
       ...productData,
+      supplierBusinessMedia,
       productRating: {
         average: productRatingSummary._avg.rating ?? null,
         count: productRatingSummary._count._all,
