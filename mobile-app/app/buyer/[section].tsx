@@ -4,17 +4,17 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import BuyerRequestsScreen from '@/features/buyer/BuyerRequestsScreen';
-import BuyerMyOffersScreen from '@/features/buyer/BuyerMyOffersScreen';
-import BuyerMyOrdersScreen from '@/features/buyer/BuyerMyOrdersScreen';
-import BuyerOrderTrackingScreen from '@/features/buyer/BuyerOrderTrackingScreen';
-import BuyerPaymentsScreen from '@/features/buyer/BuyerPaymentsScreen';
-import BuyerPaymentHistoryScreen from '@/features/buyer/BuyerPaymentHistoryScreen';
-import BuyerSamplesScreen from '@/features/buyer/BuyerSamplesScreen';
-import BuyerNotificationsScreen from '@/features/buyer/BuyerNotificationsScreen';
-import BuyerChatScreen from '@/features/buyer/BuyerChatScreen';
-import OrganizationSettingsScreen from '@/features/shared/OrganizationSettingsScreen';
-import { AppHeader } from '@/components/AppHeader';
+import BuyerRequestsScreen from '@/features/buyer/sourcing/BuyerRequestsScreen';
+import BuyerMyOffersScreen from '@/features/buyer/sourcing/BuyerMyOffersScreen';
+import BuyerMyOrdersScreen from '@/features/buyer/orders/BuyerMyOrdersScreen';
+import BuyerOrderTrackingScreen from '@/features/shared/orders/OrderTrackingScreen';
+import BuyerPaymentsScreen from '@/features/buyer/payments/BuyerPaymentsScreen';
+import BuyerPaymentHistoryScreen from '@/features/buyer/payments/BuyerPaymentHistoryScreen';
+import BuyerSamplesScreen from '@/features/shared/samples/SamplesScreen';
+import BuyerNotificationsScreen from '@/features/shared/notifications/NotificationsScreen';
+import BuyerChatScreen from '@/features/shared/chat/ChatScreen';
+import OrganizationSettingsScreen from '@/features/shared/settings/OrganizationSettingsScreen';
+import { AppHeader } from '@/components/layout/AppHeader';
 
 const SECTIONS: Record<string, { title: string; icon: string; description: string }> = {
   requests: { title: 'My Requests', icon: 'file-document-currency-outline', description: 'View and manage the RFQs you have created.' },

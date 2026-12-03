@@ -1,4 +1,4 @@
-import FabricSupplierSearchScreen from '@/features/buyer/FabricSupplierSearchScreen';
+import FabricSupplierSearchScreen from '@/features/buyer/discovery/FabricSupplierSearchScreen';
 
 export default function BuyerFabricsRoute() {
   return <FabricSupplierSearchScreen />;

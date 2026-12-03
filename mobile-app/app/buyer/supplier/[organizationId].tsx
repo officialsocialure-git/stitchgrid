@@ -1,4 +1,4 @@
-import BuyerSupplierProfileScreen from '@/features/buyer/BuyerSupplierProfileScreen';
+import BuyerSupplierProfileScreen from '@/features/buyer/discovery/BuyerSupplierProfileScreen';
 
 export default function BuyerSupplierProfileRoute() {
   return <BuyerSupplierProfileScreen />;

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import CreateRfqModal from '@/features/buyer/CreateRfqModal';
-import { AppHeader } from '@/components/AppHeader';
+import CreateRfqModal from '@/features/buyer/sourcing/CreateRfqModal';
+import { AppHeader } from '@/components/layout/AppHeader';
 
 export default function PostRfqScreen() {
   const router = useRouter();
