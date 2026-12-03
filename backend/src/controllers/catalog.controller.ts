@@ -32,6 +32,7 @@ const productFields = {
   priceTiers: z.array(priceTierSchema).max(20).optional().default([]),
   fabricDetails: z.record(z.string(), z.unknown()).optional(),
   trimDetails: z.record(z.string(), z.unknown()).optional(),
+  productDetails: z.record(z.string(), z.unknown()).optional(),
 };
 
 export async function listMyCatalogItems(req: Request, res: Response, next: NextFunction) {
@@ -87,7 +88,7 @@ export async function createCatalogItem(req: Request, res: Response, next: NextF
           currency: input.currency, imageUrl: input.imageUrl, gender: input.gender,
           material: input.material, gsm: input.gsm, sizes: input.sizes.join(","),
           colors: input.colors.join(","), manufacturingType: input.manufacturingType,
-          customization: input.customization, fabricDetails: input.fabricDetails as any, trimDetails: input.trimDetails as any, moderationStatus: "APPROVED", isActive: true,
+          customization: input.customization, fabricDetails: input.fabricDetails as any, trimDetails: input.trimDetails as any, productDetails: input.productDetails as any, moderationStatus: "APPROVED", isActive: true,
           images: input.additionalImageUrls.length ? { create: input.additionalImageUrls.map((imageUrl, index) => ({ imageUrl, sortOrder: index + 1 })) } : undefined,
           priceTiers: input.priceTiers.length ? { create: input.priceTiers.map(tier => ({ minQuantity: tier.minQuantity, maxQuantity: tier.maxQuantity ?? null, unitPrice: tier.unitPrice })) } : undefined
         },
@@ -119,6 +120,7 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       priceTiers: z.array(priceTierSchema).max(20).optional(),
       fabricDetails: z.record(z.string(), z.unknown()).nullable().optional(),
       trimDetails: z.record(z.string(), z.unknown()).nullable().optional(),
+      productDetails: z.record(z.string(), z.unknown()).nullable().optional(),
     }).refine(value => Object.keys(value).length > 0, "At least one field is required").refine(value => value.maxUnitPrice == null || value.unitPrice == null || value.maxUnitPrice >= value.unitPrice, { message: "Maximum price must be greater than or equal to minimum price", path: ["maxUnitPrice"] }).parse(req.body);
     const item = await prisma.catalogItem.findUnique({ where: { id: String(req.params.itemId) }, include: { supplierProfile: true } });
     if (!item) throw new AppError(404, "Product not found");
@@ -135,14 +137,14 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       if (!selectedBusinessCategory) throw new AppError(400, "Select this business category in your supplier profile before assigning products.");
     }
 
-    const { additionalImageUrls, priceTiers, sizes, colors, fabricDetails, trimDetails, ...fields } = input;
+    const { additionalImageUrls, priceTiers, sizes, colors, fabricDetails, trimDetails, productDetails, ...fields } = input;
     const updated = await prisma.$transaction(async tx => {
       if (additionalImageUrls !== undefined) await tx.catalogItemImage.deleteMany({ where: { catalogItemId: item.id } });
       if (priceTiers !== undefined) await tx.catalogItemPriceTier.deleteMany({ where: { catalogItemId: item.id } });
       return tx.catalogItem.update({
         where: { id: item.id },
         data: {
-          ...fields, ...(fabricDetails !== undefined ? { fabricDetails: fabricDetails as any } : {}), ...(trimDetails !== undefined ? { trimDetails: trimDetails as any } : {}), ...(sizes !== undefined ? { sizes: sizes.join(",") } : {}),
+          ...fields, ...(fabricDetails !== undefined ? { fabricDetails: fabricDetails as any } : {}), ...(trimDetails !== undefined ? { trimDetails: trimDetails as any } : {}), ...(productDetails !== undefined ? { productDetails: productDetails as any } : {}), ...(sizes !== undefined ? { sizes: sizes.join(",") } : {}),
           ...(colors !== undefined ? { colors: colors.join(",") } : {}),
           moderationStatus: "APPROVED", moderationNote: null,
           ...(additionalImageUrls !== undefined && additionalImageUrls.length ? { images: { create: additionalImageUrls.map((imageUrl, index) => ({ imageUrl, sortOrder: index + 1 })) } } : {}),
@@ -364,10 +366,95 @@ export async function getMarketplaceProduct(req: Request, res: Response, next: N
       include: {
         images: { orderBy: { sortOrder: "asc" } },
         priceTiers: { orderBy: { minQuantity: "asc" } },
-        supplierProfile: { include: { organization: { select: { id: true, name: true, city: true, country: true, businessType: true, verificationStatus: true } } } }
+        reviews: { include: { buyer: { select: { id: true, name: true } } }, orderBy: { createdAt: "desc" }, take: 8 },
+        supplierProfile: {
+          include: {
+            certifications: { where: { status: "VERIFIED" }, orderBy: { createdAt: "desc" } },
+            workforceResources: { orderBy: { resource: "asc" } },
+            capabilities: { orderBy: [{ capabilityGroup: "asc" }, { value: "asc" }] },
+            businessCategories: { orderBy: { category: "asc" } },
+            organization: {
+              select: {
+                id: true, name: true, city: true, country: true, address: true,
+                businessType: true, verificationStatus: true,
+                businessMedia: {
+                  where: { mediaType: { in: ["COMPANY_LOGO", "COVER_PHOTO", "COMPANY_PHOTO", "FACTORY_PHOTO", "WORK_PROCESS"] } },
+                  orderBy: [{ mediaType: "asc" }, { sortOrder: "asc" }]
+                }
+              }
+            }
+          }
+        }
       }
     });
     if (!item) throw new AppError(404, "Product not found or no longer available");
-    return sendOk(res, item);
+
+    const organizationId = item.supplierProfile.organizationId;
+    const [sameSupplierProducts, relatedProducts, ratingSummary, ratingBreakdown, recentReviews] = await Promise.all([
+      prisma.catalogItem.findMany({
+        where: {
+          supplierProfileId: item.supplierProfileId, id: { not: item.id },
+          isActive: true, moderationStatus: "APPROVED"
+        },
+        include: {
+          images: { orderBy: { sortOrder: "asc" }, take: 1 },
+          priceTiers: { orderBy: { minQuantity: "asc" } },
+          supplierProfile: { include: { organization: { select: { id: true, name: true, city: true, country: true, verificationStatus: true } } } }
+        },
+        orderBy: { createdAt: "desc" },
+        take: 8
+      }),
+      prisma.catalogItem.findMany({
+        where: {
+          id: { not: item.id }, supplierProfileId: { not: item.supplierProfileId },
+          businessCategory: item.businessCategory, isActive: true, moderationStatus: "APPROVED",
+          supplierProfile: { organization: { verificationStatus: "APPROVED", members: { some: { role: "SUPPLIER", isActive: true } } } }
+        },
+        include: {
+          images: { orderBy: { sortOrder: "asc" }, take: 1 },
+          priceTiers: { orderBy: { minQuantity: "asc" } },
+          supplierProfile: { include: { organization: { select: { id: true, name: true, city: true, country: true, verificationStatus: true } } } }
+        },
+        orderBy: { createdAt: "desc" },
+        take: 8
+      }),
+      prisma.review.aggregate({ where: { reviewedOrgId: organizationId }, _avg: { rating: true }, _count: { _all: true } }),
+      prisma.review.groupBy({ by: ["rating"], where: { reviewedOrgId: organizationId }, _count: { _all: true } }),
+      prisma.review.findMany({ where: { reviewedOrgId: organizationId }, orderBy: { createdAt: "desc" }, take: 6 })
+    ]);
+    const reviewerIds = [...new Set(recentReviews.map(review => review.reviewerOrgId))];
+    const reviewers = reviewerIds.length
+      ? await prisma.organization.findMany({ where: { id: { in: reviewerIds } }, select: { id: true, name: true } })
+      : [];
+    const reviewerNames = new Map(reviewers.map(row => [row.id, row.name]));
+    const [productRatingSummary, productRatingBreakdown] = await Promise.all([
+      prisma.catalogItemReview.aggregate({ where: { catalogItemId: item.id }, _avg: { rating: true }, _count: { _all: true } }),
+      prisma.catalogItemReview.groupBy({ by: ["rating"], where: { catalogItemId: item.id }, _count: { _all: true } })
+    ]);
+    const { reviews: rawProductReviews, ...productData } = item;
+
+    return sendOk(res, {
+      ...productData,
+      productRating: {
+        average: productRatingSummary._avg.rating ?? null,
+        count: productRatingSummary._count._all,
+        breakdown: productRatingBreakdown.map(row => ({ rating: row.rating, count: row._count._all }))
+      },
+      productReviews: rawProductReviews.map(review => ({
+        id: review.id, rating: review.rating, comment: review.comment, photoUrls: review.photoUrls,
+        createdAt: review.createdAt, reviewerName: review.buyer.name
+      })),
+      supplierRating: {
+        average: ratingSummary._avg.rating ?? null,
+        count: ratingSummary._count._all,
+        breakdown: ratingBreakdown.map(row => ({ rating: row.rating, count: row._count._all }))
+      },
+      supplierReviews: recentReviews.map(review => ({
+        id: review.id, rating: review.rating, comment: review.comment, createdAt: review.createdAt,
+        reviewerName: reviewerNames.get(review.reviewerOrgId) || "Verified buyer"
+      })),
+      moreFromVendor: sameSupplierProducts,
+      relatedProducts
+    });
   } catch (error) { next(error); }
 }

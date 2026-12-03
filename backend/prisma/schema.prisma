@@ -148,6 +148,7 @@ model Organization {
   quotes                 Quotation[]
   cartItems              CartItem[]
   productFavorites       BuyerProductFavorite[]
+  productReviews         CatalogItemReview[]
   rfqSubmissionGroups    RfqSubmissionGroup[]
   buyerOrders            PurchaseOrder[]         @relation("BuyerOrganization")
   supplierOrders         PurchaseOrder[]         @relation("SupplierOrganization")
@@ -261,25 +262,25 @@ model RefreshToken {
 }
 
 model SupplierProfile {
-  id                         String                      @id @default(cuid())
-  organizationId             String                      @unique
-  description                String?                     @db.Text
-  yearsInBusiness            Int?
-  productionCapacity         Int?
-  minimumOrderQuantity       Int? // Piece-based MOQ (PCS)
-  fabricMinimumOrderQuantity Int? // Fabric MOQ (meters)
-  sampleDevelopment          Boolean                     @default(false)
-  machineryEquipment         Json?
+  id                              String                      @id @default(cuid())
+  organizationId                  String                      @unique
+  description                     String?                     @db.Text
+  yearsInBusiness                 Int?
+  productionCapacity              Int?
+  minimumOrderQuantity            Int? // Piece-based MOQ (PCS)
+  fabricMinimumOrderQuantity      Int? // Fabric MOQ (meters)
+  sampleDevelopment               Boolean                     @default(false)
+  machineryEquipment              Json?
   fabricManufacturingCapabilities Json?
   trimManufacturingCapabilities   Json?
-  verificationStatus         VerificationStatus          @default(PENDING)
-  organization               Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  businessCategories         SupplierBusinessCategory[]
-  categories                 SupplierCategory[]
-  capabilities               SupplierCapability[]
-  workforceResources         SupplierWorkforceResource[]
-  catalogItems               CatalogItem[]
-  certifications             SupplierCertification[]
+  verificationStatus              VerificationStatus          @default(PENDING)
+  organization                    Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  businessCategories              SupplierBusinessCategory[]
+  categories                      SupplierCategory[]
+  capabilities                    SupplierCapability[]
+  workforceResources              SupplierWorkforceResource[]
+  catalogItems                    CatalogItem[]
+  certifications                  SupplierCertification[]
 }
 
 model SupplierBusinessCategory {
@@ -380,6 +381,7 @@ model CatalogItem {
   customization     Boolean                 @default(false)
   fabricDetails     Json?
   trimDetails       Json?
+  productDetails    Json?
   isActive          Boolean                 @default(true)
   createdAt         DateTime                @default(now())
   updatedAt         DateTime                @updatedAt
@@ -388,6 +390,7 @@ model CatalogItem {
   priceTiers        CatalogItemPriceTier[]
   cartItems         CartItem[]
   favorites         BuyerProductFavorite[]
+  reviews           CatalogItemReview[]
   rfqItems          RfqItem[]
   reelLinks         SupplierReelProduct[]
 
@@ -416,6 +419,23 @@ model CatalogItemImage {
   catalogItem   CatalogItem @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
 
   @@index([catalogItemId, sortOrder])
+}
+
+model CatalogItemReview {
+  id            String       @id @default(cuid())
+  catalogItemId String
+  buyerOrgId    String
+  rating        Int
+  comment       String?      @db.Text
+  photoUrls     Json?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  catalogItem   CatalogItem  @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
+  buyer         Organization @relation(fields: [buyerOrgId], references: [id], onDelete: Cascade)
+
+  @@unique([catalogItemId, buyerOrgId])
+  @@index([catalogItemId, createdAt])
+  @@index([buyerOrgId, createdAt])
 }
 
 enum CertificationStatus {
@@ -459,10 +479,10 @@ model CartItem {
 }
 
 model BuyerProductFavorite {
-  id            String      @id @default(cuid())
+  id            String       @id @default(cuid())
   buyerOrgId    String
   catalogItemId String
-  createdAt     DateTime    @default(now())
+  createdAt     DateTime     @default(now())
   buyer         Organization @relation(fields: [buyerOrgId], references: [id], onDelete: Cascade)
   catalogItem   CatalogItem  @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
 
@@ -698,10 +718,10 @@ model Notification {
 }
 
 model Conversation {
-  id            String    @id @default(cuid())
+  id            String                  @id @default(cuid())
   buyerOrgId    String
   supplierOrgId String
-  createdAt     DateTime  @default(now())
+  createdAt     DateTime                @default(now())
   messages      Message[]
   readStates    ConversationReadState[]
 

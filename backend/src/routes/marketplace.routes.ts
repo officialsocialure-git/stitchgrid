@@ -6,6 +6,7 @@ import { createSupplierTestimonial, deleteSupplierTestimonial, listSupplierTesti
 import { getMyTrendyCollection, upsertMyTrendyCollection, listPublicTrendyCollections } from "../controllers/trendy-collection.controller";
 import { createCatalogItem, listMyCatalogItems, updateCatalogItem, deleteCatalogItem, listMarketplaceProducts, listMarketplaceFilterOptions, getMarketplaceProduct } from "../controllers/catalog.controller";
 import { listBuyerProductFavorites, saveBuyerProductFavorite, removeBuyerProductFavorite } from "../controllers/product-favorite.controller";
+import { createCatalogItemReview } from "../controllers/catalog-review.controller";
 import { createCertification, listMyCertifications, updateCertification, deleteCertification } from "../controllers/certification.controller";
 import {
   adminVerification, archiveVerificationOrganization, restoreVerificationOrganization,
@@ -36,6 +37,7 @@ router.patch("/cart/items/:cartItemId", updateBuyerCartItem);
 router.delete("/cart/items/:cartItemId", removeBuyerCartItem);
 router.delete("/cart", clearBuyerCart);
 router.post("/cart/submit-rfq", submitCartAsRfq);
+router.post("/products/:productId/reviews", requireRole("BUYER"), createCatalogItemReview);
 router.get("/product-favorites", requireRole("BUYER"), listBuyerProductFavorites);
 router.put("/product-favorites/:productId", requireRole("BUYER"), saveBuyerProductFavorite);
 router.delete("/product-favorites/:productId", requireRole("BUYER"), removeBuyerProductFavorite);
