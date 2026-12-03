@@ -10,6 +10,13 @@ const priceTierSchema = z.object({
   maxQuantity: z.coerce.number().int().positive().nullable().optional(),
   unitPrice: z.coerce.number().positive(),
 });
+const priceTiersSchema = z.array(priceTierSchema).max(5).superRefine((tiers, context) => {
+  tiers.forEach((tier, index) => {
+    if (index > 0 && tier.minQuantity <= tiers[index - 1].minQuantity) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Each price tier must have a higher minimum quantity than the previous tier.", path: [index, "minQuantity"] });
+    }
+  });
+});
 
 const productFields = {
   name: z.string().trim().min(2).max(180),
@@ -21,7 +28,7 @@ const productFields = {
   maxUnitPrice: z.coerce.number().positive().optional(),
   currency: z.string().length(3).default("INR"),
   imageUrl: z.string().url().max(2000).optional(),
-  additionalImageUrls: z.array(z.string().url().max(2000)).max(7).optional().default([]),
+  additionalImageUrls: z.array(z.string().url().max(2000)).max(8).optional().default([]),
   gender: z.string().max(30).optional(),
   material: z.string().max(120).optional(),
   gsm: z.coerce.number().int().positive().max(2000).optional(),
@@ -29,7 +36,7 @@ const productFields = {
   colors: z.array(z.string().trim().min(1).max(50)).max(40).optional().default([]),
   manufacturingType: z.string().max(80).optional(),
   customization: z.boolean().optional().default(false),
-  priceTiers: z.array(priceTierSchema).max(20).optional().default([]),
+  priceTiers: priceTiersSchema.optional().default([]),
   fabricDetails: z.record(z.string(), z.unknown()).optional(),
   trimDetails: z.record(z.string(), z.unknown()).optional(),
   productDetails: z.record(z.string(), z.unknown()).optional(),
@@ -116,8 +123,8 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       sizes: z.array(z.string().trim().min(1).max(30)).max(30).optional(),
       colors: z.array(z.string().trim().min(1).max(50)).max(40).optional(),
       manufacturingType: z.string().max(80).nullable().optional(), customization: z.boolean().optional(),
-      additionalImageUrls: z.array(z.string().url().max(2000)).max(7).optional(),
-      priceTiers: z.array(priceTierSchema).max(20).optional(),
+      additionalImageUrls: z.array(z.string().url().max(2000)).max(8).optional(),
+      priceTiers: priceTiersSchema.optional(),
       fabricDetails: z.record(z.string(), z.unknown()).nullable().optional(),
       trimDetails: z.record(z.string(), z.unknown()).nullable().optional(),
       productDetails: z.record(z.string(), z.unknown()).nullable().optional(),
@@ -230,6 +237,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "jackets": ["Jackets", "Jacket"],
           "blazers": ["Blazers", "Blazer"],
           "sweaters": ["Sweaters", "Sweater", "Pullover", "Cardigan"],
+          "sweaters & pullovers": ["Sweaters & Pullovers", "Sweaters", "Sweater", "Pullover", "Cardigan"],
           "jeans": ["Jeans", "Jean", "Denim Jeans"],
           "denim & jeans": ["Jeans", "Denim", "Denim & Jeans"],
           "denim wear": ["Denim Wear", "Denim Jacket", "Denim Jeans", "Jeans", "Jean"],
