@@ -147,6 +147,7 @@ model Organization {
   rfqs                   Rfq[]
   quotes                 Quotation[]
   cartItems              CartItem[]
+  productFavorites       BuyerProductFavorite[]
   rfqSubmissionGroups    RfqSubmissionGroup[]
   buyerOrders            PurchaseOrder[]         @relation("BuyerOrganization")
   supplierOrders         PurchaseOrder[]         @relation("SupplierOrganization")
@@ -386,6 +387,7 @@ model CatalogItem {
   images            CatalogItemImage[]
   priceTiers        CatalogItemPriceTier[]
   cartItems         CartItem[]
+  favorites         BuyerProductFavorite[]
   rfqItems          RfqItem[]
   reelLinks         SupplierReelProduct[]
 
@@ -454,6 +456,19 @@ model CartItem {
 
   @@unique([buyerOrgId, catalogItemId])
   @@index([buyerOrgId, updatedAt])
+}
+
+model BuyerProductFavorite {
+  id            String      @id @default(cuid())
+  buyerOrgId    String
+  catalogItemId String
+  createdAt     DateTime    @default(now())
+  buyer         Organization @relation(fields: [buyerOrgId], references: [id], onDelete: Cascade)
+  catalogItem   CatalogItem  @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
+
+  @@unique([buyerOrgId, catalogItemId])
+  @@index([buyerOrgId, createdAt])
+  @@index([catalogItemId])
 }
 
 model RfqSubmissionGroup {

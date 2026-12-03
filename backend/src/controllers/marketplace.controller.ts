@@ -876,6 +876,7 @@ export async function createRfq(req: Request, res: Response, next: NextFunction)
       status: z.enum(["DRAFT", "OPEN"]).optional(),
       supplierOrgIds: z.array(z.string()).optional(),
       items: z.array(z.object({
+        catalogItemId: z.string().optional(),
         name: z.string().min(1),
         description: z.string().optional(),
         quantity: z.number().int().positive(),
@@ -887,6 +888,23 @@ export async function createRfq(req: Request, res: Response, next: NextFunction)
       where: { userId: req.auth!.userId, organizationId: input.buyerOrgId, role: "BUYER", isActive: true }
     });
     if (!membership) throw new AppError(403, "Buyer membership required");
+
+    const linkedCatalogItemIds = [...new Set(input.items.map(item => item.catalogItemId).filter((id): id is string => Boolean(id)))];
+    if (linkedCatalogItemIds.length) {
+      const matchingProducts = await prisma.catalogItem.count({
+        where: {
+          id: { in: linkedCatalogItemIds }, isActive: true, moderationStatus: "APPROVED",
+          supplierProfile: {
+            organization: {
+              verificationStatus: "APPROVED",
+              members: { some: { role: "SUPPLIER", isActive: true } },
+              ...(input.supplierOrgIds?.length === 1 ? { id: input.supplierOrgIds[0] } : {})
+            }
+          }
+        }
+      });
+      if (matchingProducts !== linkedCatalogItemIds.length) throw new AppError(400, "One or more selected products are no longer available or do not match the selected supplier.");
+    }
 
     const rfq = await prisma.$transaction(async tx => {
       const created = await tx.rfq.create({

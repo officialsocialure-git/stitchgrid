@@ -186,28 +186,22 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       minPrice: z.coerce.number().nonnegative().optional(),
       supplierType: z.string().trim().max(80).optional(),
       city: z.string().trim().max(100).optional(),
-      sort: z.enum(["RECOMMENDED", "PRICE_LOW", "PRICE_HIGH", "NEWEST", "SUPPLIER_AZ", "SUPPLIER_ZA"]).default("RECOMMENDED"),
+      customization: z.enum(["true", "false"]).optional(),
+      stockType: z.enum(["READY_STOCK", "MADE_TO_ORDER"]).optional(),
+      sort: z.enum(["RECOMMENDED", "PRICE_LOW", "PRICE_HIGH", "NEWEST", "LOW_MOQ", "POPULAR", "SUPPLIER_AZ", "SUPPLIER_ZA"]).default("RECOMMENDED"),
       page: z.coerce.number().int().min(1).default(1),
       limit: z.coerce.number().int().min(1).max(60).default(20)
     }).parse(req.query);
     const where: any = {
       isActive: true,
+      moderationStatus: "APPROVED",
       supplierProfile: { organization: { verificationStatus: "APPROVED", members: { some: { role: "SUPPLIER", isActive: true } } } }
     };
     if (query.businessCategory) {
-      // Include older catalog items that predate the businessCategory field,
-      // when their supplier has the requested business category enabled, or
-      // when querying a specific Garments/Trims subcategory (strictly filtered by itemType below).
-      const allowLegacySubcategory = ["Garments", "Trims"].includes(query.businessCategory) && Boolean(query.category && !["Garments", "Trims", "All"].includes(query.category));
-      where.AND = [...(where.AND || []), {
-        OR: [
-          { businessCategory: query.businessCategory },
-          // Also include products created before the catalog businessCategory
-          // field was populated, or whose supplier profile is the source of truth.
-          { supplierProfile: { businessCategories: { some: { category: query.businessCategory } } } },
-          ...(allowLegacySubcategory ? [{ businessCategory: null }] : [])
-        ]
-      }];
+      // Category tabs must filter the product itself, not merely the supplier's
+      // enabled business categories; otherwise products from other categories
+      // owned by a multi-category supplier leak into this result set.
+      where.businessCategory = query.businessCategory;
     }
     if (query.category) {
       if (["Garments", "Fabrics", "Sampling", "Trims"].includes(query.category) && !query.businessCategory) {
@@ -315,7 +309,20 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
     }
     if (query.supplierType) where.supplierProfile.organization.businessType = { contains: query.supplierType };
     if (query.city) where.supplierProfile.organization.city = { contains: query.city };
-    const orderBy = query.sort === "PRICE_LOW" ? { unitPrice: "asc" as const } : query.sort === "PRICE_HIGH" ? { unitPrice: "desc" as const } : query.sort === "SUPPLIER_AZ" ? { supplierProfile: { organization: { name: "asc" as const } } } : query.sort === "SUPPLIER_ZA" ? { supplierProfile: { organization: { name: "desc" as const } } } : { createdAt: "desc" as const };
+    if (query.customization !== undefined) where.customization = query.customization === "true";
+    if (query.stockType) {
+      where.AND = [...(where.AND || []), { OR: [
+        { fabricDetails: { path: ["stockType"], equals: query.stockType } },
+        { trimDetails: { path: ["stockType"], equals: query.stockType } }
+      ] }];
+    }
+    const orderBy = query.sort === "PRICE_LOW" ? { unitPrice: "asc" as const }
+      : query.sort === "PRICE_HIGH" ? { unitPrice: "desc" as const }
+      : query.sort === "LOW_MOQ" ? { moq: "asc" as const }
+      : query.sort === "POPULAR" ? { favorites: { _count: "desc" as const } }
+      : query.sort === "SUPPLIER_AZ" ? { supplierProfile: { organization: { name: "asc" as const } } }
+      : query.sort === "SUPPLIER_ZA" ? { supplierProfile: { organization: { name: "desc" as const } } }
+      : { createdAt: "desc" as const };
     const [items, total] = await Promise.all([
       prisma.catalogItem.findMany({
         where, include: {
@@ -337,7 +344,7 @@ export async function listMarketplaceFilterOptions(req: Request, res: Response, 
         verificationStatus: "APPROVED",
         city: { not: null },
         members: { some: { role: "SUPPLIER", isActive: true } },
-        supplierProfile: { catalogItems: { some: { isActive: true } } }
+        supplierProfile: { catalogItems: { some: { isActive: true, moderationStatus: "APPROVED" } } }
       },
       select: { city: true },
       distinct: ["city"],
@@ -351,7 +358,7 @@ export async function getMarketplaceProduct(req: Request, res: Response, next: N
   try {
     const item = await prisma.catalogItem.findFirst({
       where: {
-        id: String(req.params.productId), isActive: true,
+        id: String(req.params.productId), isActive: true, moderationStatus: "APPROVED",
         supplierProfile: { organization: { verificationStatus: "APPROVED", members: { some: { role: "SUPPLIER", isActive: true } } } }
       },
       include: {
