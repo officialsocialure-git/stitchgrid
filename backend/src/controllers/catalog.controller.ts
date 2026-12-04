@@ -220,6 +220,8 @@ export async function createCatalogItem(req: Request, res: Response, next: NextF
         where: { supplierProfileId_category: { supplierProfileId: profile.id, category: input.itemType } },
         create: { supplierProfileId: profile.id, category: input.itemType }, update: {}
       });
+      const trimCustom = Boolean(input.trimDetails?.customColours || input.trimDetails?.customSize || input.trimDetails?.customLogo || input.trimDetails?.printing || input.trimDetails?.privateLabel);
+      const fabricCustom = Boolean(input.fabricDetails?.customization || input.fabricDetails?.customDyeing || input.fabricDetails?.customPrinting || input.fabricDetails?.privateLabel);
       return tx.catalogItem.create({
         data: {
           supplierProfileId: profile.id, name: input.name, itemType: input.itemType,
@@ -228,7 +230,7 @@ export async function createCatalogItem(req: Request, res: Response, next: NextF
           currency: input.currency, imageUrl: input.imageUrl, gender: input.gender,
           material: input.material, gsm: input.gsm, sizes: input.sizes.join(","),
           colors: input.colors.join(","), manufacturingType: input.manufacturingType,
-          customization: input.customization, fabricDetails: input.fabricDetails as any, trimDetails: input.trimDetails as any, productDetails: input.productDetails as any, moderationStatus: "APPROVED", isActive: true,
+          customization: Boolean(input.customization || fabricCustom || trimCustom), fabricDetails: input.fabricDetails as any, trimDetails: input.trimDetails as any, productDetails: input.productDetails as any, moderationStatus: "APPROVED", isActive: true,
           images: input.additionalImageUrls.length ? { create: input.additionalImageUrls.map((imageUrl, index) => ({ imageUrl, sortOrder: index + 1 })) } : undefined,
           priceTiers: input.priceTiers.length ? { create: input.priceTiers.map(tier => ({ minQuantity: tier.minQuantity, maxQuantity: tier.maxQuantity ?? null, unitPrice: tier.unitPrice })) } : undefined
         },
@@ -278,13 +280,16 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
     }
 
     const { additionalImageUrls, priceTiers, sizes, colors, fabricDetails, trimDetails, productDetails, ...fields } = input;
+    const trimCustom = Boolean(trimDetails && (trimDetails.customColours || trimDetails.customSize || trimDetails.customLogo || trimDetails.printing || trimDetails.privateLabel));
+    const fabricCustom = Boolean(fabricDetails && (fabricDetails.customization || fabricDetails.customDyeing || fabricDetails.customPrinting || fabricDetails.privateLabel));
+    const hasCustomUpdate = input.customization !== undefined || trimDetails !== undefined || fabricDetails !== undefined;
     const updated = await prisma.$transaction(async tx => {
       if (additionalImageUrls !== undefined) await tx.catalogItemImage.deleteMany({ where: { catalogItemId: item.id } });
       if (priceTiers !== undefined) await tx.catalogItemPriceTier.deleteMany({ where: { catalogItemId: item.id } });
       return tx.catalogItem.update({
         where: { id: item.id },
         data: {
-          ...fields, ...(fabricDetails !== undefined ? { fabricDetails: fabricDetails as any } : {}), ...(trimDetails !== undefined ? { trimDetails: trimDetails as any } : {}), ...(productDetails !== undefined ? { productDetails: productDetails as any } : {}), ...(sizes !== undefined ? { sizes: sizes.join(",") } : {}),
+          ...fields, ...(hasCustomUpdate ? { customization: Boolean(input.customization || fabricCustom || trimCustom) } : {}), ...(fabricDetails !== undefined ? { fabricDetails: fabricDetails as any } : {}), ...(trimDetails !== undefined ? { trimDetails: trimDetails as any } : {}), ...(productDetails !== undefined ? { productDetails: productDetails as any } : {}), ...(sizes !== undefined ? { sizes: sizes.join(",") } : {}),
           ...(colors !== undefined ? { colors: colors.join(",") } : {}),
           moderationStatus: "APPROVED", moderationNote: null,
           ...(additionalImageUrls !== undefined && additionalImageUrls.length ? { images: { create: additionalImageUrls.map((imageUrl, index) => ({ imageUrl, sortOrder: index + 1 })) } } : {}),
@@ -452,11 +457,27 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
     }
     if (query.supplierType) where.supplierProfile.organization.businessType = { contains: query.supplierType };
     if (query.city) where.supplierProfile.organization.city = { contains: query.city };
-    if (query.customization !== undefined) where.customization = query.customization === "true";
+    if (query.customization === "true") {
+      where.AND = [...(where.AND || []), { OR: [
+        { customization: true },
+        { fabricDetails: { path: ["customization"], equals: true } },
+        { fabricDetails: { path: ["customDyeing"], equals: true } },
+        { fabricDetails: { path: ["customPrinting"], equals: true } },
+        { fabricDetails: { path: ["privateLabel"], equals: true } },
+        { trimDetails: { path: ["customColours"], equals: true } },
+        { trimDetails: { path: ["customSize"], equals: true } },
+        { trimDetails: { path: ["customLogo"], equals: true } },
+        { trimDetails: { path: ["printing"], equals: true } },
+        { trimDetails: { path: ["privateLabel"], equals: true } },
+      ] }];
+    } else if (query.customization === "false") {
+      where.customization = false;
+    }
     if (query.stockType) {
       where.AND = [...(where.AND || []), { OR: [
         { fabricDetails: { path: ["stockType"], equals: query.stockType } },
-        { trimDetails: { path: ["stockType"], equals: query.stockType } }
+        { trimDetails: { path: ["stockType"], equals: query.stockType } },
+        { productDetails: { path: ["stockType"], equals: query.stockType } }
       ] }];
     }
     const orderBy = query.sort === "PRICE_LOW" ? { unitPrice: "asc" as const }
