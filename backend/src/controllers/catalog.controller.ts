@@ -181,12 +181,29 @@ export async function listMyCatalogItems(req: Request, res: Response, next: Next
     const profile = await prisma.supplierProfile.findUnique({ where: { organizationId }, select: { id: true } });
     if (!profile) return sendOk(res, []);
     const businessCategory = String(req.query.businessCategory || "");
-    const categoryFilter = businessCategory === "Garments"
-      // Older garment products were saved before businessCategory was added.
-      // Keep those legacy rows visible in the Garments portfolio without
-      // changing their stored data or mixing other explicitly tagged categories.
-      ? { OR: [{ businessCategory: "Garments" }, { businessCategory: null }] }
-      : businessCategory ? { businessCategory } : {};
+    const legacyItemTypesByCategory: Record<string, string[]> = {
+      Garments: ["T-Shirts", "Shirts", "Polo T-Shirts", "Sweaters & Pullovers", "Hoodies", "Sweatshirts", "Jackets", "Jeans", "Trousers", "Cargo Pants", "Shorts", "Dresses", "Skirts", "Ethnic Wear", "Tracksuits", "Other"],
+      Fabrics: ["Cotton", "Polyester", "Linen", "Denim", "Rayon / Viscose", "Silk", "Wool", "Blended Fabric", "Knitted Fabric", "Woven Fabric", "Non-woven Fabric", "Fleece", "Terry", "Rib", "Nylon", "Spandex / Elastane"],
+      Trims: ["Buttons", "Zippers", "Labels & Tags", "Elastic Bands", "Laces & Ribbons", "Drawstrings & Cords", "Buckles & Fasteners", "Hooks & Eyelets", "Patches & Badges", "Interlining & Fusing", "Velcro / Hook & Loop"],
+      Sampling: ["Proto Sample", "Fit Sample", "Size Set Sample", "Pre-Production Sample", "Production Sample", "Counter Sample", "Development Sample", "Pattern Sample"]
+    };
+    const categoryAliases: Record<string, string[]> = {
+      Garments: ["Garment", "GARMENTS", "GARMENT", "garments", "garment"],
+      Fabrics: ["Fabric", "FABRICS", "FABRIC", "fabrics", "fabric"],
+      Trims: ["Trim", "TRIMS", "TRIM", "trims", "trim"],
+      Sampling: ["Sample", "SAMPLES", "SAMPLE", "sampling", "sample"]
+    };
+    const categoryFilter = businessCategory
+      ? {
+          OR: [
+            { businessCategory },
+            ...(categoryAliases[businessCategory] || []).map(alias => ({ businessCategory: alias })),
+            ...(legacyItemTypesByCategory[businessCategory]
+              ? [{ businessCategory: null, itemType: { in: legacyItemTypesByCategory[businessCategory] } }]
+              : [])
+          ]
+        }
+      : {};
     const items = await prisma.catalogItem.findMany({
       where: { supplierProfileId: profile.id, ...categoryFilter },
       include: { images: { orderBy: { sortOrder: "asc" } }, priceTiers: { orderBy: { minQuantity: "asc" } } },
