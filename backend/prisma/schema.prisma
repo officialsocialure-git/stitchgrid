@@ -388,6 +388,7 @@ model CatalogItem {
   supplierProfile   SupplierProfile         @relation(fields: [supplierProfileId], references: [id], onDelete: Cascade)
   images            CatalogItemImage[]
   priceTiers        CatalogItemPriceTier[]
+  offer             CatalogItemOffer?
   cartItems         CartItem[]
   favorites         BuyerProductFavorite[]
   reviews           CatalogItemReview[]
@@ -408,6 +409,28 @@ model CatalogItemPriceTier {
   catalogItem   CatalogItem @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
 
   @@index([catalogItemId, minQuantity])
+}
+
+enum CatalogOfferDiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+model CatalogItemOffer {
+  id             String                    @id @default(cuid())
+  catalogItemId  String                    @unique
+  discountType   CatalogOfferDiscountType  @default(PERCENTAGE)
+  discountValue Decimal                   @db.Decimal(10, 2)
+  startsAt       DateTime
+  endsAt         DateTime
+  minQuantity    Int?
+  message        String?                   @db.VarChar(180)
+  isActive       Boolean                   @default(true)
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+  catalogItem    CatalogItem               @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
+
+  @@index([isActive, startsAt, endsAt])
 }
 
 model CatalogItemImage {

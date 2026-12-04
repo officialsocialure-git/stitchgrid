@@ -79,6 +79,19 @@ const productDetailsSchema = z.record(z.string(), z.unknown()).superRefine((deta
   }
 });
 
+const productOfferSchema = z.object({
+  discountType: z.enum(["PERCENTAGE", "FIXED"]).default("PERCENTAGE"),
+  discountValue: z.coerce.number().positive(),
+  startsAt: z.coerce.date(),
+  endsAt: z.coerce.date(),
+  minQuantity: z.coerce.number().int().positive().optional(),
+  message: z.string().trim().max(180).optional(),
+  isActive: z.boolean().default(true),
+}).superRefine((offer, context) => {
+  if (offer.endsAt <= offer.startsAt) context.addIssue({ code: z.ZodIssueCode.custom, message: "Offer end date must be after the start date.", path: ["endsAt"] });
+  if (offer.discountType === "PERCENTAGE" && offer.discountValue > 100) context.addIssue({ code: z.ZodIssueCode.custom, message: "Percentage discount cannot exceed 100%.", path: ["discountValue"] });
+});
+
 const priceTiersSchema = z.array(priceTierSchema).max(5).superRefine((tiers, context) => {
   tiers.forEach((tier, index) => {
     if (index > 0 && tier.minQuantity <= tiers[index - 1].minQuantity) {
@@ -167,6 +180,7 @@ const productFields = {
   fabricDetails: fabricDetailsSchema.optional(),
   trimDetails: trimDetailsSchema.optional(),
   productDetails: productDetailsSchema.optional(),
+  offer: productOfferSchema.nullable().optional(),
 };
 
 export async function listMyCatalogItems(req: Request, res: Response, next: NextFunction) {
@@ -206,7 +220,7 @@ export async function listMyCatalogItems(req: Request, res: Response, next: Next
       : {};
     const items = await prisma.catalogItem.findMany({
       where: { supplierProfileId: profile.id, ...categoryFilter },
-      include: { images: { orderBy: { sortOrder: "asc" } }, priceTiers: { orderBy: { minQuantity: "asc" } } },
+      include: { images: { orderBy: { sortOrder: "asc" } }, priceTiers: { orderBy: { minQuantity: "asc" } }, offer: true },
       orderBy: { createdAt: "desc" }
     });
     return sendOk(res, items);
@@ -249,9 +263,10 @@ export async function createCatalogItem(req: Request, res: Response, next: NextF
           colors: input.colors.join(","), manufacturingType: input.manufacturingType,
           customization: Boolean(input.customization || fabricCustom || trimCustom), fabricDetails: input.fabricDetails as any, trimDetails: input.trimDetails as any, productDetails: input.productDetails as any, moderationStatus: "APPROVED", isActive: true,
           images: input.additionalImageUrls.length ? { create: input.additionalImageUrls.map((imageUrl, index) => ({ imageUrl, sortOrder: index + 1 })) } : undefined,
-          priceTiers: input.priceTiers.length ? { create: input.priceTiers.map(tier => ({ minQuantity: tier.minQuantity, maxQuantity: tier.maxQuantity ?? null, unitPrice: tier.unitPrice })) } : undefined
+          priceTiers: input.priceTiers.length ? { create: input.priceTiers.map(tier => ({ minQuantity: tier.minQuantity, maxQuantity: tier.maxQuantity ?? null, unitPrice: tier.unitPrice })) } : undefined,
+          offer: input.offer ? { create: { discountType: input.offer.discountType, discountValue: input.offer.discountValue, startsAt: input.offer.startsAt, endsAt: input.offer.endsAt, minQuantity: input.offer.minQuantity ?? null, message: input.offer.message || null, isActive: input.offer.isActive } } : undefined
         },
-        include: { images: { orderBy: { sortOrder: "asc" } }, priceTiers: { orderBy: { minQuantity: "asc" } } }
+        include: { images: { orderBy: { sortOrder: "asc" } }, priceTiers: { orderBy: { minQuantity: "asc" } }, offer: true }
       });
     });
     await audit("CATALOG_ITEM_SUBMITTED", "CatalogItem", created.id, req.auth!.userId, input.organizationId);
@@ -280,6 +295,7 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       fabricDetails: fabricDetailsSchema.nullable().optional(),
       trimDetails: trimDetailsSchema.nullable().optional(),
       productDetails: productDetailsSchema.nullable().optional(),
+      offer: productOfferSchema.nullable().optional(),
     }).refine(value => Object.keys(value).length > 0, "At least one field is required").refine(value => value.maxUnitPrice == null || value.unitPrice == null || value.maxUnitPrice >= value.unitPrice, { message: "Maximum price must be greater than or equal to minimum price", path: ["maxUnitPrice"] }).parse(req.body);
     const item = await prisma.catalogItem.findUnique({ where: { id: String(req.params.itemId) }, include: { supplierProfile: true } });
     if (!item) throw new AppError(404, "Product not found");
@@ -296,13 +312,17 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       if (!selectedBusinessCategory) throw new AppError(400, "Select this business category in your supplier profile before assigning products.");
     }
 
-    const { additionalImageUrls, priceTiers, sizes, colors, fabricDetails, trimDetails, productDetails, ...fields } = input;
+    const { additionalImageUrls, priceTiers, sizes, colors, fabricDetails, trimDetails, productDetails, offer, ...fields } = input;
     const trimCustom = Boolean(trimDetails && (trimDetails.customColours || trimDetails.customSize || trimDetails.customLogo || trimDetails.printing || trimDetails.privateLabel));
     const fabricCustom = Boolean(fabricDetails && (fabricDetails.customization || fabricDetails.customDyeing || fabricDetails.customPrinting || fabricDetails.privateLabel));
     const hasCustomUpdate = input.customization !== undefined || trimDetails !== undefined || fabricDetails !== undefined;
     const updated = await prisma.$transaction(async tx => {
       if (additionalImageUrls !== undefined) await tx.catalogItemImage.deleteMany({ where: { catalogItemId: item.id } });
       if (priceTiers !== undefined) await tx.catalogItemPriceTier.deleteMany({ where: { catalogItemId: item.id } });
+      if (offer !== undefined) {
+        await tx.catalogItemOffer.deleteMany({ where: { catalogItemId: item.id } });
+        if (offer) await tx.catalogItemOffer.create({ data: { catalogItemId: item.id, discountType: offer.discountType, discountValue: offer.discountValue, startsAt: offer.startsAt, endsAt: offer.endsAt, minQuantity: offer.minQuantity ?? null, message: offer.message || null, isActive: offer.isActive } });
+      }
       return tx.catalogItem.update({
         where: { id: item.id },
         data: {
@@ -312,7 +332,7 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
           ...(additionalImageUrls !== undefined && additionalImageUrls.length ? { images: { create: additionalImageUrls.map((imageUrl, index) => ({ imageUrl, sortOrder: index + 1 })) } } : {}),
           ...(priceTiers !== undefined && priceTiers.length ? { priceTiers: { create: priceTiers.map(tier => ({ minQuantity: tier.minQuantity, maxQuantity: tier.maxQuantity ?? null, unitPrice: tier.unitPrice })) } } : {})
         },
-        include: { images: { orderBy: { sortOrder: "asc" } }, priceTiers: { orderBy: { minQuantity: "asc" } } }
+        include: { images: { orderBy: { sortOrder: "asc" } }, priceTiers: { orderBy: { minQuantity: "asc" } }, offer: true }
       });
     });
     await audit("CATALOG_ITEM_UPDATED", "CatalogItem", item.id, req.auth!.userId, item.supplierProfile.organizationId);
@@ -545,6 +565,7 @@ export async function getMarketplaceProduct(req: Request, res: Response, next: N
       include: {
         images: { orderBy: { sortOrder: "asc" } },
         priceTiers: { orderBy: { minQuantity: "asc" } },
+        offer: true,
         reviews: { include: { buyer: { select: { id: true, name: true } } }, orderBy: { createdAt: "desc" }, take: 8 },
         supplierProfile: {
           include: {
