@@ -78,7 +78,7 @@ export default function LoginScreen() {
       const result = await login(cleanIdentifier, password);
       const admin = result.memberships?.find((item) => item.role === 'ADMIN');
       const membership = admin || result.activeMembership;
-      if (membership?.role === 'BUYER') router.replace('/workspace?role=BUYER');
+      if (membership?.role === 'BUYER') router.replace('/buyer/products' as any);
       else if (membership?.role === 'SUPPLIER') router.replace('/workspace?role=SUPPLIER');
       else if (membership?.role === 'ADMIN') router.replace('/workspace?role=ADMIN');
       else router.replace('/workspace?role=UNKNOWN');

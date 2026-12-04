@@ -18,6 +18,7 @@ const cartInclude = {
     include: {
       images: { orderBy: { sortOrder: "asc" as const } },
       priceTiers: { orderBy: { minQuantity: "asc" as const } },
+      offer: true,
       supplierProfile: {
         include: {
           organization: { select: { id: true, name: true, city: true, country: true, verificationStatus: true } }

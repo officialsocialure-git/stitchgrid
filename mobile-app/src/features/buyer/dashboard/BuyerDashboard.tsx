@@ -17,6 +17,7 @@ import CreateRfqModal from '@/features/buyer/sourcing/CreateRfqModal';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import { disconnectRealtime } from '@/services/realtime';
+import BuyerProductMarketplaceScreen from '@/features/buyer/discovery/BuyerProductMarketplaceScreen';
 
 const PURPLE = ui.accent;
 const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
@@ -780,9 +781,10 @@ export default function BuyerDashboard() {
         </Pressable>
       </View>
 
+      {marketplaceView === 'manufacturers' ? (
       <ScrollView
         ref={dashboardScrollRef}
-        style={{ flex: 1, display: marketplaceView === 'manufacturers' ? 'flex' : 'none' }}
+        style={{ flex: 1, minHeight: 0 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshingTrendy} onRefresh={() => { void refreshTrendingCollections(); void refreshSupplierReels(); }} tintColor={PURPLE} colors={[PURPLE]} />}
@@ -1152,7 +1154,11 @@ export default function BuyerDashboard() {
           </View>
         )}
       </ScrollView>
-      {marketplaceView === 'products' ? <View style={styles.productsBlankView} /> : null}
+      ) : (
+        <View style={{ flex: 1, minHeight: 0 }}>
+          <BuyerProductMarketplaceScreen />
+        </View>
+      )}
 
       <AppBottomNav role="BUYER" activeSection="home" onNavigate={(section) => {
         if (section === 'rfq') { setRfqSupplier({}); setRfqModalVisible(true); return; }

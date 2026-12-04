@@ -1,13 +1,1189 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, DeviceEventEmitter, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator, Alert, DeviceEventEmitter, Image, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions,
+} from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { AppHeader } from '@/components/layout/AppHeader';
-import { AppBottomNav } from '@/components/navigation/AppBottomNav';
-import { apiGet, apiPost, API_BASE_URL } from '@/services/api';
 import * as SecureStore from 'expo-secure-store';
+import { AppHeader } from '@/components/layout/AppHeader';
+import { apiGet, apiPost, API_BASE_URL } from '@/services/api';
 import { ui } from '@/theme/ui';
-type Product={id:string;name:string;itemType:string;description?:string|null;imageUrl?:string|null;images?:{imageUrl:string;sortOrder:number}[];moq?:number|null;unitPrice?:number|string|null;maxUnitPrice?:number|string|null;currency?:string;gender?:string|null;material?:string|null;gsm?:number|null;sizes?:string|null;colors?:string|null;customization?:boolean;manufacturingType?:string|null;businessCategory?:string|null;fabricDetails?:Record<string,any>|null;trimDetails?:Record<string,any>|null;priceTiers?:{minQuantity:number;maxQuantity?:number|null;unitPrice:number|string}[];supplierProfile?:{organization:{id:string;name:string;city?:string|null;country?:string|null;businessType?:string|null;verificationStatus:string}}};
-const url=(v?:string|null)=>!v?'':/^https?:\/\//i.test(v)?v:`${API_BASE_URL.replace(/\/api\/?$/,'')}${v.startsWith('/')?'':'/'}${v}`;
-export default function BuyerProductDetailsScreen(){const router=useRouter();const {productId}=useLocalSearchParams<{productId:string}>();const [item,setItem]=useState<Product|null>(null);const [loading,setLoading]=useState(true);const [active,setActive]=useState('');const [error,setError]=useState('');useEffect(()=>{let alive=true;apiGet<Product>(`/products/${encodeURIComponent(String(productId))}`).then(found=>{if(!alive)return;setItem(found);setActive(found.imageUrl||found.images?.[0]?.imageUrl||'')}).catch(e=>setError(e instanceof Error?e.message:'Unable to load product')).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[productId]);const org=item?.supplierProfile?.organization;const addToCart=async()=>{if(!item)return;try{const raw=await SecureStore.getItemAsync('sg_membership');const member=raw?JSON.parse(raw):null;const buyerOrgId=member?.organizationId||member?.organization?.id;if(!buyerOrgId)throw new Error('Buyer organization membership was not found. Please sign in again.');await apiPost('/cart/items',{buyerOrgId,catalogItemId:item.id,quantity:Math.max(item.moq||1,1)});DeviceEventEmitter.emit('stitchgrid:cart-updated');Alert.alert('Added to Cart',item.name+' has been added to your cart.',[{text:'Continue Shopping',style:'cancel'},{text:'View Cart',onPress:()=>router.push('/buyer/cart' as any)}]);}catch(e){Alert.alert('Unable to add to cart',e instanceof Error?e.message:'Please try again.');}};return <View style={s.screen}><AppHeader role="BUYER" isBack title="Product Details" showLogo showCart onBack={()=>router.back()}/>{loading?<View style={s.state}><ActivityIndicator color={ui.accent}/><Text style={s.muted}>Loading product...</Text></View>:!item?<View style={s.state}><Text style={s.error}>{error||'Product not found'}</Text></View>:<ScrollView contentContainerStyle={s.content}><View style={s.hero}>{active?<Image source={{uri:url(active)}} style={s.heroImage}/>:<MaterialCommunityIcons name="tshirt-crew-outline" size={60} color="#999"/>}</View><ScrollView horizontal contentContainerStyle={s.thumbs}>{[item.imageUrl,...(item.images||[]).map(x=>x.imageUrl)].filter(Boolean).map((v,i)=><Pressable key={i} onPress={()=>setActive(v!)} style={[s.thumb,active===v&&s.thumbActive]}><Image source={{uri:url(v)}} style={s.thumbImage}/></Pressable>)}</ScrollView><Text style={s.title}>{item.name}</Text><Text style={s.category}>{item.itemType} · {item.gender||'All genders'}</Text><Text style={s.price}>{item.unitPrice?`${item.currency||'INR'} ${Number(item.unitPrice).toLocaleString('en-IN')} – ${item.currency||'INR'} ${Number(item.maxUnitPrice??item.unitPrice).toLocaleString('en-IN')}`:item.priceTiers?.length?`${item.currency||'INR'} ${Math.min(...item.priceTiers.map(t=>Number(t.unitPrice))).toLocaleString('en-IN')} – ${item.currency||'INR'} ${Math.max(...item.priceTiers.map(t=>Number(t.unitPrice))).toLocaleString('en-IN')}`:'Price on request'} <Text style={s.per}>/ {item.businessCategory==='Fabrics'?(item.fabricDetails?.priceUnit||'Meter'):item.businessCategory==='Trims'?(item.trimDetails?.priceUnit||'Piece'):'piece'}</Text></Text><View style={s.panel}><Text style={s.panelTitle}>Supplier Information</Text><Text style={s.supplier}>{org?.name||'Supplier'}</Text><Text style={s.muted}>{[org?.city,org?.country].filter(Boolean).join(', ')}</Text><Text style={s.muted}>{org?.businessType||'Garment Manufacturer'}</Text></View>{item.businessCategory==='Trims'&&item.trimDetails?<View style={s.panel}><Text style={s.panelTitle}>Trims Specifications</Text>{[['Material',item.material],['Size / Dimensions',item.trimDetails.size],['Width',item.trimDetails.width],['Thickness',item.trimDetails.thickness],['Finish',item.trimDetails.finish],['Shape / Design',item.trimDetails.shape],['Colours',item.colors],['Price Unit',item.trimDetails.priceUnit],['Availability',item.trimDetails.stockType==='READY_STOCK'?'Ready Stock':'Made to Order'],['Available Quantity',item.trimDetails.availableQuantity],['Sample',item.trimDetails.sampleAvailable?'Available':'Not available'],['Sample Price',item.trimDetails.samplePrice],['Lead Time',item.trimDetails.leadTime],['Custom Colours',item.trimDetails.customColours?'Available':'No'],['Custom Size',item.trimDetails.customSize?'Available':'No'],['Custom Logo / Branding',item.trimDetails.customLogo?'Available':'No'],['Printing / Embossing',item.trimDetails.printing?'Available':'No'],['Private Label',item.trimDetails.privateLabel?'Available':'No'],['Packaging',item.trimDetails.packaging],['Additional Notes',item.trimDetails.notes]].filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([k,v])=><View key={String(k)} style={s.spec}><Text style={s.specKey}>{k}</Text><Text style={s.specValue}>{String(v)}</Text></View>)}</View>:null}{item.businessCategory==='Fabrics'&&item.fabricDetails?<View style={s.panel}><Text style={s.panelTitle}>Fabric Specifications</Text>{[['Composition',item.fabricDetails.composition],['Construction',item.fabricDetails.construction],['GSM',item.fabricDetails.gsm],['Width',item.fabricDetails.width],['Yarn Count',item.fabricDetails.yarnCount],['Weave / Knit Type',item.fabricDetails.weaveKnitType],['Stretchability',item.fabricDetails.stretchability],['Finish',item.fabricDetails.finish],['Pattern',item.fabricDetails.pattern],['MOQ',item.moq],['Availability',item.fabricDetails.stockType==='READY_STOCK'?'Ready Stock':'Made to Order'],['Available Quantity',item.fabricDetails.availableQuantity],['Lead Time',item.fabricDetails.leadTime],['Sample',item.fabricDetails.sampleAvailable?'Available':'Not available'],['Sample Price',item.fabricDetails.samplePrice],['Custom Dyeing',item.fabricDetails.customDyeing?'Available':'No'],['Custom Printing',item.fabricDetails.customPrinting?'Available':'No'],['Private Label',item.fabricDetails.privateLabel?'Available':'No']].filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([k,v])=><View key={String(k)} style={s.spec}><Text style={s.specKey}>{k}</Text><Text style={s.specValue}>{String(v)}</Text></View>)}</View>:null}<View style={s.panel}><Text style={s.panelTitle}>Product Specifications</Text>{[['MOQ',item.moq?`${item.moq} pcs`:'On request'],['Material',item.material||'Not specified'],['GSM',item.gsm?String(item.gsm):'Not specified'],['Sizes',item.sizes||'On request'],['Colours',item.colors||'On request'],['Manufacturing',item.manufacturingType||'Not specified'],['Customization',item.customization?'Available':'Please enquire']].map(([k,v])=><View key={k} style={s.spec}><Text style={s.specKey}>{k}</Text><Text style={s.specValue}>{v}</Text></View>)}</View>{item.priceTiers?.length?<View style={s.panel}><Text style={s.panelTitle}>Bulk Pricing</Text>{item.priceTiers.map((tier,i)=><View key={i} style={s.spec}><Text style={s.specKey}>{tier.minQuantity}+ {item.businessCategory==='Fabrics'?(item.fabricDetails?.priceUnit||'Meter'):item.businessCategory==='Trims'?(item.trimDetails?.priceUnit||'Piece'):'pcs'}{tier.maxQuantity? ` – ${tier.maxQuantity}`:''}</Text><Text style={s.specValue}>₹{Number(tier.unitPrice).toLocaleString('en-IN')} / {item.businessCategory==='Fabrics'?(item.fabricDetails?.priceUnit||'Meter'):item.businessCategory==='Trims'?(item.trimDetails?.priceUnit||'Piece'):'pc'}</Text></View>)}</View>:null}{item.description?<View style={s.panel}><Text style={s.panelTitle}>Description</Text><Text style={s.description}>{item.description}</Text></View>:null}<Pressable style={s.cta} onPress={()=>void addToCart()}><MaterialCommunityIcons name="cart-plus" size={19} color="#fff"/><Text style={s.ctaText}>Add to Cart</Text></Pressable><Pressable style={[s.cta,{backgroundColor:'#fff',borderWidth:1,borderColor:ui.accent}]} onPress={()=>router.push({pathname:'/buyer/post-rfq',params:{supplierName:org?.name||'Supplier',supplierOrgId:org?.id}} as any)}><MaterialCommunityIcons name="file-document-edit-outline" size={19} color={ui.accent}/><Text style={[s.ctaText,{color:ui.accent}]}>Send RFQ Directly</Text></Pressable></ScrollView>}<AppBottomNav role="BUYER" activeSection="home" onNavigate={section=>{if(section==='home')router.replace('/workspace?role=BUYER' as any);else router.push({pathname:'/buyer/[section]',params:{section}} as any);}}/></View>}
-const s=StyleSheet.create({screen:{flex:1,backgroundColor:'#F7F7FB'},content:{padding:15,paddingBottom:30,gap:12},hero:{height:280,backgroundColor:'#EEEFF3',borderRadius:16,overflow:'hidden',alignItems:'center',justifyContent:'center'},heroImage:{width:'100%',height:'100%',resizeMode:'contain'},thumbs:{gap:8},thumb:{width:65,height:65,borderRadius:9,overflow:'hidden',borderWidth:1,borderColor:'#E5E5EA'},thumbActive:{borderColor:ui.accent,borderWidth:2},thumbImage:{width:'100%',height:'100%',resizeMode:'cover'},title:{fontSize:21,fontWeight:'900',color:'#1B2030'},category:{fontSize:12,color:'#737B89'},price:{fontSize:22,fontWeight:'900',color:ui.accent},per:{fontSize:12,color:'#333',fontWeight:'600'},panel:{backgroundColor:'#fff',borderRadius:14,padding:14,gap:9,borderWidth:1,borderColor:'#E8E7ED'},panelTitle:{fontSize:14,fontWeight:'900',color:'#202536'},supplier:{fontSize:14,fontWeight:'800',color:'#202536'},muted:{fontSize:12,color:'#77808D'},spec:{flexDirection:'row',justifyContent:'space-between',gap:10,paddingVertical:7,borderBottomWidth:1,borderBottomColor:'#F0F0F3'},specKey:{fontSize:12,color:'#77808D'},specValue:{fontSize:12,fontWeight:'800',color:'#202536',textAlign:'right',flex:1},description:{fontSize:13,lineHeight:20,color:'#555F70'},cta:{height:50,borderRadius:12,backgroundColor:ui.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9},ctaText:{fontSize:14,fontWeight:'900',color:'#fff'},state:{flex:1,alignItems:'center',justifyContent:'center',gap:10},error:{fontSize:13,color:'#B42318'}});
+
+type Media = { id: string; mediaType: string; url: string; sortOrder: number };
+type Review = { id: string; rating: number; comment?: string | null; createdAt: string; reviewerName: string };
+type ProductReview = Review & { photoUrls?: string[] | null };
+type ProductCard = {
+  id: string; name: string; itemType: string; businessCategory?: string | null;
+  imageUrl?: string | null; images?: { imageUrl: string; sortOrder?: number }[];
+  moq?: number | null; unitPrice?: number | string | null; maxUnitPrice?: number | string | null;
+  currency?: string; material?: string | null; gsm?: number | null;
+  fabricDetails?: Record<string, any> | null; trimDetails?: Record<string, any> | null;
+  priceTiers?: { minQuantity: number; maxQuantity?: number | null; unitPrice: number | string }[];
+  offer?: { discountType: 'PERCENTAGE' | 'FIXED'; discountValue: number | string; startsAt: string; endsAt: string; minQuantity?: number | null; message?: string | null; isActive: boolean } | null;
+  supplierProfile?: { organization?: { id: string; name: string; city?: string | null; country?: string | null; verificationStatus?: string } };
+};
+type Product = ProductCard & {
+  supplierBusinessMedia?: Media[];
+  description?: string | null; gender?: string | null; sizes?: string | null; colors?: string | null;
+  customization?: boolean; manufacturingType?: string | null; productDetails?: Record<string, any> | null;
+  images?: { id?: string; imageUrl: string; sortOrder: number }[];
+  supplierProfile?: {
+    id: string; organizationId: string; description?: string | null; yearsInBusiness?: number | null;
+    productionCapacity?: number | null; minimumOrderQuantity?: number | null;
+    fabricMinimumOrderQuantity?: number | null; sampleDevelopment?: boolean;
+    machineryEquipment?: any; fabricManufacturingCapabilities?: any; trimManufacturingCapabilities?: any;
+    workforceResources?: { id: string; resource: string; availability: string; headcount?: number | null }[];
+    capabilities?: { id: string; capabilityGroup: string; value: string }[];
+    certifications?: { id: string; name: string; issuer?: string | null; status: string }[];
+    organization?: {
+      id: string; name: string; city?: string | null; country?: string | null; address?: string | null;
+      businessType?: string | null; verificationStatus: string; businessMedia?: Media[];
+    };
+  };
+  productRating?: { average: number | null; count: number; breakdown: { rating: number; count: number }[] };
+  productReviews?: ProductReview[];
+  supplierRating?: { average: number | null; count: number; breakdown: { rating: number; count: number }[] };
+  supplierReviews?: Review[];
+  moreFromVendor?: ProductCard[];
+  relatedProducts?: ProductCard[];
+};
+
+type Tab = 'Overview' | 'Details' | 'Supplier';
+const P = ui.accent;
+const imageUrl = (value?: string | null) => !value ? '' : /^https?:\/\//i.test(value)
+  ? value : `${API_BASE_URL.replace(/\/api\/?$/, '')}${value.startsWith('/') ? '' : '/'}${value}`;
+const money = (value: number | string | null | undefined, currency = 'INR') => {
+  if (value == null || value === '') return 'Price on request';
+  const amount = Number(value);
+  return Number.isFinite(amount) ? `${currency === 'INR' ? '₹' : currency + ' '}${amount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : 'Price on request';
+};
+const listValue = (value?: string | null) => (value || '').split(',').map(v => v.trim()).filter(Boolean);
+const present = (value: unknown) => value !== null && value !== undefined && value !== '';
+const pluralizeUnit = (unit: string, count: number) => {
+  if (count === 1 || unit === 'kg') return unit;
+  return unit.endsWith('s') ? unit : `${unit}s`;
+};
+
+export default function BuyerProductDetailsScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
+  const { productId } = useLocalSearchParams<{ productId: string }>();
+  const [item, setItem] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [activeImage, setActiveImage] = useState('');
+  const [tab, setTab] = useState<Tab>('Overview');
+  const [selectedSize, setSelectedSize] = useState('');
+  const [selectedColor, setSelectedColor] = useState('');
+  const [quantity, setQuantity] = useState(1);
+  const [buyerOrgId, setBuyerOrgId] = useState('');
+  const [reviewModal, setReviewModal] = useState(false);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [factoryGalleryOpen, setFactoryGalleryOpen] = useState(false);
+  const [selectedFactoryPhoto, setSelectedFactoryPhoto] = useState<Media | null>(null);
+  const [supplierBusinessMedia, setSupplierBusinessMedia] = useState<Media[]>([]);
+  const [titleExpanded, setTitleExpanded] = useState(false);
+  const [keyAttributesModalOpen, setKeyAttributesModalOpen] = useState(false);
+  const [galleryModalOpen, setGalleryModalOpen] = useState(false);
+  const [cartBusy, setCartBusy] = useState(false);
+  const scrollRef = React.useRef<ScrollViewInstance | null>(null);
+  const [pricePanelY, setPricePanelY] = useState(0);
+
+  const load = useCallback(async () => {
+    if (!productId) return;
+    setLoading(true); setError('');
+    setSupplierBusinessMedia([]);
+    try {
+      const [product, membershipRaw] = await Promise.all([
+        apiGet<Product>(`/products/${encodeURIComponent(String(productId))}`),
+        SecureStore.getItemAsync('sg_membership'),
+      ]);
+      setItem(product);
+      setKeyAttributesModalOpen(false);
+      // Prefer the explicit gallery payload returned by the product API; keep the
+      // nested organization media as a backward-compatible fallback.
+      const productGallery = Array.isArray(product.supplierBusinessMedia) ? product.supplierBusinessMedia : [];
+      const embeddedBusinessMedia = product.supplierProfile?.organization?.businessMedia || [];
+      const mediaById = new Map([...embeddedBusinessMedia, ...productGallery].map(media => [media.id, media]));
+      setSupplierBusinessMedia([...mediaById.values()]);
+      setActiveImage(product.imageUrl || product.images?.[0]?.imageUrl || '');
+      setSelectedSize(listValue(product.sizes)[0] || '');
+      setSelectedColor(listValue(product.colors)[0] || '');
+      setQuantity(Math.max(1, Number(product.moq) || 1));
+      if (membershipRaw) {
+        const membership = JSON.parse(membershipRaw);
+        setBuyerOrgId(membership.organizationId || membership.organization?.id || '');
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to load product details.');
+    } finally { setLoading(false); }
+  }, [productId]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const org = item?.supplierProfile?.organization;
+  const supplier = item?.supplierProfile;
+  const images = useMemo(() => {
+    if (!item) return [];
+    return [...new Set([item.imageUrl, ...(item.images || []).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).map(x => x.imageUrl)].filter((v): v is string => !!v))];
+  }, [item]);
+  const sizes = listValue(item?.sizes);
+  const colors = listValue(item?.colors);
+  const unit = item?.businessCategory === 'Fabrics'
+    ? String(item.fabricDetails?.priceUnit || 'meter').toLowerCase()
+    : item?.businessCategory === 'Trims' ? String(item.trimDetails?.priceUnit || 'piece').toLowerCase() : 'piece';
+  const activeOffer = item?.offer && item.offer.isActive && Date.now() >= new Date(item.offer.startsAt).getTime() && Date.now() <= new Date(item.offer.endsAt).getTime() ? item.offer : null;
+  const offerDiscountLabel = activeOffer ? (activeOffer.discountType === 'PERCENTAGE' ? `${Number(activeOffer.discountValue)}% off` : `${money(activeOffer.discountValue, item?.currency)} off`) : '';
+  const offerEndLabel = activeOffer ? new Date(activeOffer.endsAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short' }) : '';
+  const discountedUnitPrice = (originalPrice: number | string, tierMinQuantity: number) => {
+    const original = Number(originalPrice);
+    if (!activeOffer || !Number.isFinite(original) || original <= 0 || (activeOffer.minQuantity != null && tierMinQuantity < Number(activeOffer.minQuantity))) return null;
+    const discount = Number(activeOffer.discountValue);
+    const discounted = activeOffer.discountType === 'PERCENTAGE' ? original * (1 - discount / 100) : original - discount;
+    return discounted > 0 ? Math.round((discounted + Number.EPSILON) * 100) / 100 : null;
+  };
+  const offerQuantityNote = activeOffer?.minQuantity ? ` on ${Number(activeOffer.minQuantity).toLocaleString('en-IN')}+ ${pluralizeUnit(unit, Number(activeOffer.minQuantity))}` : '';
+  const offerBannerText = activeOffer
+    ? activeOffer.message?.trim()
+      ? `${offerDiscountLabel} ends ${offerEndLabel} · ${activeOffer.message.trim()}`
+      : `${offerDiscountLabel}${offerQuantityNote} ends ${offerEndLabel}`
+    : '';
+  const offerBadgeSummary = activeOffer
+    ? activeOffer.minQuantity
+      ? `${offerDiscountLabel} | Orders ${Number(activeOffer.minQuantity).toLocaleString('en-IN')}+ ${pluralizeUnit(unit, Number(activeOffer.minQuantity))}`
+      : `${offerDiscountLabel} | Lowest prices`
+    : '';
+  const minPrice = item?.unitPrice != null ? Number(item.unitPrice) : null;
+  const maxPrice = item?.maxUnitPrice != null ? Number(item.maxUnitPrice) : minPrice;
+  const displayedPriceTiers = (() => {
+    const tiers = item?.priceTiers || [];
+    if (!tiers.length) return [];
+    const offerMin = activeOffer?.minQuantity ? Number(activeOffer.minQuantity) : null;
+    if (!offerMin) return tiers.slice(0, 5).map(tier => ({ ...tier, discountedPrice: discountedUnitPrice(tier.unitPrice, Number(tier.minQuantity)) }));
+    let sourceIndex = -1;
+    tiers.forEach((tier, index) => { if (Number(tier.minQuantity) <= offerMin) sourceIndex = index; });
+    if (sourceIndex < 0) return tiers.slice(0, 5).map(tier => ({ ...tier, discountedPrice: discountedUnitPrice(tier.unitPrice, Number(tier.minQuantity)) }));
+    const sourceTier = tiers[sourceIndex];
+    if (Number(sourceTier.minQuantity) === offerMin) return tiers.slice(0, 5).map(tier => ({ ...tier, discountedPrice: discountedUnitPrice(tier.unitPrice, Number(tier.minQuantity)) }));
+    if (sourceTier.maxQuantity != null && offerMin > Number(sourceTier.maxQuantity)) return tiers.slice(0, 5).map(tier => ({ ...tier, discountedPrice: null }));
+    const nextTier = tiers[sourceIndex + 1];
+    return [
+      ...tiers.slice(0, sourceIndex).map(tier => ({ ...tier, discountedPrice: null })),
+      { ...sourceTier, maxQuantity: offerMin - 1, discountedPrice: null },
+      { ...sourceTier, minQuantity: offerMin, maxQuantity: nextTier ? Number(nextTier.minQuantity) - 1 : sourceTier.maxQuantity ?? null, discountedPrice: discountedUnitPrice(sourceTier.unitPrice, offerMin) },
+      ...tiers.slice(sourceIndex + 1, 5).map(tier => ({ ...tier, discountedPrice: discountedUnitPrice(tier.unitPrice, Number(tier.minQuantity)) }))
+    ].slice(0, 5);
+  })();
+  const reviews = item?.supplierReviews || [];
+  const rating = item?.productRating?.average;
+  const supplierRating = item?.supplierRating?.average;
+  const productReviews = item?.productReviews || [];
+  const media = supplierBusinessMedia.length ? supplierBusinessMedia : supplier?.organization?.businessMedia || [];
+  const companyLogo = media.find(m => String(m.mediaType).toUpperCase() === 'COMPANY_LOGO');
+  const factoryMedia = media.filter(m => ['FACTORY_PHOTO', 'WORK_PROCESS', 'COMPANY_PHOTO', 'COVER_PHOTO'].includes(String(m.mediaType).toUpperCase()));
+  const factoryPhotos = media
+    .filter(m => String(m.mediaType).toUpperCase() === 'FACTORY_PHOTO' && typeof m.url === 'string' && m.url.trim())
+    .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+  const verified = org?.verificationStatus === 'APPROVED';
+  const a1Content = item?.productDetails?.a1Content;
+  const a1GalleryImages = a1Content?.heroImageUrl
+    ? [a1Content.heroImageUrl, ...(Array.isArray(a1Content.tiles) ? a1Content.tiles.filter((tile: any) => tile?.imageUrl).map((tile: any) => tile.imageUrl) : [])].slice(0, 20)
+    : [];
+  const showA1Content = a1GalleryImages.length > 0;
+  const a1FullHeight = Math.round(Math.max(210, Math.min(340, screenWidth * 0.62)));
+  const a1HalfHeight = Math.round(Math.max(185, Math.min(300, screenWidth * 0.54)));
+  const a1GalleryRows = useMemo(() => {
+    const rows: { type: 'full' | 'pair'; images: string[] }[] = [];
+    let index = 0;
+    while (index < a1GalleryImages.length) {
+      if (index % 3 === 0 || index === a1GalleryImages.length - 1) {
+        rows.push({ type: 'full', images: [a1GalleryImages[index]] });
+        index += 1;
+      } else {
+        rows.push({ type: 'pair', images: [a1GalleryImages[index], a1GalleryImages[index + 1]] });
+        index += 2;
+      }
+    }
+    return rows;
+  }, [a1GalleryImages]);
+
+  const startChat = async () => {
+    if (!org?.id || !buyerOrgId) {
+      Alert.alert('Sign in required', 'Please sign in with your buyer organization to contact this supplier.');
+      return;
+    }
+    try {
+      const conversation = await apiPost<{ id: string }>('/conversations', { buyerOrgId, supplierOrgId: org.id });
+      router.push({ pathname: '/buyer/[section]', params: { section: 'chat', conversationId: conversation.id } } as any);
+    } catch (e) { Alert.alert('Chat unavailable', e instanceof Error ? e.message : 'Please try again.'); }
+  };
+
+  const submitProductReview = async () => {
+    if (!item || !buyerOrgId) {
+      Alert.alert('Buyer sign-in required', 'Please sign in with your buyer organization before submitting a review.');
+      return;
+    }
+    setReviewBusy(true);
+    try {
+      await apiPost(`/products/${encodeURIComponent(item.id)}/reviews`, {
+        buyerOrgId, rating: reviewRating, comment: reviewComment.trim(), photoUrls: [],
+      });
+      setReviewModal(false);
+      setReviewComment('');
+      setReviewRating(5);
+      await load();
+      Alert.alert('Review submitted', 'Thank you. Your verified product review has been saved.');
+    } catch (e) {
+      Alert.alert('Unable to submit review', e instanceof Error ? e.message : 'A completed order is required to review this product.');
+    } finally { setReviewBusy(false); }
+  };
+
+  const sendInquiry = () => {
+    if (!item) return;
+    router.push({
+      pathname: '/buyer/post-rfq',
+      params: {
+        supplierName: org?.name || 'Supplier', supplierOrgId: org?.id || '',
+        productId: item.id, productName: item.name,
+        productCategory: item.businessCategory || '', productMaterial: item.material || '',
+        quantity: String(quantity), size: selectedSize, color: selectedColor,
+      },
+    } as any);
+  };
+
+  const openProduct = (product: ProductCard) => router.push({ pathname: '/buyer/product/[productId]', params: { productId: product.id } } as any);
+  const openSupplier = () => {
+    if (org?.id) router.push({ pathname: '/buyer/supplier/[organizationId]', params: { organizationId: org.id } } as any);
+  };
+
+  const shareProduct = async () => {
+    if (!item) return;
+    try {
+      await Share.share({
+        message: `${item.name} by ${org?.name || 'STITCHGRID Supplier'}`,
+      });
+    } catch {
+      // Ignore user-cancelled share sheets.
+    }
+  };
+
+  const addToCart = async () => {
+    if (!item || cartBusy) return;
+    if (!buyerOrgId) {
+      Alert.alert('Sign in required', 'Please sign in with your buyer organization to add items to your cart.');
+      return;
+    }
+    setCartBusy(true);
+    try {
+      const orderQty = Math.max(Number(item.moq) || 1, quantity || 1);
+      await apiPost('/cart/items', {
+        buyerOrgId,
+        catalogItemId: item.id,
+        quantity: orderQty,
+      });
+      DeviceEventEmitter.emit('stitchgrid:cart-updated');
+      Alert.alert('Added to cart', `${item.name} (${orderQty.toLocaleString('en-IN')} ${pluralizeUnit(unit, orderQty)}) added to your cart.`, [
+        { text: 'Continue', style: 'cancel' },
+        { text: 'View Cart', onPress: () => router.push('/buyer/cart' as any) },
+      ]);
+    } catch (e) {
+      Alert.alert('Unable to add to cart', e instanceof Error ? e.message : 'Please try again.');
+    } finally {
+      setCartBusy(false);
+    }
+  };
+
+  const renderProductRail = (title: string, products: ProductCard[]) => (
+    <View style={s.panel}>
+      <View style={s.sectionHead}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.panelTitle}>{title}</Text>
+        </View>
+        <Text style={s.count}>{products.length ? ` ${products.length} ` : ''}</Text>
+      </View>
+      {products.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
+        {products.map(product => {
+          const photo = product.imageUrl || product.images?.[0]?.imageUrl;
+          const price = product.unitPrice != null
+            ? `${money(product.unitPrice, product.currency)}${product.maxUnitPrice != null && Number(product.maxUnitPrice) !== Number(product.unitPrice) ? ` – ${money(product.maxUnitPrice, product.currency)}` : ''}`
+            : 'Price on request';
+          return <Pressable key={product.id} style={s.relatedCard} onPress={() => openProduct(product)}>
+            {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.relatedImage} resizeMode="contain" /> : <View style={s.relatedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#A59AB8"/></View>}
+            <Text numberOfLines={2} style={s.relatedName}>{product.name}</Text>
+            <Text numberOfLines={1} style={s.relatedPrice}>{price}</Text>
+            <Text style={s.relatedMoq}>MOQ: {product.moq || 'On request'} {product.businessCategory === 'Fabrics' ? 'm' : 'pcs'}</Text>
+            {!!product.supplierProfile?.organization?.name && <Text numberOfLines={1} style={s.vendorName}>{product.supplierProfile.organization.name}</Text>}
+          </Pressable>;
+        })}
+      </ScrollView> : <Text style={s.emptyInline}>No additional products are listed yet.</Text>}
+    </View>
+  );
+
+  const renderSpecRows = (rows: [string, unknown][]) => rows.filter(([, value]) => present(value) && value !== '').map(([label, value]) => (
+    <View key={label} style={s.specRow}><Text style={s.specLabel}>{label}</Text><Text style={s.specValue}>{String(value)}</Text></View>
+  ));
+
+  const production = item?.businessCategory === 'Fabrics'
+    ? supplier?.fabricManufacturingCapabilities?.production
+    : item?.businessCategory === 'Trims'
+      ? supplier?.trimManufacturingCapabilities?.production
+      : null;
+  const factory = item?.businessCategory === 'Fabrics'
+    ? supplier?.fabricManufacturingCapabilities?.factory
+    : item?.businessCategory === 'Trims'
+      ? supplier?.trimManufacturingCapabilities?.factory
+      : null;
+  const capabilityCertifications = item?.businessCategory === 'Fabrics'
+    ? supplier?.fabricManufacturingCapabilities?.certifications
+    : item?.businessCategory === 'Trims'
+      ? supplier?.trimManufacturingCapabilities?.certifications
+      : [];
+  const keyAttributes = [
+    ['Place of Origin', [org?.city, org?.country].filter(Boolean).join(', ')],
+    ['Material', item?.material || item?.fabricDetails?.composition || item?.trimDetails?.material],
+    ['Season', item?.productDetails?.season],
+    ['Style', item?.productDetails?.style || item?.itemType],
+    ['Gauge', item?.productDetails?.gauge || item?.fabricDetails?.gauge],
+    ['Thickness', item?.productDetails?.thickness || item?.trimDetails?.thickness],
+    ['GSM', item?.gsm || item?.fabricDetails?.gsm],
+    ['Gender / Fit', item?.gender || item?.productDetails?.fitType],
+    ['Neck Type', item?.productDetails?.neckType],
+    ['Sleeve Style', item?.productDetails?.sleeveStyle],
+    ['Pattern Type', item?.productDetails?.patternType],
+    ['Fabric Construction', item?.fabricDetails?.construction],
+    ['Weave / Knit', item?.fabricDetails?.weaveKnitType],
+    ['Width', item?.fabricDetails?.width || item?.trimDetails?.width],
+    ['Yarn Count', item?.fabricDetails?.yarnCount],
+    ['Finish', item?.fabricDetails?.finish || item?.trimDetails?.finish],
+    ['Manufacturing Type', item?.manufacturingType],
+    ['Available Sizes', item?.sizes],
+    ['Available Colours', item?.colors],
+    ...(Array.isArray(item?.productDetails?.customAttributes)
+      ? item.productDetails.customAttributes
+          .filter((attribute: any) => attribute && typeof attribute.name === 'string' && typeof attribute.value === 'string' && attribute.name.trim() && attribute.value.trim())
+          .map((attribute: any) => [attribute.name.trim(), attribute.value.trim()] as [string, unknown])
+      : []),
+  ].filter(([, value]) => present(value) && value !== '') as [string, unknown][];
+  const deliveryTerms = item?.productDetails?.deliveryTerms;
+  const deliveryTiers = Array.isArray(deliveryTerms?.tiers) ? deliveryTerms.tiers.filter((tier: any) => Number(tier.minQuantity) > 0 && (tier.negotiable || Number(tier.leadTimeDays) > 0)).slice(0, 4) : [];
+
+  return <View style={s.screen}>
+    <AppHeader role="BUYER" isBack title="Product Details" showLogo showCart onBack={() => router.back()}/>
+    {loading ? <View style={s.state}><ActivityIndicator size="large" color={P}/><Text style={s.muted}>Loading product details…</Text></View>
+    : !item ? <View style={s.state}><MaterialCommunityIcons name="alert-circle-outline" size={36} color="#B42318"/><Text style={s.error}>{error || 'Product not found.'}</Text><Pressable style={s.retry} onPress={() => void load()}><Text style={s.retryText}>Try again</Text></Pressable></View>
+    : <>
+      <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+        {tab !== 'Overview' && (
+          <View style={s.tabs}>
+            {(['Overview', 'Details', 'Supplier'] as Tab[]).map(tabKey => (
+              <Pressable key={tabKey} onPress={() => setTab(tabKey)} style={[s.tab, tab === tabKey && s.tabActive]}>
+                <Text style={[s.tabText, tab === tabKey && s.tabTextActive]}>{tabKey}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        {tab === 'Overview' && <>
+          <Pressable style={s.gallery} onPress={() => setGalleryModalOpen(true)}>
+            {activeImage ? <Image source={{ uri: imageUrl(activeImage) }} style={s.heroImage} resizeMode="contain"/> : <MaterialCommunityIcons name="tshirt-crew-outline" size={70} color="#AAA"/>}
+            <View style={s.galleryTopActions}>
+              <Pressable onPress={() => void shareProduct()} style={s.galleryActionButton} accessibilityRole="button" accessibilityLabel="Share product">
+                <MaterialCommunityIcons name="share-variant-outline" size={20} color="#17152A"/>
+              </Pressable>
+            </View>
+            <View style={s.imageCount}><Text style={s.imageCountText}>Photos {Math.max(1, images.indexOf(activeImage) + 1)}/{Math.max(1, images.length)}</Text></View>
+          </Pressable>
+          {!!activeOffer && <Pressable
+            style={s.offerBanner}
+            onPress={() => scrollRef.current?.scrollTo({ y: Math.max(0, pricePanelY - 12), animated: true })}
+            accessibilityRole="button"
+            accessibilityLabel={offerBannerText}
+          >
+            <View style={s.offerBadge}>
+              <MaterialCommunityIcons name="tag" size={14} color="#FFFFFF" style={s.offerTagIcon} />
+              <Text style={s.offerBadgeText}>SALE</Text>
+            </View>
+            <View style={s.offerMessageWrap}>
+              <Text numberOfLines={1} ellipsizeMode="tail" style={s.offerMessage}>{offerBannerText}</Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={19} color="#111827" style={s.offerChevron} />
+          </Pressable>}
+          {!!images.length && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.thumbnails}>
+            {images.map((photo, index) => <Pressable key={photo + index} onPress={() => setActiveImage(photo)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}><Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage}/></Pressable>)}
+            <Pressable style={s.moreThumbCard} onPress={() => setGalleryModalOpen(true)}>
+              <Text style={s.moreThumbText}>More</Text>
+              <MaterialCommunityIcons name="chevron-right" size={16} color="#111827"/>
+            </Pressable>
+          </ScrollView>}
+          <View style={s.titleBlock}>
+            <Pressable style={s.titleRow} onPress={() => setTitleExpanded(value => !value)}>
+              <Text numberOfLines={titleExpanded ? undefined : 2} style={s.productName}>{item.name}</Text>
+              <MaterialCommunityIcons name={titleExpanded ? 'chevron-up' : 'chevron-down'} size={21} color="#1F2937" style={s.titleChevron}/>
+            </Pressable>
+            {titleExpanded && (
+              <Text style={s.productSub}>{item.itemType} · {item.businessCategory || 'Product'}{item.gender ? ` · ${item.gender}` : ''}</Text>
+            )}
+            <Pressable onPress={() => setTab('Supplier')} style={s.storeReviewsLinkWrap}>
+              <Text style={s.storeReviewsLink}>
+                See store reviews ({item.supplierRating?.count ?? item.productRating?.count ?? 0})
+              </Text>
+            </Pressable>
+          </View>
+          <View style={s.pricePanel} onLayout={event => setPricePanelY(event.nativeEvent.layout.y)}>
+            {!!activeOffer && <View style={s.pricePanelHeader}>
+              <View style={s.priceOfferBadge}>
+                <Text numberOfLines={1} style={s.priceOfferBadgeText}>{offerBadgeSummary}</Text>
+              </View>
+            </View>}
+            <View style={s.pricePanelContent}>
+              {displayedPriceTiers.length ? (() => {
+                const rowTiers = displayedPriceTiers.slice(0, 3);
+                return rowTiers.map((tier, index) => {
+                  const discounted = tier.discountedPrice;
+                  const minQty = Number(tier.minQuantity);
+                  const nextTier = displayedPriceTiers[index + 1];
+                  const derivedMax = tier.maxQuantity != null
+                    ? Number(tier.maxQuantity)
+                    : nextTier && Number(nextTier.minQuantity) - 1 >= minQty
+                      ? Number(nextTier.minQuantity) - 1
+                      : null;
+                  const moqLabel = index === 0 && (derivedMax == null || minQty === 1 || rowTiers.length > 1)
+                    ? `Min. order: ${minQty.toLocaleString('en-IN')} ${pluralizeUnit(unit, minQty)}`
+                    : derivedMax != null
+                      ? `${minQty.toLocaleString('en-IN')}–${derivedMax.toLocaleString('en-IN')} ${pluralizeUnit(unit, derivedMax)}`
+                      : `≥${minQty.toLocaleString('en-IN')} ${pluralizeUnit(unit, minQty)}`;
+                  const isFirst = index === 0;
+                  const isLast = index === rowTiers.length - 1;
+                  return (
+                    <View
+                      key={`${tier.minQuantity}-${index}`}
+                      style={[
+                        s.priceTier,
+                        isFirst && s.priceTierFirst,
+                        isLast && s.priceTierLast,
+                      ]}
+                    >
+                      <View style={s.tierPriceRow}>
+                        <Text
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.78}
+                          style={s.price}
+                        >
+                          {money(discounted ?? tier.unitPrice, item.currency)}
+                        </Text>
+                        {discounted != null && (
+                          <Text
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.78}
+                            style={s.originalPrice}
+                          >
+                            {money(tier.unitPrice, item.currency)}
+                          </Text>
+                        )}
+                      </View>
+                      <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.85}
+                        style={s.priceCaption}
+                      >
+                        {moqLabel}
+                      </Text>
+                    </View>
+                  );
+                });
+              })() : (() => {
+                const base = minPrice;
+                const offerStartQuantity = Math.max(Number(item.moq) || 1, Number(activeOffer?.minQuantity) || 1);
+                const discounted = base != null ? discountedUnitPrice(base, offerStartQuantity) : null;
+                return (
+                  <View style={[s.priceTier, s.priceTierFirst, s.priceTierLast]}>
+                    <View style={s.tierPriceRow}>
+                      <Text style={s.price}>
+                        {discounted != null ? money(discounted, item.currency) : base != null ? money(base, item.currency) : 'Price on request'}
+                        {discounted == null && maxPrice != null && maxPrice !== minPrice ? ` – ${money(maxPrice, item.currency)}` : ''}
+                      </Text>
+                      {discounted != null && (
+                        <Text style={s.originalPrice}>{money(base, item.currency)}</Text>
+                      )}
+                    </View>
+                    <Text style={s.priceCaption}>
+                      {activeOffer?.minQuantity
+                        ? `Min. order: ${offerStartQuantity.toLocaleString('en-IN')} ${pluralizeUnit(unit, offerStartQuantity)}`
+                        : item.moq
+                          ? `Min. order: ${Number(item.moq).toLocaleString('en-IN')} ${pluralizeUnit(unit, Number(item.moq))}`
+                          : `Per ${unit}`}
+                    </Text>
+                  </View>
+                );
+              })()}
+            </View>
+          </View>
+          <Pressable style={s.supplierQuickCard} onPress={openSupplier}>
+            <View style={s.supplierQuickMark}>
+              {companyLogo ? (
+                <Image source={{ uri: imageUrl(companyLogo.url) }} style={s.supplierLogo} resizeMode="contain"/>
+              ) : (
+                <MaterialCommunityIcons name="storefront-outline" size={21} color={P}/>
+              )}
+            </View>
+            <View style={s.supplierQuickInfo}>
+              <Text numberOfLines={1} style={s.supplierQuickName}>
+                Supplier: {org?.name || 'Verified Supplier'}
+              </Text>
+              <View style={s.supplierYearsBadge}>
+                <Text style={s.supplierYearsText}>
+                  {supplier?.yearsInBusiness
+                    ? `${supplier.yearsInBusiness} yr${supplier.yearsInBusiness === 1 ? '' : 's'} on Stitchgrid`
+                    : verified
+                      ? 'Verified on Stitchgrid'
+                      : 'STITCHGRID Partner'}
+                </Text>
+              </View>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={20} color="#1F2937"/>
+          </Pressable>
+          {item.businessCategory === 'Trims' && <View style={s.trimQuickSpecs}>
+            <View style={s.trimQuickHeader}><MaterialCommunityIcons name="tag-outline" size={20} color={P}/><Text style={s.trimQuickTitle}>Trim Specifications</Text><Pressable onPress={() => setTab('Details')}><Text style={s.trimViewDetails}>View details</Text></Pressable></View>
+            <View style={s.trimQuickGrid}>{renderSpecRows([['Material', item.trimDetails?.material || item.material], ['Size', item.trimDetails?.size], ['Finish', item.trimDetails?.finish], ['Price unit', item.trimDetails?.priceUnit]])}</View>
+            {!!listValue(Array.isArray(item.trimDetails?.colors) ? item.trimDetails.colors.join(',') : item.colors).length && <View style={s.trimColorRow}><Text style={s.trimColorLabel}>Colours</Text><View style={s.trimColorChips}>{listValue(Array.isArray(item.trimDetails?.colors) ? item.trimDetails.colors.join(',') : item.colors).map(color=><View key={color} style={s.trimColorChip}><Text style={s.trimColorChipText}>{color}</Text></View>)}</View></View>}
+          </View>}
+          {!!supplier?.certifications?.length && <View style={s.certificationRow}>
+            {supplier.certifications.slice(0, 3).map(cert => <View key={cert.id} style={s.certificationChip}>
+              <MaterialCommunityIcons name="check-decagram" size={16} color="#16804A"/>
+              <Text numberOfLines={1} style={s.certificationText}>{cert.name}</Text>
+            </View>)}
+          </View>}
+          {!!item.description?.trim() && <View style={s.descriptionPanel}>
+            <View style={s.descriptionHeading}>
+              <View style={s.descriptionTitleWrap}><MaterialCommunityIcons name="text-box-outline" size={19} color={P}/><Text style={s.descriptionTitle}>Product Description</Text></View>
+            </View>
+            <Text style={s.descriptionBody}>{item.description.trim()}</Text>
+          </View>}
+          {!!colors.length && <View style={s.panel}><Text style={s.panelTitle}>Select Colour</Text><View style={s.chipWrap}>{colors.map(color => <Pressable key={color} onPress={() => setSelectedColor(color)} style={[s.optionChip, selectedColor === color && s.optionSelected]}><Text style={[s.optionText, selectedColor === color && s.optionTextSelected]}>{color}</Text></Pressable>)}</View></View>}
+          {!!sizes.length && <View style={s.sizeSection}><View style={s.sectionHead}><Text style={s.panelTitle}>Select Size</Text></View><View style={s.chipWrap}>{sizes.map(size => <Pressable key={size} onPress={() => setSelectedSize(size)} style={[s.optionChip, selectedSize === size && s.optionSelected]}><Text style={[s.optionText, selectedSize === size && s.optionTextSelected]}>{size}</Text></Pressable>)}</View></View>}
+          <View style={s.orderProtection}>
+            <View style={s.orderProtectionHeading}>
+              <Text style={s.orderProtectionTitle}>STITCHGRID Order Protection</Text>
+            </View>
+            <Text style={s.orderProtectionSubtitle}>Support for your order, payment and product-related concerns.</Text>
+            <View style={s.protectionBenefits}>
+              <View style={s.protectionBenefit}>
+                <MaterialCommunityIcons name="shield-check-outline" size={23} color="#16833B"/>
+                <Text style={s.protectionBenefitText}>Secure{ '\n' }payments</Text>
+              </View>
+              <View style={s.protectionBenefit}>
+                <MaterialCommunityIcons name="cash-refund" size={23} color="#16833B"/>
+                <Text style={s.protectionBenefitText}>Payment{ '\n' }assistance</Text>
+              </View>
+              <View style={s.protectionBenefit}>
+                <MaterialCommunityIcons name="clock-time-four-outline" size={23} color="#16833B"/>
+                <Text style={s.protectionBenefitText}>Order{ '\n' }support</Text>
+              </View>
+              <View style={[s.protectionBenefit, s.protectionBenefitLast]}>
+                <MaterialCommunityIcons name="lock-outline" size={23} color="#16833B"/>
+                <Text style={s.protectionBenefitText}>Data{ '\n' }privacy</Text>
+              </View>
+            </View>
+            <Text style={s.paymentMethodsNote}>Payment options and applicable protections are confirmed at checkout.</Text>
+          </View>
+          {!!keyAttributes.length && <View style={s.keyAttributesSection}>
+            <Pressable
+              style={s.keyAttributesHeading}
+              onPress={() => keyAttributes.length > 10 && setKeyAttributesModalOpen(true)}
+              disabled={keyAttributes.length <= 10}
+              accessibilityRole="button"
+              accessibilityLabel="View all key attributes"
+            >
+              <Text style={s.panelTitle}>Key attributes</Text>
+              {keyAttributes.length > 10 && <MaterialCommunityIcons name="chevron-right" size={22} color="#292929"/>}
+            </Pressable>
+            <View style={s.keyAttributesGrid}>
+              {keyAttributes.slice(0, 10).map(([label, value], index, visibleAttributes) => <View key={`${label}-${index}`} style={[
+                s.keyAttributeCell,
+                index % 2 === 0 && s.keyAttributeCellLeft,
+                index < visibleAttributes.length - (visibleAttributes.length % 2 === 0 ? 2 : 1) && s.keyAttributeCellBottom,
+              ]}>
+                <Text numberOfLines={2} style={s.keyAttributeValue}>{Array.isArray(value) ? value.join(', ') : String(value)}</Text>
+                <Text numberOfLines={2} style={s.keyAttributeLabel}>{label}</Text>
+              </View>)}
+            </View>
+          </View>}
+          {!!deliveryTiers.length && <View style={s.deliveryPanel}>
+            <View style={s.deliveryHeading}><Text style={s.deliveryTitle}>Deliver to {String(deliveryTerms.destination || 'IN').toUpperCase()}</Text></View>
+            <Text style={s.deliveryCaption}>Lead time</Text>
+            <View style={s.deliveryTierRow}>
+              {deliveryTiers.map((tier: any, index: number) => <View key={`${tier.minQuantity}-${index}`} style={[s.deliveryTier, index === deliveryTiers.length - 1 && s.deliveryTierLast]}>
+                <Text numberOfLines={2} style={s.deliveryDays}>{tier.negotiable ? 'To be negotiable' : `${Number(tier.leadTimeDays)} days`}</Text>
+                <Text style={s.deliveryQuantity}>{Number(tier.minQuantity).toLocaleString('en-IN')}+ {unit}</Text>
+              </View>)}
+            </View>
+            {!!deliveryTerms.shippingNote?.trim() && <Text style={s.deliveryNote}>{deliveryTerms.shippingNote}</Text>}
+          </View>}
+          <View style={s.supplierCompanySection}>
+            <View style={s.companyIdentity}>
+              <View style={s.companyLogoWrap}>
+                {companyLogo ? <Image source={{ uri: imageUrl(companyLogo.url) }} style={s.companyLogo} resizeMode="contain"/> : <MaterialCommunityIcons name="factory" size={32} color="#278A5B"/>}
+              </View>
+              <View style={s.companyIdentityText}>
+                <Text numberOfLines={2} style={s.companyName}>{org?.name || 'Supplier company'}</Text>
+                <Text numberOfLines={2} style={s.companyType}>{org?.businessType || 'Manufacturer / Supplier'}</Text>
+                {!!supplier?.yearsInBusiness && <Text style={s.companyMeta}>{supplier.yearsInBusiness} years in business</Text>}
+                <Text style={s.companyLocation}><MaterialCommunityIcons name="map-marker-outline" size={13} color="#666"/> Located in {org?.country || 'Location not provided'}</Text>
+              </View>
+              {verified && <View style={s.companyVerifiedBadge}>
+                <MaterialCommunityIcons name="check-circle" size={13} color="#16804A"/>
+                <Text style={s.companyVerifiedText}>Verified</Text>
+              </View>}
+            </View>
+            <View style={s.companyOverview}>
+              <View style={s.companyOverviewHeading}>
+                <Text style={s.companyOverviewTitle}>Company overview</Text>
+                <MaterialCommunityIcons name="information-outline" size={14} color="#777"/>
+              </View>
+              <View style={s.companyStats}>
+                <View style={s.companyStat}>
+                  <Text style={s.companyStatValue}>{supplier?.yearsInBusiness != null ? `${Number(supplier.yearsInBusiness).toLocaleString('en-IN')} yrs` : '—'}</Text>
+                  <Text style={s.companyStatLabel}>Years in business</Text>
+                </View>
+                <View style={s.companyStat}>
+                  <Text style={s.companyStatValue}>{supplierRating != null ? Number(supplierRating).toFixed(1) : 'New'}</Text>
+                  <Text style={s.companyStatLabel}>Supplier rating</Text>
+                </View>
+              </View>
+            </View>
+            <View style={s.companyActions}>
+              <Pressable style={s.companyActionButton} onPress={() => {
+                if (!org?.id) return;
+                router.push({ pathname: '/buyer/supplier/[organizationId]', params: { organizationId: org.id, initialTab: 'Products' } } as any);
+              }}>
+                <Text style={s.companyActionText}>More products</Text>
+              </Pressable>
+              <Pressable style={s.companyActionButton} onPress={openSupplier}>
+                <Text style={s.companyActionText}>Company profile</Text>
+              </Pressable>
+            </View>
+          </View>
+          {showA1Content && <View style={s.a1Gallery}>
+            <View style={s.a1GalleryGrid}>
+              {a1GalleryRows.map((row, rowIndex) => (
+                <View key={`a1-row-${rowIndex}`} style={s.a1GalleryRow}>
+                  {row.images.map((photoUrl, colIndex) => (
+                    <View
+                      key={`a1-tile-${rowIndex}-${colIndex}`}
+                      style={[
+                        s.a1GalleryImageWrap,
+                        { height: row.type === 'full' ? a1FullHeight : a1HalfHeight },
+                      ]}
+                    >
+                      <Image
+                        source={{ uri: imageUrl(photoUrl) }}
+                        style={s.a1GalleryImage}
+                        resizeMode="cover"
+                      />
+                    </View>
+                  ))}
+                </View>
+              ))}
+            </View>
+          </View>}
+          <View style={s.factorySnippetSection}>
+            <View style={s.factorySnippetHeader}>
+              <View style={s.factorySnippetTitleWrap}>
+                <MaterialCommunityIcons name="factory" size={21} color={P}/>
+                <Text style={s.factorySnippetTitle}>Factory Snippet</Text>
+              </View>
+              <Text style={s.factorySnippetCount}>{factoryPhotos.length} {factoryPhotos.length === 1 ? 'photo' : 'photos'}</Text>
+            </View>
+            <Text style={s.factorySnippetSubtitle}>A glimpse inside the supplier's factory</Text>
+            {!!factoryPhotos.length ? <>
+              <View style={s.factorySnippetGrid}>
+                {factoryPhotos.slice(0, 4).map(photo => <Pressable key={photo.id} style={s.factorySnippetPhotoWrap} onPress={() => { setSelectedFactoryPhoto(photo); setFactoryGalleryOpen(true); }}>
+                  <Image source={{ uri: imageUrl(photo.url) }} style={s.factorySnippetPhoto} resizeMode="cover"/>
+                </Pressable>)}
+              </View>
+              <Pressable style={s.factorySnippetViewAll} onPress={() => { setSelectedFactoryPhoto(null); setFactoryGalleryOpen(true); }}>
+                <Text style={s.factorySnippetViewAllText}>View All Factory Images</Text>
+                <MaterialCommunityIcons name="arrow-right" size={17} color={P}/>
+              </Pressable>
+            </> : <Text style={s.factorySnippetEmptyText}>Factory photos will appear here when the supplier adds them to their business gallery.</Text>}
+          </View>
+          {renderProductRail('Related Products', item.moreFromVendor || [])}
+          {renderProductRail('More Products from Vendor', item.relatedProducts || [])}
+        </>}
+
+        {tab === 'Details' && <>
+          <View style={s.panel}>
+            <View style={s.sectionTitleRow}><MaterialCommunityIcons name="text-box-outline" size={21} color={P}/><Text style={s.panelTitle}>Product Description</Text></View>
+            <Text style={s.description}>{item.description || 'The supplier has not added a product description yet.'}</Text>
+            {!!item.customization && <View style={s.featureBadge}><MaterialCommunityIcons name="check-circle" size={16} color="#16804A"/><Text style={s.featureText}>Customization available</Text></View>}
+          </View>
+          {!!item.productDetails?.customizationOptions?.length && <View style={s.panel}>
+            <Text style={s.panelTitle}>Customization Options</Text>
+            <View style={s.chipWrap}>{item.productDetails.customizationOptions.map((option: string) => <View key={option} style={s.certChip}><MaterialCommunityIcons name="check-circle-outline" size={15} color={P}/><Text style={s.optionText}>{option}</Text></View>)}</View>
+          </View>}
+          {!!item.priceTiers?.length && <View style={s.panel}>
+            <Text style={s.panelTitle}>Bulk Pricing</Text>
+            {item.priceTiers.map((tier, index) => <View key={index} style={s.specRow}><Text style={s.specLabel}>{tier.minQuantity}{tier.maxQuantity ? ` – ${tier.maxQuantity}` : '+'} {unit}</Text><Text style={s.specValue}>{money(tier.unitPrice, item.currency)} / {unit}</Text></View>)}
+          </View>}
+          <View style={s.panel}>
+            <View style={s.sectionTitleRow}><MaterialCommunityIcons name="factory" size={21} color={P}/><Text style={s.panelTitle}>Manufacturing / Production</Text></View>
+            {renderSpecRows([
+              ['Production capacity', production?.monthlyCapacity ? `${Number(production.monthlyCapacity).toLocaleString('en-IN')} ${production.capacityUnit || 'pcs'} / month` : supplier?.productionCapacity ? `${Number(supplier.productionCapacity).toLocaleString('en-IN')} pcs / month` : null],
+              ['Daily capacity', production?.dailyCapacity ? `${Number(production.dailyCapacity).toLocaleString('en-IN')} ${production.capacityUnit || ''}` : null],
+              ['Sample development', production?.sampleDevelopmentDays ? `${production.sampleDevelopmentDays} days` : item.productDetails?.sampleLeadTimeDays ? `${item.productDetails.sampleLeadTimeDays} days` : supplier?.sampleDevelopment ? 'Available' : null],
+              ['Production lead time', production?.productionLeadTimeDays ? `${production.productionLeadTimeDays} days` : item.productDetails?.productionLeadTimeDays ? `${item.productDetails.productionLeadTimeDays} days` : null],
+              ['Minimum order quantity', production?.minimumOrderQuantity || supplier?.minimumOrderQuantity || item.moq],
+              ['Maximum order quantity', production?.maximumOrderQuantity],
+              ['Years in business', supplier?.yearsInBusiness],
+              ['Factory area', factory?.areaSqFt ? `${Number(factory.areaSqFt).toLocaleString('en-IN')} sq ft` : null],
+              ['Production lines', factory?.productionLines], ['Factory employees', factory?.employees],
+            ])}
+            {!production && !supplier?.productionCapacity && !supplier?.minimumOrderQuantity && <Text style={s.emptyInline}>Production details have not been provided by this supplier yet.</Text>}
+          </View>
+          {!!factoryMedia.length && <View style={s.panel}>
+            <Text style={s.panelTitle}>Company Strength & Factory</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
+              {factoryMedia.map(photo => <Image key={photo.id} source={{ uri: imageUrl(photo.url) }} style={s.factoryImage} resizeMode="cover"/>)}
+            </ScrollView>
+          </View>}
+          {!!(supplier?.certifications?.length || capabilityCertifications?.length) && <View style={s.panel}>
+            <View style={s.sectionTitleRow}><MaterialCommunityIcons name="certificate-outline" size={21} color={P}/><Text style={s.panelTitle}>Verified Certifications</Text></View>
+            <View style={s.chipWrap}>
+              {[...(supplier?.certifications || []).map(c => c.name), ...(capabilityCertifications || [])].filter((v, i, a) => !!v && a.indexOf(v) === i).map(value => <View key={value} style={s.certChip}><MaterialCommunityIcons name="check-decagram" size={16} color="#16804A"/><Text style={s.optionText}>{value}</Text></View>)}
+            </View>
+          </View>}
+          {!!supplier?.machineryEquipment?.length && <View style={s.panel}>
+            <Text style={s.panelTitle}>Machinery & Equipment</Text>
+            {supplier.machineryEquipment.map((machine: any, index: number) => <View key={`${machine.equipment || 'machine'}-${index}`} style={s.specRow}><Text style={s.specLabel}>{machine.equipment || 'Equipment'}</Text><Text style={s.specValue}>{machine.available ? 'Available' : 'Not available'}{machine.quantity ? ` · ${machine.quantity} units` : ''}</Text></View>)}
+          </View>}
+          {!!supplier?.workforceResources?.length && <View style={s.panel}>
+            <Text style={s.panelTitle}>Workforce & Resources</Text>
+            {supplier.workforceResources.map(row => <View key={row.id} style={s.specRow}><Text style={s.specLabel}>{row.resource}</Text><Text style={s.specValue}>{row.availability.replace(/_/g, ' ')}{row.headcount ? ` · ${row.headcount}` : ''}</Text></View>)}
+          </View>}
+          {item.businessCategory === 'Trims' && <View style={s.panel}>
+            <View style={s.sectionTitleRow}><MaterialCommunityIcons name="tag-outline" size={21} color={P}/><Text style={s.panelTitle}>Trim Specifications</Text></View>
+            {renderSpecRows([
+              ['Material', item.trimDetails?.material || item.material],
+              ['Size / Dimensions', item.trimDetails?.size],
+              ['Width', item.trimDetails?.width],
+              ['Thickness', item.trimDetails?.thickness],
+              ['Finish', item.trimDetails?.finish],
+              ['Shape / Design', item.trimDetails?.shape],
+              ['Price Unit', item.trimDetails?.priceUnit],
+              ['Available Colours', Array.isArray(item.trimDetails?.colors) ? item.trimDetails.colors.join(', ') : item.colors],
+              ['Available Quantity', item.trimDetails?.availableQuantity],
+              ['Sample Price', item.trimDetails?.samplePrice != null ? money(item.trimDetails.samplePrice, item.currency) : null],
+              ['Additional Notes', item.trimDetails?.notes],
+            ])}
+            {!item.trimDetails && <Text style={s.emptyInline}>The supplier has not added trim specifications yet.</Text>}
+          </View>}
+          {!!(item.fabricDetails || item.trimDetails) && <View style={s.panel}>
+            <Text style={s.panelTitle}>Availability & Customization</Text>
+            {renderSpecRows([
+              ['Stock type', item.fabricDetails?.stockType || item.trimDetails?.stockType],
+              ['Lead time', item.fabricDetails?.leadTime || item.trimDetails?.leadTime],
+              ['Sample available', (item.fabricDetails?.sampleAvailable ?? item.trimDetails?.sampleAvailable) === true ? 'Yes' : (item.fabricDetails?.sampleAvailable ?? item.trimDetails?.sampleAvailable) === false ? 'No' : null],
+              ['Custom dyeing', item.fabricDetails?.customDyeing ? 'Available' : null],
+              ['Custom printing', item.fabricDetails?.customPrinting || item.trimDetails?.printing ? 'Available' : null],
+              ['Custom colours', item.trimDetails?.customColours ? 'Available' : null],
+              ['Custom logo', item.trimDetails?.customLogo ? 'Available' : null],
+              ['Packaging', item.trimDetails?.packaging],
+            ])}
+          </View>}
+          {!!(item.productDetails?.packaging || item.productDetails?.shippingMethods?.length || item.productDetails?.deliveryTimeDays) && <View style={s.panel}>
+            <View style={s.sectionTitleRow}><MaterialCommunityIcons name="truck-delivery-outline" size={21} color={P}/><Text style={s.panelTitle}>Packaging & Shipping</Text></View>
+            {renderSpecRows([
+              ['Packaging', item.productDetails?.packaging],
+              ['Shipping methods', Array.isArray(item.productDetails?.shippingMethods) ? item.productDetails.shippingMethods.join(', ') : null],
+              ['Estimated delivery', item.productDetails?.deliveryTimeDays ? `${item.productDetails.deliveryTimeDays} days` : null],
+            ])}
+          </View>}
+        </>}
+
+        {tab === 'Supplier' && <>
+          <Pressable style={s.supplierHero} onPress={openSupplier}>
+            <View style={s.supplierMarkLarge}>{companyLogo ? <Image source={{uri:imageUrl(companyLogo.url)}} style={s.supplierLogoLarge} resizeMode="contain"/> : <MaterialCommunityIcons name="factory" size={30} color={P}/>}</View>
+            <View style={{ flex: 1 }}>
+              <View style={s.verifiedLine}><Text style={s.verifiedText}>{verified ? 'Verified Supplier' : 'Supplier'}</Text>{verified ? <MaterialCommunityIcons name="check-decagram" size={17} color="#1677E8"/> : null}</View>
+              <Text style={s.supplierName}>{org?.name || 'Supplier profile'}</Text>
+              <Text style={s.muted}>{org?.businessType || 'Garment Manufacturer'} · {[org?.city, org?.country].filter(Boolean).join(', ')}</Text>
+              <Text style={s.ratingText}>★ {supplierRating != null ? Number(supplierRating).toFixed(1) : '—'} · {item.supplierRating?.count || 0} supplier reviews</Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={23} color={P}/>
+          </Pressable>
+          <View style={s.panel}>
+            <View style={s.sectionHead}><Text style={s.panelTitle}>Company Overview</Text><Pressable onPress={openSupplier}><Text style={s.inlineLinkText}>Company profile ›</Text></Pressable></View>
+            <View style={s.statsGrid}>
+              {[
+                ['Experience', supplier?.yearsInBusiness != null ? `${supplier.yearsInBusiness}+ yrs` : '—'],
+                ['Capacity', supplier?.productionCapacity ? `${Number(supplier.productionCapacity).toLocaleString('en-IN')}/mo` : '—'],
+                ['MOQ', supplier?.minimumOrderQuantity ? String(supplier.minimumOrderQuantity) : item.moq ? String(item.moq) : '—'],
+                ['Location', org?.city || '—'],
+              ].map(([label, value]) => <View key={label} style={s.stat}><Text style={s.statValue}>{value}</Text><Text style={s.statLabel}>{label}</Text></View>)}
+            </View>
+            {!!supplier?.description && <Text style={s.description}>{supplier.description}</Text>}
+          </View>
+          {!!factoryMedia.length && <View style={s.panel}>
+            <Text style={s.panelTitle}>Factory & Company Media</Text>
+            <View style={s.mediaGrid}>{factoryMedia.slice(0, 6).map(photo => <Image key={photo.id} source={{ uri: imageUrl(photo.url) }} style={s.mediaGridImage} resizeMode="cover"/>)}</View>
+          </View>}
+          {!!reviews.length && <View style={s.panel}>
+            <Text style={s.panelTitle}>Supplier Reviews ({item.supplierRating?.count || 0})</Text>
+            {reviews.slice(0, 3).map(review => <View key={review.id} style={s.reviewItem}>
+              <View style={s.sectionHead}><Text style={s.reviewName}>{review.reviewerName}</Text><Text style={s.stars}>{'★'.repeat(Math.max(0, Math.min(5, review.rating)))}</Text></View>
+              {!!review.comment && <Text style={s.description}>{review.comment}</Text>}
+              <Text style={s.muted}>{new Date(review.createdAt).toLocaleDateString()}</Text>
+            </View>)}
+          </View>}
+          {renderProductRail('More Products from Vendor', item.moreFromVendor || [])}
+          {renderProductRail('Related Products', item.relatedProducts || [])}
+        </>}
+      </ScrollView>
+      <Modal visible={keyAttributesModalOpen} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setKeyAttributesModalOpen(false)}>
+        <View style={s.keyAttributesModalOverlay}>
+          <Pressable style={s.keyAttributesModalBackdrop} onPress={() => setKeyAttributesModalOpen(false)} accessibilityRole="button" accessibilityLabel="Close key attributes" />
+          <View style={[s.keyAttributesModalSheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+            <View style={s.keyAttributesModalHandle} />
+            <View style={s.keyAttributesModalHeader}>
+              <View style={{ flex: 1, gap: 3 }}>
+                <Text style={s.keyAttributesModalTitle}>Key attributes</Text>
+                <Text style={s.keyAttributesModalSubtitle}>{keyAttributes.length} product specifications</Text>
+              </View>
+              <Pressable style={s.keyAttributesModalClose} onPress={() => setKeyAttributesModalOpen(false)} accessibilityRole="button" accessibilityLabel="Close">
+                <MaterialCommunityIcons name="close" size={21} color="#30264A" />
+              </Pressable>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.keyAttributesModalContent}>
+              <View style={s.keyAttributesGrid}>
+                {keyAttributes.map(([label, value], index, allAttributes) => <View key={`modal-${label}-${index}`} style={[
+                  s.keyAttributeCell,
+                  index % 2 === 0 && s.keyAttributeCellLeft,
+                  index < allAttributes.length - (allAttributes.length % 2 === 0 ? 2 : 1) && s.keyAttributeCellBottom,
+                ]}>
+                  <Text style={s.keyAttributeValue}>{Array.isArray(value) ? value.join(', ') : String(value)}</Text>
+                  <Text style={s.keyAttributeLabel}>{label}</Text>
+                </View>)}
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+      <Modal visible={reviewModal} transparent animationType="slide" onRequestClose={() => setReviewModal(false)}>
+        <View style={s.reviewOverlay}>
+          <View style={s.reviewModalCard}>
+            <View style={s.sectionHead}><Text style={s.panelTitle}>Review this Product</Text><Pressable onPress={() => setReviewModal(false)}><MaterialCommunityIcons name="close" size={22} color="#6B6578"/></Pressable></View>
+            <Text style={s.muted}>Only buyers with a completed order can submit a verified review.</Text>
+            <View style={s.reviewStarsPicker}>{[1,2,3,4,5].map(value => <Pressable key={value} onPress={() => setReviewRating(value)}><MaterialCommunityIcons name={value <= reviewRating ? 'star' : 'star-outline'} size={30} color="#F28A00"/></Pressable>)}</View>
+            <TextInput value={reviewComment} onChangeText={setReviewComment} placeholder="Share your product experience…" multiline maxLength={3000} style={s.reviewInput}/>
+            <Pressable style={[s.submitReviewButton, reviewBusy && { opacity: 0.6 }]} onPress={() => void submitProductReview()} disabled={reviewBusy}>
+              {reviewBusy ? <ActivityIndicator color="#fff"/> : <Text style={s.inquiryText}>Submit Review</Text>}
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+      <Modal visible={factoryGalleryOpen} transparent animationType="fade" onRequestClose={() => { setFactoryGalleryOpen(false); setSelectedFactoryPhoto(null); }}>
+        <View style={s.factoryModalOverlay}>
+          <View style={s.factoryModalCard}>
+            <View style={s.factoryModalHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.factoryModalTitle}>{selectedFactoryPhoto ? 'Factory Photo' : 'Factory Snippet'}</Text>
+                <Text style={s.factoryModalSubtitle}>{selectedFactoryPhoto ? 'Supplier-uploaded factory image' : `${factoryPhotos.length} factory ${factoryPhotos.length === 1 ? 'photo' : 'photos'}`}</Text>
+              </View>
+              <Pressable onPress={() => { if (selectedFactoryPhoto) setSelectedFactoryPhoto(null); else setFactoryGalleryOpen(false); }} style={s.factoryModalClose}>
+                <MaterialCommunityIcons name={selectedFactoryPhoto ? 'arrow-left' : 'close'} size={22} color="#30264A"/>
+              </Pressable>
+            </View>
+            {selectedFactoryPhoto ? <Image source={{ uri: imageUrl(selectedFactoryPhoto.url) }} style={s.factoryModalFullImage} resizeMode="contain"/> : <ScrollView contentContainerStyle={s.factoryModalGrid} showsVerticalScrollIndicator={false}>
+              {factoryPhotos.map(photo => <Pressable key={photo.id} style={s.factoryModalPhotoWrap} onPress={() => setSelectedFactoryPhoto(photo)}>
+                <Image source={{ uri: imageUrl(photo.url) }} style={s.factoryModalPhoto} resizeMode="cover"/>
+              </Pressable>)}
+            </ScrollView>}
+          </View>
+        </View>
+      </Modal>
+      <Modal visible={galleryModalOpen} transparent animationType="fade" onRequestClose={() => setGalleryModalOpen(false)}>
+        <View style={s.factoryModalOverlay}>
+          <View style={s.factoryModalCard}>
+            <View style={s.factoryModalHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.factoryModalTitle}>Product Photos ({images.length})</Text>
+                <Text style={s.factoryModalSubtitle}>{item.name}</Text>
+              </View>
+              <Pressable onPress={() => setGalleryModalOpen(false)} style={s.factoryModalClose}>
+                <MaterialCommunityIcons name="close" size={22} color="#30264A"/>
+              </Pressable>
+            </View>
+            {activeImage ? <Image source={{ uri: imageUrl(activeImage) }} style={s.factoryModalFullImage} resizeMode="contain"/> : null}
+            {!!images.length && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.thumbnails}>
+                {images.map((photo, index) => (
+                  <Pressable key={`modal-${photo}-${index}`} onPress={() => setActiveImage(photo)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}>
+                    <Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage}/>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+        </View>
+      </Modal>
+      <View style={[s.bottomActions, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+        <Pressable style={s.addCartAction} onPress={() => void addToCart()} disabled={cartBusy} accessibilityRole="button" accessibilityLabel="Add to cart">
+          {cartBusy ? <ActivityIndicator size="small" color="#111827"/> : <MaterialCommunityIcons name="cart-plus" size={22} color="#111827"/>}
+          <Text style={s.addCartText}>Add to cart</Text>
+        </Pressable>
+        <Pressable style={s.chatButton} onPress={() => void startChat()}><MaterialCommunityIcons name="message-processing-outline" size={18} color={P}/><Text style={s.chatText}>Chat Now</Text></Pressable>
+        <Pressable style={s.inquiryButton} onPress={sendInquiry}><Text style={s.inquiryText}>Start Order</Text></Pressable>
+      </View>
+    </>}
+  </View>;
+}
+
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#FFFFFF' },
+  content: { padding: 13, paddingBottom: 22, gap: 11 },
+  tabs: { flexDirection: 'row', backgroundColor: '#EFECF7', borderRadius: 24, padding: 4, gap: 4 },
+  tab: { flex: 1, minHeight: 39, alignItems: 'center', justifyContent: 'center', borderRadius: 21 },
+  tabActive: { backgroundColor: P },
+  tabText: { color: '#252239', fontSize: 13, fontWeight: '800' },
+  tabTextActive: { color: '#fff' },
+  gallery: { height: 295, marginHorizontal: -13, marginTop: -13, backgroundColor: '#F3EFEA', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  heroImage: { width: '100%', height: '100%' },
+  galleryTopActions: { position: 'absolute', top: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 9 },
+  galleryActionButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  imageCount: { position: 'absolute', bottom: 10, right: 12, backgroundColor: 'rgba(20,20,26,0.72)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
+  imageCountText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  offerBanner: { height: 40, borderRadius: 8, backgroundColor: '#FFE7EE', flexDirection: 'row', alignItems: 'center', overflow: 'hidden', marginTop: 1 },
+  offerBadge: { height: '100%', paddingHorizontal: 14, backgroundColor: '#F51042', borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
+  offerTagIcon: { transform: [{ rotate: '-25deg' }] },
+  offerBadgeText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900', letterSpacing: 0.3 },
+  offerMessageWrap: { flex: 1, minWidth: 0, paddingHorizontal: 11, justifyContent: 'center' },
+  offerMessage: { color: '#111827', fontSize: 13, fontWeight: '700' },
+  offerChevron: { marginRight: 10 },
+  thumbnails: { gap: 8, paddingVertical: 2 },
+  thumbnail: { width: 58, height: 58, borderRadius: 8, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden', backgroundColor: '#F8F8FA' },
+  thumbnailActive: { borderWidth: 2, borderColor: P },
+  thumbnailImage: { width: '100%', height: '100%', resizeMode: 'cover' },
+  moreThumbCard: { height: 58, paddingHorizontal: 11, borderRadius: 8, backgroundColor: '#F5F6F8', borderWidth: 1, borderColor: '#ECEEF2', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  moreThumbText: { color: '#111827', fontSize: 12.5, fontWeight: '700', textDecorationLine: 'underline' },
+  titleBlock: { gap: 5 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  productName: { flex: 1, color: '#111827', fontSize: 16.5, lineHeight: 22, fontWeight: '500' },
+  titleChevron: { marginTop: 2 },
+  productSub: { color: '#6B7280', fontSize: 12, fontWeight: '600' },
+  storeReviewsLinkWrap: { alignSelf: 'flex-start', paddingVertical: 2 },
+  storeReviewsLink: { color: '#111827', fontSize: 12.5, fontWeight: '500', textDecorationLine: 'underline' },
+  ratingLine: { flexDirection: 'row', alignItems: 'center', gap: 7, flexWrap: 'wrap' },
+  stars: { color: '#F28A00', fontSize: 17, letterSpacing: 1 },
+  ratingText: { color: '#403C50', fontSize: 11, fontWeight: '700' },
+  verticalDivider: { width: 1, height: 15, backgroundColor: '#D8D3E2', marginHorizontal: 2 },
+  pricePanel: { flexDirection: 'column', backgroundColor: '#F5F6F8', borderRadius: 12, paddingHorizontal: 13, paddingVertical: 13, gap: 11 },
+  pricePanelHeader: { flexDirection: 'row', alignItems: 'center' },
+  priceOfferBadge: { alignSelf: 'flex-start', backgroundColor: '#DE1B28', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3.5 },
+  priceOfferBadgeText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '700', letterSpacing: 0.1 },
+  pricePanelContent: { flexDirection: 'row', alignItems: 'stretch' },
+  priceTier: { flex: 1, minWidth: 0, alignItems: 'flex-start', justifyContent: 'center', borderRightWidth: 1, borderRightColor: '#DFE1E6', paddingHorizontal: 7 },
+  priceTierFirst: { paddingLeft: 0 },
+  priceTierLast: { borderRightWidth: 0, paddingRight: 0 },
+  tierPriceRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'nowrap', gap: 3, maxWidth: '100%' },
+  supplierQuickCard: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', padding: 12 },
+  supplierQuickMark: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#F3EEFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  supplierQuickInfo: { flex: 1, minWidth: 0, gap: 4 },
+  supplierQuickName: { color: '#111827', fontSize: 13.5, fontWeight: '700' },
+  supplierYearsBadge: { alignSelf: 'flex-start', backgroundColor: '#EDF2FF', borderRadius: 4, paddingHorizontal: 7, paddingVertical: 2.5 },
+  supplierYearsText: { color: '#3B5BDB', fontSize: 11, fontWeight: '600' },
+  trimQuickSpecs: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9E3F2', borderRadius: 14, padding: 13, marginTop: 13, gap: 8 },
+  trimQuickHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  trimQuickTitle: { flex: 1, color: '#1B1830', fontSize: 14, fontWeight: '900' },
+  trimViewDetails: { color: P, fontSize: 11, fontWeight: '800' },
+  trimQuickGrid: { gap: 0 },
+  trimColorRow: { gap: 7, paddingTop: 8 },
+  trimColorLabel: { color: '#777185', fontSize: 11, fontWeight: '700' },
+  trimColorChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  trimColorChip: { backgroundColor: '#F4F0FA', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
+  trimColorChipText: { color: '#3D3154', fontSize: 11, fontWeight: '700' }, 
+  price: { color: '#111827', fontSize: 25, fontWeight: '900', letterSpacing: -0.3 },
+  originalPrice: { color: '#8E95A2', fontSize: 16, fontWeight: '500', textDecorationLine: 'line-through', letterSpacing: -0.2, flexShrink: 1 },
+  priceCaption: { color: '#374151', fontSize: 12.5, fontWeight: '500', marginTop: 4 },
+  certificationRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  certificationChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F0F8FF', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 7, maxWidth: '48%' },
+  certificationText: { color: '#35516F', fontSize: 10, fontWeight: '800', flexShrink: 1 },
+  supplierStrip: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', padding: 12, borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2' },
+  sizeSection: { backgroundColor: '#fff', borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2', padding: 13, gap: 10 },
+  orderProtection: { backgroundColor: '#fff', borderRadius: 12, padding: 12, gap: 9, borderTopWidth: 1, borderTopColor: '#F0EDF4', borderBottomWidth: 1, borderBottomColor: '#F0EDF4' },
+  orderProtectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  orderProtectionTitle: { color: '#242424', fontSize: 15, fontWeight: '900' },
+  orderProtectionSubtitle: { color: '#777', fontSize: 10, lineHeight: 15 },
+  protectionBenefits: { flexDirection: 'row', backgroundColor: '#F7F7F7', borderRadius: 10, paddingVertical: 11, paddingHorizontal: 3 },
+  protectionBenefit: { flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 7, borderRightWidth: 1, borderRightColor: '#DADADA', paddingHorizontal: 3 },
+  protectionBenefitLast: { borderRightWidth: 0 },
+  protectionBenefitText: { color: '#333', fontSize: 9, lineHeight: 12, textAlign: 'center' },
+  paymentMethodsNote: { color: '#888', fontSize: 9, lineHeight: 13 },
+  keyAttributesSection: { backgroundColor: '#fff', borderRadius: 10, padding: 11, gap: 9 },
+  keyAttributesHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  keyAttributesGrid: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#F7F7F7', borderRadius: 9, overflow: 'hidden' },
+  keyAttributeCell: { width: '50%', minHeight: 68, paddingHorizontal: 13, paddingVertical: 10, justifyContent: 'center' },
+  keyAttributeCellLeft: { borderRightWidth: 1, borderRightColor: '#DADADA' },
+  keyAttributeCellBottom: { borderBottomWidth: 1, borderBottomColor: '#DADADA' },
+  keyAttributesModalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(17, 14, 28, 0.42)' },
+  keyAttributesModalBackdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  keyAttributesModalSheet: { maxHeight: '82%', minHeight: '42%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 10, paddingHorizontal: 16, gap: 13 },
+  keyAttributesModalHandle: { alignSelf: 'center', width: 42, height: 4, borderRadius: 3, backgroundColor: '#D7D3DE' },
+  keyAttributesModalHeader: { flexDirection: 'row', alignItems: 'center', paddingBottom: 11, borderBottomWidth: 1, borderBottomColor: '#EEEAF3' },
+  keyAttributesModalTitle: { color: '#191629', fontSize: 18, fontWeight: '900' },
+  keyAttributesModalSubtitle: { color: '#777185', fontSize: 11, fontWeight: '500' },
+  keyAttributesModalClose: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F3F0F8', alignItems: 'center', justifyContent: 'center' },
+  keyAttributesModalContent: { paddingBottom: 8 },
+  deliveryPanel: { backgroundColor: '#fff', borderRadius: 10, padding: 12, gap: 10, borderTopWidth: 5, borderTopColor: '#F1F0F5', borderBottomWidth: 5, borderBottomColor: '#F1F0F5' },
+  deliveryHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  deliveryTitle: { color: '#292929', fontSize: 14, fontWeight: '900' },
+  deliveryCaption: { color: '#555', fontSize: 10, marginTop: 1 },
+  deliveryTierRow: { flexDirection: 'row', backgroundColor: '#F7F7F7', borderRadius: 8, paddingVertical: 12, paddingHorizontal: 5 },
+  deliveryTier: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, borderRightWidth: 1, borderRightColor: '#DADADA', gap: 6 },
+  deliveryTierLast: { borderRightWidth: 0 },
+  deliveryDays: { color: '#16804A', fontSize: 13, fontWeight: '900', textAlign: 'center' },
+  deliveryQuantity: { color: '#777', fontSize: 10, textAlign: 'center' },
+  deliveryNote: { color: '#333', fontSize: 10, lineHeight: 15 },
+  supplierCompanySection: { backgroundColor: '#F0EFF3', borderRadius: 10, padding: 11, gap: 10, borderTopWidth: 5, borderTopColor: '#F7F6FA', borderBottomWidth: 5, borderBottomColor: '#F7F6FA' },
+  companyIdentity: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  companyLogoWrap: { width: 53, height: 53, borderRadius: 7, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E7E4EA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  companyLogo: { width: '92%', height: '92%' },
+  companyIdentityText: { flex: 1, minWidth: 0, gap: 3 },
+  companyName: { color: '#202020', fontSize: 14, fontWeight: '900', textDecorationLine: 'underline' },
+  companyType: { color: '#303030', fontSize: 11, fontWeight: '700' },
+  companyMeta: { color: '#555', fontSize: 10 },
+  companyLocation: { color: '#555', fontSize: 10, marginTop: 1 },
+  companyVerifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: '#A7D9B8', borderRadius: 12, backgroundColor: '#F0FAF3' },
+  companyVerifiedText: { color: '#16804A', fontSize: 11, fontWeight: '800' },
+  companyOverview: { backgroundColor: '#FFFFFF', borderRadius: 9, padding: 10, gap: 9 },
+  companyOverviewHeading: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  companyOverviewTitle: { color: '#242424', fontSize: 12, fontWeight: '900' },
+  companyStats: { flexDirection: 'row', gap: 12 },
+  companyStat: { flex: 1, gap: 4 },
+  companyStatValue: { color: '#242424', fontSize: 15, fontWeight: '900' },
+  companyStatLabel: { color: '#777', fontSize: 10 },
+  companyActions: { flexDirection: 'row', gap: 9 },
+  companyActionButton: { flex: 1, minHeight: 38, borderRadius: 22, borderWidth: 1, borderColor: '#292929', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 },
+  companyActionText: { color: '#252525', fontSize: 11, fontWeight: '800' },
+  a1ContentSection: { backgroundColor: '#F7F0FF', borderRadius: 14, borderWidth: 1, borderColor: '#E8D8FF', padding: 10, gap: 10 },
+  a1ContentHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 7, paddingHorizontal: 2 },
+  a1ContentTitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  a1ContentTitle: { color: P, fontSize: 19, fontWeight: '900' },
+  a1ContentTagline: { color: '#4B356B', backgroundColor: '#EFE2FF', borderRadius: 18, paddingHorizontal: 9, paddingVertical: 6, fontSize: 8, fontWeight: '800' },
+  a1Gallery: { marginHorizontal: -13, marginTop: 0, marginBottom: 0, padding: 0, borderRadius: 0, overflow: 'hidden', backgroundColor: '#FFFFFF' },
+  a1GalleryGrid: { width: '100%', gap: 2, backgroundColor: '#FFFFFF' },
+  a1GalleryRow: { width: '100%', flexDirection: 'row', gap: 2 },
+  a1GalleryImageWrap: { flex: 1, overflow: 'hidden', backgroundColor: '#FFFFFF', padding: 0, margin: 0 },
+  a1GalleryImage: { width: '100%', height: '100%' },
+  a1EmptyText: { color: '#716A80', fontSize: 11, lineHeight: 17, backgroundColor: '#FFFFFF', borderRadius: 9, padding: 12 },
+  factorySnippetSection: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E8D8FF', padding: 11, gap: 9 },
+  factorySnippetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  factorySnippetTitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  factorySnippetTitle: { color: '#20163A', fontSize: 17, fontWeight: '900' },
+  factorySnippetCount: { color: P, backgroundColor: '#F2EAFE', borderRadius: 14, paddingHorizontal: 9, paddingVertical: 5, fontSize: 9, fontWeight: '800' },
+  factorySnippetSubtitle: { color: '#777185', fontSize: 10 },
+  factorySnippetEmptyText: { color: '#777185', fontSize: 11, lineHeight: 17, backgroundColor: '#F8F6FB', borderRadius: 9, padding: 12 },
+  factorySnippetGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  factorySnippetPhotoWrap: { width: '48%', aspectRatio: 1.25, borderRadius: 9, overflow: 'hidden', backgroundColor: '#F1EDF7' },
+  factorySnippetPhoto: { width: '100%', height: '100%' },
+  factorySnippetViewAll: { minHeight: 38, borderRadius: 20, borderWidth: 1, borderColor: '#D8C5F8', backgroundColor: '#FBF9FF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
+  factorySnippetViewAllText: { color: P, fontSize: 11, fontWeight: '900' },
+  factoryModalOverlay: { flex: 1, backgroundColor: 'rgba(16,12,28,0.72)', justifyContent: 'center', padding: 14 },
+  factoryModalCard: { maxHeight: '82%', minHeight: 260, backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12, gap: 11 },
+  factoryModalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  factoryModalTitle: { color: '#20163A', fontSize: 16, fontWeight: '900' },
+  factoryModalSubtitle: { color: '#777185', fontSize: 10, marginTop: 2 },
+  factoryModalClose: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F2EAFE', alignItems: 'center', justifyContent: 'center' },
+  factoryModalGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 4 },
+  factoryModalPhotoWrap: { width: '48.5%', aspectRatio: 1, borderRadius: 9, overflow: 'hidden', backgroundColor: '#F1EDF7' },
+  factoryModalPhoto: { width: '100%', height: '100%' },
+  factoryModalFullImage: { width: '100%', height: 420, backgroundColor: '#171321', borderRadius: 10 },
+  keyAttributeValue: { color: '#292929', fontSize: 12, fontWeight: '700' },
+  keyAttributeLabel: { color: '#888', fontSize: 10, marginTop: 4 },
+  supplierMark: { width: 45, height: 45, borderRadius: 11, backgroundColor: '#F5F0FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  supplierLogo: { width: '90%', height: '90%' },
+  verifiedLine: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  verifiedText: { color: '#1677E8', fontSize: 12, fontWeight: '900' },
+  supplierName: { color: '#19162B', fontSize: 13, fontWeight: '900', marginTop: 2 },
+  descriptionPanel: { backgroundColor: '#fff', borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2', padding: 13, gap: 9 },
+  descriptionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  descriptionTitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  descriptionTitle: { color: '#1B1830', fontSize: 14, fontWeight: '900' },
+  descriptionBody: { color: '#454052', fontSize: 12, lineHeight: 19 },
+  descriptionToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 3, paddingTop: 2 },
+  descriptionToggleText: { color: P, fontSize: 11, fontWeight: '900' },
+  muted: { color: '#7B7689', fontSize: 11, marginTop: 3 },
+  quickSpecs: { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E8E2F2', paddingHorizontal: 12, paddingVertical: 5 },
+  panel: { backgroundColor: '#fff', borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2', padding: 13, gap: 9 },
+  panelTitle: { color: '#1B1830', fontSize: 14, fontWeight: '900' },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  specRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: '#F0EDF5' },
+  specLabel: { flex: 1, color: '#777185', fontSize: 11 },
+  specValue: { flex: 1, color: '#242037', fontSize: 11, fontWeight: '800', textAlign: 'right' },
+  inlineLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7 },
+  inlineLinkText: { color: P, fontSize: 11, fontWeight: '900' },
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  optionChip: { paddingHorizontal: 13, paddingVertical: 9, borderRadius: 10, backgroundColor: '#F5F3F9', borderWidth: 1, borderColor: '#E6E0F0' },
+  optionSelected: { backgroundColor: '#F0E6FF', borderColor: P },
+  optionText: { color: '#3B3650', fontSize: 11, fontWeight: '700' },
+  optionTextSelected: { color: P },
+  quantityControl: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#F5F1FC', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
+  quantityText: { minWidth: 25, textAlign: 'center', color: '#171329', fontWeight: '900' },
+  description: { color: '#454052', fontSize: 12, lineHeight: 19 },
+  featureBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#ECFDF3', borderRadius: 8, padding: 9 },
+  featureText: { color: '#16804A', fontSize: 11, fontWeight: '800' },
+  emptyInline: { color: '#8A8498', fontSize: 11, lineHeight: 17 },
+  factoryImage: { width: 230, height: 132, borderRadius: 10, backgroundColor: '#F1EFF5' },
+  rail: { gap: 9, paddingVertical: 2 },
+  certChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F1FAF5', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 8 },
+  supplierHero: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#EEF6FF', borderRadius: 13, padding: 12, borderWidth: 1, borderColor: '#D9EAFE' },
+  supplierMarkLarge: { width: 58, height: 58, borderRadius: 12, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  supplierLogoLarge: { width: '90%', height: '90%' },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 1, backgroundColor: '#E9E4F0', borderRadius: 9, overflow: 'hidden' },
+  stat: { width: '49.8%', minHeight: 60, backgroundColor: '#fff', padding: 9, justifyContent: 'center' },
+  statValue: { color: '#171329', fontSize: 14, fontWeight: '900' },
+  statLabel: { color: '#777185', fontSize: 10, marginTop: 3 },
+  mediaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  mediaGridImage: { width: '31.5%', height: 88, borderRadius: 8, backgroundColor: '#F1EFF5' },
+  reviewSummary: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 5 },
+  reviewScore: { color: '#171329', fontSize: 29, fontWeight: '900' },
+  breakdownRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  breakdownTrack: { flex: 1, height: 7, borderRadius: 5, backgroundColor: '#EEEAF4', overflow: 'hidden' },
+  breakdownFill: { height: '100%', backgroundColor: P, borderRadius: 5 },
+  reviewItem: { borderTopWidth: 1, borderTopColor: '#F0EDF5', paddingTop: 9, gap: 5 },
+  reviewPhoto: { width: 82, height: 72, borderRadius: 8, backgroundColor: '#F1EFF5' },
+  writeReviewButton: { marginLeft: 'auto', backgroundColor: '#F0E6FF', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 },
+  writeReviewText: { color: P, fontSize: 10, fontWeight: '900' },
+  reviewOverlay: { flex: 1, backgroundColor: 'rgba(17,14,29,.48)', justifyContent: 'flex-end' },
+  reviewModalCard: { backgroundColor: '#fff', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, gap: 13 },
+  reviewStarsPicker: { flexDirection: 'row', justifyContent: 'center', gap: 12, paddingVertical: 6 },
+  reviewInput: { minHeight: 105, borderWidth: 1, borderColor: '#E4DFEE', borderRadius: 11, padding: 12, color: '#201C31', textAlignVertical: 'top', fontSize: 13 },
+  submitReviewButton: { height: 46, borderRadius: 23, backgroundColor: P, alignItems: 'center', justifyContent: 'center' },
+  reviewName: { color: '#29253B', fontSize: 11, fontWeight: '900' },
+  count: { color: '#8A8498', fontSize: 10, fontWeight: '700' },
+  relatedCard: { width: 142, backgroundColor: '#FAF9FC', borderRadius: 10, borderWidth: 1, borderColor: '#E9E4F0', padding: 7, gap: 4 },
+  relatedImage: { width: '100%', height: 105, borderRadius: 7, backgroundColor: '#F1EFF5' },
+  relatedPlaceholder: { height: 105, borderRadius: 7, backgroundColor: '#F1EFF5', alignItems: 'center', justifyContent: 'center' },
+  relatedName: { color: '#201C31', fontSize: 11, fontWeight: '800', minHeight: 28 },
+  relatedPrice: { color: '#19162B', fontSize: 11, fontWeight: '900' },
+  relatedMoq: { color: '#777185', fontSize: 9 },
+  vendorName: { color: P, fontSize: 9, fontWeight: '800' },
+  bottomActions: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 10, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#ECEEF2' },
+  addCartAction: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, minWidth: 62 },
+  addCartText: { color: '#111827', fontSize: 10.5, fontWeight: '700', marginTop: 2 },
+  chatButton: { flex: 1, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: P, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  chatText: { color: '#111827', fontSize: 13.5, fontWeight: '800' },
+  inquiryButton: { flex: 1.15, height: 44, borderRadius: 22, backgroundColor: P, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  inquiryText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '800' },
+  state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24 },
+  error: { color: '#B42318', fontSize: 13, textAlign: 'center' },
+  retry: { backgroundColor: P, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 },
+  retryText: { color: '#fff', fontWeight: '800' },
+});

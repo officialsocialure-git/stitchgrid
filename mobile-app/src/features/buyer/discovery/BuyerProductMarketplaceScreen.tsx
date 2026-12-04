@@ -1,53 +1,1697 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, DeviceEventEmitter, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Modal,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { AppBottomNav } from '@/components/navigation/AppBottomNav';
-import { apiGet, apiPost, API_BASE_URL } from '@/services/api';
-import * as SecureStore from 'expo-secure-store';
+import { apiDelete, apiGet, apiPut, API_BASE_URL } from '@/services/api';
+import { useRealtimeRefresh } from '@/hooks';
+import CreateRfqModal from '@/features/buyer/sourcing/CreateRfqModal';
 import { ui } from '@/theme/ui';
 
-type Product = { id:string; name:string; itemType:string; description?:string|null; imageUrl?:string|null; images?:{imageUrl:string;sortOrder:number}[]; moq?:number|null; unitPrice?:number|string|null; maxUnitPrice?:number|string|null; currency?:string; gender?:string|null; material?:string|null; gsm?:number|null; sizes?:string|null; colors?:string|null; supplierProfile?:{organization:{id:string;name:string;city?:string|null;country?:string|null;businessType?:string|null;verificationStatus:string}}; priceTiers?:{minQuantity:number;maxQuantity?:number|null;unitPrice:number|string}[]; businessCategory?:string|null; trimDetails?:Record<string,any>|null };
-const imageUrl=(value?:string|null)=>!value?'':/^https?:\/\//i.test(value)?value:`${API_BASE_URL.replace(/\/api\/?$/,'')}${value.startsWith('/')?'':'/'}${value}`;
-export default function BuyerProductMarketplaceScreen(){
- const router=useRouter(); const insets=useSafeAreaInsets(); const params=useLocalSearchParams<{category?:string;businessCategory?:string}>();
- const category=String(params.category||'All'); const businessCategory=String(params.businessCategory||'');
- const [items,setItems]=useState<Product[]>([]); const [total,setTotal]=useState(0); const [locations,setLocations]=useState<string[]>([]); const [loading,setLoading]=useState(true); const [error,setError]=useState(''); const [search,setSearch]=useState(''); const [searchOpen,setSearchOpen]=useState(false); const [gender,setGender]=useState('All'); const [sort,setSort]=useState('RECOMMENDED'); const [filterOpen,setFilterOpen]=useState(false); const [filterFocus,setFilterFocus]=useState(''); const [city,setCity]=useState(''); const [moq,setMoq]=useState(''); const [minPrice,setMinPrice]=useState(''); const [maxPrice,setMaxPrice]=useState('');
- const addToCart=async(item:Product)=>{try{const raw=await SecureStore.getItemAsync('sg_membership');const member=raw?JSON.parse(raw):null;const buyerOrgId=member?.organizationId||member?.organization?.id;if(!buyerOrgId)throw new Error('Buyer organization membership was not found. Please sign in again.');await apiPost('/cart/items',{buyerOrgId,catalogItemId:item.id,quantity:Math.max(item.moq||1,1)});DeviceEventEmitter.emit('stitchgrid:cart-updated');Alert.alert('Added to Cart',item.name+' has been added to your cart.',[{text:'Continue Shopping',style:'cancel'},{text:'View Cart',onPress:()=>router.push('/buyer/cart' as any)}]);}catch(e){Alert.alert('Unable to add to cart',e instanceof Error?e.message:'Please try again.');}};
- const loadLocations=useCallback(async()=>{try{const result=await apiGet<{locations:string[]}>('/products/filters');setLocations(Array.isArray(result?.locations)?result.locations:[]);}catch{setLocations([]);}},[]);
- const chooseNearMe=useCallback(async()=>{try{const permission=await Location.requestForegroundPermissionsAsync();if(permission.status!=='granted'){Alert.alert('Location permission','Please allow location access to find suppliers near you.');return;}const position=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.Balanced});const places=await Location.reverseGeocodeAsync({latitude:position.coords.latitude,longitude:position.coords.longitude});const currentCity=places[0]?.city||places[0]?.district||places[0]?.subregion;if(!currentCity){Alert.alert('Location unavailable','Could not identify your city. Please select a location from the list.');return;}setCity(currentCity);setFilterOpen(false);}catch{Alert.alert('Location unavailable','Please select a location from the list.');}},[]);
- const load=useCallback(async()=>{setLoading(true);setError('');try{const q=new URLSearchParams();if(category!=='All')q.set('category',category);if(businessCategory)q.set('businessCategory',businessCategory);if(gender!=='All')q.set('gender',gender);if(search.trim())q.set('q',search.trim());if(city.trim())q.set('city',city.trim());if(moq.trim()){const [min,max]=moq.split('-');q.set('minMoq',min.replace('+',''));if(max)q.set('maxMoq',max);}if(minPrice.trim())q.set('minPrice',minPrice.trim());if(maxPrice.trim())q.set('maxPrice',maxPrice.trim());q.set('sort',sort);q.set('limit','40');const result=await apiGet<{items:Product[];total:number}>(`/products?${q.toString()}`);setItems(Array.isArray(result?.items)?result.items:[]);setTotal(Number(result?.total)||0);}catch(e){setError(e instanceof Error?e.message:'Unable to load products');setItems([]);setTotal(0);}finally{setLoading(false);}},[category,businessCategory,gender,search,sort,city,moq,minPrice,maxPrice]);
- useEffect(()=>{void loadLocations();},[loadLocations]);
- useEffect(()=>{const t=setTimeout(()=>void load(),250);return()=>clearTimeout(t);},[load]);
- return <View style={s.screen}>
- <View style={[s.topPanel,{paddingTop:Math.max(insets.top,8)+8}]}>
-  <View style={s.topHeader}>
-   <Pressable onPress={()=>router.back()} hitSlop={8} style={s.backButton}><MaterialCommunityIcons name="arrow-left" size={25} color="#151827"/></Pressable>
-   <Text numberOfLines={1} style={s.headerTitle}>{category}</Text>
-   <View style={s.headerActions}>
-    <Pressable onPress={()=>setSearchOpen(v=>!v)} hitSlop={8} style={s.headerIcon}><MaterialCommunityIcons name="magnify" size={25} color="#151827"/></Pressable>
-    <Pressable onPress={()=>{setFilterFocus('');setFilterOpen(true);}} hitSlop={8} style={s.headerIcon}><MaterialCommunityIcons name="tune-variant" size={25} color="#151827"/></Pressable>
-   </View>
-  </View>
-  {searchOpen&&<View style={s.search}><MaterialCommunityIcons name="magnify" size={19} color="#777"/><TextInput autoFocus value={search} onChangeText={setSearch} placeholder={`Search ${category}...`} style={s.searchInput}/><Pressable onPress={()=>{setSearch('');setSearchOpen(false);}}><MaterialCommunityIcons name="close" size={18} color="#777"/></Pressable></View>}
-  <View style={s.chips}>{['All','Men','Women','Unisex'].map(v=><Pressable key={v} onPress={()=>setGender(v)} style={[s.chip,gender===v&&s.chipActive]}><Text style={[s.chipText,gender===v&&s.chipTextActive]}>{v}</Text></Pressable>)}</View>
-  <View style={s.filterChips}>
-   <Pressable onPress={()=>{setFilterFocus('LOCATION');setFilterOpen(true);}} style={s.filterChip}><MaterialCommunityIcons name="map-marker-outline" size={16} color="#25283A"/><Text style={s.filterChipText}>Location</Text><MaterialCommunityIcons name="chevron-down" size={15} color="#25283A"/></Pressable>
-   <Pressable onPress={()=>{setFilterFocus('MOQ');setFilterOpen(true);}} style={s.filterChip}><MaterialCommunityIcons name="layers-outline" size={16} color="#25283A"/><Text style={s.filterChipText}>MOQ</Text><MaterialCommunityIcons name="chevron-down" size={15} color="#25283A"/></Pressable>
-   <Pressable onPress={()=>{setFilterFocus('PRICE');setFilterOpen(true);}} style={s.filterChip}><MaterialCommunityIcons name="tag-outline" size={16} color="#25283A"/><Text style={s.filterChipText}>Price</Text><MaterialCommunityIcons name="chevron-down" size={15} color="#25283A"/></Pressable>
-   <Pressable onPress={()=>{setFilterFocus('SUPPLIER');setFilterOpen(true);}} style={s.filterChip}><MaterialCommunityIcons name="tune-variant" size={16} color="#25283A"/><Text style={s.filterChipText}>Supplier</Text><MaterialCommunityIcons name="chevron-down" size={15} color="#25283A"/></Pressable>
-  </View>
-  <View style={s.resultsBar}><Text style={s.count}>{total.toLocaleString('en-IN')} Products</Text><Pressable onPress={()=>setSort(v=>v==='RECOMMENDED'?'PRICE_LOW':v==='PRICE_LOW'?'PRICE_HIGH':'RECOMMENDED')} style={s.sortButton}><Text style={s.sort}>Sort: {sort==='RECOMMENDED'?'Recommended':sort==='PRICE_LOW'?'Price Low–High':sort==='PRICE_HIGH'?'Price High–Low':sort==='SUPPLIER_AZ'?'Supplier A–Z':'Supplier Z–A'}</Text><MaterialCommunityIcons name="chevron-down" size={16} color="#202536"/></Pressable></View>
- </View>
- <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
- {loading?<View style={s.state}><ActivityIndicator color={ui.accent}/><Text style={s.muted}>Loading supplier products...</Text></View>:error?<View style={s.state}><Text style={s.error}>{error}</Text><Pressable onPress={()=>void load()}><Text style={s.link}>Try again</Text></Pressable></View>:!items.length?<View style={s.state}><MaterialCommunityIcons name="tshirt-crew-outline" size={36} color="#999"/><Text style={s.emptyTitle}>No approved products found</Text><Text style={s.muted}>Suppliers' approved products will appear here. Try another category or search.</Text></View>:<View style={s.grid}>{items.map(item=>{const org=item.supplierProfile?.organization;const photo=item.imageUrl||item.images?.[0]?.imageUrl;const tierPrices=(item.priceTiers||[]).map(t=>Number(t.unitPrice)).filter(n=>n>0);const prices=tierPrices.length?tierPrices:[Number(item.unitPrice||0)].filter(n=>n>0);const low=item.unitPrice!==null&&item.unitPrice!==undefined?Number(item.unitPrice):(prices.length?Math.min(...prices):0);const high=item.maxUnitPrice!==null&&item.maxUnitPrice!==undefined?Number(item.maxUnitPrice):(prices.length?Math.max(...prices):low);return <View key={item.id} style={s.card}><Pressable onPress={()=>router.push({pathname:'/buyer/product/[productId]',params:{productId:item.id}} as any)}><View style={s.photo}>{photo?<Image source={{uri:imageUrl(photo)}} style={s.image}/>:<MaterialCommunityIcons name="tshirt-crew-outline" size={40} color="#999"/>}</View></Pressable><View style={s.cardBody}><Text numberOfLines={1} style={s.name}>{item.name}</Text><Text numberOfLines={1} style={s.meta}>{item.businessCategory==='Trims'?[item.material,item.trimDetails?.finish,item.trimDetails?.size].filter(Boolean).join(' | ')||item.itemType:[item.material,item.gsm?item.gsm+' GSM':null].filter(Boolean).join(' | ')||item.itemType}</Text><Text numberOfLines={1} style={s.price}>{low?low===high?`₹${low.toLocaleString('en-IN')}`:`₹${low.toLocaleString('en-IN')} – ₹${high.toLocaleString('en-IN')}`:'Get Quote'}<Text style={s.per}> /{item.businessCategory==='Trims'?(item.trimDetails?.priceUnit||'Piece').toLowerCase():item.businessCategory==='Fabrics'?(item as any).fabricDetails?.priceUnit||'meter':'pc'}</Text></Text><Text style={s.moq}>MOQ: {item.moq?item.moq.toLocaleString('en-IN')+' '+(item.businessCategory==='Trims'?(item.trimDetails?.priceUnit||'Piece').toLowerCase()+'s':'pcs'):'On request'}</Text><View style={s.supplier}><MaterialCommunityIcons name="check-decagram" size={15} color={ui.accent}/><Text numberOfLines={1} style={s.supplierName}>{org?.name||'Verified Supplier'}</Text></View><Text numberOfLines={1} style={s.location}>🇮🇳 {org?.country||'India'}{org?.city?' | '+org.city:''}</Text><View style={s.actions}><Pressable style={s.actionOutline} onPress={()=>router.push({pathname:'/buyer/post-rfq',params:{supplierName:org?.name||'Supplier',supplierOrgId:org?.id}} as any)}><Text style={s.actionOutlineText}>Send RFQ</Text></Pressable><Pressable style={s.actionSolid} onPress={()=>void addToCart(item)}><Text style={s.actionSolidText}>Add to Cart</Text></Pressable></View></View></View>})}</View>}
- </ScrollView><Modal visible={filterOpen} transparent animationType="slide" onRequestClose={()=>setFilterOpen(false)}><View style={s.modalBackdrop}><View style={s.modalSheet}><View style={s.modalHead}><Text style={s.modalTitle}>{filterFocus==='LOCATION'?'Select Location':filterFocus==='MOQ'?'Select MOQ Range':filterFocus==='PRICE'?'Select Price Range':filterFocus==='SUPPLIER'?'Sort Suppliers':'Filters'}</Text><Pressable onPress={()=>setFilterOpen(false)}><MaterialCommunityIcons name="close" size={22} color="#202536"/></Pressable></View>
- {filterFocus==='LOCATION'?<ScrollView style={s.optionList} keyboardShouldPersistTaps="handled"><Pressable style={s.optionRow} onPress={()=>void chooseNearMe()}><MaterialCommunityIcons name="crosshairs-gps" size={19} color={ui.accent}/><Text style={s.optionText}>Near Me</Text><Text style={s.optionHint}>Use current location</Text></Pressable><Text style={s.modalLabel}>SUPPLIER LOCATIONS</Text>{locations.map(place=><Pressable key={place} style={s.optionRow} onPress={()=>{setCity(place);setFilterOpen(false);}}><MaterialCommunityIcons name="map-marker-outline" size={18} color="#667085"/><Text style={s.optionText}>{place}</Text>{city===place&&<MaterialCommunityIcons name="check" size={18} color={ui.accent}/>}</Pressable>)}{!locations.length&&<Text style={s.muted}>Supplier locations will appear here when approved suppliers have added their city.</Text>}</ScrollView>
- :filterFocus==='MOQ'?<ScrollView style={s.optionList} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator>{['10-30','30-50','50-100','100-200','200+','300+','500+','1000+','5000+'].map(value=><Pressable key={value} style={s.optionRow} onPress={()=>{setMoq(value);setFilterOpen(false);}}><MaterialCommunityIcons name="layers-outline" size={18} color="#667085"/><Text style={s.optionText}>{value} pcs</Text>{moq===value&&<MaterialCommunityIcons name="check" size={18} color={ui.accent}/>}</Pressable>)}</ScrollView>
- :filterFocus==='PRICE'?<ScrollView style={s.optionList} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator>{['200-300','300-500','500-1000','1000-2000','2000-3000','3000-5000'].map(value=><Pressable key={value} style={s.optionRow} onPress={()=>{const [min,max]=value.split('-');setMinPrice(min);setMaxPrice(max);setFilterOpen(false);}}><MaterialCommunityIcons name="currency-inr" size={18} color="#667085"/><Text style={s.optionText}>₹{value}</Text>{minPrice===value.split('-')[0]&&maxPrice===value.split('-')[1]&&<MaterialCommunityIcons name="check" size={18} color={ui.accent}/>}</Pressable>)}</ScrollView>
- :filterFocus==='SUPPLIER'?<View style={s.optionList}>{[{label:'A – Z',value:'SUPPLIER_AZ',hint:'Supplier name ascending'},{label:'Z – A',value:'SUPPLIER_ZA',hint:'Supplier name descending'}].map(option=><Pressable key={option.value} style={s.optionRow} onPress={()=>{setSort(option.value);setFilterOpen(false);}}><MaterialCommunityIcons name="sort-alphabetical-ascending" size={18} color="#667085"/><Text style={s.optionText}>{option.label}</Text><Text style={s.optionHint}>{option.hint}</Text>{sort===option.value&&<MaterialCommunityIcons name="check" size={18} color={ui.accent}/>}</Pressable>)}</View>:null}
- <View style={s.modalFooter}><Pressable style={s.clearFilter} onPress={()=>{if(filterFocus==='LOCATION')setCity('');else if(filterFocus==='MOQ')setMoq('');else if(filterFocus==='PRICE'){setMinPrice('');setMaxPrice('');}else if(filterFocus==='SUPPLIER')setSort('RECOMMENDED');}}><Text style={s.clearText}>Clear</Text></Pressable><Pressable style={s.applyFilter} onPress={()=>setFilterOpen(false)}><Text style={s.applyText}>Done</Text></Pressable></View></View></View></Modal><AppBottomNav role="BUYER" activeSection="home" onNavigate={section=>{if(section==='home')router.replace('/workspace?role=BUYER' as any);else router.push({pathname:'/buyer/[section]',params:{section}} as any);}}/></View>
+type Product = {
+  id: string;
+  name: string;
+  itemType: string;
+  description?: string | null;
+  imageUrl?: string | null;
+  images?: { imageUrl: string; sortOrder?: number }[];
+  moq?: number | null;
+  unitPrice?: number | string | null;
+  maxUnitPrice?: number | string | null;
+  currency?: string;
+  gender?: string | null;
+  material?: string | null;
+  gsm?: number | null;
+  customization?: boolean;
+  businessCategory?: string | null;
+  fabricDetails?: Record<string, any> | null;
+  trimDetails?: Record<string, any> | null;
+  productDetails?: Record<string, any> | null;
+  priceTiers?: { minQuantity: number; maxQuantity?: number | null; unitPrice: number | string }[];
+  supplierProfile?: {
+    organization: {
+      id: string;
+      name: string;
+      city?: string | null;
+      country?: string | null;
+      businessType?: string | null;
+      verificationStatus: string;
+    };
+  };
+};
+
+type QuickFilter = 'ALL' | 'NEWEST' | 'POPULAR' | 'LOW_MOQ' | 'SALE';
+
+const CATEGORY_ASSETS = {
+  Garments: require('../../../../assets/categories/garments.png'),
+  Fabrics: require('../../../../assets/categories/fabrics.png'),
+  Trims: require('../../../../assets/categories/trims.png'),
+  Sampling: require('../../../../assets/categories/sampling.png'),
+} as const;
+
+const SUBCATEGORY_OPTIONS: Record<string, string[]> = {
+  Garments: [
+    'T-Shirts',
+    'Shirts',
+    'Polo T-Shirts',
+    'Hoodies',
+    'Sweatshirts',
+    'Dresses',
+    'Tops',
+    'Jeans',
+    'Trousers',
+    'Shorts',
+    'Skirts',
+    'Co-ord Sets',
+    'Jackets',
+    'Tracksuits',
+    'Activewear',
+    'Kidswear',
+    'Ethnic Wear',
+    'Uniforms',
+  ],
+  Fabrics: [
+    'Cotton',
+    'Denim',
+    'Knitted',
+    'Polyester',
+    'Linen',
+    'Silk',
+    'Woven',
+    'Fleece',
+    'Rayon / Viscose',
+    'Wool',
+    'Nylon',
+    'Blended Fabric',
+  ],
+  Trims: [
+    'Buttons',
+    'Zippers',
+    'Threads',
+    'Labels & Tags',
+    'Elastic Bands',
+    'Laces & Ribbons',
+    'Drawstrings',
+    'Buckles & Fasteners',
+    'Hooks & Eyelets',
+    'Patches & Badges',
+    'Interlining',
+    'Velcro',
+  ],
+  Sampling: [
+    'Proto Sample',
+    'Fit Sample',
+    'Size Set Sample',
+    'Pre-Production Sample',
+    'Production Sample',
+    'Counter Sample',
+    'Development Sample',
+    'Pattern Sample',
+  ],
+};
+
+const POPULAR_SUBCATEGORIES = [
+  'T-Shirts',
+  'Hoodies',
+  'Shirts',
+  'Dresses',
+  'Jeans',
+  'Cotton',
+  'Denim',
+  'Knitted',
+  'Zippers',
+  'Buttons',
+  'Labels & Tags',
+  'Proto Sample',
+];
+
+function supportsCustomization(product: Product): boolean {
+  if (product.customization) return true;
+  const f = product.fabricDetails;
+  if (f && (f.customization || f.customDyeing || f.customPrinting || f.privateLabel)) {
+    return true;
+  }
+  const t = product.trimDetails;
+  if (t && (t.customColours || t.customSize || t.customLogo || t.printing || t.privateLabel)) {
+    return true;
+  }
+  return Boolean(product.productDetails?.customization);
 }
-const s=StyleSheet.create({screen:{flex:1,width:'100%',backgroundColor:'#FFFFFF'},topPanel:{width:'100%',backgroundColor:'#FFFFFF',paddingBottom:10,borderBottomWidth:1,borderBottomColor:'#ECEBF0',gap:12},topHeader:{height:42,flexDirection:'row',alignItems:'center',paddingHorizontal:16},backButton:{width:34,alignItems:'flex-start',justifyContent:'center'},headerTitle:{flex:1,fontSize:23,fontWeight:'900',color:'#171B2A',marginLeft:10},headerActions:{flexDirection:'row',alignItems:'center',gap:14},headerIcon:{width:32,height:36,alignItems:'center',justifyContent:'center'},content:{flexGrow:1,paddingHorizontal:14,paddingTop:10,paddingBottom:18,gap:13},search:{height:44,backgroundColor:'#fff',borderWidth:1,borderColor:'#E5E2EC',borderRadius:13,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:8},searchInput:{flex:1,fontSize:13,color:'#202536'},chips:{flexDirection:'row',gap:8,paddingHorizontal:16,paddingVertical:1,width:'100%'},chip:{flex:1,alignItems:'center',paddingHorizontal:6,paddingVertical:9,borderRadius:24,backgroundColor:'#F0F0F3'},chipActive:{backgroundColor:ui.accent},chipText:{fontSize:14,fontWeight:'700',color:'#202536'},chipTextActive:{color:'#fff'},filterChips:{flexDirection:'row',gap:7,paddingHorizontal:16,paddingVertical:1,width:'100%'},filterChip:{flex:1,minWidth:0,height:36,paddingHorizontal:3,borderRadius:20,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#E7E6EB',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3},filterChipText:{fontSize:12,fontWeight:'700',color:'#25283A'},resultsBar:{paddingHorizontal:17,paddingTop:1,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},sortButton:{flexDirection:'row',alignItems:'center',gap:2},filters:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},count:{fontSize:16,fontWeight:'800',color:'#202536'},sort:{fontSize:14,fontWeight:'700',color:'#202536'},grid:{flexGrow:1,flexDirection:'column',gap:10},card:{width:'100%',backgroundColor:'#fff',borderRadius:14,borderWidth:1,borderColor:'#E8E7ED',overflow:'hidden',flexDirection:'row',padding:9,gap:10},photo:{width:116,height:116,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',padding:3,borderRadius:10,overflow:'hidden'},image:{width:'100%',height:'100%',resizeMode:'contain'},cardBody:{flex:1,minWidth:0,paddingVertical:2,gap:4},name:{fontSize:14,fontWeight:'900',color:'#171B2A',minHeight:18},meta:{fontSize:12,color:'#697386'},price:{fontSize:16,fontWeight:'900',color:ui.accent},moq:{fontSize:12,color:'#697386'},per:{fontSize:10,color:'#202536',fontWeight:'600'},supplier:{flexDirection:'row',alignItems:'center',gap:4,marginTop:3},supplierName:{fontSize:12,fontWeight:'800',color:'#202536',flex:1},location:{fontSize:11,color:'#7A8290'},actions:{flexDirection:'row',gap:5,marginTop:6},actionOutline:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3,borderRadius:8,borderWidth:1,borderColor:ui.accent,paddingVertical:7},actionOutlineText:{fontSize:11,fontWeight:'800',color:ui.accent},actionSolid:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3,borderRadius:8,backgroundColor:ui.accent,paddingVertical:7},actionSolidText:{fontSize:11,fontWeight:'800',color:'#fff'}, state:{padding:30,alignItems:'center',gap:10,backgroundColor:'#fff',borderRadius:14},muted:{fontSize:12,color:'#7B8190',textAlign:'center'},error:{color:'#B42318',fontSize:12},link:{color:ui.accent,fontWeight:'800'},emptyTitle:{fontSize:15,fontWeight:'900',color:'#202536'},modalBackdrop:{flex:1,backgroundColor:'rgba(12,10,20,.45)',justifyContent:'flex-end'},modalSheet:{maxHeight:'85%',backgroundColor:'#fff',borderTopLeftRadius:22,borderTopRightRadius:22,padding:20,paddingBottom:28,gap:8},optionList:{maxHeight:360,flexShrink:1},optionRow:{minHeight:48,flexDirection:'row',alignItems:'center',gap:11,paddingVertical:10,borderBottomWidth:1,borderBottomColor:'#F0F0F3'},optionText:{flex:1,fontSize:14,fontWeight:'700',color:'#202536'},optionHint:{fontSize:10,color:'#8A90A0'},modalFooter:{flexDirection:'row',gap:10,marginTop:14},modalHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:8},modalTitle:{fontSize:18,fontWeight:'900',color:'#202536'},modalLabel:{fontSize:10,fontWeight:'900',color:'#667085',marginTop:5},modalInput:{height:43,borderWidth:1,borderColor:'#E2E0E8',borderRadius:9,paddingHorizontal:11,fontSize:13,color:'#202536'},clearFilter:{flex:1,alignItems:'center',padding:13,borderWidth:1,borderColor:ui.accent,borderRadius:10},clearText:{color:ui.accent,fontWeight:'800'},applyFilter:{flex:1,alignItems:'center',padding:13,backgroundColor:ui.accent,borderRadius:10},applyText:{color:'#fff',fontWeight:'800'}});
+
+function isReadyStockProduct(product: Product): boolean {
+  const stockType =
+    product.fabricDetails?.stockType ||
+    product.trimDetails?.stockType ||
+    product.productDetails?.stockType;
+  return String(stockType || '').toUpperCase() === 'READY_STOCK';
+}
+
+const resolveImageUrl = (value?: string | null) =>
+  !value
+    ? ''
+    : /^https?:\/\//i.test(value)
+      ? value
+      : `${API_BASE_URL.replace(/\/api\/?$/, '')}${value.startsWith('/') ? '' : '/'}${value}`;
+
+function formatNumber(value: number) {
+  return Number.isInteger(value)
+    ? value.toLocaleString('en-IN')
+    : value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+export default function BuyerProductMarketplaceScreen() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{ category?: string; businessCategory?: string }>();
+  const paramCategory = typeof params.category === 'string' ? params.category : '';
+  const paramBusinessCategory =
+    typeof params.businessCategory === 'string' ? params.businessCategory : '';
+
+  const [items, setItems] = useState<Product[]>([]);
+  const [total, setTotal] = useState(0);
+  const [locations, setLocations] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [businessCategory, setBusinessCategory] = useState(paramBusinessCategory);
+  const [subcategory, setSubcategory] = useState(paramCategory);
+  const [gender, setGender] = useState('All');
+  const [quickFilter, setQuickFilter] = useState<QuickFilter>('ALL');
+  const [customizationOnly, setCustomizationOnly] = useState(false);
+  const [readyStockOnly, setReadyStockOnly] = useState(false);
+  const [rfqOpen, setRfqOpen] = useState(false);
+  const [city, setCity] = useState('');
+  const [moq, setMoq] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [supplierType, setSupplierType] = useState('');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  // Prevent an older, slower API response from overwriting the latest category/filter results.
+  const productsRequestId = useRef(0);
+
+  useEffect(() => {
+    if (paramBusinessCategory) setBusinessCategory(paramBusinessCategory);
+  }, [paramBusinessCategory]);
+
+  useEffect(() => {
+    if (paramCategory) setSubcategory(paramCategory);
+  }, [paramCategory]);
+
+  const loadFavorites = useCallback(async () => {
+    try {
+      const result = await apiGet<{ items: string[] }>('/product-favorites');
+      setFavoriteIds(Array.isArray(result?.items) ? result.items : []);
+    } catch {
+      setFavoriteIds([]);
+    }
+  }, []);
+
+  const loadLocations = useCallback(async () => {
+    try {
+      const result = await apiGet<{ locations: string[] }>('/products/filters');
+      setLocations(Array.isArray(result?.locations) ? result.locations : []);
+    } catch {
+      setLocations([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 280);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const loadProducts = useCallback(
+    async (isRefresh = false) => {
+      const requestId = ++productsRequestId.current;
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+      setError('');
+      try {
+        const query = new URLSearchParams();
+        if (debouncedSearch.trim()) query.set('q', debouncedSearch.trim());
+        if (businessCategory) query.set('businessCategory', businessCategory);
+        if (subcategory) query.set('category', subcategory);
+        if (gender !== 'All') query.set('gender', gender);
+        if (city) query.set('city', city);
+        if (moq) {
+          const [min, max] = moq.split('-');
+          query.set('minMoq', min.replace('+', ''));
+          if (max) query.set('maxMoq', max);
+        }
+        if (minPrice) query.set('minPrice', minPrice);
+        if (maxPrice) query.set('maxPrice', maxPrice);
+        if (supplierType) query.set('supplierType', supplierType);
+
+        if (quickFilter === 'NEWEST') query.set('sort', 'NEWEST');
+        else if (quickFilter === 'LOW_MOQ') query.set('sort', 'LOW_MOQ');
+        else if (quickFilter === 'POPULAR') query.set('sort', 'POPULAR');
+        else if (quickFilter === 'SALE') query.set('sort', 'PRICE_LOW');
+        else query.set('sort', 'RECOMMENDED');
+
+        if (customizationOnly) query.set('customization', 'true');
+        if (readyStockOnly) query.set('stockType', 'READY_STOCK');
+        query.set('limit', '40');
+
+        const result = await apiGet<{ items: Product[]; total: number }>(
+          `/products?${query.toString()}`,
+        );
+        const fetched = Array.isArray(result?.items) ? result.items : [];
+        const filtered = fetched.filter((item) => {
+          if (businessCategory && item.businessCategory !== businessCategory) return false;
+          if (customizationOnly && !supportsCustomization(item)) return false;
+          if (readyStockOnly && !isReadyStockProduct(item)) return false;
+          return true;
+        });
+        const ordered =
+          quickFilter === 'SALE'
+            ? [...filtered].sort((a, b) => {
+                const aTier = (a.priceTiers?.length || 0) > 0 ? 0 : 1;
+                const bTier = (b.priceTiers?.length || 0) > 0 ? 0 : 1;
+                return aTier - bTier;
+              })
+            : filtered;
+        if (requestId !== productsRequestId.current) return;
+        setItems(ordered);
+        setTotal(
+          filtered.length !== fetched.length
+            ? filtered.length
+            : Number(result?.total) || 0,
+        );
+      } catch (e) {
+        if (requestId !== productsRequestId.current) return;
+        setError(e instanceof Error ? e.message : 'Unable to load marketplace products.');
+        setItems([]);
+        setTotal(0);
+      } finally {
+        if (requestId === productsRequestId.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    },
+    [
+      debouncedSearch,
+      businessCategory,
+      subcategory,
+      gender,
+      city,
+      moq,
+      minPrice,
+      maxPrice,
+      supplierType,
+      quickFilter,
+      customizationOnly,
+      readyStockOnly,
+    ],
+  );
+
+  useEffect(() => {
+    void loadLocations();
+    void loadFavorites();
+  }, [loadLocations, loadFavorites]);
+
+  useEffect(() => {
+    void loadProducts();
+  }, [loadProducts]);
+
+  useRealtimeRefresh(
+    () => {
+      void loadProducts(true);
+    },
+    ['catalog:updated', 'catalog:moderated', 'supplier:updated'],
+  );
+
+  const toggleFavorite = async (productId: string) => {
+    const wasSaved = favoriteIds.includes(productId);
+    setFavoriteIds((current) =>
+      wasSaved ? current.filter((id) => id !== productId) : [...current, productId],
+    );
+    try {
+      if (wasSaved) await apiDelete(`/product-favorites/${encodeURIComponent(productId)}`);
+      else await apiPut(`/product-favorites/${encodeURIComponent(productId)}`, {});
+    } catch (e) {
+      setFavoriteIds((current) =>
+        wasSaved ? [...current, productId] : current.filter((id) => id !== productId),
+      );
+      Alert.alert(
+        'Wishlist unavailable',
+        e instanceof Error ? e.message : 'Please sign in with a buyer account and try again.',
+      );
+    }
+  };
+
+  const chooseNearMe = async () => {
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (permission.status !== 'granted') {
+        Alert.alert(
+          'Location permission',
+          'Allow location access or select a supplier city manually.',
+        );
+        return;
+      }
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      const places = await Location.reverseGeocodeAsync({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      });
+      const currentCity = places[0]?.city || places[0]?.district || places[0]?.subregion;
+      if (!currentCity) throw new Error('Could not identify your city.');
+      setCity(currentCity);
+      setFilterOpen(false);
+    } catch (e) {
+      Alert.alert(
+        'Location unavailable',
+        e instanceof Error ? e.message : 'Select a city from the location list.',
+      );
+    }
+  };
+
+  const chooseImageSearch = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      quality: 0.8,
+    });
+    if (result.canceled || !result.assets?.[0]) return;
+    Alert.alert(
+      'Image selected',
+      'Image-based product matching is not yet available in the marketplace API. You can search by product name or category for now.',
+    );
+  };
+
+  const clearFilters = () => {
+    setCity('');
+    setMoq('');
+    setMinPrice('');
+    setMaxPrice('');
+    setSupplierType('');
+    setGender('All');
+    setQuickFilter('ALL');
+    setCustomizationOnly(false);
+    setReadyStockOnly(false);
+    setSearch('');
+    setDebouncedSearch('');
+    setBusinessCategory('');
+    setSubcategory('');
+  };
+
+  const hasCategoryOrFilter = Boolean(
+    city || moq || minPrice || maxPrice || supplierType || subcategory || gender !== 'All',
+  );
+  const hasAdvancedFilters = Boolean(
+    hasCategoryOrFilter || customizationOnly || readyStockOnly,
+  );
+  const modalSubcategories = useMemo(
+    () => (businessCategory ? SUBCATEGORY_OPTIONS[businessCategory] || [] : POPULAR_SUBCATEGORIES),
+    [businessCategory],
+  );
+
+  const categories = useMemo(
+    () =>
+      [
+        { name: 'Garments' },
+        { name: 'Fabrics' },
+        { name: 'Trims' },
+        { name: 'Sampling' },
+      ] as const,
+    [],
+  );
+
+  const selectBusinessCategory = (category: string) => {
+    // Toggle off when tapping the active category; otherwise start a fresh
+    // category browse without stale search, subcategory, or advanced filters.
+    const nextCategory = businessCategory === category ? '' : category;
+    setBusinessCategory(nextCategory);
+    setSubcategory('');
+    setSearch('');
+    setDebouncedSearch('');
+    setGender('All');
+    setCity('');
+    setMoq('');
+    setMinPrice('');
+    setMaxPrice('');
+    setSupplierType('');
+    setQuickFilter('ALL');
+  };
+
+  const priceInfo = (product: Product) => {
+    const tierPrices = (product.priceTiers || [])
+      .map((t) => Number(t.unitPrice))
+      .filter((v) => v > 0);
+    const low =
+      product.unitPrice != null
+        ? Number(product.unitPrice)
+        : tierPrices.length
+          ? Math.min(...tierPrices)
+          : 0;
+    const high =
+      product.maxUnitPrice != null
+        ? Number(product.maxUnitPrice)
+        : tierPrices.length
+          ? Math.max(...tierPrices)
+          : low;
+    const unit =
+      product.businessCategory === 'Fabrics'
+        ? String(product.fabricDetails?.priceUnit || 'meter').toLowerCase()
+        : product.businessCategory === 'Trims'
+          ? String(product.trimDetails?.priceUnit || 'pc').toLowerCase()
+          : 'pc';
+    const price = low
+      ? low === high
+        ? `₹${formatNumber(low)}`
+        : `₹${formatNumber(low)} – ₹${formatNumber(high)}`
+      : 'Price on request';
+    return { price, unit, hasPrice: low > 0 };
+  };
+
+  const getHighlightBadge = (product: Product) => {
+    const stockType =
+      product.fabricDetails?.stockType ||
+      product.trimDetails?.stockType ||
+      product.productDetails?.stockType;
+    const leadTime = product.fabricDetails?.leadTime || product.trimDetails?.leadTime;
+    const customizable = supportsCustomization(product);
+    if (customizationOnly && customizable) {
+      return {
+        tone: 'amber' as const,
+        icon: 'star-four-points' as const,
+        label: 'Customization supported',
+      };
+    }
+    if (stockType === 'READY_STOCK') {
+      return {
+        tone: 'green' as const,
+        icon: 'shield-check' as const,
+        label: leadTime ? `Ready · ${String(leadTime)}` : 'Ready Stock Available',
+      };
+    }
+    if (leadTime) {
+      return {
+        tone: 'green' as const,
+        icon: 'shield-check' as const,
+        label: `Lead time: ${String(leadTime)}`,
+      };
+    }
+    if ((product.priceTiers?.length || 0) > 0) {
+      return {
+        tone: 'amber' as const,
+        icon: 'tag-outline' as const,
+        label: `Bulk pricing (${product.priceTiers!.length} tiers)`,
+      };
+    }
+    if (customizable) {
+      return {
+        tone: 'amber' as const,
+        icon: 'star-four-points' as const,
+        label: 'Custom branding available',
+      };
+    }
+    return {
+      tone: 'amber' as const,
+      icon: 'star-four-points' as const,
+      label: 'Request instant quote',
+    };
+  };
+
+  const renderProduct = (product: Product) => {
+    const org = product.supplierProfile?.organization;
+    const photo = product.imageUrl || product.images?.[0]?.imageUrl;
+    const price = priceInfo(product);
+    const isSaved = favoriteIds.includes(product.id);
+    const isFabric = product.businessCategory === 'Fabrics';
+    const moqUnit = isFabric
+      ? String(product.fabricDetails?.priceUnit || 'meters').toLowerCase()
+      : product.businessCategory === 'Trims'
+        ? String(product.trimDetails?.priceUnit || 'pcs').toLowerCase()
+        : 'pcs';
+    const details =
+      product.businessCategory === 'Trims'
+        ? [
+            product.material,
+            product.trimDetails?.size ? `Size: ${product.trimDetails.size}` : null,
+            product.trimDetails?.finish,
+          ]
+            .filter(Boolean)
+            .join('  |  ')
+        : [
+            product.material || product.fabricDetails?.composition,
+            product.gsm
+              ? `${product.gsm} GSM`
+              : product.fabricDetails?.gsm
+                ? `${product.fabricDetails.gsm} GSM`
+                : product.fabricDetails?.width || product.itemType,
+          ]
+            .filter(Boolean)
+            .join('  |  ');
+
+    const highlight = getHighlightBadge(product);
+    const locationLabel = [org?.city, org?.country || 'India'].filter(Boolean).join(', ');
+
+    return (
+      <View key={product.id} style={styles.productCard}>
+        <View style={styles.productPhotoWrap}>
+          <Pressable
+            style={styles.productPhoto}
+            onPress={() =>
+              router.push({
+                pathname: '/buyer/product/[productId]',
+                params: { productId: product.id },
+              } as any)
+            }
+          >
+            {photo ? (
+              <Image
+                source={{ uri: resolveImageUrl(photo) }}
+                style={styles.productImage}
+                resizeMode="contain"
+              />
+            ) : (
+              <View style={styles.noPhoto}>
+                <MaterialCommunityIcons name="image-outline" size={34} color="#A3A3A3" />
+              </View>
+            )}
+          </Pressable>
+        </View>
+
+        <Pressable
+          style={styles.productInfo}
+          onPress={() =>
+            router.push({
+              pathname: '/buyer/product/[productId]',
+              params: { productId: product.id },
+            } as any)
+          }
+        >
+          <Text numberOfLines={1} style={styles.productName}>
+            {product.name}
+          </Text>
+          {!!details && (
+            <Text numberOfLines={1} style={styles.productMeta}>
+              {details}
+            </Text>
+          )}
+          <Text numberOfLines={1} style={styles.productPrice}>
+            {price.price}
+            {price.hasPrice ? <Text style={styles.priceUnit}> / {price.unit}</Text> : null}
+          </Text>
+          <Text numberOfLines={1} style={styles.productMoq}>
+            MOQ: {product.moq ? `${product.moq.toLocaleString('en-IN')} ${moqUnit}` : 'On request'}
+          </Text>
+
+          <View style={styles.supplierLocationRow}>
+            <View style={styles.supplierLeft}>
+              <MaterialCommunityIcons name="factory" size={12} color="#374151" />
+              <Text numberOfLines={1} style={styles.supplierName}>
+                {org?.name || 'Verified Supplier'}
+              </Text>
+              {org?.verificationStatus === 'APPROVED' ? (
+                <MaterialCommunityIcons name="check-decagram" size={12.5} color={ui.accent} />
+              ) : null}
+            </View>
+            {!!locationLabel && (
+              <View style={styles.locationRight}>
+                <MaterialCommunityIcons name="map-marker" size={11.5} color="#4B5563" />
+                <Text numberOfLines={1} style={styles.locationText}>
+                  {locationLabel}
+                </Text>
+              </View>
+            )}
+          </View>
+        </Pressable>
+
+        <Pressable
+          style={[
+            styles.cardHighlightBar,
+            highlight.tone === 'green'
+              ? styles.cardHighlightBarGreen
+              : styles.cardHighlightBarAmber,
+          ]}
+          onPress={() =>
+            router.push({
+              pathname: '/buyer/post-rfq',
+              params: {
+                supplierName: org?.name || 'Supplier',
+                supplierOrgId: org?.id,
+                productId: product.id,
+                productName: product.name,
+                productCategory: product.businessCategory || '',
+                productMaterial: product.material || '',
+              },
+            } as any)
+          }
+        >
+          <View style={styles.cardHighlightLeft}>
+            <MaterialCommunityIcons
+              name={highlight.icon}
+              size={13.5}
+              color={highlight.tone === 'green' ? '#16A34A' : '#F97316'}
+            />
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.cardHighlightText,
+                highlight.tone === 'green'
+                  ? styles.cardHighlightTextGreen
+                  : styles.cardHighlightTextAmber,
+              ]}
+            >
+              {highlight.label}
+            </Text>
+          </View>
+          <MaterialCommunityIcons
+            name="chevron-right"
+            size={15}
+            color={highlight.tone === 'green' ? '#16A34A' : '#C2590A'}
+          />
+        </Pressable>
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.screen}>
+      <ScrollView
+        style={{ flex: 1, minHeight: 0 }}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void loadProducts(true)}
+            tintColor={ui.accent}
+            colors={[ui.accent]}
+          />
+        }
+      >
+        <View style={styles.searchBar}>
+          <MaterialCommunityIcons name="magnify" size={21} color="#182332" />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search products (e.g. T-shirt, Denim, Zipper....)"
+            placeholderTextColor="#6E7787"
+            style={styles.searchInput}
+            returnKeyType="search"
+          />
+          {!!search && (
+            <Pressable
+              onPress={() => setSearch('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
+              <MaterialCommunityIcons name="close-circle" size={18} color="#8B90A0" />
+            </Pressable>
+          )}
+          <Pressable
+            onPress={() => void chooseImageSearch()}
+            style={styles.cameraButton}
+            accessibilityRole="button"
+            accessibilityLabel="Choose image for product search"
+          >
+            <MaterialCommunityIcons name="camera-outline" size={22} color={ui.accent} />
+          </Pressable>
+        </View>
+
+        <View style={styles.shortcuts}>
+          <Pressable
+            style={[
+              styles.shortcutCard,
+              (filterOpen || hasCategoryOrFilter) && styles.shortcutCardActive,
+            ]}
+            onPress={() => setFilterOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Source by Category and Filters"
+          >
+            <MaterialCommunityIcons name="view-grid-outline" size={26} color={ui.accent} />
+            <Text style={styles.shortcutText} numberOfLines={2}>
+              Source by{'\n'}Category
+            </Text>
+          </Pressable>
+
+          <Pressable
+            style={[styles.shortcutCard, rfqOpen && styles.shortcutCardActive]}
+            onPress={() => setRfqOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Request for Quotation"
+          >
+            <MaterialCommunityIcons name="bullseye-arrow" size={26} color="#DC2626" />
+            <Text style={styles.shortcutText} numberOfLines={2}>
+              Request for{'\n'}Quotation
+            </Text>
+          </Pressable>
+
+          <Pressable
+            style={[styles.shortcutCard, customizationOnly && styles.shortcutCardActive]}
+            onPress={() => setCustomizationOnly((current) => !current)}
+            accessibilityRole="button"
+            accessibilityLabel="Fast Customization"
+            accessibilityState={{ selected: customizationOnly }}
+          >
+            <MaterialCommunityIcons name="rocket-launch-outline" size={26} color={ui.accent} />
+            <Text style={styles.shortcutText} numberOfLines={2}>
+              Fast{'\n'}Customization
+            </Text>
+          </Pressable>
+
+          <Pressable
+            style={[styles.shortcutCard, readyStockOnly && styles.shortcutCardActive]}
+            onPress={() => setReadyStockOnly((current) => !current)}
+            accessibilityRole="button"
+            accessibilityLabel="Ready Stock"
+            accessibilityState={{ selected: readyStockOnly }}
+          >
+            <MaterialCommunityIcons name="cube-outline" size={26} color="#E09112" />
+            <Text style={styles.shortcutText} numberOfLines={2}>
+              Ready{'\n'}Stock
+            </Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.sectionHeading}>
+          <Text style={styles.sectionTitle}>Shop by Category</Text>
+        </View>
+
+        <View style={styles.categoryGrid}>
+          {categories.map((category) => {
+            const active = businessCategory === category.name;
+            return (
+              <Pressable
+                key={category.name}
+                style={[styles.categoryCard, active && styles.categoryCardActive]}
+                onPress={() => selectBusinessCategory(category.name)}
+                accessibilityRole="button"
+                accessibilityLabel={category.name}
+                accessibilityState={{ selected: active }}
+              >
+                <Image
+                  source={CATEGORY_ASSETS[category.name]}
+                  style={styles.categoryImage}
+                  resizeMode="contain"
+                />
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.quickFilters}
+        >
+          {(
+            [
+              ['ALL', 'All'],
+              ['NEWEST', 'New Arrivals'],
+              ['POPULAR', 'Best Sellers'],
+              ['LOW_MOQ', 'Low MOQ'],
+              ['SALE', 'Sale'],
+            ] as [QuickFilter, string][]
+          ).map(([value, label]) => {
+            const isSale = value === 'SALE';
+            const isActive = quickFilter === value;
+            return (
+              <Pressable
+                key={value}
+                onPress={() => setQuickFilter(value)}
+                style={[
+                  styles.quickChip,
+                  isSale && styles.quickChipSale,
+                  isActive && (isSale ? styles.quickChipSaleActive : styles.quickChipActive),
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.quickChipText,
+                    isSale && styles.quickChipSaleText,
+                    isActive && !isSale && styles.quickChipTextActive,
+                  ]}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {hasAdvancedFilters ? (
+          <View style={styles.activeFiltersRow}>
+            {customizationOnly && (
+              <Pressable
+                style={styles.activeFilterPill}
+                onPress={() => setCustomizationOnly(false)}
+              >
+                <Text style={styles.activeFilterText}>Fast Customization</Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            {readyStockOnly && (
+              <Pressable
+                style={styles.activeFilterPill}
+                onPress={() => setReadyStockOnly(false)}
+              >
+                <Text style={styles.activeFilterText}>Ready Stock</Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            {!!subcategory && (
+              <Pressable
+                style={styles.activeFilterPill}
+                onPress={() => setSubcategory('')}
+              >
+                <Text style={styles.activeFilterText}>{subcategory}</Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            {!!city && (
+              <Pressable style={styles.activeFilterPill} onPress={() => setCity('')}>
+                <Text style={styles.activeFilterText}>{city}</Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            {!!moq && (
+              <Pressable style={styles.activeFilterPill} onPress={() => setMoq('')}>
+                <Text style={styles.activeFilterText}>MOQ {moq}</Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            {(!!minPrice || !!maxPrice) && (
+              <Pressable
+                style={styles.activeFilterPill}
+                onPress={() => {
+                  setMinPrice('');
+                  setMaxPrice('');
+                }}
+              >
+                <Text style={styles.activeFilterText}>
+                  ₹{minPrice || '0'}–{maxPrice || '∞'}
+                </Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            {!!supplierType && (
+              <Pressable style={styles.activeFilterPill} onPress={() => setSupplierType('')}>
+                <Text style={styles.activeFilterText}>{supplierType}</Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            <Pressable style={styles.clearAllInline} onPress={clearFilters}>
+              <Text style={styles.clearAllInlineText}>Reset all</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {loading ? (
+          <View style={styles.state}>
+            <ActivityIndicator size="large" color={ui.accent} />
+            <Text style={styles.stateText}>Loading products from verified suppliers...</Text>
+          </View>
+        ) : error ? (
+          <View style={styles.state}>
+            <MaterialCommunityIcons name="cloud-alert-outline" size={32} color="#9CA3AF" />
+            <Text style={styles.stateTitle}>Couldn't load products</Text>
+            <Text style={styles.stateText}>{error}</Text>
+            <Pressable onPress={() => void loadProducts()}>
+              <Text style={styles.retry}>Try again</Text>
+            </Pressable>
+          </View>
+        ) : !items.length ? (
+          <View style={styles.state}>
+            <MaterialCommunityIcons name="package-variant" size={36} color="#A1A1AA" />
+            <Text style={styles.stateTitle}>
+              {customizationOnly && readyStockOnly
+                ? 'No customizable ready-stock products found'
+                : customizationOnly
+                  ? 'No customizable products found'
+                  : readyStockOnly
+                    ? 'No ready stock products found'
+                    : businessCategory
+                      ? `No ${businessCategory} products found`
+                      : 'No products found'}
+            </Text>
+            <Text style={styles.stateText}>
+              {customizationOnly || readyStockOnly || businessCategory
+                ? 'No approved products match your current filters.'
+                : 'Try another search or clear your filters.'}
+            </Text>
+            <Pressable onPress={clearFilters}>
+              <Text style={styles.retry}>Clear filters</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.productGrid}>{items.map(renderProduct)}</View>
+        )}
+      </ScrollView>
+
+      <Modal
+        visible={filterOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setFilterOpen(false)}
+      >
+        <View style={styles.filterOverlay}>
+          <Pressable style={styles.scrim} onPress={() => setFilterOpen(false)} />
+          <View style={styles.filterSheet}>
+            <View style={styles.sheetHeader}>
+              <Text style={styles.sheetTitle}>Filter Products</Text>
+              <Pressable onPress={() => setFilterOpen(false)}>
+                <MaterialCommunityIcons name="close" size={22} color="#202536" />
+              </Pressable>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 11 }}>
+              <Text style={styles.filterLabel}>CATEGORY</Text>
+              <View style={styles.wrapOptions}>
+                {['', 'Garments', 'Fabrics', 'Trims', 'Sampling'].map((value) => (
+                  <Pressable
+                    key={value || 'all'}
+                    onPress={() => {
+                      if (value !== businessCategory) setSubcategory('');
+                      setBusinessCategory(value);
+                    }}
+                    style={[
+                      styles.optionChip,
+                      businessCategory === value && styles.optionChipActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.optionText,
+                        businessCategory === value && styles.optionTextActive,
+                      ]}
+                    >
+                      {value || 'All Categories'}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={styles.filterLabel}>
+                {businessCategory ? `${businessCategory.toUpperCase()} SUBCATEGORIES` : 'PRODUCT SUBCATEGORIES'}
+              </Text>
+              <View style={styles.wrapOptions}>
+                <Pressable
+                  onPress={() => setSubcategory('')}
+                  style={[styles.optionChip, !subcategory && styles.optionChipActive]}
+                >
+                  <Text style={[styles.optionText, !subcategory && styles.optionTextActive]}>
+                    {businessCategory ? `All ${businessCategory}` : 'All Subcategories'}
+                  </Text>
+                </Pressable>
+                {modalSubcategories.map((itemLabel) => (
+                  <Pressable
+                    key={itemLabel}
+                    onPress={() =>
+                      setSubcategory((current) => (current === itemLabel ? '' : itemLabel))
+                    }
+                    style={[
+                      styles.optionChip,
+                      subcategory === itemLabel && styles.optionChipActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.optionText,
+                        subcategory === itemLabel && styles.optionTextActive,
+                      ]}
+                    >
+                      {itemLabel}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={styles.filterLabel}>SOURCING & AVAILABILITY</Text>
+              <View style={styles.wrapOptions}>
+                <Pressable
+                  onPress={() => setCustomizationOnly((current) => !current)}
+                  style={[styles.optionChip, customizationOnly && styles.optionChipActive]}
+                >
+                  <Text style={[styles.optionText, customizationOnly && styles.optionTextActive]}>
+                    Fast Customization
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setReadyStockOnly((current) => !current)}
+                  style={[styles.optionChip, readyStockOnly && styles.optionChipActive]}
+                >
+                  <Text style={[styles.optionText, readyStockOnly && styles.optionTextActive]}>
+                    Ready Stock Only
+                  </Text>
+                </Pressable>
+              </View>
+
+              <Text style={styles.filterLabel}>SUPPLIER LOCATION</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.optionRow}
+              >
+                <Pressable
+                  style={[styles.optionChip, !city && styles.optionChipActive]}
+                  onPress={() => setCity('')}
+                >
+                  <Text style={[styles.optionText, !city && styles.optionTextActive]}>
+                    All locations
+                  </Text>
+                </Pressable>
+                {locations.map((place) => (
+                  <Pressable
+                    key={place}
+                    style={[styles.optionChip, city === place && styles.optionChipActive]}
+                    onPress={() => setCity(place)}
+                  >
+                    <Text style={[styles.optionText, city === place && styles.optionTextActive]}>
+                      {place}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+              <Pressable onPress={chooseNearMe} style={styles.nearMe}>
+                <MaterialCommunityIcons name="crosshairs-gps" size={18} color={ui.accent} />
+                <Text style={styles.nearMeText}>
+                  Near Me (choose city manually if location is unavailable)
+                </Text>
+              </Pressable>
+
+              <Text style={styles.filterLabel}>MINIMUM ORDER QUANTITY</Text>
+              <View style={styles.wrapOptions}>
+                {['', '10-30', '30-50', '50-100', '100-200', '200+', '500+', '1000+'].map(
+                  (value) => (
+                    <Pressable
+                      key={value || 'all'}
+                      onPress={() => setMoq(value)}
+                      style={[styles.optionChip, moq === value && styles.optionChipActive]}
+                    >
+                      <Text
+                        style={[styles.optionText, moq === value && styles.optionTextActive]}
+                      >
+                        {value || 'Any MOQ'}
+                      </Text>
+                    </Pressable>
+                  ),
+                )}
+              </View>
+
+              <Text style={styles.filterLabel}>PRICE RANGE (₹)</Text>
+              <View style={styles.priceInputs}>
+                <TextInput
+                  keyboardType="numeric"
+                  value={minPrice}
+                  onChangeText={setMinPrice}
+                  placeholder="Min price"
+                  style={styles.priceInput}
+                />
+                <Text style={styles.toText}>to</Text>
+                <TextInput
+                  keyboardType="numeric"
+                  value={maxPrice}
+                  onChangeText={setMaxPrice}
+                  placeholder="Max price"
+                  style={styles.priceInput}
+                />
+              </View>
+
+              <Text style={styles.filterLabel}>SUPPLIER TYPE</Text>
+              <View style={styles.wrapOptions}>
+                {['', 'Manufacturer', 'Garment', 'Fabric', 'Trims', 'Sampling'].map((value) => (
+                  <Pressable
+                    key={value || 'all'}
+                    onPress={() => setSupplierType(value)}
+                    style={[
+                      styles.optionChip,
+                      supplierType === value && styles.optionChipActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.optionText,
+                        supplierType === value && styles.optionTextActive,
+                      ]}
+                    >
+                      {value || 'All'}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </ScrollView>
+
+            <View style={styles.sheetActions}>
+              <Pressable onPress={clearFilters} style={styles.clearButton}>
+                <Text style={styles.clearText}>Reset</Text>
+              </Pressable>
+              <Pressable onPress={() => setFilterOpen(false)} style={styles.applyButton}>
+                <Text style={styles.applyText}>Show {total} Products</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <CreateRfqModal
+        visible={rfqOpen}
+        productCategory={businessCategory || undefined}
+        productName={subcategory || undefined}
+        onClose={() => setRfqOpen(false)}
+        onSuccess={() => {
+          setRfqOpen(false);
+          router.push({ pathname: '/buyer/[section]', params: { section: 'requests' } } as any);
+        }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#F7F6FB' },
+  content: {
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 24,
+    gap: 12,
+    width: '100%',
+    maxWidth: 900,
+    alignSelf: 'center',
+  },
+  searchBar: {
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: ui.accent,
+    backgroundColor: '#FFFFFF',
+    paddingLeft: 14,
+    paddingRight: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    shadowColor: '#2B1654',
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  searchInput: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 13.5,
+    color: '#182332',
+    paddingVertical: 8,
+  },
+  cameraButton: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shortcuts: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  shortcutCard: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 84,
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 4,
+    borderWidth: 1,
+    borderColor: '#EDE9F6',
+    shadowColor: '#2B1654',
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  shortcutCardActive: {
+    borderColor: ui.accent,
+    borderWidth: 1.5,
+    backgroundColor: '#F6F0FF',
+  },
+  shortcutText: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '700',
+    color: '#111827',
+    textAlign: 'center',
+  },
+  sectionHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 2,
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#111827',
+    letterSpacing: -0.3,
+  },
+  viewAll: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  viewAllText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: ui.accent,
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  categoryCard: {
+    flex: 1,
+    minWidth: 0,
+    aspectRatio: 0.88,
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#ECE9F4',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 4,
+    overflow: 'hidden',
+    shadowColor: '#2B1654',
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  categoryCardActive: {
+    borderColor: ui.accent,
+    borderWidth: 2.5,
+    backgroundColor: '#EFE6FF',
+    shadowColor: ui.accent,
+    shadowOpacity: 0.24,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 5,
+  },
+  categoryImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 10,
+  },
+  quickFilters: {
+    gap: 8,
+    paddingVertical: 2,
+  },
+  quickChip: {
+    height: 36,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    backgroundColor: '#ECEEF3',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickChipActive: {
+    backgroundColor: '#F3EBFF',
+    borderWidth: 1.5,
+    borderColor: ui.accent,
+  },
+  quickChipSale: {
+    backgroundColor: '#FCECEC',
+  },
+  quickChipSaleActive: {
+    backgroundColor: '#FEE2E2',
+    borderWidth: 1.5,
+    borderColor: '#DC2626',
+  },
+  quickChipText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#1F2937',
+  },
+  quickChipTextActive: {
+    color: ui.accent,
+  },
+  quickChipSaleText: {
+    color: '#DC2626',
+  },
+  activeFiltersRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+  },
+  activeFilterPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
+    backgroundColor: '#F2EAFF',
+    borderWidth: 1,
+    borderColor: '#DDD0FA',
+  },
+  activeFilterText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: ui.accent,
+  },
+  clearAllInline: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  clearAllInlineText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#6B7280',
+  },
+  productGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 10,
+  },
+  productCard: {
+    width: '48.6%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#EAE6F2',
+    overflow: 'hidden',
+    shadowColor: '#2B1654',
+    shadowOpacity: 0.06,
+    shadowRadius: 7,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  productPhotoWrap: {
+    position: 'relative',
+    width: '100%',
+    height: 168,
+    backgroundColor: '#F4F0EB',
+  },
+  productPhoto: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  productImage: {
+    width: '100%',
+    height: '100%',
+  },
+  noPhoto: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heartButton: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255,255,255,0.96)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000000',
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+    zIndex: 2,
+  },
+  productInfo: {
+    paddingHorizontal: 10,
+    paddingTop: 8,
+    paddingBottom: 7,
+  },
+  productName: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: '#111827',
+    letterSpacing: -0.2,
+  },
+  productMeta: {
+    fontSize: 10.5,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  productPrice: {
+    fontSize: 15.5,
+    fontWeight: '900',
+    color: '#111827',
+    marginTop: 5,
+  },
+  priceUnit: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1F2937',
+  },
+  productMoq: {
+    fontSize: 10.5,
+    fontWeight: '500',
+    color: '#374151',
+    marginTop: 1,
+  },
+  supplierLocationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 4,
+    marginTop: 7,
+  },
+  supplierLeft: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  supplierName: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#1F2937',
+    flexShrink: 1,
+  },
+  locationRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    maxWidth: '45%',
+  },
+  locationText: {
+    fontSize: 9.5,
+    color: '#4B5563',
+    flexShrink: 1,
+  },
+  cardHighlightBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#F3F1F6',
+  },
+  cardHighlightBarAmber: {
+    backgroundColor: '#FFF6ED',
+  },
+  cardHighlightBarGreen: {
+    backgroundColor: '#EAFBF1',
+  },
+  cardHighlightLeft: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  cardHighlightText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    flexShrink: 1,
+  },
+  cardHighlightTextAmber: {
+    color: '#C2590A',
+  },
+  cardHighlightTextGreen: {
+    color: '#15803D',
+  },
+  state: {
+    minHeight: 190,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 22,
+    gap: 9,
+    borderWidth: 1,
+    borderColor: '#EAE6F2',
+  },
+  stateTitle: {
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#202536',
+  },
+  stateText: {
+    fontSize: 12,
+    color: '#7B8190',
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+  retry: {
+    fontSize: 13,
+    color: ui.accent,
+    fontWeight: '900',
+  },
+  filterOverlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  scrim: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(12,10,20,0.45)',
+  },
+  filterSheet: {
+    maxHeight: '86%',
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 18,
+    paddingBottom: 28,
+    gap: 12,
+  },
+  sheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sheetTitle: {
+    fontSize: 19,
+    fontWeight: '900',
+    color: '#202536',
+  },
+  filterLabel: {
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.6,
+    color: '#7B8190',
+    marginTop: 3,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    gap: 7,
+    paddingVertical: 2,
+  },
+  optionChip: {
+    borderWidth: 1,
+    borderColor: '#E6E3EC',
+    borderRadius: 18,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    backgroundColor: '#FFFFFF',
+  },
+  optionChipActive: {
+    borderColor: ui.accent,
+    backgroundColor: '#F2E9FF',
+  },
+  optionText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#34394A',
+  },
+  optionTextActive: {
+    color: ui.accent,
+  },
+  nearMe: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingVertical: 5,
+  },
+  nearMeText: {
+    fontSize: 11,
+    color: ui.accent,
+    fontWeight: '700',
+  },
+  wrapOptions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 7,
+  },
+  priceInputs: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  priceInput: {
+    flex: 1,
+    height: 42,
+    borderWidth: 1,
+    borderColor: '#E4E1EA',
+    borderRadius: 10,
+    paddingHorizontal: 11,
+    color: '#202536',
+  },
+  toText: {
+    fontSize: 12,
+    color: '#7B8190',
+  },
+  sheetActions: {
+    flexDirection: 'row',
+    gap: 9,
+    marginTop: 4,
+  },
+  clearButton: {
+    flex: 1,
+    height: 45,
+    borderWidth: 1,
+    borderColor: ui.accent,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearText: {
+    fontSize: 13,
+    fontWeight: '900',
+    color: ui.accent,
+  },
+  applyButton: {
+    flex: 1,
+    height: 45,
+    backgroundColor: ui.accent,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  applyText: {
+    fontSize: 13,
+    fontWeight: '900',
+    color: '#FFFFFF',
+  },
+});

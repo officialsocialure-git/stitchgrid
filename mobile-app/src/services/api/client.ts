@@ -60,6 +60,10 @@ export function apiPost<T>(path: string, body: unknown, timeoutMs = 45000) {
   return apiRequest<T>(path, { method: 'POST', body, timeoutMs });
 }
 
+export function apiPut<T>(path: string, body: unknown) {
+  return apiRequest<T>(path, { method: 'PUT', body });
+}
+
 export function apiPatch<T>(path: string, body: unknown) {
   return apiRequest<T>(path, { method: 'PATCH', body });
 }

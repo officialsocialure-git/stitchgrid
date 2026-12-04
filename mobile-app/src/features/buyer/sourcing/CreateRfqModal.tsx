@@ -18,6 +18,10 @@ type Props = {
   onSuccess: () => void;
   supplierOrgId?: string;
   supplierName?: string;
+  productId?: string;
+  productName?: string;
+  productCategory?: string;
+  productMaterial?: string;
 };
 
 const CATEGORIES = ['Garment (Apparel)', 'Fabric (Textiles & Knits)', 'Trims & Accessories', 'Job Work & Processing'];
@@ -94,8 +98,8 @@ function SectionCard({ title, icon, expanded, onToggle, children }: {
   );
 }
 
-export default function CreateRfqModal({ visible, onClose, onSuccess, supplierOrgId, supplierName }: Props) {
-  const [title, setTitle] = useState(supplierName ? `Sourcing Order for ${supplierName}` : '5,000 Oversized T-Shirts');
+export default function CreateRfqModal({ visible, onClose, onSuccess, supplierOrgId, supplierName, productId, productName, productCategory, productMaterial }: Props) {
+  const [title, setTitle] = useState(productName ? `Sourcing Request for ${productName}` : supplierName ? `Sourcing Order for ${supplierName}` : '5,000 Oversized T-Shirts');
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [productType, setProductType] = useState('T-Shirt');
   const [fabricSpec, setFabricSpec] = useState('240 GSM, 100% Cotton Single Jersey');
@@ -119,12 +123,29 @@ export default function CreateRfqModal({ visible, onClose, onSuccess, supplierOr
 
   useEffect(() => {
     if (visible) {
-      setTitle(supplierName ? `Sourcing Order for ${supplierName}` : '5,000 Oversized T-Shirts');
+      setTitle(productName ? `Sourcing Request for ${productName}` : supplierName ? `Sourcing Order for ${supplierName}` : '5,000 Oversized T-Shirts');
+      if (productCategory === 'Fabrics') {
+        setCategory('Fabric (Textiles & Knits)');
+        setProductType(productName || PRODUCT_TYPES['Fabric (Textiles & Knits)'][0]);
+      } else if (productCategory === 'Trims') {
+        setCategory('Trims & Accessories');
+        setProductType(productName || PRODUCT_TYPES['Trims & Accessories'][0]);
+      } else if (productCategory === 'Sampling') {
+        setCategory('Job Work & Processing');
+        setProductType(productName || PRODUCT_TYPES['Job Work & Processing'][0]);
+      } else if (productCategory === 'Garments') {
+        setCategory('Garment (Apparel)');
+        setProductType(productName || PRODUCT_TYPES['Garment (Apparel)'][0]);
+      } else {
+        setCategory(CATEGORIES[0]);
+        setProductType(productName || 'T-Shirt');
+      }
+      if (productMaterial) setFabricSpec(productMaterial);
       setSampleImage(null);
       setError('');
       setSuccess('');
     }
-  }, [visible, supplierName]);
+  }, [visible, supplierName, productName, productCategory, productMaterial]);
 
   const close = () => {
     if (submitting) return;
@@ -196,7 +217,8 @@ export default function CreateRfqModal({ visible, onClose, onSuccess, supplierOr
         supplierOrgIds: supplierOrgId ? [supplierOrgId] : undefined,
         description,
         items: [{
-          name: `${productType} - ${title.trim()}`,
+          ...(productId ? { catalogItemId: productId } : {}),
+          name: productName || `${productType} - ${title.trim()}`,
           description: `Fabric: ${fabricSpec}. Colors: ${colorString}. Sizes: ${sizesString}. Location: ${deliveryLocation}`,
           quantity: Number(totalQuantity),
           unit: unit.toLowerCase(),
@@ -205,7 +227,6 @@ export default function CreateRfqModal({ visible, onClose, onSuccess, supplierOr
       setSuccess(submitMode === 'DRAFT' ? 'RFQ saved as draft successfully!' : 'RFQ published successfully! Verified suppliers can now submit quotations.');
       setTimeout(() => {
         onSuccess();
-        onClose();
         setSuccess('');
       }, 900);
     } catch (e) {

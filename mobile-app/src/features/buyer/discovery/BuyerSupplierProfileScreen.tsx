@@ -57,9 +57,9 @@ const getProductCategory = (item: Catalog) => {
 
 export default function BuyerSupplierProfileScreen() {
   const router = useRouter();
-  const { organizationId } = useLocalSearchParams<{ organizationId: string }>();
+  const { organizationId, initialTab } = useLocalSearchParams<{ organizationId: string; initialTab?: string }>();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
-  const [tab, setTab] = useState<Tab>('Overview');
+  const [tab, setTab] = useState<Tab>(initialTab === 'Products' ? 'Products' : 'Overview');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [rfqOpen, setRfqOpen] = useState(false);

@@ -17,7 +17,9 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
-import { apiGet } from '@/services/api';
+import { apiGet, apiPost } from '@/services/api';
+import { connectRealtime } from '@/services/realtime';
+import type { Membership } from '@/types';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 
 export const HEADER_PURPLE = ui.accent;
@@ -89,6 +91,52 @@ export function AppHeader({
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [detectedUnread, setDetectedUnread] = useState(0);
   const [pendingSampleCount, setPendingSampleCount] = useState(0);
+  const [availableMemberships, setAvailableMemberships] = useState<Membership[]>([]);
+  const [switchingRole, setSwitchingRole] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiGet<{ memberships?: Membership[] }>('/auth/me')
+      .then(result => {
+        if (active && Array.isArray(result?.memberships)) setAvailableMemberships(result.memberships);
+      })
+      .catch(() => {
+        if (active) setAvailableMemberships([]);
+      });
+    return () => { active = false; };
+  }, [role]);
+
+  const alternateMembership = availableMemberships.find(
+    membership => membership.role === (role === 'BUYER' ? 'SUPPLIER' : 'BUYER'),
+  );
+
+  const switchWorkspace = async () => {
+    if (!alternateMembership || switchingRole) return;
+    setSwitchingRole(true);
+    try {
+      const result = await apiPost<{ accessToken: string; activeMembership: Membership }>(
+        '/auth/switch-context',
+        { organizationId: alternateMembership.organizationId, role: alternateMembership.role },
+      );
+      if (!result?.accessToken || !result.activeMembership) {
+        throw new Error('The workspace could not be switched. Please try again.');
+      }
+      await Promise.all([
+        SecureStore.setItemAsync('sg_token', result.accessToken),
+        SecureStore.setItemAsync('sg_membership', JSON.stringify(result.activeMembership)),
+      ]);
+      connectRealtime(result.accessToken);
+      setAccountMenuOpen(false);
+      closeMenu();
+      router.replace(result.activeMembership.role === 'SUPPLIER'
+        ? '/workspace?role=SUPPLIER' as any
+        : '/buyer/products' as any);
+    } catch (error) {
+      Alert.alert('Unable to switch workspace', error instanceof Error ? error.message : 'Please try again.');
+    } finally {
+      setSwitchingRole(false);
+    }
+  };
 
   const isMenuOpen = controlledMenuOpen !== undefined ? controlledMenuOpen : internalMenuOpen;
 
@@ -291,6 +339,19 @@ export function AppHeader({
             rightAction
           ) : (
             <>
+              {alternateMembership && (
+                <Pressable
+                  onPress={() => void switchWorkspace()}
+                  disabled={switchingRole}
+                  hitSlop={8}
+                  style={({ pressed }) => [styles.chromeIconButton, pressed && styles.pressed, switchingRole && { opacity: 0.5 }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={role === 'BUYER' ? 'Switch to Supplier workspace' : 'Switch to Buyer marketplace'}
+                >
+                  <MaterialCommunityIcons name="swap-horizontal" size={25} color={ui.accent} />
+                </Pressable>
+              )}
+
               {/* Notification Circular Button */}
               <Pressable
                 onPress={handleNotificationPress}

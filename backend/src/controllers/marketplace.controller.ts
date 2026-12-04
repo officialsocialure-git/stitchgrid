@@ -398,7 +398,7 @@ export async function getPublicSupplierProfile(req: Request, res: Response, next
             workforceResources: { orderBy: { resource: "asc" } },
             catalogItems: {
               where: { isActive: true },
-              select: { id: true, name: true, itemType: true, businessCategory: true, description: true, imageUrl: true, moq: true, unitPrice: true, maxUnitPrice: true, currency: true, gender: true, material: true, gsm: true, sizes: true, colors: true, fabricDetails: true, trimDetails: true, images: { orderBy: { sortOrder: "asc" }, select: { id: true, imageUrl: true, sortOrder: true } }, priceTiers: { orderBy: { minQuantity: "asc" } } },
+              select: { id: true, name: true, itemType: true, businessCategory: true, description: true, imageUrl: true, moq: true, unitPrice: true, maxUnitPrice: true, currency: true, gender: true, material: true, gsm: true, sizes: true, colors: true, fabricDetails: true, trimDetails: true, images: { orderBy: { sortOrder: "asc" }, select: { id: true, imageUrl: true, sortOrder: true } }, priceTiers: { orderBy: { minQuantity: "asc" } }, offer: true },
               orderBy: { createdAt: "desc" },
             },
             certifications: {

@@ -6,7 +6,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 
 export default function PostRfqScreen() {
   const router = useRouter();
-  const { supplierName, supplierOrgId } = useLocalSearchParams<{ supplierName?: string; supplierOrgId?: string }>();
+  const { supplierName, supplierOrgId, productId, productName, productCategory, productMaterial } = useLocalSearchParams<{ supplierName?: string; supplierOrgId?: string; productId?: string; productName?: string; productCategory?: string; productMaterial?: string }>();
   const [modalVisible, setModalVisible] = useState(true);
 
   return (
@@ -22,6 +22,10 @@ export default function PostRfqScreen() {
         visible={modalVisible}
         supplierOrgId={supplierOrgId}
         supplierName={supplierName}
+        productId={productId}
+        productName={productName}
+        productCategory={productCategory}
+        productMaterial={productMaterial}
         onClose={() => {
           setModalVisible(false);
           router.back();

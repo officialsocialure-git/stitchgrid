@@ -35,15 +35,17 @@ const deliveryTermsSchema = z.object({
   });
 });
 const a1ContentSchema = z.object({
-  title: z.string().trim().min(2).max(100),
+  // title/subtitle and tile copy remain optional for compatibility with older product records.
+  title: z.string().trim().min(2).max(100).optional(),
   subtitle: z.string().trim().max(240).optional(),
   heroImageUrl: z.string().url().max(2000),
+  // Ordered image-only gallery: the client renders 1 full, 2 half, then repeats.
   tiles: z.array(z.object({
-    key: z.enum(["details", "variants", "process", "packaging", "customization"]),
-    title: z.string().trim().min(2).max(60),
-    description: z.string().trim().min(2).max(120),
+    key: z.string().trim().min(1).max(80),
+    title: z.string().trim().min(2).max(60).optional(),
+    description: z.string().trim().min(2).max(120).optional(),
     imageUrl: z.string().url().max(2000),
-  })).max(5),
+  })).max(19),
 }).nullable();
 
 const productDetailsSchema = z.record(z.string(), z.unknown()).superRefine((details, context) => {
@@ -89,8 +91,27 @@ const productOfferSchema = z.object({
   isActive: z.boolean().default(true),
 }).superRefine((offer, context) => {
   if (offer.endsAt <= offer.startsAt) context.addIssue({ code: z.ZodIssueCode.custom, message: "Offer end date must be after the start date.", path: ["endsAt"] });
-  if (offer.discountType === "PERCENTAGE" && offer.discountValue > 100) context.addIssue({ code: z.ZodIssueCode.custom, message: "Percentage discount cannot exceed 100%.", path: ["discountValue"] });
+  if (offer.discountType === "PERCENTAGE" && offer.discountValue >= 100) context.addIssue({ code: z.ZodIssueCode.custom, message: "Percentage discount must be less than 100%.", path: ["discountValue"] });
 });
+
+function assertOfferDiscountIsValid(
+  offer: z.infer<typeof productOfferSchema> | null | undefined,
+  tiers: { minQuantity: number; unitPrice: unknown }[],
+  fallbackPrice?: unknown
+) {
+  if (!offer || offer.discountType !== "FIXED") return;
+  const applicableTiers = tiers.filter(tier => !offer.minQuantity || tier.minQuantity >= offer.minQuantity);
+  if (offer.minQuantity) {
+    const sourceTier = [...tiers].reverse().find(tier => tier.minQuantity <= offer.minQuantity!);
+    if (sourceTier && !applicableTiers.some(tier => tier.minQuantity === sourceTier.minQuantity)) applicableTiers.unshift(sourceTier);
+  }
+  const prices = applicableTiers.length
+    ? applicableTiers.map(tier => Number(tier.unitPrice))
+    : fallbackPrice != null ? [Number(fallbackPrice)] : [];
+  if (prices.some(price => !Number.isFinite(price) || offer.discountValue >= price)) {
+    throw new AppError(400, "Fixed discount must be lower than every applicable unit price.");
+  }
+}
 
 const priceTiersSchema = z.array(priceTierSchema).max(5).superRefine((tiers, context) => {
   tiers.forEach((tier, index) => {
@@ -235,6 +256,7 @@ export async function createCatalogItem(req: Request, res: Response, next: NextF
       select: { id: true }
     });
     if (!membership) throw new AppError(403, "Active supplier membership required");
+    assertOfferDiscountIsValid(input.offer, input.priceTiers, input.unitPrice);
 
     const created = await prisma.$transaction(async (tx) => {
       const profile = await tx.supplierProfile.upsert({
@@ -297,7 +319,7 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       productDetails: productDetailsSchema.nullable().optional(),
       offer: productOfferSchema.nullable().optional(),
     }).refine(value => Object.keys(value).length > 0, "At least one field is required").refine(value => value.maxUnitPrice == null || value.unitPrice == null || value.maxUnitPrice >= value.unitPrice, { message: "Maximum price must be greater than or equal to minimum price", path: ["maxUnitPrice"] }).parse(req.body);
-    const item = await prisma.catalogItem.findUnique({ where: { id: String(req.params.itemId) }, include: { supplierProfile: true } });
+    const item = await prisma.catalogItem.findUnique({ where: { id: String(req.params.itemId) }, include: { supplierProfile: true, priceTiers: { orderBy: { minQuantity: "asc" } } } });
     if (!item) throw new AppError(404, "Product not found");
     const membership = await prisma.organizationMember.findFirst({
       where: { userId: req.auth!.userId, organizationId: item.supplierProfile.organizationId, role: "SUPPLIER", isActive: true },
@@ -313,6 +335,7 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
     }
 
     const { additionalImageUrls, priceTiers, sizes, colors, fabricDetails, trimDetails, productDetails, offer, ...fields } = input;
+    if (offer !== undefined && offer !== null) assertOfferDiscountIsValid(offer, priceTiers ?? item.priceTiers, item.unitPrice);
     const trimCustom = Boolean(trimDetails && (trimDetails.customColours || trimDetails.customSize || trimDetails.customLogo || trimDetails.printing || trimDetails.privateLabel));
     const fabricCustom = Boolean(fabricDetails && (fabricDetails.customization || fabricDetails.customDyeing || fabricDetails.customPrinting || fabricDetails.privateLabel));
     const hasCustomUpdate = input.customization !== undefined || trimDetails !== undefined || fabricDetails !== undefined;
@@ -343,7 +366,7 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
 
 export async function deleteCatalogItem(req: Request, res: Response, next: NextFunction) {
   try {
-    const item = await prisma.catalogItem.findUnique({ where: { id: String(req.params.itemId) }, include: { supplierProfile: true } });
+    const item = await prisma.catalogItem.findUnique({ where: { id: String(req.params.itemId) }, include: { supplierProfile: true, priceTiers: { orderBy: { minQuantity: "asc" } } } });
     if (!item) throw new AppError(404, "Product not found");
     const membership = await prisma.organizationMember.findFirst({
       where: { userId: req.auth!.userId, organizationId: item.supplierProfile.organizationId, role: "SUPPLIER", isActive: true },
@@ -529,6 +552,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
         where, include: {
           images: { orderBy: { sortOrder: "asc" } },
           priceTiers: { orderBy: { minQuantity: "asc" } },
+          offer: true,
           supplierProfile: { include: { organization: { select: { id: true, name: true, city: true, country: true, businessType: true, verificationStatus: true } } } }
         }, orderBy, skip: (query.page - 1) * query.limit, take: query.limit
       }),

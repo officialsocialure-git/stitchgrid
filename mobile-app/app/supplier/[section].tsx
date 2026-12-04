@@ -21,7 +21,6 @@ import SupplierReelsScreen from '@/features/supplier/catalog/SupplierReelsScreen
 import SupplierBusinessGalleryScreen from '@/features/supplier/profile/SupplierBusinessGalleryScreen';
 import SupplierProductsPortfolioScreen from '@/features/supplier/catalog/SupplierProductsPortfolioScreen';
 import SupplierFabricProductsPortfolioScreen from '@/features/supplier/catalog/SupplierFabricProductsPortfolioScreen';
-import SupplierTrimsProductsPortfolioScreen from '@/features/supplier/catalog/SupplierTrimsProductsPortfolioScreen';
 import SupplierCertificationsScreen from '@/features/supplier/profile/SupplierCertificationsScreen';
 import SupplierReviewsManagementScreen from '@/features/supplier/profile/SupplierReviewsManagementScreen';
 import SupplierCompanyInformationScreen from '@/features/supplier/profile/SupplierCompanyInformationScreen';
@@ -53,7 +52,7 @@ export default function SupplierSectionScreen() {
   if (section === 'business-gallery') return <SupplierBusinessGalleryScreen />;
   if (section === 'catalog') return <SupplierProductsPortfolioScreen />;
   if (section === 'fabric-catalog') return <SupplierFabricProductsPortfolioScreen />;
-  if (section === 'trims-catalog') return <SupplierTrimsProductsPortfolioScreen />;
+  if (section === 'trims-catalog') return <SupplierProductsPortfolioScreen categoryOverride="Trims" />;
   if (section === 'business-certifications') return <SupplierCertificationsScreen />;
   if (section === 'supplier-reviews') return <SupplierReviewsManagementScreen />;
   if (section === 'company-information') return <SupplierCompanyInformationScreen />;
