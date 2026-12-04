@@ -385,6 +385,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
     const query = z.object({
       category: z.string().trim().max(100).optional(),
       businessCategory: z.enum(["Garments", "Fabrics", "Sampling", "Trims"]).optional(),
+      supplierProfileId: z.string().trim().min(1).max(100).optional(),
       gender: z.string().trim().max(30).optional(),
       q: z.string().trim().max(120).optional(),
       minMoq: z.coerce.number().int().positive().optional(),
@@ -404,6 +405,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       moderationStatus: "APPROVED",
       supplierProfile: { organization: { verificationStatus: "APPROVED", members: { some: { role: "SUPPLIER", isActive: true } } } }
     };
+    if (query.supplierProfileId) where.supplierProfileId = query.supplierProfileId;
     if (query.businessCategory) {
       // Category tabs must filter the product itself, not merely the supplier's
       // enabled business categories; otherwise products from other categories
