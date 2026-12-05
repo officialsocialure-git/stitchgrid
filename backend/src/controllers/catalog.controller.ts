@@ -204,6 +204,63 @@ const productFields = {
   offer: productOfferSchema.nullable().optional(),
 };
 
+const normalizeCatalogLabel = (value: string | null | undefined) =>
+  (value || "").toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
+
+const catalogBusinessCategoryAliases: Record<string, string> = {
+  garments: "Garments", garment: "Garments", apparel: "Garments", apparels: "Garments",
+  fabrics: "Fabrics", fabric: "Fabrics", textile: "Fabrics", textiles: "Fabrics",
+  trims: "Trims", trim: "Trims", accessories: "Trims", accessory: "Trims",
+  sampling: "Sampling", sample: "Sampling", samples: "Sampling"
+};
+
+const legacyCatalogItemTypes: Record<string, string[]> = {
+  Garments: [
+    "tshirts", "tshirt", "shirts", "shirt", "polotshirts", "poloshirts",
+    "sweaterspullovers", "sweaters", "pullovers", "hoodies", "sweatshirts",
+    "jackets", "jeans", "trousers", "cargopants", "shorts", "dresses",
+    "skirts", "ethnicwear", "tracksuits"
+  ],
+  Fabrics: [
+    "cotton", "polyester", "linen", "denim", "rayonviscose", "rayon",
+    "viscose", "silk", "wool", "blendedfabric", "blendedfabrics",
+    "knittedfabric", "knitted", "knit", "wovenfabric", "woven",
+    "nonwovenfabric", "nonwoven", "fleece", "terry", "rib", "nylon",
+    "spandelastane", "spandex", "elastane"
+  ],
+  Trims: [
+    "buttons", "button", "zippers", "zipper", "zip", "threads", "thread",
+    "sewingthreads", "labelsandtags", "labels", "tags", "elasticbands",
+    "elastic", "lacesandribbons", "laces", "ribbons", "drawstringsandcords",
+    "drawstrings", "cords", "bucklesandfasteners", "buckles", "fasteners",
+    "hooksandeyelets", "hooks", "eyelets", "patchesandbadges", "patches",
+    "badges", "interliningandfusing", "interlining", "fusing",
+    "velcrohookloop", "velcro", "hookandloop"
+  ],
+  Sampling: [
+    "protosample", "fitsample", "sizesetsample", "preproductionsample",
+    "productionsample", "countersample", "developmentsample", "patternsample"
+  ]
+};
+
+function resolveCatalogBusinessCategory(item: {
+  businessCategory: string | null;
+  itemType: string;
+  fabricDetails: unknown;
+  trimDetails: unknown;
+}) {
+  const explicitCategory = catalogBusinessCategoryAliases[normalizeCatalogLabel(item.businessCategory)];
+  if (explicitCategory) return explicitCategory;
+
+  // Some older records used "Other" as itemType but retained category-specific details.
+  if (item.fabricDetails) return "Fabrics";
+  if (item.trimDetails) return "Trims";
+
+  const normalizedItemType = normalizeCatalogLabel(item.itemType);
+  return (Object.entries(legacyCatalogItemTypes) as [string, string[]][])
+    .find(([, itemTypes]) => itemTypes.includes(normalizedItemType))?.[0] || null;
+}
+
 export async function listMyCatalogItems(req: Request, res: Response, next: NextFunction) {
   try {
     const organizationId = String(req.query.organizationId || "");
@@ -215,36 +272,21 @@ export async function listMyCatalogItems(req: Request, res: Response, next: Next
     if (!membership) throw new AppError(403, "Active supplier membership required");
     const profile = await prisma.supplierProfile.findUnique({ where: { organizationId }, select: { id: true } });
     if (!profile) return sendOk(res, []);
-    const businessCategory = String(req.query.businessCategory || "");
-    const legacyItemTypesByCategory: Record<string, string[]> = {
-      Garments: ["T-Shirts", "Shirts", "Polo T-Shirts", "Sweaters & Pullovers", "Hoodies", "Sweatshirts", "Jackets", "Jeans", "Trousers", "Cargo Pants", "Shorts", "Dresses", "Skirts", "Ethnic Wear", "Tracksuits", "Other"],
-      Fabrics: ["Cotton", "Polyester", "Linen", "Denim", "Rayon / Viscose", "Silk", "Wool", "Blended Fabric", "Knitted Fabric", "Woven Fabric", "Non-woven Fabric", "Fleece", "Terry", "Rib", "Nylon", "Spandex / Elastane"],
-      Trims: ["Buttons", "Zippers", "Labels & Tags", "Elastic Bands", "Laces & Ribbons", "Drawstrings & Cords", "Buckles & Fasteners", "Hooks & Eyelets", "Patches & Badges", "Interlining & Fusing", "Velcro / Hook & Loop"],
-      Sampling: ["Proto Sample", "Fit Sample", "Size Set Sample", "Pre-Production Sample", "Production Sample", "Counter Sample", "Development Sample", "Pattern Sample"]
-    };
-    const categoryAliases: Record<string, string[]> = {
-      Garments: ["Garment", "GARMENTS", "GARMENT", "garments", "garment"],
-      Fabrics: ["Fabric", "FABRICS", "FABRIC", "fabrics", "fabric"],
-      Trims: ["Trim", "TRIMS", "TRIM", "trims", "trim"],
-      Sampling: ["Sample", "SAMPLES", "SAMPLE", "sampling", "sample"]
-    };
-    const categoryFilter = businessCategory
-      ? {
-          OR: [
-            { businessCategory },
-            ...(categoryAliases[businessCategory] || []).map(alias => ({ businessCategory: alias })),
-            ...(legacyItemTypesByCategory[businessCategory]
-              ? [{ businessCategory: null, itemType: { in: legacyItemTypesByCategory[businessCategory] } }]
-              : [])
-          ]
-        }
-      : {};
+    const requestedCategory = String(req.query.businessCategory || "");
     const items = await prisma.catalogItem.findMany({
-      where: { supplierProfileId: profile.id, ...categoryFilter },
+      where: { supplierProfileId: profile.id },
       include: { images: { orderBy: { sortOrder: "asc" } }, priceTiers: { orderBy: { minQuantity: "asc" } }, offer: true },
       orderBy: { createdAt: "desc" }
     });
-    return sendOk(res, items);
+
+    // Older listings may have a null or differently-cased businessCategory.
+    // Resolve their category from the historical itemType without changing stored data.
+    const filteredItems = requestedCategory
+      ? items.filter(item => resolveCatalogBusinessCategory(item) ===
+          (catalogBusinessCategoryAliases[normalizeCatalogLabel(requestedCategory)] || requestedCategory))
+      : items;
+
+    return sendOk(res, filteredItems);
   } catch (error) { next(error); }
 }
 
