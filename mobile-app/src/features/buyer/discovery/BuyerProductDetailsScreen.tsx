@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, Alert, DeviceEventEmitter, Image, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions,
+  ActivityIndicator, Alert, DeviceEventEmitter, Image, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -69,7 +69,6 @@ const pluralizeUnit = (unit: string, count: number) => {
 export default function BuyerProductDetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width: screenWidth } = useWindowDimensions();
   const { productId } = useLocalSearchParams<{ productId: string }>();
   const [item, setItem] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -91,6 +90,16 @@ export default function BuyerProductDetailsScreen() {
   const [keyAttributesModalOpen, setKeyAttributesModalOpen] = useState(false);
   const [galleryModalOpen, setGalleryModalOpen] = useState(false);
   const [cartBusy, setCartBusy] = useState(false);
+  const [relatedFeed, setRelatedFeed] = useState<ProductCard[]>([]);
+  const [relatedPage, setRelatedPage] = useState(0);
+  const [relatedHasMore, setRelatedHasMore] = useState(true);
+  const [relatedLoading, setRelatedLoading] = useState(false);
+  const [vendorFeed, setVendorFeed] = useState<ProductCard[]>([]);
+  const [vendorPage, setVendorPage] = useState(0);
+  const [vendorHasMore, setVendorHasMore] = useState(true);
+  const [vendorLoading, setVendorLoading] = useState(false);
+  const vendorLoadingRef = React.useRef(false);
+  const relatedLoadingRef = React.useRef(false);
   const scrollRef = React.useRef<ScrollViewInstance | null>(null);
   const [pricePanelY, setPricePanelY] = useState(0);
 
@@ -125,6 +134,80 @@ export default function BuyerProductDetailsScreen() {
   }, [productId]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const loadRelatedPage = useCallback(async (page: number, reset = false) => {
+    if (!item || relatedLoadingRef.current) return;
+    relatedLoadingRef.current = true;
+    setRelatedLoading(true);
+    try {
+      const params = new URLSearchParams({
+        businessCategory: item.businessCategory || 'Garments',
+        page: String(page),
+        limit: '12',
+        sort: 'NEWEST',
+      });
+      const result = await apiGet<{ items?: ProductCard[]; total?: number; pages?: number }>(`/products?${params.toString()}`);
+      const fetched = (Array.isArray(result?.items) ? result.items : []).filter(product => product.id !== item.id);
+      setRelatedFeed(previous => {
+        const base = reset ? [] : previous;
+        const seen = new Set(base.map(product => product.id));
+        return [...base, ...fetched.filter(product => !seen.has(product.id))];
+      });
+      setRelatedPage(page);
+      setRelatedHasMore(page < Number(result?.pages || 0) && fetched.length > 0);
+    } catch {
+      // Keep already loaded recommendations visible if a later page fails.
+      setRelatedHasMore(false);
+    } finally {
+      relatedLoadingRef.current = false;
+      setRelatedLoading(false);
+    }
+  }, [item]);
+
+  useEffect(() => {
+    if (!item?.id) return;
+    setRelatedFeed([]);
+    setRelatedPage(0);
+    setRelatedHasMore(true);
+    void loadRelatedPage(1, true);
+  }, [item?.id, loadRelatedPage]);
+
+  const loadVendorPage = useCallback(async (page: number, reset = false) => {
+    const supplierProfileId = item?.supplierProfile?.id;
+    if (!supplierProfileId || vendorLoadingRef.current) return;
+    vendorLoadingRef.current = true;
+    setVendorLoading(true);
+    try {
+      const params = new URLSearchParams({
+        supplierProfileId,
+        page: String(page),
+        limit: '12',
+        sort: 'NEWEST',
+      });
+      const result = await apiGet<{ items?: ProductCard[]; total?: number; pages?: number }>(`/products?${params.toString()}`);
+      const fetched = (Array.isArray(result?.items) ? result.items : []).filter(product => product.id !== item?.id);
+      setVendorFeed(previous => {
+        const base = reset ? [] : previous;
+        const seen = new Set(base.map(product => product.id));
+        return [...base, ...fetched.filter(product => !seen.has(product.id))];
+      });
+      setVendorPage(page);
+      setVendorHasMore(page < Number(result?.pages || 0) && fetched.length > 0);
+    } catch {
+      setVendorHasMore(false);
+    } finally {
+      vendorLoadingRef.current = false;
+      setVendorLoading(false);
+    }
+  }, [item]);
+
+  useEffect(() => {
+    if (!item?.supplierProfile?.id) return;
+    setVendorFeed([]);
+    setVendorPage(0);
+    setVendorHasMore(true);
+    void loadVendorPage(1, true);
+  }, [item?.id, item?.supplierProfile?.id, loadVendorPage]);
 
   const org = item?.supplierProfile?.organization;
   const supplier = item?.supplierProfile;
@@ -186,17 +269,31 @@ export default function BuyerProductDetailsScreen() {
   const media = supplierBusinessMedia.length ? supplierBusinessMedia : supplier?.organization?.businessMedia || [];
   const companyLogo = media.find(m => String(m.mediaType).toUpperCase() === 'COMPANY_LOGO');
   const factoryMedia = media.filter(m => ['FACTORY_PHOTO', 'WORK_PROCESS', 'COMPANY_PHOTO', 'COVER_PHOTO'].includes(String(m.mediaType).toUpperCase()));
+  // Match the Public Supplier Profile Factory tab: company, factory and work-process photos.
   const factoryPhotos = media
-    .filter(m => String(m.mediaType).toUpperCase() === 'FACTORY_PHOTO' && typeof m.url === 'string' && m.url.trim())
+    .filter(m => ['FACTORY_PHOTO', 'COMPANY_PHOTO', 'WORK_PROCESS'].includes(String(m.mediaType).toUpperCase()) && typeof m.url === 'string' && m.url.trim())
     .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+  const factoryPhotoRows = useMemo(() => {
+    const photos = factoryPhotos.slice(0, 4);
+    const rows: { type: 'full' | 'pair'; photos: typeof photos }[] = [];
+    let index = 0;
+    while (index < photos.length) {
+      if (index % 3 === 0 || index === photos.length - 1) {
+        rows.push({ type: 'full', photos: [photos[index]] });
+        index += 1;
+      } else {
+        rows.push({ type: 'pair', photos: photos.slice(index, index + 2) });
+        index += 2;
+      }
+    }
+    return rows;
+  }, [factoryPhotos]);
   const verified = org?.verificationStatus === 'APPROVED';
   const a1Content = item?.productDetails?.a1Content;
   const a1GalleryImages = a1Content?.heroImageUrl
     ? [a1Content.heroImageUrl, ...(Array.isArray(a1Content.tiles) ? a1Content.tiles.filter((tile: any) => tile?.imageUrl).map((tile: any) => tile.imageUrl) : [])].slice(0, 20)
     : [];
   const showA1Content = a1GalleryImages.length > 0;
-  const a1FullHeight = Math.round(Math.max(210, Math.min(340, screenWidth * 0.62)));
-  const a1HalfHeight = Math.round(Math.max(185, Math.min(300, screenWidth * 0.54)));
   const a1GalleryRows = useMemo(() => {
     const rows: { type: 'full' | 'pair'; images: string[] }[] = [];
     let index = 0;
@@ -298,31 +395,62 @@ export default function BuyerProductDetailsScreen() {
     }
   };
 
-  const renderProductRail = (title: string, products: ProductCard[]) => (
-    <View style={s.panel}>
+  const renderInfiniteRelatedProducts = () => (
+    <View style={s.relatedFeedSection}>
       <View style={s.sectionHead}>
-        <View style={{ flex: 1 }}>
-          <Text style={s.panelTitle}>{title}</Text>
-        </View>
-        <Text style={s.count}>{products.length ? ` ${products.length} ` : ''}</Text>
+        <Text style={s.panelTitle}>Related Products</Text>
+        {!!relatedFeed.length && <Text style={s.count}>{relatedFeed.length}</Text>}
       </View>
-      {products.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
-        {products.map(product => {
+      {!!relatedFeed.length ? <View style={s.relatedFeedGrid}>
+        {relatedFeed.map(product => {
           const photo = product.imageUrl || product.images?.[0]?.imageUrl;
           const price = product.unitPrice != null
             ? `${money(product.unitPrice, product.currency)}${product.maxUnitPrice != null && Number(product.maxUnitPrice) !== Number(product.unitPrice) ? ` – ${money(product.maxUnitPrice, product.currency)}` : ''}`
             : 'Price on request';
-          return <Pressable key={product.id} style={s.relatedCard} onPress={() => openProduct(product)}>
-            {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.relatedImage} resizeMode="contain" /> : <View style={s.relatedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#A59AB8"/></View>}
+          return <Pressable key={product.id} style={s.relatedFeedCard} onPress={() => openProduct(product)}>
+            {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.relatedFeedImage} resizeMode="contain" /> : <View style={s.relatedFeedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#A59AB8"/></View>}
             <Text numberOfLines={2} style={s.relatedName}>{product.name}</Text>
             <Text numberOfLines={1} style={s.relatedPrice}>{price}</Text>
             <Text style={s.relatedMoq}>MOQ: {product.moq || 'On request'} {product.businessCategory === 'Fabrics' ? 'm' : 'pcs'}</Text>
             {!!product.supplierProfile?.organization?.name && <Text numberOfLines={1} style={s.vendorName}>{product.supplierProfile.organization.name}</Text>}
           </Pressable>;
         })}
-      </ScrollView> : <Text style={s.emptyInline}>No additional products are listed yet.</Text>}
+      </View> : relatedLoading ? <View style={s.relatedFeedLoading}><ActivityIndicator color={P}/><Text style={s.muted}>Loading products...</Text></View> : <Text style={s.emptyInline}>No related products are available yet.</Text>}
+      {relatedLoading && !!relatedFeed.length && <View style={s.relatedFeedLoading}><ActivityIndicator color={P}/><Text style={s.muted}>Loading more products...</Text></View>}
+      {!relatedLoading && !!relatedFeed.length && !relatedHasMore && <Text style={s.relatedFeedEnd}>You've reached the end</Text>}
     </View>
   );
+
+  const renderVendorProducts = () => {
+    if (!item?.supplierProfile?.id) return null;
+    return (
+      <View style={s.relatedFeedSection}>
+        <View style={s.sectionHead}>
+          <Text style={s.panelTitle}>More Products from Vendor</Text>
+          {!!vendorFeed.length && <Text style={s.count}>{vendorFeed.length}</Text>}
+        </View>
+        {!!vendorFeed.length ? <View style={s.relatedFeedGrid}>
+          {vendorFeed.map(product => {
+            const photo = product.imageUrl || product.images?.[0]?.imageUrl;
+            const price = product.unitPrice != null
+              ? `${money(product.unitPrice, product.currency)}${product.maxUnitPrice != null && Number(product.maxUnitPrice) !== Number(product.unitPrice) ? ` – ${money(product.maxUnitPrice, product.currency)}` : ''}`
+              : 'Price on request';
+            return (
+              <Pressable key={product.id} style={s.relatedFeedCard} onPress={() => openProduct(product)}>
+                {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.vendorFeedImage} resizeMode="contain" /> : <View style={s.relatedFeedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#A59AB8"/></View>}
+                <Text numberOfLines={2} style={s.relatedName}>{product.name}</Text>
+                <Text numberOfLines={1} style={s.relatedPrice}>{price}</Text>
+                <Text style={s.relatedMoq}>MOQ: {product.moq || 'On request'} {product.businessCategory === 'Fabrics' ? 'm' : 'pcs'}</Text>
+                {!!product.supplierProfile?.organization?.name && <Text numberOfLines={1} style={s.vendorName}>{product.supplierProfile.organization.name}</Text>}
+              </Pressable>
+            );
+          })}
+        </View> : vendorLoading ? <View style={s.relatedFeedLoading}><ActivityIndicator color={P}/><Text style={s.muted}>Loading vendor products...</Text></View> : <Text style={s.emptyInline}>No additional products from this vendor yet.</Text>}
+        {vendorLoading && !!vendorFeed.length && <View style={s.relatedFeedLoading}><ActivityIndicator color={P}/><Text style={s.muted}>Loading more vendor products...</Text></View>}
+        {!vendorLoading && !!vendorFeed.length && !vendorHasMore && <Text style={s.relatedFeedEnd}>You've reached the end</Text>}
+      </View>
+    );
+  };
 
   const renderSpecRows = (rows: [string, unknown][]) => rows.filter(([, value]) => present(value) && value !== '').map(([label, value]) => (
     <View key={label} style={s.specRow}><Text style={s.specLabel}>{label}</Text><Text style={s.specValue}>{String(value)}</Text></View>
@@ -377,7 +505,7 @@ export default function BuyerProductDetailsScreen() {
     {loading ? <View style={s.state}><ActivityIndicator size="large" color={P}/><Text style={s.muted}>Loading product details…</Text></View>
     : !item ? <View style={s.state}><MaterialCommunityIcons name="alert-circle-outline" size={36} color="#B42318"/><Text style={s.error}>{error || 'Product not found.'}</Text><Pressable style={s.retry} onPress={() => void load()}><Text style={s.retryText}>Try again</Text></Pressable></View>
     : <>
-      <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+      <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.content} scrollEventThrottle={250} onScroll={({ nativeEvent }) => { const { contentOffset, contentSize, layoutMeasurement } = nativeEvent; const remaining = contentSize.height - (contentOffset.y + layoutMeasurement.height); if (remaining < 650 && item && (tab === 'Overview' || tab === 'Supplier')) { if (relatedHasMore && !relatedLoading) void loadRelatedPage(relatedPage + 1); if (vendorHasMore && !vendorLoading) void loadVendorPage(vendorPage + 1); } }}> 
         {tab !== 'Overview' && (
           <View style={s.tabs}>
             {(['Overview', 'Details', 'Supplier'] as Tab[]).map(tabKey => (
@@ -389,7 +517,7 @@ export default function BuyerProductDetailsScreen() {
         )}
         {tab === 'Overview' && <>
           <Pressable style={s.gallery} onPress={() => setGalleryModalOpen(true)}>
-            {activeImage ? <Image source={{ uri: imageUrl(activeImage) }} style={s.heroImage} resizeMode="contain"/> : <MaterialCommunityIcons name="tshirt-crew-outline" size={70} color="#AAA"/>}
+            {activeImage ? <Image source={{ uri: imageUrl(activeImage) }} style={s.heroImage} resizeMode="cover"/> : <MaterialCommunityIcons name="tshirt-crew-outline" size={70} color="#AAA"/>}
             <View style={s.galleryTopActions}>
               <Pressable onPress={() => void shareProduct()} style={s.galleryActionButton} accessibilityRole="button" accessibilityLabel="Share product">
                 <MaterialCommunityIcons name="share-variant-outline" size={20} color="#17152A"/>
@@ -413,7 +541,7 @@ export default function BuyerProductDetailsScreen() {
             <MaterialCommunityIcons name="chevron-right" size={19} color="#111827" style={s.offerChevron} />
           </Pressable>}
           {!!images.length && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.thumbnails}>
-            {images.map((photo, index) => <Pressable key={photo + index} onPress={() => setActiveImage(photo)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}><Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage}/></Pressable>)}
+            {images.map((photo, index) => <Pressable key={photo + index} onPress={() => setActiveImage(photo)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}><Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage} resizeMode="cover"/></Pressable>)}
             <Pressable style={s.moreThumbCard} onPress={() => setGalleryModalOpen(true)}>
               <Text style={s.moreThumbText}>More</Text>
               <MaterialCommunityIcons name="chevron-right" size={16} color="#111827"/>
@@ -677,14 +805,11 @@ export default function BuyerProductDetailsScreen() {
                   {row.images.map((photoUrl, colIndex) => (
                     <View
                       key={`a1-tile-${rowIndex}-${colIndex}`}
-                      style={[
-                        s.a1GalleryImageWrap,
-                        { height: row.type === 'full' ? a1FullHeight : a1HalfHeight },
-                      ]}
+                      style={[s.a1GalleryImageWrap, { width: row.type === 'full' ? '100%' : '49.5%' }]}
                     >
                       <Image
                         source={{ uri: imageUrl(photoUrl) }}
-                        style={s.a1GalleryImage}
+                        style={[s.a1GalleryImage, { aspectRatio: row.type === 'full' ? 1 : 1.5 }]}
                         resizeMode="cover"
                       />
                     </View>
@@ -699,23 +824,17 @@ export default function BuyerProductDetailsScreen() {
                 <MaterialCommunityIcons name="factory" size={21} color={P}/>
                 <Text style={s.factorySnippetTitle}>Factory Snippet</Text>
               </View>
-              <Text style={s.factorySnippetCount}>{factoryPhotos.length} {factoryPhotos.length === 1 ? 'photo' : 'photos'}</Text>
             </View>
-            <Text style={s.factorySnippetSubtitle}>A glimpse inside the supplier's factory</Text>
-            {!!factoryPhotos.length ? <>
-              <View style={s.factorySnippetGrid}>
-                {factoryPhotos.slice(0, 4).map(photo => <Pressable key={photo.id} style={s.factorySnippetPhotoWrap} onPress={() => { setSelectedFactoryPhoto(photo); setFactoryGalleryOpen(true); }}>
+            {!!factoryPhotos.length ? <View style={s.factorySnippetGrid}>
+              {factoryPhotoRows.map((row, rowIndex) => <View key={`factory-row-${rowIndex}`} style={s.factorySnippetRow}>
+                {row.photos.map(photo => <Pressable key={photo.id} style={[s.factorySnippetPhotoWrap, { width: row.type === 'full' ? '100%' : '50%', aspectRatio: row.type === 'full' ? 2 : 1.5 }]} onPress={() => { setSelectedFactoryPhoto(photo); setFactoryGalleryOpen(true); }}>
                   <Image source={{ uri: imageUrl(photo.url) }} style={s.factorySnippetPhoto} resizeMode="cover"/>
                 </Pressable>)}
-              </View>
-              <Pressable style={s.factorySnippetViewAll} onPress={() => { setSelectedFactoryPhoto(null); setFactoryGalleryOpen(true); }}>
-                <Text style={s.factorySnippetViewAllText}>View All Factory Images</Text>
-                <MaterialCommunityIcons name="arrow-right" size={17} color={P}/>
-              </Pressable>
-            </> : <Text style={s.factorySnippetEmptyText}>Factory photos will appear here when the supplier adds them to their business gallery.</Text>}
+              </View>)}
+            </View> : <Text style={s.factorySnippetEmptyText}>Factory photos will appear here when the supplier adds them to their business gallery.</Text>}
           </View>
-          {renderProductRail('Related Products', item.moreFromVendor || [])}
-          {renderProductRail('More Products from Vendor', item.relatedProducts || [])}
+          {renderInfiniteRelatedProducts()}
+          {renderVendorProducts()}
         </>}
 
         {tab === 'Details' && <>
@@ -842,8 +961,8 @@ export default function BuyerProductDetailsScreen() {
               <Text style={s.muted}>{new Date(review.createdAt).toLocaleDateString()}</Text>
             </View>)}
           </View>}
-          {renderProductRail('More Products from Vendor', item.moreFromVendor || [])}
-          {renderProductRail('Related Products', item.relatedProducts || [])}
+          {renderInfiniteRelatedProducts()}
+          {renderVendorProducts()}
         </>}
       </ScrollView>
       <Modal visible={keyAttributesModalOpen} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setKeyAttributesModalOpen(false)}>
@@ -925,7 +1044,7 @@ export default function BuyerProductDetailsScreen() {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.thumbnails}>
                 {images.map((photo, index) => (
                   <Pressable key={`modal-${photo}-${index}`} onPress={() => setActiveImage(photo)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}>
-                    <Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage}/>
+                    <Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage} resizeMode="cover"/>
                   </Pressable>
                 ))}
               </ScrollView>
@@ -953,7 +1072,7 @@ const s = StyleSheet.create({
   tabActive: { backgroundColor: P },
   tabText: { color: '#252239', fontSize: 13, fontWeight: '800' },
   tabTextActive: { color: '#fff' },
-  gallery: { height: 295, marginHorizontal: -13, marginTop: -13, backgroundColor: '#F3EFEA', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  gallery: { height: 390, marginHorizontal: -13, marginTop: -13, backgroundColor: '#F3EFEA', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }, 
   heroImage: { width: '100%', height: '100%' },
   galleryTopActions: { position: 'absolute', top: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 9 },
   galleryActionButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
@@ -966,11 +1085,11 @@ const s = StyleSheet.create({
   offerMessageWrap: { flex: 1, minWidth: 0, paddingHorizontal: 11, justifyContent: 'center' },
   offerMessage: { color: '#111827', fontSize: 13, fontWeight: '700' },
   offerChevron: { marginRight: 10 },
-  thumbnails: { gap: 8, paddingVertical: 2 },
-  thumbnail: { width: 58, height: 58, borderRadius: 8, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden', backgroundColor: '#F8F8FA' },
+  thumbnails: { gap: 9, paddingVertical: 5 },
+  thumbnail: { width: 68, height: 68, borderRadius: 8, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden', backgroundColor: '#F8F8FA' },
   thumbnailActive: { borderWidth: 2, borderColor: P },
   thumbnailImage: { width: '100%', height: '100%', resizeMode: 'cover' },
-  moreThumbCard: { height: 58, paddingHorizontal: 11, borderRadius: 8, backgroundColor: '#F5F6F8', borderWidth: 1, borderColor: '#ECEEF2', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  moreThumbCard: { height: 68, paddingHorizontal: 12, borderRadius: 8, backgroundColor: '#F5F6F8', borderWidth: 1, borderColor: '#ECEEF2', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
   moreThumbText: { color: '#111827', fontSize: 12.5, fontWeight: '700', textDecorationLine: 'underline' },
   titleBlock: { gap: 5 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
@@ -1078,19 +1197,20 @@ const s = StyleSheet.create({
   a1ContentTagline: { color: '#4B356B', backgroundColor: '#EFE2FF', borderRadius: 18, paddingHorizontal: 9, paddingVertical: 6, fontSize: 8, fontWeight: '800' },
   a1Gallery: { marginHorizontal: -13, marginTop: 0, marginBottom: 0, padding: 0, borderRadius: 0, overflow: 'hidden', backgroundColor: '#FFFFFF' },
   a1GalleryGrid: { width: '100%', gap: 2, backgroundColor: '#FFFFFF' },
-  a1GalleryRow: { width: '100%', flexDirection: 'row', gap: 2 },
-  a1GalleryImageWrap: { flex: 1, overflow: 'hidden', backgroundColor: '#FFFFFF', padding: 0, margin: 0 },
-  a1GalleryImage: { width: '100%', height: '100%' },
+  a1GalleryRow: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  a1GalleryImageWrap: { overflow: 'hidden', backgroundColor: '#FFFFFF', padding: 0, margin: 0 },
+  a1GalleryImage: { width: '100%' },
   a1EmptyText: { color: '#716A80', fontSize: 11, lineHeight: 17, backgroundColor: '#FFFFFF', borderRadius: 9, padding: 12 },
-  factorySnippetSection: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E8D8FF', padding: 11, gap: 9 },
+  factorySnippetSection: { backgroundColor: 'transparent', borderRadius: 0, borderWidth: 0, borderColor: 'transparent', padding: 0, gap: 9 }, 
   factorySnippetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   factorySnippetTitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   factorySnippetTitle: { color: '#20163A', fontSize: 17, fontWeight: '900' },
   factorySnippetCount: { color: P, backgroundColor: '#F2EAFE', borderRadius: 14, paddingHorizontal: 9, paddingVertical: 5, fontSize: 9, fontWeight: '800' },
   factorySnippetSubtitle: { color: '#777185', fontSize: 10 },
   factorySnippetEmptyText: { color: '#777185', fontSize: 11, lineHeight: 17, backgroundColor: '#F8F6FB', borderRadius: 9, padding: 12 },
-  factorySnippetGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  factorySnippetPhotoWrap: { width: '48%', aspectRatio: 1.25, borderRadius: 9, overflow: 'hidden', backgroundColor: '#F1EDF7' },
+  factorySnippetGrid: { flexDirection: 'column', gap: 0 },
+  factorySnippetRow: { width: '100%', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 0 },
+  factorySnippetPhotoWrap: { borderRadius: 0, overflow: 'hidden', backgroundColor: '#F1EDF7' },
   factorySnippetPhoto: { width: '100%', height: '100%' },
   factorySnippetViewAll: { minHeight: 38, borderRadius: 20, borderWidth: 1, borderColor: '#D8C5F8', backgroundColor: '#FBF9FF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
   factorySnippetViewAllText: { color: P, fontSize: 11, fontWeight: '900' },
@@ -1123,6 +1243,14 @@ const s = StyleSheet.create({
   panel: { backgroundColor: '#fff', borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2', padding: 13, gap: 9 },
   panelTitle: { color: '#1B1830', fontSize: 14, fontWeight: '900' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  relatedFeedSection: { backgroundColor: '#FFFFFF', borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2', padding: 12, gap: 10 },
+  relatedFeedGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
+  relatedFeedCard: { width: '49%', backgroundColor: '#FAF9FC', borderRadius: 10, borderWidth: 1, borderColor: '#E9E4F0', padding: 7, gap: 5 },
+  relatedFeedImage: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 7, backgroundColor: '#F1EFF5' },
+  vendorFeedImage: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 7, backgroundColor: '#F1EFF5' },
+  relatedFeedPlaceholder: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 7, backgroundColor: '#F1EFF5', alignItems: 'center', justifyContent: 'center' },
+  relatedFeedLoading: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  relatedFeedEnd: { color: '#8A8498', fontSize: 10, textAlign: 'center', paddingVertical: 8 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   specRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: '#F0EDF5' },
   specLabel: { flex: 1, color: '#777185', fontSize: 11 },

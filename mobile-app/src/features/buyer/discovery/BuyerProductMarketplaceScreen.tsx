@@ -583,7 +583,7 @@ export default function BuyerProductMarketplaceScreen() {
               <Image
                 source={{ uri: resolveImageUrl(photo) }}
                 style={styles.productImage}
-                resizeMode="contain"
+                resizeMode="cover"
               />
             ) : (
               <View style={styles.noPhoto}>

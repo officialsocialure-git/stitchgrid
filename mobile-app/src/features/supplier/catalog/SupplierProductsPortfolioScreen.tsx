@@ -16,7 +16,7 @@ type DeliveryTierInput = { key: string; minQuantity: string; leadTimeDays: strin
 type A1TileInput = { key: string; image: string | null };
 const A1_MAX_IMAGES = 20;
 const a1PhotoSpec = (position: number) => position % 3 === 0
-  ? { aspect: [2, 1] as [number, number], size: '1200 × 600 px', layout: 'Full width' }
+  ? { aspect: [1, 1] as [number, number], size: '1200 × 1200 px', layout: 'Full width' }
   : { aspect: [3, 2] as [number, number], size: '600 × 400 px', layout: 'Half width' };
 const newA1Tile = (): A1TileInput => ({ key: `a1-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, image: null });
 type Product = {
@@ -179,7 +179,7 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
   const pickMainPhoto = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) { Alert.alert('Permission required', 'Allow photo library access to choose a product photo.'); return; }
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: false, quality: 0.82, base64: true });
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.88, base64: true });
     if (!result.canceled && result.assets[0]?.base64) setPhoto(`data:${result.assets[0].mimeType || 'image/jpeg'};base64,${result.assets[0].base64}`);
   };
 
@@ -198,11 +198,13 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
   };
 
   const pickA1Image = async (tileKey?: string) => {
-    const position = tileKey ? a1Tiles.findIndex(tile => tile.key === tileKey) + 1 : 0;
-    const spec = a1PhotoSpec(Math.max(0, position));
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) { Alert.alert('Permission required', 'Allow photo library access to upload A1 Content images.'); return; }
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: spec.aspect, quality: 0.82, base64: true });
+    const tileIndex = tileKey ? a1Tiles.findIndex(tile => tile.key === tileKey) : -1;
+    const aspect = tileIndex < 0 ? [1, 1] as [number, number] : a1PhotoSpec(tileIndex + 1).aspect;
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'], allowsEditing: true, aspect, quality: 0.88, base64: true,
+    });
     const asset = !result.canceled ? result.assets[0] : null;
     if (!asset?.base64) return;
     const uri = `data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`;
@@ -400,6 +402,7 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
             <View style={s.photoColumns}>
               <View style={{ flex: 1 }}>
                 <Text style={s.photoLabel}>Main Photo (Cover Image) <Text style={s.required}>*</Text></Text>
+                <Text style={s.photoSizeHint}>Size: 1200 × 1200 px  •  1:1 square</Text>
                 <Pressable style={s.mainPhotoBox} onPress={() => void pickMainPhoto()}>
                   {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.mainPhoto}/> : <View style={s.photoPlaceholder}><MaterialCommunityIcons name="camera-plus-outline" size={28} color={purple}/><Text style={s.photoAction}>Choose Main Photo</Text></View>}
                   {!!photo && <View style={s.mainTag}><Text style={s.mainTagText}>MAIN</Text></View>}
@@ -407,6 +410,7 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
               </View>
               <View style={{ flex: 1.25 }}>
                 <Text style={s.photoLabel}>Additional Photos (Up to 8)</Text>
+                <Text style={s.photoSizeHint}>Size: 1200 × 1200 px  •  1:1 square</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.additionalPhotoRow}>
                   {extraPhotos.map((uri, index) => <View key={`${index}-${uri.slice(0, 16)}`} style={s.extraPhotoBox}><Image source={{ uri: imageUrl(uri) }} style={s.extraPhoto}/><Pressable style={s.photoRemove} onPress={() => setExtraPhotos(current => current.filter((_, i) => i !== index))}><MaterialCommunityIcons name="delete-outline" size={14} color="#344054"/></Pressable></View>)}
                   {extraPhotos.length < 8 && <Pressable style={s.addPhotoBox} onPress={() => void pickAdditionalPhotos()}><MaterialCommunityIcons name="plus-circle-outline" size={22} color={purple}/><Text style={s.addPhotoText}>Add Photos</Text></Pressable>}
@@ -552,13 +556,13 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
               <View style={s.attributeHeading}>
                 <Text style={s.fieldLabel}>Photo 1 · Full width</Text>
                 <View style={s.a1HeaderActions}>
-                  <Text style={s.tierBadge}>1200 × 600 px</Text>
+                  <Text style={s.tierBadge}>1200 × 1200 px</Text>
                   {!!a1HeroImage && <Pressable onPress={() => setA1HeroImage(null)} style={s.a1RemoveButton}><MaterialCommunityIcons name="delete-outline" size={14} color="#B42318"/><Text style={s.a1RemoveText}>Remove</Text></Pressable>}
                 </View>
               </View>
-              <Text style={s.helperText}>First photo in the repeating 1–2–1–2 gallery. JPG / PNG / WEBP, up to 10 MB.</Text>
+              <Text style={s.helperText}>Square main photo for the repeating 1–2–1 gallery. JPG / PNG / WEBP, up to 10 MB.</Text>
               <Pressable style={s.a1HeroUpload} onPress={() => void pickA1Image()}>
-                {a1HeroImage ? <Image source={{ uri: imageUrl(a1HeroImage) }} style={s.a1HeroPreview} resizeMode="cover"/> : <View style={s.a1UploadPlaceholder}><MaterialCommunityIcons name="image-plus" size={30} color={purple}/><Text style={s.photoAction}>Upload Main A1 Image</Text><Text style={s.a1SizeHint}>1200 × 600 px recommended</Text></View>}
+                {a1HeroImage ? <Image source={{ uri: imageUrl(a1HeroImage) }} style={s.a1HeroPreview} resizeMode="cover"/> : <View style={s.a1UploadPlaceholder}><MaterialCommunityIcons name="image-plus" size={30} color={purple}/><Text style={s.photoAction}>Upload Main A1 Image</Text><Text style={s.a1SizeHint}>1200 × 1200 px recommended</Text></View>}
                 {!!a1HeroImage && <View style={s.a1ImageEdit}><MaterialCommunityIcons name="camera" size={15} color="#fff"/><Text style={s.a1ImageEditText}>Change</Text></View>}
               </Pressable>
             </View>
@@ -638,8 +642,9 @@ const s = StyleSheet.create({
   required: { color: '#E04444' },
   photoColumns: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   photoLabel: { color: '#343047', fontSize: 10, fontWeight: '800', marginBottom: 6 },
+  photoSizeHint: { color: '#5B13EC', backgroundColor: '#F1EAFF', fontSize: 9, lineHeight: 13, fontWeight: '800', paddingHorizontal: 5, paddingVertical: 4, borderRadius: 5, marginTop: -2, marginBottom: 7, overflow: 'hidden' },
   mainPhotoBox: { height: 128, borderWidth: 1, borderColor: '#CBB5FF', borderRadius: 11, overflow: 'hidden', backgroundColor: '#F8F5FF' },
-  mainPhoto: { width: '100%', height: '100%', resizeMode: 'contain' },
+  mainPhoto: { width: '100%', height: '100%', resizeMode: 'cover' },
   photoPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5 },
   photoAction: { color: purple, fontSize: 10, fontWeight: '900' },
   mainTag: { position: 'absolute', top: 6, left: 6, backgroundColor: purple, borderRadius: 5, paddingHorizontal: 6, paddingVertical: 3 },
@@ -694,7 +699,7 @@ const s = StyleSheet.create({
   a1HeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   a1RemoveButton: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 5, paddingVertical: 3 },
   a1RemoveText: { color: '#B42318', fontSize: 9, fontWeight: '800' },
-  a1HeroUpload: { width: '100%', aspectRatio: 2, minHeight: 130, borderWidth: 1, borderColor: '#B99AFF', borderStyle: 'dashed', borderRadius: 12, backgroundColor: '#FBF9FF', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  a1HeroUpload: { width: '100%', aspectRatio: 1, minHeight: 130, borderWidth: 1, borderColor: '#B99AFF', borderStyle: 'dashed', borderRadius: 12, backgroundColor: '#FBF9FF', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   a1HeroPreview: { width: '100%', height: '100%' },
   a1UploadPlaceholder: { alignItems: 'center', justifyContent: 'center', gap: 5 },
   a1SizeHint: { color: '#777185', fontSize: 9 },

@@ -158,6 +158,7 @@ export default function SupplierBusinessGalleryScreen() {
           </> : <Text style={s.sectionHeading}>{active.label} Photos</Text>}
 
           <View style={s.galleryHeader}><Text style={s.label}>{activeTab === 'company' ? `Company Photos (${gallery.length}/10)` : `${active.label} Photos (${gallery.length}/20)`}</Text></View>
+          <Text style={s.imageSizeHint}>Recommended image size: 1200 × 600 px for full-width photos and 600 × 400 px for two-column photos. Landscape images work best (JPG, PNG or WEBP).</Text>
           <View style={s.grid}>
             {gallery.map(item => renderImage(item))}
             <Pressable style={s.addTile} onPress={() => void pickAndUpload(active.type)} disabled={busy || (activeTab === 'company' ? gallery.length >= 10 : gallery.length >= 20)}>
@@ -195,6 +196,7 @@ const s = StyleSheet.create({
   coverImage: { width: '100%', height: '100%' },
   coverPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5 },
   galleryHeader: { marginTop: 2 },
+  imageSizeHint: { color: '#7B8493', fontSize: 10, lineHeight: 15, marginTop: -5, marginBottom: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   photoWrap: { width: '31.5%', aspectRatio: 1.18, borderRadius: 10, overflow: 'hidden', backgroundColor: '#EAECF0' },
   largePhoto: { width: '48%' },
