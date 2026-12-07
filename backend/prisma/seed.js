@@ -68,6 +68,94 @@ async function main() {
     });
   }
   console.log(`Seeded ${MARKETPLACE_CATEGORIES.length} marketplace categories.`);
+
+  const PROMOTIONAL_BANNERS = [
+    {
+      slug: 'fabric-to-fashion',
+      title: 'From Fabric to Fashion',
+      subtitle: 'Source, Design & Manufacture',
+      ctaLabel: 'Explore Now',
+      ctaDestination: '/buyer/products',
+      ctaParams: { categorySlug: 'fabrics', category: 'Fabrics', campaign: 'fabric-to-fashion' },
+      assetRef: 'assets/image/banners/fabric-to-fashion',
+      imageUrl: null,
+      displayOrder: 1,
+      isActive: true,
+      animationType: 'FABRIC_TO_FASHION',
+    },
+    {
+      slug: 'floating-products',
+      title: 'Trending Sourcing Products',
+      subtitle: 'Garments • Fabrics • Trims',
+      ctaLabel: 'Explore Now',
+      ctaDestination: '/buyer/products',
+      ctaParams: { sort: 'POPULAR', campaign: 'trending-sourcing' },
+      assetRef: 'assets/image/banners/floating-products',
+      imageUrl: null,
+      displayOrder: 2,
+      isActive: true,
+      animationType: 'FLOATING_PRODUCTS',
+    },
+    {
+      slug: 'new-collection',
+      title: 'Discover New Collections',
+      subtitle: 'New Season Garment Lineup',
+      ctaLabel: 'Explore Collection',
+      ctaDestination: '/buyer/products',
+      ctaParams: { sort: 'NEWEST', categorySlug: 'garments', category: 'Garments', collection: 'new-season' },
+      assetRef: 'assets/image/banners/new-collection',
+      imageUrl: null,
+      displayOrder: 3,
+      isActive: true,
+      animationType: 'SLIDING_COLLECTION',
+    },
+    {
+      slug: 'manufacturing',
+      title: 'The Power of Manufacturing',
+      subtitle: 'From Sampling to Bulk Production',
+      ctaLabel: 'Explore Now',
+      ctaDestination: '/buyer/products',
+      ctaParams: { sort: 'RECOMMENDED', categorySlug: 'all-categories', campaign: 'manufacturing-power' },
+      assetRef: 'assets/image/banners/manufacturing',
+      imageUrl: null,
+      displayOrder: 4,
+      isActive: true,
+      animationType: 'STITCHING_MANUFACTURING',
+    },
+    {
+      slug: 'trending-products',
+      title: 'Explore Trending Products',
+      subtitle: 'Discover, Source, Customize & Manufacture',
+      ctaLabel: 'Discover Now',
+      ctaDestination: '/buyer/products',
+      ctaParams: { sort: 'POPULAR', categorySlug: 'all-categories', campaign: 'trending-products' },
+      assetRef: 'assets/image/banners/trending-products',
+      imageUrl: null,
+      displayOrder: 5,
+      isActive: true,
+      animationType: 'CARDS_3D_SHOWCASE',
+    },
+  ];
+
+  for (const banner of PROMOTIONAL_BANNERS) {
+    await prisma.promotionalBanner.upsert({
+      where: { slug: banner.slug },
+      update: {
+        title: banner.title,
+        subtitle: banner.subtitle,
+        ctaLabel: banner.ctaLabel,
+        ctaDestination: banner.ctaDestination,
+        ctaParams: banner.ctaParams,
+        assetRef: banner.assetRef,
+        imageUrl: banner.imageUrl,
+        displayOrder: banner.displayOrder,
+        isActive: banner.isActive,
+        animationType: banner.animationType,
+      },
+      create: banner,
+    });
+  }
+  console.log(`Seeded ${PROMOTIONAL_BANNERS.length} promotional banners.`);
 }
 
 main()

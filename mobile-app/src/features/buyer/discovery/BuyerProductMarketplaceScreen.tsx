@@ -14,15 +14,23 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { apiDelete, apiGet, apiPut, API_BASE_URL, fetchMarketplaceCategories } from '@/services';
+import {
+  apiDelete,
+  apiGet,
+  apiPut,
+  API_BASE_URL,
+  fetchMarketplaceCategories,
+  fetchPromotionalBanners,
+} from '@/services';
 import { useRealtimeRefresh } from '@/hooks';
 import CreateRfqModal from '@/features/buyer/sourcing/CreateRfqModal';
 import { DualCategorySection } from '@/features/buyer/discovery/components/DualCategorySection';
-import type { MarketplaceCategory } from '@/types';
+import { PromotionalCarousel } from '@/features/buyer/discovery/components/PromotionalCarousel';
+import type { MarketplaceCategory, PromotionalBanner } from '@/types';
 import { ui } from '@/theme/ui';
 
 type Product = {
@@ -189,17 +197,27 @@ export default function BuyerProductMarketplaceScreen({
     businessCategory?: string;
     categorySlug?: string;
     categoryGroup?: string;
+    sort?: string;
+    campaign?: string;
+    collection?: string;
   }>();
   const paramCategory = typeof params.category === 'string' ? params.category : '';
   const paramBusinessCategory =
     typeof params.businessCategory === 'string' ? params.businessCategory : '';
   const paramCategorySlug =
     typeof params.categorySlug === 'string' ? params.categorySlug : '';
+  const paramSort = typeof params.sort === 'string' ? params.sort : '';
+  const paramCampaign = typeof params.campaign === 'string' ? params.campaign : '';
+  const paramCollection = typeof params.collection === 'string' ? params.collection : '';
 
   const [supplierSourcingCategories, setSupplierSourcingCategories] = useState<MarketplaceCategory[]>([]);
   const [productGarmentCategories, setProductGarmentCategories] = useState<MarketplaceCategory[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState('');
+  const [promotionalBanners, setPromotionalBanners] = useState<PromotionalBanner[]>([]);
+  const [bannersLoading, setBannersLoading] = useState(true);
+  const [bannersError, setBannersError] = useState('');
+  const [isScreenFocused, setIsScreenFocused] = useState(true);
   const [selectedCategorySlug, setSelectedCategorySlug] = useState(paramCategorySlug);
   const [selectedCategoryLabel, setSelectedCategoryLabel] = useState(
     paramCategorySlug && paramCategorySlug !== 'all-categories' ? paramCategory : '',
@@ -269,6 +287,34 @@ export default function BuyerProductMarketplaceScreen({
   useEffect(() => {
     if (!paramCategorySlug && paramCategory) setSubcategory(paramCategory);
   }, [paramCategory, paramCategorySlug]);
+
+  useEffect(() => {
+    if (paramSort && ['NEWEST', 'LOW_MOQ', 'POPULAR', 'SALE'].includes(paramSort)) {
+      setQuickFilter(paramSort as QuickFilter);
+    }
+  }, [paramSort]);
+
+  useFocusEffect(
+    useCallback(() => {
+      setIsScreenFocused(true);
+      return () => setIsScreenFocused(false);
+    }, []),
+  );
+
+  const loadPromotionalBanners = useCallback(async () => {
+    setBannersLoading(true);
+    setBannersError('');
+    try {
+      const result = await fetchPromotionalBanners();
+      setPromotionalBanners(Array.isArray(result?.banners) ? result.banners : []);
+    } catch (e) {
+      setBannersError(
+        e instanceof Error ? e.message : 'Unable to load promotional banners.',
+      );
+    } finally {
+      setBannersLoading(false);
+    }
+  }, []);
 
   const loadMarketplaceCategories = useCallback(async () => {
     setCategoriesLoading(true);
@@ -461,9 +507,10 @@ export default function BuyerProductMarketplaceScreen({
 
   useEffect(() => {
     void loadMarketplaceCategories();
+    void loadPromotionalBanners();
     void loadLocations();
     if (!guestMode) void loadFavorites();
-  }, [loadMarketplaceCategories, loadLocations, loadFavorites, guestMode]);
+  }, [loadMarketplaceCategories, loadPromotionalBanners, loadLocations, loadFavorites, guestMode]);
 
   useEffect(() => {
     void loadProducts();
@@ -472,6 +519,7 @@ export default function BuyerProductMarketplaceScreen({
   useRealtimeRefresh(
     () => {
       void loadMarketplaceCategories();
+      void loadPromotionalBanners();
       void loadProducts(true);
     },
     ['catalog:updated', 'catalog:moderated', 'supplier:updated'],
@@ -622,6 +670,52 @@ export default function BuyerProductMarketplaceScreen({
       } as any);
     },
     [marketplaceListingMode, router, guestMode, selectedCategorySlug],
+  );
+
+  const handlePressBanner = useCallback(
+    (banner: PromotionalBanner) => {
+      const destination = banner.ctaDestination || '/buyer/products';
+      const bannerParams: Record<string, string> = {
+        ...(banner.ctaParams || {}),
+        ...(guestMode ? { guest: '1' } : {}),
+      };
+
+      if (!marketplaceListingMode || destination !== '/buyer/products') {
+        router.push({
+          pathname: destination as any,
+          params: bannerParams,
+        } as any);
+        return;
+      }
+
+      if (bannerParams.categorySlug) {
+        setSelectedCategorySlug(bannerParams.categorySlug);
+        setSelectedCategoryLabel(
+          bannerParams.categorySlug === 'all-categories'
+            ? ''
+            : bannerParams.category || banner.title,
+        );
+        const businessMap: Record<string, string> = {
+          garments: 'Garments',
+          fabrics: 'Fabrics',
+          trims: 'Trims',
+          sampling: 'Sampling',
+        };
+        setBusinessCategory(businessMap[bannerParams.categorySlug] || '');
+      } else {
+        setSelectedCategorySlug('');
+        setSelectedCategoryLabel('');
+        setBusinessCategory('');
+      }
+      if (bannerParams.sort && ['NEWEST', 'LOW_MOQ', 'POPULAR', 'SALE'].includes(bannerParams.sort)) {
+        setQuickFilter(bannerParams.sort as QuickFilter);
+      } else {
+        setQuickFilter('ALL');
+      }
+      setSubcategory('');
+      router.setParams(bannerParams as any);
+    },
+    [marketplaceListingMode, router, guestMode],
   );
 
   const hasCategoryOrFilter = Boolean(
@@ -1000,128 +1094,17 @@ export default function BuyerProductMarketplaceScreen({
           onRetry={() => void loadMarketplaceCategories()}
         />
 
-        <View style={styles.shortcuts}>
-          <Pressable
-            style={[
-              styles.shortcutCard,
-              (filterOpen || hasCategoryOrFilter) && styles.shortcutCardActive,
-            ]}
-            onPress={() => setFilterOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Source by Category and Filters"
-          >
-            <MaterialCommunityIcons name="view-grid-outline" size={26} color={ui.accent} />
-            <Text style={styles.shortcutText} numberOfLines={2}>
-              Source by{'\n'}Category
-            </Text>
-          </Pressable>
-
-          {!guestMode ? (
-            <Pressable
-              style={[styles.shortcutCard, rfqOpen && styles.shortcutCardActive]}
-              onPress={() => setRfqOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Request for Quotation"
-            >
-              <MaterialCommunityIcons name="bullseye-arrow" size={26} color="#DC2626" />
-              <Text style={styles.shortcutText} numberOfLines={2}>
-                Request for{'\n'}Quotation
-              </Text>
-            </Pressable>
-          ) : null}
-
-          <Pressable
-            style={[styles.shortcutCard, customizationOnly && styles.shortcutCardActive]}
-            onPress={() => setCustomizationOnly((current) => !current)}
-            accessibilityRole="button"
-            accessibilityLabel="Fast Customization"
-            accessibilityState={{ selected: customizationOnly }}
-          >
-            <MaterialCommunityIcons name="rocket-launch-outline" size={26} color={ui.accent} />
-            <Text style={styles.shortcutText} numberOfLines={2}>
-              Fast{'\n'}Customization
-            </Text>
-          </Pressable>
-
-          <Pressable
-            style={[styles.shortcutCard, readyStockOnly && styles.shortcutCardActive]}
-            onPress={() => setReadyStockOnly((current) => !current)}
-            accessibilityRole="button"
-            accessibilityLabel="Ready Stock"
-            accessibilityState={{ selected: readyStockOnly }}
-          >
-            <MaterialCommunityIcons name="cube-outline" size={26} color="#E09112" />
-            <Text style={styles.shortcutText} numberOfLines={2}>
-              Ready{'\n'}Stock
-            </Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.sectionHeading}>
-          <Text style={styles.sectionTitle}>Shop by Category</Text>
-        </View>
-
-        <View style={styles.categoryGrid}>
-          {categories.map((category) => {
-            const active = businessCategory === category.name;
-            return (
-              <Pressable
-                key={category.name}
-                style={[styles.categoryCard, active && styles.categoryCardActive]}
-                onPress={() => selectBusinessCategory(category.name)}
-                accessibilityRole="button"
-                accessibilityLabel={category.name}
-                accessibilityState={{ selected: active }}
-              >
-                <Image
-                  source={CATEGORY_ASSETS[category.name]}
-                  style={styles.categoryImage}
-                  resizeMode="contain"
-                />
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.quickFilters}
-        >
-          {(
-            [
-              ['ALL', 'All'],
-              ['NEWEST', 'New Arrivals'],
-              ['POPULAR', 'Best Sellers'],
-              ['LOW_MOQ', 'Low MOQ'],
-              ['SALE', 'Sale'],
-            ] as [QuickFilter, string][]
-          ).map(([value, label]) => {
-            const isSale = value === 'SALE';
-            const isActive = quickFilter === value;
-            return (
-              <Pressable
-                key={value}
-                onPress={() => setQuickFilter(value)}
-                style={[
-                  styles.quickChip,
-                  isSale && styles.quickChipSale,
-                  isActive && (isSale ? styles.quickChipSaleActive : styles.quickChipActive),
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.quickChipText,
-                    isSale && styles.quickChipSaleText,
-                    isActive && !isSale && styles.quickChipTextActive,
-                  ]}
-                >
-                  {label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        {!marketplaceListingMode ||
+        (!paramCategorySlug && !paramSort && !paramCampaign && !paramCollection) ? (
+          <PromotionalCarousel
+            banners={promotionalBanners}
+            loading={bannersLoading}
+            error={bannersError}
+            isScreenActive={isScreenFocused}
+            onPressBanner={handlePressBanner}
+            onRetry={() => void loadPromotionalBanners()}
+          />
+        ) : null}
 
         {hasAdvancedFilters ? (
           <View style={styles.activeFiltersRow}>

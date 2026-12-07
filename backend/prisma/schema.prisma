@@ -373,6 +373,34 @@ model MarketplaceCategory {
   @@index([categoryGroup, isActive, displayOrder])
 }
 
+enum PromotionalBannerAnimation {
+  FABRIC_TO_FASHION
+  FLOATING_PRODUCTS
+  SLIDING_COLLECTION
+  STITCHING_MANUFACTURING
+  CARDS_3D_SHOWCASE
+  FADE_SLIDE
+}
+
+model PromotionalBanner {
+  id             String                     @id @default(cuid())
+  slug           String                     @unique @db.VarChar(120)
+  title          String                     @db.VarChar(140)
+  subtitle       String?                    @db.VarChar(220)
+  ctaLabel       String                     @db.VarChar(60)
+  ctaDestination String                     @db.VarChar(240)
+  ctaParams      Json?
+  assetRef       String                     @db.VarChar(255)
+  imageUrl       String?                    @db.VarChar(2000)
+  displayOrder   Int
+  isActive       Boolean                    @default(true)
+  animationType  PromotionalBannerAnimation @default(FADE_SLIDE)
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
 enum CatalogModerationStatus {
   PENDING
   APPROVED
