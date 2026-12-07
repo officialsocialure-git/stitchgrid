@@ -5,6 +5,7 @@ import { prisma } from "../config/prisma";
 import { AppError, sendOk } from "../utils/http";
 import { audit } from "../services/audit";
 import { invalidateCachePattern } from "../services/cache";
+import { queueCatalogItemIndex } from "../services/elasticsearch";
 import { emitToOrg, emitToRole } from "../services/realtime";
 
 const pageQuery = z.object({
@@ -595,6 +596,7 @@ export async function adminUpdateCatalogStatus(req: Request, res: Response, next
       where: { id: itemId },
       data: { moderationStatus: input.status, moderationNote: input.note || null, isActive: input.status === "APPROVED" }
     });
+    queueCatalogItemIndex(item.id);
     await audit("ADMIN_CATALOG_MODERATION", "CatalogItem", item.id, req.auth!.userId, existing.supplierProfile.organization.id, { status: input.status, note: input.note });
     await invalidateCachePattern("cache:suppliers:");
     emitToRole("SUPPLIER", "catalog:moderated", { itemId: item.id, organizationId: existing.supplierProfile.organization.id, status: item.moderationStatus });

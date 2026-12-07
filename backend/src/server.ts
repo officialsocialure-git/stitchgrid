@@ -3,6 +3,7 @@ import app from "./app";
 import { env } from "./config/env";
 import { prisma } from "./config/prisma";
 import { initRealtime } from "./services/realtime";
+import { closeElasticsearch } from "./services/elasticsearch";
 
 const httpServer = http.createServer(app);
 initRealtime(httpServer);
@@ -16,7 +17,7 @@ async function shutdown(signal: string) {
   console.info(`Server shutting down via ${signal}...`);
   clearInterval(keepAlive);
   server.close(async () => {
-    await prisma.$disconnect();
+    await Promise.allSettled([prisma.$disconnect(), closeElasticsearch()]);
     process.exit(0);
   });
 }

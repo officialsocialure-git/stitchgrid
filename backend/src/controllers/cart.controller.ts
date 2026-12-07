@@ -13,6 +13,17 @@ async function requireBuyerMembership(userId: string, buyerOrgId: string) {
   if (!member) throw new AppError(403, "Active buyer organization membership required");
 }
 
+async function emitBuyerCartUpdate(buyerOrgId: string) {
+  const rows = await prisma.cartItem.findMany({
+    where: { buyerOrgId },
+    select: { quantity: true }
+  });
+  emitToOrg(buyerOrgId, "buyer:cart-updated", {
+    itemCount: rows.length,
+    totalQuantity: rows.reduce((sum, row) => sum + row.quantity, 0)
+  });
+}
+
 const cartInclude = {
   catalogItem: {
     include: {
@@ -68,6 +79,7 @@ export async function addBuyerCartItem(req: Request, res: Response, next: NextFu
       include: cartInclude
     });
     if (product.moq && item.quantity < product.moq) throw new AppError(400, `Minimum order quantity is ${product.moq} pcs`);
+    await emitBuyerCartUpdate(input.buyerOrgId);
     return sendOk(res, item, 201);
   } catch (error) { next(error); }
 }
@@ -92,6 +104,7 @@ export async function updateBuyerCartItem(req: Request, res: Response, next: Nex
       data: { quantity: input.quantity },
       include: cartInclude
     });
+    await emitBuyerCartUpdate(input.buyerOrgId);
     return sendOk(res, updated);
   } catch (error) { next(error); }
 }
@@ -105,6 +118,7 @@ export async function removeBuyerCartItem(req: Request, res: Response, next: Nex
       where: { id: String(req.params.cartItemId), buyerOrgId }
     });
     if (!result.count) throw new AppError(404, "Cart item not found");
+    await emitBuyerCartUpdate(buyerOrgId);
     return sendOk(res, { removed: true });
   } catch (error) { next(error); }
 }
@@ -115,6 +129,7 @@ export async function clearBuyerCart(req: Request, res: Response, next: NextFunc
     if (!buyerOrgId) throw new AppError(400, "Buyer organization ID is required");
     await requireBuyerMembership(req.auth!.userId, buyerOrgId);
     const result = await prisma.cartItem.deleteMany({ where: { buyerOrgId } });
+    await emitBuyerCartUpdate(buyerOrgId);
     return sendOk(res, { cleared: true, removedCount: result.count });
   } catch (error) { next(error); }
 }

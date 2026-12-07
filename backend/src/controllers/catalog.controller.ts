@@ -4,6 +4,7 @@ import { prisma } from "../config/prisma";
 import { AppError, sendOk } from "../utils/http";
 import { audit } from "../services/audit";
 import { invalidateCachePattern } from "../services/cache";
+import { queueCatalogItemIndex, removeCatalogItemFromIndex, searchCatalogIds, suggestCatalogTerms } from "../services/elasticsearch";
 
 const priceTierSchema = z.object({
   minQuantity: z.coerce.number().int().positive(),
@@ -334,6 +335,7 @@ export async function createCatalogItem(req: Request, res: Response, next: NextF
       });
     });
     await audit("CATALOG_ITEM_SUBMITTED", "CatalogItem", created.id, req.auth!.userId, input.organizationId);
+    queueCatalogItemIndex(created.id);
     await invalidateCachePattern("cache:suppliers:");
     return sendOk(res, created, 201);
   } catch (error) { next(error); }
@@ -401,6 +403,7 @@ export async function updateCatalogItem(req: Request, res: Response, next: NextF
       });
     });
     await audit("CATALOG_ITEM_UPDATED", "CatalogItem", item.id, req.auth!.userId, item.supplierProfile.organizationId);
+    queueCatalogItemIndex(updated.id);
     await invalidateCachePattern("cache:suppliers:");
     return sendOk(res, updated);
   } catch (error) { next(error); }
@@ -416,6 +419,7 @@ export async function deleteCatalogItem(req: Request, res: Response, next: NextF
     });
     if (!membership) throw new AppError(403, "Active supplier membership required");
     await prisma.catalogItem.delete({ where: { id: item.id } });
+    void removeCatalogItemFromIndex(item.id).catch(() => undefined);
     await audit("CATALOG_ITEM_DELETED", "CatalogItem", item.id, req.auth!.userId, item.supplierProfile.organizationId);
     await invalidateCachePattern("cache:suppliers:");
     return sendOk(res, { deleted: true, id: item.id });
@@ -550,7 +554,23 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       }
     }
     if (query.gender && query.gender !== "All") where.gender = query.gender;
-    if (query.q) where.OR = [{ name: { contains: query.q } }, { description: { contains: query.q } }, { itemType: { contains: query.q } }, { material: { contains: query.q } }];
+    const elasticSearchResult = query.q ? await searchCatalogIds({
+      q: query.q,
+      businessCategory: query.businessCategory,
+      category: query.category,
+      city: query.city,
+      minMoq: query.minMoq,
+      maxMoq: query.maxMoq,
+      minPrice: query.minPrice,
+      maxPrice: query.maxPrice,
+      page: query.page,
+      limit: query.limit,
+    }) : null;
+    if (query.q && elasticSearchResult && elasticSearchResult.ids.length > 0) {
+      where.id = { in: elasticSearchResult.ids };
+    } else if (query.q) {
+      where.OR = [{ name: { contains: query.q } }, { description: { contains: query.q } }, { itemType: { contains: query.q } }, { material: { contains: query.q } }];
+    }
     if (query.minMoq || query.maxMoq) where.moq = { ...(query.minMoq ? { gte: query.minMoq } : {}), ...(query.maxMoq ? { lte: query.maxMoq } : {}) };
     if (query.minPrice !== undefined || query.maxPrice !== undefined) {
       const priceConditions: any[] = [];
@@ -591,18 +611,34 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       : query.sort === "SUPPLIER_AZ" ? { supplierProfile: { organization: { name: "asc" as const } } }
       : query.sort === "SUPPLIER_ZA" ? { supplierProfile: { organization: { name: "desc" as const } } }
       : { createdAt: "desc" as const };
-    const [items, total] = await Promise.all([
+    const [databaseItems, total] = await Promise.all([
       prisma.catalogItem.findMany({
         where, include: {
           images: { orderBy: { sortOrder: "asc" } },
           priceTiers: { orderBy: { minQuantity: "asc" } },
           offer: true,
           supplierProfile: { include: { organization: { select: { id: true, name: true, city: true, country: true, businessType: true, verificationStatus: true } } } }
-        }, orderBy, skip: (query.page - 1) * query.limit, take: query.limit
+        }, orderBy,
+        ...(elasticSearchResult && elasticSearchResult.ids.length > 0 ? {} : { skip: (query.page - 1) * query.limit, take: query.limit }),
       }),
       prisma.catalogItem.count({ where })
     ]);
+    const items = elasticSearchResult && elasticSearchResult.ids.length > 0
+      ? query.sort === "RECOMMENDED"
+        ? databaseItems
+            .sort((a, b) => elasticSearchResult.ids.indexOf(a.id) - elasticSearchResult.ids.indexOf(b.id))
+            .slice((query.page - 1) * query.limit, query.page * query.limit)
+        : databaseItems.slice((query.page - 1) * query.limit, query.page * query.limit)
+      : databaseItems;
     return sendOk(res, { items, total, page: query.page, limit: query.limit, pages: Math.ceil(total / query.limit) });
+  } catch (error) { next(error); }
+}
+
+export async function getMarketplaceSearchSuggestions(req: Request, res: Response, next: NextFunction) {
+  try {
+    const parsed = z.object({ q: z.string().trim().min(2).max(80), limit: z.coerce.number().int().min(1).max(10).default(8) }).parse(req.query);
+    const suggestions = await suggestCatalogTerms(parsed.q, parsed.limit);
+    return sendOk(res, { suggestions });
   } catch (error) { next(error); }
 }
 

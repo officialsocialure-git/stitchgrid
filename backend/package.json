@@ -12,9 +12,11 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
+    "search:reindex": "tsx scripts/reindex-elasticsearch.ts",
     "lint:typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@elastic/elasticsearch": "^8.17.0",
     "@prisma/client": "^6.8.2",
     "bcryptjs": "^3.0.2",
     "compression": "^1.8.2",
