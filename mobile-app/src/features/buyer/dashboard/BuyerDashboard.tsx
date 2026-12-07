@@ -563,7 +563,6 @@ export default function BuyerDashboard() {
   const [rfqModalVisible, setRfqModalVisible] = useState(false);
   const [rfqSupplier, setRfqSupplier] = useState<{ id?: string; name?: string }>({});
   const [activeTab, setActiveTab] = useState('Dashboard');
-  const [marketplaceView, setMarketplaceView] = useState<'manufacturers' | 'products'>('manufacturers');
   const [headerHeight, setHeaderHeight] = useState(0);
   const [bottomNavHeight, setBottomNavHeight] = useState(0);
   const dashboardScrollRef = useRef<ScrollViewInstance | null>(null);
@@ -728,7 +727,6 @@ export default function BuyerDashboard() {
     setMenuOpen(false);
     if (tab === 'Home') {
       setActiveTab('Dashboard');
-      setMarketplaceView('manufacturers');
       return;
     }
     const routes: Record<string, string> = {
@@ -757,31 +755,12 @@ export default function BuyerDashboard() {
         role="BUYER"
         activeSection="home"
         showCart
+        buyerHomeHeader
         onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
       />
 
-      <View style={styles.marketplaceSwitcher} accessibilityRole="tablist">
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: marketplaceView === 'products' }}
-          onPress={() => setMarketplaceView('products')}
-          style={[styles.marketplaceTab, marketplaceView === 'products' && styles.marketplaceTabActive]}
-        >
-          <MaterialCommunityIcons name="cube-outline" size={19} color={marketplaceView === 'products' ? '#FFFFFF' : '#303746'} />
-          <Text style={[styles.marketplaceTabText, marketplaceView === 'products' && styles.marketplaceTabTextActive]}>Products</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: marketplaceView === 'manufacturers' }}
-          onPress={() => setMarketplaceView('manufacturers')}
-          style={[styles.marketplaceTab, marketplaceView === 'manufacturers' && styles.marketplaceTabActive]}
-        >
-          <MaterialCommunityIcons name="factory" size={19} color={marketplaceView === 'manufacturers' ? '#FFFFFF' : '#303746'} />
-          <Text style={[styles.marketplaceTabText, marketplaceView === 'manufacturers' && styles.marketplaceTabTextActive]}>Manufacturers</Text>
-        </Pressable>
-      </View>
-
-      {marketplaceView === 'manufacturers' ? (
+      {/* Products / Manufacturers switcher removed. Manufacturers page is temporarily disabled. */}
+      {false ? ( /* TEMPORARILY DISABLED: complete Manufacturers page; restore only when requested. */
       <ScrollView
         ref={dashboardScrollRef}
         style={{ flex: 1, minHeight: 0 }}
@@ -1165,6 +1144,8 @@ export default function BuyerDashboard() {
         if (section === 'cart') { router.push('/buyer/cart' as any); return; }
         if (section === 'offers') { openNextPage('My Offers'); return; }
         if (section === 'orders') { openNextPage('Orders'); return; }
+        if (section === 'chat') { openNextPage('Chat'); return; }
+        if (section === 'categories' || section === 'profile') return;
         openNextPage('Home');
       }} onLayout={event => setBottomNavHeight(event.nativeEvent.layout.height)} />
 

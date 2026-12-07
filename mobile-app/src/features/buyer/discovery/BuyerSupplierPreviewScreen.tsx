@@ -6,6 +6,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { apiGet, API_BASE_URL } from '@/services/api';
 import { AppHeader } from '@/components/layout/AppHeader';
+import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import CreateRfqModal from '@/features/buyer/sourcing/CreateRfqModal';
 
 type Product = { id: string; name: string; itemType?: string; imageUrl?: string | null; images?: { id?: string; imageUrl: string; sortOrder?: number }[] };
@@ -137,6 +138,11 @@ export default function BuyerSupplierPreviewScreen() {
       </View>
     </Modal>
     <CreateRfqModal visible={rfqOpen} onClose={()=>setRfqOpen(false)} onSuccess={()=>{setRfqOpen(false);router.push({pathname:'/buyer/[section]',params:{section:'requests'}} as any);}} supplierOrgId={profile?.id} supplierName={profile?.name}/>
+    <AppBottomNav role="BUYER" activeSection="home" onNavigate={section => {
+      if (section === 'home') router.replace('/workspace?role=BUYER' as any);
+      else if (section === 'profile') router.push('/buyer/profile' as any);
+      else if (section === 'orders' || section === 'chat') router.push({ pathname: '/buyer/[section]', params: { section } } as any);
+    }} />
   </View>;
 }
 

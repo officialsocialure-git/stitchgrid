@@ -15,6 +15,7 @@ import BuyerNotificationsScreen from '@/features/shared/notifications/Notificati
 import BuyerChatScreen from '@/features/shared/chat/ChatScreen';
 import OrganizationSettingsScreen from '@/features/shared/settings/OrganizationSettingsScreen';
 import { AppHeader } from '@/components/layout/AppHeader';
+import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 
 const SECTIONS: Record<string, { title: string; icon: string; description: string }> = {
   requests: { title: 'My Requests', icon: 'file-document-currency-outline', description: 'View and manage the RFQs you have created.' },

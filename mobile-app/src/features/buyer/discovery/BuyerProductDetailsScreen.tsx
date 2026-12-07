@@ -66,7 +66,7 @@ const pluralizeUnit = (unit: string, count: number) => {
   return unit.endsWith('s') ? unit : `${unit}s`;
 };
 
-export default function BuyerProductDetailsScreen() {
+export default function BuyerProductDetailsScreen({ guestMode = false }: { guestMode?: boolean }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { productId } = useLocalSearchParams<{ productId: string }>();
@@ -353,7 +353,7 @@ export default function BuyerProductDetailsScreen() {
     } as any);
   };
 
-  const openProduct = (product: ProductCard) => router.push({ pathname: '/buyer/product/[productId]', params: { productId: product.id } } as any);
+  const openProduct = (product: ProductCard) => router.push({ pathname: '/buyer/product/[productId]', params: { productId: product.id, ...(guestMode ? { guest: '1' } : {}) } } as any);
   const openSupplier = () => {
     if (org?.id) router.push({ pathname: '/buyer/supplier/[organizationId]', params: { organizationId: org.id } } as any);
   };
@@ -501,7 +501,15 @@ export default function BuyerProductDetailsScreen() {
   const deliveryTiers = Array.isArray(deliveryTerms?.tiers) ? deliveryTerms.tiers.filter((tier: any) => Number(tier.minQuantity) > 0 && (tier.negotiable || Number(tier.leadTimeDays) > 0)).slice(0, 4) : [];
 
   return <View style={s.screen}>
-    <AppHeader role="BUYER" isBack title="Product Details" showLogo showCart onBack={() => router.back()}/>
+    <AppHeader
+      role="BUYER"
+      isBack
+      title="Product Details"
+      showLogo
+      showCart
+      guestMode={guestMode}
+      onBack={() => router.back()}
+    />
     {loading ? <View style={s.state}><ActivityIndicator size="large" color={P}/><Text style={s.muted}>Loading product details…</Text></View>
     : !item ? <View style={s.state}><MaterialCommunityIcons name="alert-circle-outline" size={36} color="#B42318"/><Text style={s.error}>{error || 'Product not found.'}</Text><Pressable style={s.retry} onPress={() => void load()}><Text style={s.retryText}>Try again</Text></Pressable></View>
     : <>
@@ -1052,14 +1060,16 @@ export default function BuyerProductDetailsScreen() {
           </View>
         </View>
       </Modal>
-      <View style={[s.bottomActions, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-        <Pressable style={s.addCartAction} onPress={() => void addToCart()} disabled={cartBusy} accessibilityRole="button" accessibilityLabel="Add to cart">
-          {cartBusy ? <ActivityIndicator size="small" color="#111827"/> : <MaterialCommunityIcons name="cart-plus" size={22} color="#111827"/>}
-          <Text style={s.addCartText}>Add to cart</Text>
-        </Pressable>
-        <Pressable style={s.chatButton} onPress={() => void startChat()}><MaterialCommunityIcons name="message-processing-outline" size={18} color={P}/><Text style={s.chatText}>Chat Now</Text></Pressable>
-        <Pressable style={s.inquiryButton} onPress={sendInquiry}><Text style={s.inquiryText}>Start Order</Text></Pressable>
-      </View>
+      {!guestMode ? (
+        <View style={[s.bottomActions, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+          <Pressable style={s.addCartAction} onPress={() => void addToCart()} disabled={cartBusy} accessibilityRole="button" accessibilityLabel="Add to cart">
+            {cartBusy ? <ActivityIndicator size="small" color="#111827"/> : <MaterialCommunityIcons name="cart-plus" size={22} color="#111827"/>}
+            <Text style={s.addCartText}>Add to cart</Text>
+          </Pressable>
+          <Pressable style={s.chatButton} onPress={() => void startChat()}><MaterialCommunityIcons name="message-processing-outline" size={18} color={P}/><Text style={s.chatText}>Chat Now</Text></Pressable>
+          <Pressable style={s.inquiryButton} onPress={sendInquiry}><Text style={s.inquiryText}>Start Order</Text></Pressable>
+        </View>
+      ) : null}
     </>}
   </View>;
 }

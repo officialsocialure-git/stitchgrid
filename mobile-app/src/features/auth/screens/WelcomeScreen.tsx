@@ -93,22 +93,40 @@ export default function WelcomeScreen() {
 
           <View style={[styles.actionsBlock, compact && { marginTop: 16, gap: 10 }]}>
             <Pressable
-              style={({ pressed }) => [styles.primaryBtn, compact && styles.btnCompact, pressed && styles.pressed]}
-              onPress={() => router.push('/account-type' as any)}
+              style={({ pressed }) => [styles.primaryBtn, compact && styles.primaryBtnCompact, pressed && styles.pressed]}
+              onPress={() => router.replace('/buyer/products?guest=1' as any)}
               accessibilityRole="button"
-              accessibilityLabel="Create Account"
+              accessibilityLabel="Continue as a guest and browse products"
             >
-              <Text style={styles.primaryBtnText}>Create Account</Text>
-              <MaterialCommunityIcons name="arrow-right" size={20} color="#FFFFFF" />
+              <View style={styles.primaryBtnTopRow}>
+                <MaterialCommunityIcons name="account-outline" size={23} color="#FFFFFF" />
+                <Text style={styles.primaryBtnText}>Continue</Text>
+                <MaterialCommunityIcons name="arrow-right" size={23} color="#FFFFFF" />
+              </View>
+              <Text style={styles.primaryBtnSubtitle}>Browse products as a Guest</Text>
             </Pressable>
 
             <Pressable
-              style={({ pressed }) => [styles.secondaryBtn, compact && styles.btnCompact, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.secondaryBtn, compact && styles.secondaryBtnCompact, pressed && styles.pressed]}
               onPress={() => router.push('/login' as any)}
               accessibilityRole="button"
-              accessibilityLabel="Sign In to Account"
+              accessibilityLabel="Already have an account? Login to continue"
             >
-              <Text style={styles.secondaryBtnText}>Sign In to Account</Text>
+              <MaterialCommunityIcons name="lock-outline" size={21} color="#5B0EE8" />
+              <View style={styles.secondaryBtnCopy}>
+                <Text style={styles.secondaryBtnText}>Already have an account?</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              style={styles.registerLinkRow}
+              onPress={() => router.push('/account-type' as any)}
+              accessibilityRole="link"
+              accessibilityLabel="New to STITCHGRID? Register Organization"
+            >
+              <Text style={styles.registerIntro}>New to STITCHGRID?</Text>
+              <Text style={styles.registerLink}>Register Organization</Text>
+              <MaterialCommunityIcons name="arrow-right" size={22} color="#5B0EE8" />
             </Pressable>
           </View>
 
@@ -153,10 +171,6 @@ export default function WelcomeScreen() {
             </Text>
           </View>
 
-          <View style={[styles.footerRow, compact && { marginTop: 12 }]}>
-            <Text style={styles.footerText}>Made for the Garment Industry </Text>
-            <MaterialCommunityIcons name="heart" size={14} color="#EF4444" />
-          </View>
         </View>
       </ScrollView>
     </ImageBackground>
@@ -230,33 +244,45 @@ const styles = StyleSheet.create({
   subtitle: { marginTop: 10, fontSize: 13.5, lineHeight: 20, color: '#4B5563', textAlign: 'center', maxWidth: 332 },
   actionsBlock: { width: '92%', alignSelf: 'center', marginTop: 22, gap: 12 },
   primaryBtn: {
+    position: 'relative',
     width: '100%',
-    height: 52,
+    minHeight: 66,
     borderRadius: 999,
     backgroundColor: '#5B0EE8',
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 9,
     shadowColor: '#4C1D95',
     shadowOpacity: 0.28,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
     elevation: 5,
   },
-  btnCompact: { height: 46 },
-  primaryBtnText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  primaryBtnCompact: { minHeight: 62, paddingVertical: 7 },
+  primaryBtnTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  primaryBtnText: { fontSize: 17, fontWeight: '800', color: '#FFFFFF' },
+  primaryBtnSubtitle: { marginTop: 2, fontSize: 11.5, lineHeight: 15, fontWeight: '500', color: '#F1EAFE' },
   secondaryBtn: {
     width: '100%',
-    height: 52,
+    minHeight: 58,
     borderRadius: 999,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.4,
+    backgroundColor: 'rgba(255,255,255,0.88)',
+    borderWidth: 1.5,
     borderColor: '#6D28D9',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
   },
-  secondaryBtnText: { fontSize: 16, fontWeight: '700', color: '#4C1D95' },
+  secondaryBtnCompact: { minHeight: 54 },
+  secondaryBtnCopy: { alignItems: 'center', justifyContent: 'center' },
+  secondaryBtnText: { fontSize: 15.5, lineHeight: 20, fontWeight: '800', color: '#5B0EE8' },
+  registerLinkRow: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, flexWrap: 'wrap', paddingHorizontal: 2 },
+  registerIntro: { fontSize: 11.5, color: '#4B5563', fontWeight: '500' },
+  registerLink: { fontSize: 11.5, color: '#5B0EE8', fontWeight: '800' },
   pressed: { opacity: 0.86, transform: [{ scale: 0.99 }] },
   trustRow: { width: '100%', marginTop: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   trustItem: { flex: 1, alignItems: 'center', gap: 6 },

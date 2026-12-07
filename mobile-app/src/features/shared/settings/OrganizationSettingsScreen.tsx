@@ -1,6 +1,7 @@
 import { ui } from '@/theme/ui';
-import React,{useCallback,useEffect,useState} from 'react';
+import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Image,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import type {ScrollViewInstance} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
 import * as ImagePicker from 'expo-image-picker';
@@ -10,11 +11,24 @@ import {AppHeader} from '@/components/layout/AppHeader';
 import {AppBottomNav} from '@/components/navigation/AppBottomNav';
 import {useRouter} from 'expo-router';
 import {useKeyboardVisible} from '@/hooks/useKeyboardVisible';
+import {disconnectRealtime} from '@/services/realtime';
 
 const PURPLE = ui.accent;
 type OrgProfile={id:string;name:string;legalName?:string|null;businessType?:string|null;taxId?:string|null;city?:string|null;country?:string|null;address?:string|null;serviceableRegions?:string|null;verificationStatus:string;businessMedia?:{id?:string;mediaType:string;url:string;fileName?:string|null}[];supplierProfile?:{description?:string|null;yearsInBusiness?:number|null;productionCapacity?:number|null;categories?:{id:string;category:string}[]}|null};
 export default function OrganizationSettingsScreen(){
  const router=useRouter();
+ const confirmBuyerLogout=()=>Alert.alert('Logout','Are you sure you want to logout from STITCHGRID?',[
+  {text:'Cancel',style:'cancel'},
+  {text:'Logout',style:'destructive',onPress:async()=>{
+   try{
+    await Promise.all([SecureStore.deleteItemAsync('sg_token'),SecureStore.deleteItemAsync('sg_user'),SecureStore.deleteItemAsync('sg_membership')]);
+    disconnectRealtime();
+    router.replace('/' as any);
+   }catch{Alert.alert('Logout failed','Please try again.');}
+  }},
+ ]);
+ const scrollRef=useRef<ScrollViewInstance>(null);
+ const [organizationSectionY,setOrganizationSectionY]=useState(0);
  const keyboardVisible=useKeyboardVisible();
 
  const navigate=(section:string)=>section==='home'
@@ -22,6 +36,11 @@ export default function OrganizationSettingsScreen(){
   : router.replace({pathname:navRole==='SUPPLIER'?'/supplier/[section]':'/buyer/[section]',params:{section}} as any);
  const [profile,setProfile]=useState<OrgProfile|null>(null);const [role,setRole]=useState('BUYER');const [orgId,setOrgId]=useState('');
  const navRole=role === 'SUPPLIER' ? 'SUPPLIER' : 'BUYER';
+ const openBuyerWorkspaceItem=(section:string)=>{
+  if(section==='home'){router.replace('/workspace?role=BUYER' as any);return;}
+  if(section==='organization-settings'){scrollRef.current?.scrollTo({y:organizationSectionY,animated:true});return;}
+  router.push({pathname:'/buyer/[section]',params:{section}} as any);
+ };
  const [name,setName]=useState('');const [legalName,setLegalName]=useState('');const [taxId,setTaxId]=useState('');const [city,setCity]=useState('');const [country,setCountry]=useState('India');const [address,setAddress]=useState('');const [serviceableRegions,setServiceableRegions]=useState('');
  const [description,setDescription]=useState('');const [years,setYears]=useState('');const [capacity,setCapacity]=useState('');const [categories,setCategories]=useState('');const [loading,setLoading]=useState(true);const [saving,setSaving]=useState(false);const [uploadingLogo,setUploadingLogo]=useState(false);const [expandedField,setExpandedField]=useState<string|null>(null);const [error,setError]=useState('');const [success,setSuccess]=useState('');
  const load=useCallback(async()=>{
@@ -82,10 +101,10 @@ export default function OrganizationSettingsScreen(){
     isBack
     role={role === 'SUPPLIER' ? 'SUPPLIER' : 'BUYER'}
     activeSection="organization-settings"
-    title={role === 'SUPPLIER' ? 'Factory Settings' : 'Organization Settings'}
+    title={role === 'SUPPLIER' ? 'Factory Settings' : 'My Profile'}
     showLogo
   />
-  <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+  <ScrollView ref={scrollRef} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
   {role==='SUPPLIER'&&<Text style={s.heading}>Company Profile & Factory Settings</Text>}
   {role==='SUPPLIER'&&<Text style={s.subheading}>Manage your factory details, production capacities, GST verification, and manufacturing capabilities.</Text>}
   {role==='BUYER'&&<View style={s.buyerHero}>
@@ -93,7 +112,31 @@ export default function OrganizationSettingsScreen(){
    <View style={s.buyerHeroCopy}><View style={s.buyerHeroTitleRow}><Text numberOfLines={2} style={s.buyerHeroTitle}>{name||'Your Company'}</Text><View style={s.buyerRoleBadge}><MaterialCommunityIcons name="account-outline" size={15} color={PURPLE}/><Text style={s.buyerRoleText}>Buyer</Text></View></View><Text style={s.buyerHeroSubtitle}>Enterprise Buyer Account</Text><View style={s.buyerVerified}><MaterialCommunityIcons name="check-circle" size={18} color="#16804A"/><Text style={s.buyerVerifiedText}>{profile?.verificationStatus==='APPROVED'?'Verified':profile?.verificationStatus||'Pending'}</Text></View></View>
    <MaterialCommunityIcons name="shopping-outline" size={70} color="rgba(255,255,255,0.22)" style={s.buyerHeroWatermark}/>
   </View>}
-  {role==='BUYER'&&<View style={s.buyerProfileCard}>
+  {role==='BUYER'&&<View style={s.buyerWorkspaceCard}>
+   <View style={s.buyerWorkspaceHeading}>
+    <View style={{flex:1}}>
+     <Text style={s.buyerWorkspaceTitle}>Buyer Workspace</Text>
+     <Text style={s.buyerWorkspaceSubtitle}>Manage your complete buying activities</Text>
+    </View>
+   </View>
+   <View style={s.buyerWorkspaceGrid}>
+    {[
+     {label:'Home',icon:'home-outline',section:'home'},
+     {label:'My Requests',icon:'file-document-outline',section:'requests'},
+     {label:'My Offers',icon:'swap-horizontal',section:'offers'},
+     {label:'My Orders',icon:'archive-outline',section:'orders'},
+     {label:'Order Tracking',icon:'factory',section:'tracking'},
+     {label:'Samples',icon:'hanger',section:'samples'},
+     {label:'Chats',icon:'message-text-outline',section:'chat'},
+     {label:'Organization Settings',icon:'cog-outline',section:'organization-settings'},
+    ].map(item=><Pressable key={item.section} accessibilityRole="button" onPress={()=>openBuyerWorkspaceItem(item.section)} style={({pressed})=>[s.buyerWorkspaceItem,pressed&&{opacity:0.72}]}>
+     <MaterialCommunityIcons name={item.icon as any} size={25} color={PURPLE}/>
+     <Text numberOfLines={2} style={s.buyerWorkspaceItemText}>{item.label}</Text>
+     <MaterialCommunityIcons name="chevron-right" size={18} color="#9298A5" style={s.buyerWorkspaceChevron}/>
+    </Pressable>)}
+   </View>
+  </View>}
+  {role==='BUYER'&&<View style={s.buyerProfileCard} onLayout={event=>setOrganizationSectionY(event.nativeEvent.layout.y)}>
    <View style={s.buyerCardHeading}><MaterialCommunityIcons name="domain" size={30} color={PURPLE}/><View style={{flex:1}}><Text style={s.buyerCardTitle}>Organization Profile & Compliance</Text><Text style={s.buyerCardSubtitle}>Manage your enterprise details, verification and locations.</Text></View></View>
    <View style={s.buyerCardBody}>
     <View style={s.buyerVerification}><View style={{flex:1}}><Text style={s.buyerVerificationTitle}>Verification Status</Text><Text style={s.buyerVerificationSub}>{profile?.verificationStatus==='APPROVED'?'Enterprise identity verified':profile?.verificationStatus==='REJECTED'?'Verification needs attention':'Pending identity & GST verification'}</Text></View><View style={[s.buyerApprovedBadge,profile?.verificationStatus!=='APPROVED'&&s.buyerPendingBadge]}><MaterialCommunityIcons name={profile?.verificationStatus==='APPROVED'?'check-circle':'clock'} size={18} color={profile?.verificationStatus==='APPROVED'?'#16804A':'#596579'}/><Text style={s.buyerApprovedText}>{profile?.verificationStatus==='APPROVED'?'Approved':profile?.verificationStatus||'Pending'}</Text></View></View>
@@ -110,6 +153,10 @@ export default function OrganizationSettingsScreen(){
     <Pressable disabled={saving} onPress={()=>void save()} style={[s.buyerSave,saving&&{opacity:.6}]}>{saving?<ActivityIndicator color="#fff"/>:<MaterialCommunityIcons name="content-save" size={24} color="#fff"/>}<Text style={s.buyerSaveText}>{saving?'Saving Changes...':'Save Changes'}</Text></Pressable>
    </View>
   </View>}
+  {role==='BUYER'&&<Pressable accessibilityRole="button" onPress={confirmBuyerLogout} style={s.buyerLogoutButton}>
+   <MaterialCommunityIcons name="logout" size={19} color="#C62828"/>
+   <Text style={s.buyerLogoutText}>Log Out</Text>
+  </Pressable>}
   {role==='SUPPLIER'&&(loading?<View style={s.state}><ActivityIndicator color={PURPLE}/><Text style={s.muted}>Loading organization profile...</Text></View>:<>
    <View style={s.card}><View style={s.statusRow}><View style={{flex:1}}><Text style={s.sectionTitle}>Verification Status</Text><Text style={s.statusDesc}>{profile?.verificationStatus==='APPROVED'?'Enterprise identity verified':profile?.verificationStatus==='REJECTED'?'Verification needs attention':'Pending identity & GST verification'}</Text></View><View style={[s.badge,profile?.verificationStatus==='APPROVED'&&s.approved]}><MaterialCommunityIcons name={profile?.verificationStatus==='APPROVED'?'check-circle':'clock'} size={18} color={profile?.verificationStatus==='APPROVED'?'#16804A':'#596579'}/><Text style={s.badgeText}>{profile?.verificationStatus||'PENDING'}</Text></View></View>
     <View style={s.separator}/>
@@ -172,6 +219,14 @@ const s=StyleSheet.create({
  buyerVerified:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#E5F8EC',paddingHorizontal:11,paddingVertical:6,borderRadius:20,marginTop:3},
  buyerVerifiedText:{fontSize:12,fontWeight:'800',color:'#167447'},
  buyerHeroWatermark:{position:'absolute',right:9,bottom:9},
+ buyerWorkspaceCard:{backgroundColor:'#FFFFFF',borderRadius:18,borderWidth:1,borderColor:'#E7E2F0',padding:15,elevation:1},
+ buyerWorkspaceHeading:{marginBottom:13},
+ buyerWorkspaceTitle:{fontSize:18,fontWeight:'800',color:'#17172C'},
+ buyerWorkspaceSubtitle:{fontSize:12,lineHeight:18,color:'#737B89',marginTop:3},
+ buyerWorkspaceGrid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:10},
+ buyerWorkspaceItem:{width:'48.5%',minHeight:88,borderRadius:13,borderWidth:1,borderColor:'#EAE5F2',backgroundColor:'#FFFFFF',paddingHorizontal:11,paddingVertical:11,justifyContent:'space-between',gap:7},
+ buyerWorkspaceItemText:{fontSize:12.5,lineHeight:17,fontWeight:'700',color:'#202033',paddingRight:12},
+ buyerWorkspaceChevron:{position:'absolute',right:8,bottom:9},
  buyerProfileCard:{backgroundColor:'#FFFFFF',borderRadius:18,borderWidth:1,borderColor:'#E7E2F0',overflow:'hidden',elevation:1},
  buyerCardHeading:{minHeight:82,paddingHorizontal:17,paddingVertical:13,flexDirection:'row',alignItems:'center',gap:13,borderBottomWidth:1,borderBottomColor:'#ECEAF1'},
  buyerCardTitle:{fontSize:17,lineHeight:22,fontWeight:'800',color:'#15162B'},
@@ -197,5 +252,7 @@ const s=StyleSheet.create({
  buyerFieldDone:{alignSelf:'flex-end',minWidth:72,minHeight:34,paddingHorizontal:14,borderRadius:9,backgroundColor:ui.accent,alignItems:'center',justifyContent:'center'},
  buyerFieldDoneText:{fontSize:12,fontWeight:'800',color:'#FFFFFF'},
  buyerSave:{minHeight:56,marginTop:17,borderRadius:13,backgroundColor:ui.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12},
- buyerSaveText:{fontSize:16,fontWeight:'800',color:'#FFFFFF'}
+ buyerSaveText:{fontSize:16,fontWeight:'800',color:'#FFFFFF'},
+ buyerLogoutButton:{minHeight:48,marginTop:2,marginBottom:8,borderRadius:12,borderWidth:1,borderColor:'#F1CACA',backgroundColor:'#FFF8F8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9},
+ buyerLogoutText:{fontSize:14,fontWeight:'800',color:'#C62828'}
 });

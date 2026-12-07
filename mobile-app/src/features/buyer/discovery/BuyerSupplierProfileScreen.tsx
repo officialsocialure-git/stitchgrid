@@ -6,6 +6,7 @@ import * as SecureStore from 'expo-secure-store';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { apiGet, apiPost, API_BASE_URL } from '@/services/api';
 import { AppHeader } from '@/components/layout/AppHeader';
+import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import CreateRfqModal from '@/features/buyer/sourcing/CreateRfqModal';
 
 type Tab = 'Overview' | 'Products' | 'Capabilities' | 'Factory' | 'Reviews';
@@ -333,6 +334,11 @@ export default function BuyerSupplierProfileScreen() {
       </View>
     </ScrollView>}
     <CreateRfqModal visible={rfqOpen} onClose={()=>setRfqOpen(false)} onSuccess={()=>{setRfqOpen(false);router.push({pathname:'/buyer/[section]',params:{section:'requests'}} as any);}} supplierOrgId={profile?.id} supplierName={profile?.name}/>
+    <AppBottomNav role="BUYER" activeSection="home" onNavigate={section => {
+      if (section === 'home') router.replace('/workspace?role=BUYER' as any);
+      else if (section === 'profile') router.push('/buyer/profile' as any);
+      else if (section === 'orders' || section === 'chat') router.push({ pathname: '/buyer/[section]', params: { section } } as any);
+    }} />
     <Modal visible={selectedProductImages.length>0} transparent animationType="fade" onRequestClose={()=>setSelectedProductImages([])}>
       <View style={{flex:1,backgroundColor:'rgba(0,0,0,0.94)',justifyContent:'center',alignItems:'center',paddingVertical:40}}>
         <Pressable onPress={()=>setSelectedProductImages([])} style={{position:'absolute',top:48,right:22,zIndex:2,width:42,height:42,borderRadius:22,backgroundColor:'rgba(255,255,255,0.18)',alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name="close" size={28} color="#FFFFFF"/></Pressable>

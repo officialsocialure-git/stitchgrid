@@ -352,6 +352,27 @@ model SupplierCategory {
   @@unique([supplierProfileId, category])
 }
 
+enum MarketplaceCategoryGroup {
+  SUPPLIER_SOURCING
+  PRODUCT_GARMENT
+}
+
+model MarketplaceCategory {
+  id            String                   @id @default(cuid())
+  name          String                   @db.VarChar(100)
+  slug          String                   @unique @db.VarChar(120)
+  categoryGroup MarketplaceCategoryGroup
+  imageRef      String                   @db.VarChar(255)
+  displayOrder  Int
+  isActive      Boolean                  @default(true)
+  filterType    String                   @default("SUBCATEGORY") @db.VarChar(30)
+  filterValue   String?                  @db.VarChar(120)
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+
+  @@index([categoryGroup, isActive, displayOrder])
+}
+
 enum CatalogModerationStatus {
   PENDING
   APPROVED

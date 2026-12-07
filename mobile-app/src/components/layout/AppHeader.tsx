@@ -3,6 +3,7 @@ import { STITCHGRID_LOGO } from '@/theme/assets';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   Alert,
+  DeviceEventEmitter,
   Image,
   Modal,
   Platform,
@@ -42,6 +43,8 @@ export type AppHeaderProps = {
   menuOpen?: boolean;
   onMenuToggle?: (isOpen: boolean) => void;
   enableDrawer?: boolean;
+  guestMode?: boolean;
+  buyerHomeHeader?: boolean;
 };
 
 const BUYER_MENU: [string, string, any][] = [
@@ -84,6 +87,8 @@ export function AppHeader({
   menuOpen: controlledMenuOpen,
   onMenuToggle,
   enableDrawer = true,
+  guestMode = false,
+  buyerHomeHeader = false,
 }: AppHeaderProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -91,10 +96,15 @@ export function AppHeader({
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [detectedUnread, setDetectedUnread] = useState(0);
   const [pendingSampleCount, setPendingSampleCount] = useState(0);
+  const [buyerCartCount, setBuyerCartCount] = useState(0);
   const [availableMemberships, setAvailableMemberships] = useState<Membership[]>([]);
   const [switchingRole, setSwitchingRole] = useState(false);
 
   useEffect(() => {
+    if (guestMode) {
+      setAvailableMemberships([]);
+      return;
+    }
     let active = true;
     apiGet<{ memberships?: Membership[] }>('/auth/me')
       .then(result => {
@@ -104,7 +114,7 @@ export function AppHeader({
         if (active) setAvailableMemberships([]);
       });
     return () => { active = false; };
-  }, [role]);
+  }, [role, guestMode]);
 
   const alternateMembership = availableMemberships.find(
     membership => membership.role === (role === 'BUYER' ? 'SUPPLIER' : 'BUYER'),
@@ -159,7 +169,7 @@ export function AppHeader({
 
   // If unread count is not explicitly supplied, attempt to fetch count silently
   useEffect(() => {
-    if (propUnread !== undefined) return;
+    if (guestMode || propUnread !== undefined) return;
     let active = true;
     apiGet<any[]>('/notifications')
       .then((data) => {
@@ -171,11 +181,11 @@ export function AppHeader({
     return () => {
       active = false;
     };
-  }, [propUnread]);
+  }, [propUnread, guestMode]);
 
   // Refresh unread badge periodically so new server-side notifications appear without reopening the screen.
   useEffect(() => {
-    if (propUnread !== undefined) return;
+    if (guestMode || propUnread !== undefined) return;
     const timer = setInterval(() => {
       apiGet<any[]>('/notifications')
         .then(data => {
@@ -184,11 +194,11 @@ export function AppHeader({
         .catch(() => {});
     }, 25000);
     return () => clearInterval(timer);
-  }, [propUnread]);
+  }, [propUnread, guestMode]);
 
   // Buyer sample badge counts only samples submitted by suppliers and awaiting buyer review.
   useEffect(() => {
-    if (role !== 'BUYER') {
+    if (guestMode || role !== 'BUYER') {
       setPendingSampleCount(0);
       return;
     }
@@ -207,9 +217,42 @@ export function AppHeader({
       active = false;
       clearInterval(timer);
     };
-  }, [role]);
+  }, [role, guestMode]);
+
+  const refreshBuyerCartCount = useCallback(async () => {
+    if (guestMode || role !== 'BUYER') {
+      setBuyerCartCount(0);
+      return;
+    }
+    try {
+      const membershipRaw = await SecureStore.getItemAsync('sg_membership');
+      const membership = membershipRaw ? JSON.parse(membershipRaw) : null;
+      const organizationId = membership?.organizationId || membership?.organization?.id;
+      if (!organizationId) {
+        setBuyerCartCount(0);
+        return;
+      }
+      const cart = await apiGet<{ itemCount?: number; items?: unknown[] }>(
+        `/cart?organizationId=${encodeURIComponent(organizationId)}`,
+      );
+      setBuyerCartCount(Number.isFinite(Number(cart?.itemCount))
+        ? Math.max(0, Number(cart.itemCount))
+        : Array.isArray(cart?.items) ? cart.items.length : 0);
+    } catch {
+      // Keep the last known badge count if a transient request fails.
+    }
+  }, [guestMode, role]);
+
+  useEffect(() => {
+    void refreshBuyerCartCount();
+    const subscription = DeviceEventEmitter.addListener('stitchgrid:cart-updated', () => {
+      void refreshBuyerCartCount();
+    });
+    return () => subscription.remove();
+  }, [refreshBuyerCartCount]);
 
   useRealtimeRefresh(async () => {
+    if (guestMode) return;
     if (propUnread === undefined) {
       const notifications = await apiGet<any[]>('/notifications').catch(() => []);
       if (Array.isArray(notifications)) setDetectedUnread(notifications.filter(item => !item.readAt).length);
@@ -217,6 +260,7 @@ export function AppHeader({
     if (role === 'BUYER') {
       const samples = await apiGet<any[]>('/samples').catch(() => []);
       if (Array.isArray(samples)) setPendingSampleCount(samples.filter(sample => String(sample.status).toUpperCase() === 'DISPATCHED').length);
+      await refreshBuyerCartCount();
     }
   }, ['*']);
 
@@ -224,6 +268,10 @@ export function AppHeader({
 
   const handleNotificationPress = () => {
     closeMenu();
+    if (guestMode) {
+      router.push('/login' as any);
+      return;
+    }
     if (onNotificationPress) {
       onNotificationPress();
       return;
@@ -234,8 +282,16 @@ export function AppHeader({
 
   const handleProfilePress = () => {
     closeMenu();
+    if (guestMode) {
+      router.push('/login' as any);
+      return;
+    }
     if (onProfilePress) {
       onProfilePress();
+      return;
+    }
+    if (role === 'BUYER') {
+      router.push('/buyer/profile' as any);
       return;
     }
     setAccountMenuOpen(true);
@@ -268,6 +324,11 @@ export function AppHeader({
 
   const handleNavigate = (section: string) => {
     closeMenu();
+    if (guestMode) {
+      if (section === 'home') router.replace('/buyer/products?guest=1' as any);
+      else router.push('/login' as any);
+      return;
+    }
     if (section === 'home') {
       router.replace(role === 'SUPPLIER' ? '/workspace?role=SUPPLIER' : '/workspace?role=BUYER' as any);
       return;
@@ -285,11 +346,50 @@ export function AppHeader({
         style={[
           styles.headerContainer,
           {
-            paddingTop: Math.max(insets.top, 8),
-            minHeight: Math.max(insets.top, 8) + 56,
+            paddingTop: Math.max(insets.top, 8) + (role === 'BUYER' ? 16 : 0),
+            minHeight: Math.max(insets.top, 8) + 56 + (role === 'BUYER' ? 16 : 0),
           },
         ]}
       >
+        {(buyerHomeHeader || role === 'BUYER') && role === 'BUYER' ? (
+          <View style={styles.buyerHomeHeaderRow}>
+            <View style={styles.buyerBrandBlock}>
+              <Text style={styles.buyerBrandText}>
+                <Text style={styles.buyerBrandDark}>STITCH</Text><Text style={styles.buyerBrandPurple}>GRID</Text>
+              </Text>
+            </View>
+            <View style={styles.buyerHomeActions}>
+              <Pressable
+                disabled
+                hitSlop={8}
+                style={styles.chromeIconButton}
+                accessibilityRole="button"
+                accessibilityLabel="Wishlist coming soon"
+              >
+                <MaterialCommunityIcons name="heart-outline" size={24} color="#111827" />
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  if (guestMode) {
+                    router.push('/login' as any);
+                    return;
+                  }
+                  if (onCartPress) onCartPress();
+                  else router.push('/buyer/cart' as any);
+                }}
+                hitSlop={8}
+                style={({ pressed }) => [styles.chromeIconButton, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel="Shopping cart"
+              >
+                <MaterialCommunityIcons name="cart-outline" size={24} color="#111827" />
+                <View pointerEvents="none" style={styles.cartCountBadge}>
+                  <Text style={styles.cartCountBadgeText}>{buyerCartCount > 99 ? '99+' : buyerCartCount}</Text>
+                </View>
+              </Pressable>
+            </View>
+          </View>
+        ) : <>
         {/* Left Action: Back Button OR Menu Toggle */}
         <View style={styles.leftContainer}>
           {isBack ? (
@@ -301,7 +401,7 @@ export function AppHeader({
             >
               <MaterialCommunityIcons name="arrow-left" size={22} color={ui.accent} />
             </Pressable>
-          ) : (
+          ) : role === 'SUPPLIER' ? (
             <Pressable
               onPress={toggleMenu}
               hitSlop={8}
@@ -314,6 +414,8 @@ export function AppHeader({
                 color="#111827"
               />
             </Pressable>
+          ) : (
+            <View style={styles.iconButton} />
           )}
         </View>
 
@@ -346,7 +448,7 @@ export function AppHeader({
                   hitSlop={8}
                   style={({ pressed }) => [styles.chromeIconButton, pressed && styles.pressed, switchingRole && { opacity: 0.5 }]}
                   accessibilityRole="button"
-                  accessibilityLabel={role === 'BUYER' ? 'Switch to Supplier workspace' : 'Switch to Buyer marketplace'}
+                  accessibilityLabel="Switch to Buyer marketplace"
                 >
                   <MaterialCommunityIcons name="swap-horizontal" size={25} color={ui.accent} />
                 </Pressable>
@@ -381,28 +483,14 @@ export function AppHeader({
                 <MaterialCommunityIcons name="account-outline" size={25} color="#111827" />
               </Pressable>
 
-              {role === 'BUYER' && showCart !== false && (
-                <Pressable
-                  onPress={() => {
-                    closeMenu();
-                    if (onCartPress) onCartPress();
-                    else if (role === 'BUYER') router.push('/buyer/cart' as any);
-                    else Alert.alert('Cart', 'Cart is available in the buyer workspace.');
-                  }}
-                  hitSlop={8}
-                  style={({ pressed }) => [styles.chromeIconButton, pressed && styles.pressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Shopping cart"
-                >
-                  <MaterialCommunityIcons name="cart-outline" size={25} color="#111827" />
-                </Pressable>
-              )}
+
 
 
 
             </>
           )}
         </View>
+        </>}
       </View>
 
       <Modal visible={accountMenuOpen} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setAccountMenuOpen(false)}>
@@ -428,7 +516,7 @@ export function AppHeader({
       </Modal>
 
       {/* Drawer Overlay Menu */}
-      {enableDrawer && isMenuOpen && (
+      {enableDrawer && role === 'SUPPLIER' && isMenuOpen && (
         <Modal
           visible={isMenuOpen}
           transparent
@@ -480,11 +568,7 @@ export function AppHeader({
                     >
                       {label}
                     </Text>
-                    {sectionKey === 'samples' && role === 'BUYER' && pendingSampleCount > 0 && (
-                      <View style={styles.sampleCountBadge}>
-                        <Text style={styles.sampleCountBadgeText}>{pendingSampleCount > 99 ? '99+' : pendingSampleCount}</Text>
-                      </View>
-                    )}
+
                     {isActive && (
                       <MaterialCommunityIcons
                         name="check"
@@ -528,6 +612,46 @@ const styles = StyleSheet.create({
         elevation: 0,
       },
     }),
+  },
+  buyerHomeHeaderRow: {
+    flex: 1,
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  buyerBrandBlock: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  buyerBrandText: {
+    fontSize: 19,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  buyerBrandDark: {
+    color: '#17133B',
+  },
+  buyerBrandPurple: {
+    color: '#5B13EC',
+  },
+  buyerBrandTagline: {
+    marginTop: -1,
+    fontSize: 7,
+    fontWeight: '500',
+    letterSpacing: 0.15,
+    color: '#596273',
+  },
+  buyerHomeLogo: {
+    width: 190,
+    maxWidth: '68%',
+    height: 44,
+    alignSelf: 'flex-start',
+  },
+  buyerHomeActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
   leftContainer: {
     width: 48,
@@ -579,6 +703,27 @@ const styles = StyleSheet.create({
     position: 'relative',
     borderWidth: 1,
     borderColor: '#ECE5F9',
+  },
+  cartCountBadge: {
+    position: 'absolute',
+    top: 2,
+    right: 0,
+    minWidth: 17,
+    height: 17,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: '#7C3AED',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cartCountBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    lineHeight: 12,
+    fontWeight: '800',
+    textAlign: 'center',
   },
   badge: {
     position: 'absolute',

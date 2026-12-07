@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
+  Animated,
+  Easing,
   Image,
   Modal,
   Pressable,
@@ -16,9 +18,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { apiDelete, apiGet, apiPut, API_BASE_URL } from '@/services/api';
+import { apiDelete, apiGet, apiPut, API_BASE_URL, fetchMarketplaceCategories } from '@/services';
 import { useRealtimeRefresh } from '@/hooks';
 import CreateRfqModal from '@/features/buyer/sourcing/CreateRfqModal';
+import { DualCategorySection } from '@/features/buyer/discovery/components/DualCategorySection';
+import type { MarketplaceCategory } from '@/types';
 import { ui } from '@/theme/ui';
 
 type Product = {
@@ -172,12 +176,34 @@ function formatNumber(value: number) {
     : value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-export default function BuyerProductMarketplaceScreen() {
+export default function BuyerProductMarketplaceScreen({
+  guestMode = false,
+  marketplaceListingMode = false,
+}: {
+  guestMode?: boolean;
+  marketplaceListingMode?: boolean;
+}) {
   const router = useRouter();
-  const params = useLocalSearchParams<{ category?: string; businessCategory?: string }>();
+  const params = useLocalSearchParams<{
+    category?: string;
+    businessCategory?: string;
+    categorySlug?: string;
+    categoryGroup?: string;
+  }>();
   const paramCategory = typeof params.category === 'string' ? params.category : '';
   const paramBusinessCategory =
     typeof params.businessCategory === 'string' ? params.businessCategory : '';
+  const paramCategorySlug =
+    typeof params.categorySlug === 'string' ? params.categorySlug : '';
+
+  const [supplierSourcingCategories, setSupplierSourcingCategories] = useState<MarketplaceCategory[]>([]);
+  const [productGarmentCategories, setProductGarmentCategories] = useState<MarketplaceCategory[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState('');
+  const [selectedCategorySlug, setSelectedCategorySlug] = useState(paramCategorySlug);
+  const [selectedCategoryLabel, setSelectedCategoryLabel] = useState(
+    paramCategorySlug && paramCategorySlug !== 'all-categories' ? paramCategory : '',
+  );
 
   const [items, setItems] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
@@ -186,6 +212,19 @@ export default function BuyerProductMarketplaceScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [searchSuggestions, setSearchSuggestions] = useState<string[]>([]);
+  const [searchSuggestionsVisible, setSearchSuggestionsVisible] = useState(false);
+  const suggestionRequestId = useRef(0);
+  const searchPlaceholders = [
+    'Denim',
+    'Trims & Buttons',
+    'Cargos',
+    'Jackets',
+    'Best Deals',
+  ];
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const placeholderTranslateY = useRef(new Animated.Value(-6)).current;
+  const placeholderOpacity = useRef(new Animated.Value(0)).current;
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [businessCategory, setBusinessCategory] = useState(paramBusinessCategory);
   const [subcategory, setSubcategory] = useState(paramCategory);
@@ -205,12 +244,51 @@ export default function BuyerProductMarketplaceScreen() {
   const productsRequestId = useRef(0);
 
   useEffect(() => {
+    if (paramCategorySlug) {
+      setSelectedCategorySlug(paramCategorySlug);
+      if (paramCategorySlug === 'all-categories') {
+        setSelectedCategoryLabel('');
+        setBusinessCategory('');
+        setSubcategory('');
+      } else {
+        setSelectedCategoryLabel(paramCategory || paramCategorySlug);
+        setSubcategory('');
+        const businessMap: Record<string, string> = {
+          garments: 'Garments',
+          fabrics: 'Fabrics',
+          trims: 'Trims',
+          sampling: 'Sampling',
+        };
+        setBusinessCategory(businessMap[paramCategorySlug] || '');
+      }
+      return;
+    }
     if (paramBusinessCategory) setBusinessCategory(paramBusinessCategory);
-  }, [paramBusinessCategory]);
+  }, [paramCategorySlug, paramCategory, paramBusinessCategory]);
 
   useEffect(() => {
-    if (paramCategory) setSubcategory(paramCategory);
-  }, [paramCategory]);
+    if (!paramCategorySlug && paramCategory) setSubcategory(paramCategory);
+  }, [paramCategory, paramCategorySlug]);
+
+  const loadMarketplaceCategories = useCallback(async () => {
+    setCategoriesLoading(true);
+    setCategoriesError('');
+    try {
+      const result = await fetchMarketplaceCategories();
+      setSupplierSourcingCategories(
+        Array.isArray(result?.supplierSourcing) ? result.supplierSourcing : [],
+      );
+      setProductGarmentCategories(
+        Array.isArray(result?.productGarment) ? result.productGarment : [],
+      );
+    } catch (e) {
+      setCategoriesError(
+        e instanceof Error ? e.message : 'Unable to load marketplace categories.',
+      );
+    } finally {
+      setCategoriesLoading(false);
+    }
+  }, []);
 
   const loadFavorites = useCallback(async () => {
     try {
@@ -237,6 +315,59 @@ export default function BuyerProductMarketplaceScreen() {
     return () => clearTimeout(timer);
   }, [search]);
 
+  useEffect(() => {
+    const term = search.trim();
+    const requestId = ++suggestionRequestId.current;
+    if (term.length < 2) {
+      setSearchSuggestions([]);
+      setSearchSuggestionsVisible(false);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const result = await apiGet<{ suggestions: string[] }>(
+          `/products/search-suggestions?q=${encodeURIComponent(term)}&limit=7`,
+        );
+        if (requestId !== suggestionRequestId.current) return;
+        setSearchSuggestions(Array.isArray(result?.suggestions) ? result.suggestions : []);
+        setSearchSuggestionsVisible(true);
+      } catch {
+        if (requestId === suggestionRequestId.current) {
+          setSearchSuggestions([]);
+          setSearchSuggestionsVisible(false);
+        }
+      }
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    if (search.length > 0) return;
+    const timer = setInterval(() => {
+      setPlaceholderIndex((current) => (current + 1) % searchPlaceholders.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [search]);
+
+  useEffect(() => {
+    if (search.length > 0) return;
+    placeholderTranslateY.setValue(12);
+    placeholderOpacity.setValue(0);
+    Animated.parallel([
+      Animated.timing(placeholderTranslateY, {
+        toValue: 0,
+        duration: 480,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(placeholderOpacity, {
+        toValue: 1,
+        duration: 480,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [placeholderIndex, search, placeholderTranslateY, placeholderOpacity]);
+
   const loadProducts = useCallback(
     async (isRefresh = false) => {
       const requestId = ++productsRequestId.current;
@@ -246,8 +377,13 @@ export default function BuyerProductMarketplaceScreen() {
       try {
         const query = new URLSearchParams();
         if (debouncedSearch.trim()) query.set('q', debouncedSearch.trim());
+        if (selectedCategorySlug && selectedCategorySlug !== 'all-categories') {
+          query.set('categorySlug', selectedCategorySlug);
+        }
         if (businessCategory) query.set('businessCategory', businessCategory);
-        if (subcategory) query.set('category', subcategory);
+        if (subcategory && (!selectedCategorySlug || selectedCategorySlug === 'all-categories')) {
+          query.set('category', subcategory);
+        }
         if (gender !== 'All') query.set('gender', gender);
         if (city) query.set('city', city);
         if (moq) {
@@ -308,6 +444,7 @@ export default function BuyerProductMarketplaceScreen() {
     },
     [
       debouncedSearch,
+      selectedCategorySlug,
       businessCategory,
       subcategory,
       gender,
@@ -323,9 +460,10 @@ export default function BuyerProductMarketplaceScreen() {
   );
 
   useEffect(() => {
+    void loadMarketplaceCategories();
     void loadLocations();
-    void loadFavorites();
-  }, [loadLocations, loadFavorites]);
+    if (!guestMode) void loadFavorites();
+  }, [loadMarketplaceCategories, loadLocations, loadFavorites, guestMode]);
 
   useEffect(() => {
     void loadProducts();
@@ -333,6 +471,7 @@ export default function BuyerProductMarketplaceScreen() {
 
   useRealtimeRefresh(
     () => {
+      void loadMarketplaceCategories();
       void loadProducts(true);
     },
     ['catalog:updated', 'catalog:moderated', 'supplier:updated'],
@@ -413,10 +552,87 @@ export default function BuyerProductMarketplaceScreen() {
     setDebouncedSearch('');
     setBusinessCategory('');
     setSubcategory('');
+    setSelectedCategorySlug('');
+    setSelectedCategoryLabel('');
   };
 
+  const handleSelectDualCategory = useCallback(
+    (category: MarketplaceCategory) => {
+      if (!marketplaceListingMode) {
+        router.push({
+          pathname: '/buyer/products',
+          params: {
+            categorySlug: category.slug,
+            category: category.name,
+            categoryGroup: category.categoryGroup,
+            ...(guestMode ? { guest: '1' } : {}),
+          },
+        } as any);
+        return;
+      }
+
+      if (category.slug === 'all-categories') {
+        clearFilters();
+        setSelectedCategorySlug('all-categories');
+        setSelectedCategoryLabel('');
+        router.setParams({
+          categorySlug: 'all-categories',
+          category: category.name,
+          categoryGroup: category.categoryGroup,
+        } as any);
+        return;
+      }
+
+      const isTogglingOff = selectedCategorySlug === category.slug;
+      if (isTogglingOff) {
+        setSelectedCategorySlug('all-categories');
+        setSelectedCategoryLabel('');
+        setBusinessCategory('');
+        setSubcategory('');
+        router.setParams({
+          categorySlug: 'all-categories',
+          category: 'All Categories',
+          categoryGroup: 'SUPPLIER_SOURCING',
+        } as any);
+        return;
+      }
+
+      setSelectedCategorySlug(category.slug);
+      setSelectedCategoryLabel(category.name);
+      setSubcategory('');
+      setSearch('');
+      setDebouncedSearch('');
+      setGender('All');
+      setCity('');
+      setMoq('');
+      setMinPrice('');
+      setMaxPrice('');
+      setSupplierType('');
+      setQuickFilter('ALL');
+      if (category.filterType === 'BUSINESS_CATEGORY' && category.filterValue) {
+        setBusinessCategory(category.filterValue);
+      } else {
+        setBusinessCategory('');
+      }
+
+      router.setParams({
+        categorySlug: category.slug,
+        category: category.name,
+        categoryGroup: category.categoryGroup,
+      } as any);
+    },
+    [marketplaceListingMode, router, guestMode, selectedCategorySlug],
+  );
+
   const hasCategoryOrFilter = Boolean(
-    city || moq || minPrice || maxPrice || supplierType || subcategory || gender !== 'All',
+    city ||
+      moq ||
+      minPrice ||
+      maxPrice ||
+      supplierType ||
+      subcategory ||
+      (selectedCategorySlug && selectedCategorySlug !== 'all-categories') ||
+      gender !== 'All',
   );
   const hasAdvancedFilters = Boolean(
     hasCategoryOrFilter || customizationOnly || readyStockOnly,
@@ -443,6 +659,8 @@ export default function BuyerProductMarketplaceScreen() {
     const nextCategory = businessCategory === category ? '' : category;
     setBusinessCategory(nextCategory);
     setSubcategory('');
+    setSelectedCategorySlug(nextCategory ? nextCategory.toLowerCase() : '');
+    setSelectedCategoryLabel(nextCategory);
     setSearch('');
     setDebouncedSearch('');
     setGender('All');
@@ -575,7 +793,7 @@ export default function BuyerProductMarketplaceScreen() {
             onPress={() =>
               router.push({
                 pathname: '/buyer/product/[productId]',
-                params: { productId: product.id },
+                params: { productId: product.id, ...(guestMode ? { guest: '1' } : {}) },
               } as any)
             }
           >
@@ -598,7 +816,7 @@ export default function BuyerProductMarketplaceScreen() {
           onPress={() =>
             router.push({
               pathname: '/buyer/product/[productId]',
-              params: { productId: product.id },
+              params: { productId: product.id, ...(guestMode ? { guest: '1' } : {}) },
             } as any)
           }
         >
@@ -646,7 +864,11 @@ export default function BuyerProductMarketplaceScreen() {
               ? styles.cardHighlightBarGreen
               : styles.cardHighlightBarAmber,
           ]}
-          onPress={() =>
+          onPress={() => {
+            if (guestMode) {
+              router.push('/login' as any);
+              return;
+            }
             router.push({
               pathname: '/buyer/post-rfq',
               params: {
@@ -657,8 +879,8 @@ export default function BuyerProductMarketplaceScreen() {
                 productCategory: product.businessCategory || '',
                 productMaterial: product.material || '',
               },
-            } as any)
-          }
+            } as any);
+          }}
         >
           <View style={styles.cardHighlightLeft}>
             <MaterialCommunityIcons
@@ -704,34 +926,79 @@ export default function BuyerProductMarketplaceScreen() {
           />
         }
       >
-        <View style={styles.searchBar}>
-          <MaterialCommunityIcons name="magnify" size={21} color="#182332" />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search products (e.g. T-shirt, Denim, Zipper....)"
-            placeholderTextColor="#6E7787"
-            style={styles.searchInput}
-            returnKeyType="search"
-          />
-          {!!search && (
-            <Pressable
-              onPress={() => setSearch('')}
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-            >
-              <MaterialCommunityIcons name="close-circle" size={18} color="#8B90A0" />
-            </Pressable>
-          )}
+        <View style={styles.searchActionsRow}>
+          <View style={styles.searchBar}>
+            <MaterialCommunityIcons name="magnify" size={21} color="#182332" />
+            <TextInput
+              value={search}
+              onChangeText={setSearch}
+              placeholder=""
+              style={styles.searchInput}
+              returnKeyType="search"
+            />
+            {!search && (
+              <Animated.Text
+                pointerEvents="none"
+                numberOfLines={1}
+                style={[
+                  styles.animatedSearchPlaceholder,
+                  {
+                    opacity: placeholderOpacity,
+                    transform: [{ translateY: placeholderTranslateY }],
+                  },
+                ]}
+              >
+                {searchPlaceholders[placeholderIndex]}
+              </Animated.Text>
+            )}
+            {!!search && (
+              <Pressable
+                onPress={() => setSearch('')}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+              >
+                <MaterialCommunityIcons name="close-circle" size={18} color="#8B90A0" />
+              </Pressable>
+            )}
+          </View>
           <Pressable
             onPress={() => void chooseImageSearch()}
-            style={styles.cameraButton}
+            style={styles.imageSearchButton}
             accessibilityRole="button"
-            accessibilityLabel="Choose image for product search"
+            accessibilityLabel="Search using an image"
           >
-            <MaterialCommunityIcons name="camera-outline" size={22} color={ui.accent} />
+            <MaterialCommunityIcons name="image-search-outline" size={23} color="#182332" />
           </Pressable>
         </View>
+
+        {searchSuggestionsVisible && searchSuggestions.length > 0 ? (
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E8E3F0', marginTop: -7, overflow: 'hidden' }}>
+            {searchSuggestions.map((suggestion, index) => (
+              <Pressable
+                key={`${suggestion}-${index}`}
+                onPress={() => {
+                  setSearch(suggestion);
+                  setSearchSuggestionsVisible(false);
+                }}
+                style={{ minHeight: 42, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: index === searchSuggestions.length - 1 ? 0 : 1, borderBottomColor: '#F0EDF5' }}
+              >
+                <MaterialCommunityIcons name="magnify" size={16} color="#858092" />
+                <Text style={{ color: '#202536', fontSize: 13, flex: 1 }}>{suggestion}</Text>
+                <MaterialCommunityIcons name="arrow-up-left" size={15} color="#A09AAA" />
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+
+        <DualCategorySection
+          supplierSourcing={supplierSourcingCategories}
+          productGarment={productGarmentCategories}
+          selectedSlug={selectedCategorySlug || 'all-categories'}
+          loading={categoriesLoading}
+          error={categoriesError}
+          onSelectCategory={handleSelectDualCategory}
+          onRetry={() => void loadMarketplaceCategories()}
+        />
 
         <View style={styles.shortcuts}>
           <Pressable
@@ -749,17 +1016,19 @@ export default function BuyerProductMarketplaceScreen() {
             </Text>
           </Pressable>
 
-          <Pressable
-            style={[styles.shortcutCard, rfqOpen && styles.shortcutCardActive]}
-            onPress={() => setRfqOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Request for Quotation"
-          >
-            <MaterialCommunityIcons name="bullseye-arrow" size={26} color="#DC2626" />
-            <Text style={styles.shortcutText} numberOfLines={2}>
-              Request for{'\n'}Quotation
-            </Text>
-          </Pressable>
+          {!guestMode ? (
+            <Pressable
+              style={[styles.shortcutCard, rfqOpen && styles.shortcutCardActive]}
+              onPress={() => setRfqOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Request for Quotation"
+            >
+              <MaterialCommunityIcons name="bullseye-arrow" size={26} color="#DC2626" />
+              <Text style={styles.shortcutText} numberOfLines={2}>
+                Request for{'\n'}Quotation
+              </Text>
+            </Pressable>
+          ) : null}
 
           <Pressable
             style={[styles.shortcutCard, customizationOnly && styles.shortcutCardActive]}
@@ -871,6 +1140,21 @@ export default function BuyerProductMarketplaceScreen() {
                 onPress={() => setReadyStockOnly(false)}
               >
                 <Text style={styles.activeFilterText}>Ready Stock</Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            {!!selectedCategorySlug && selectedCategorySlug !== 'all-categories' && (
+              <Pressable
+                style={styles.activeFilterPill}
+                onPress={() => {
+                  setSelectedCategorySlug('');
+                  setSelectedCategoryLabel('');
+                  setBusinessCategory('');
+                }}
+              >
+                <Text style={styles.activeFilterText}>
+                  {selectedCategoryLabel || selectedCategorySlug}
+                </Text>
                 <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
               </Pressable>
             )}
@@ -1168,16 +1452,18 @@ export default function BuyerProductMarketplaceScreen() {
         </View>
       </Modal>
 
-      <CreateRfqModal
-        visible={rfqOpen}
-        productCategory={businessCategory || undefined}
-        productName={subcategory || undefined}
-        onClose={() => setRfqOpen(false)}
-        onSuccess={() => {
-          setRfqOpen(false);
-          router.push({ pathname: '/buyer/[section]', params: { section: 'requests' } } as any);
-        }}
-      />
+      {!guestMode ? (
+        <CreateRfqModal
+          visible={rfqOpen}
+          productCategory={businessCategory || undefined}
+          productName={subcategory || undefined}
+          onClose={() => setRfqOpen(false)}
+          onSuccess={() => {
+            setRfqOpen(false);
+            router.push({ pathname: '/buyer/[section]', params: { section: 'requests' } } as any);
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -1193,9 +1479,17 @@ const styles = StyleSheet.create({
     maxWidth: 900,
     alignSelf: 'center',
   },
+  searchActionsRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   searchBar: {
-    height: 48,
-    borderRadius: 24,
+    flex: 1,
+    minWidth: 0,
+    height: 44,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: ui.accent,
     backgroundColor: '#FFFFFF',
@@ -1205,21 +1499,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     shadowColor: '#2B1654',
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
   },
   searchInput: {
     flex: 1,
     minWidth: 0,
     fontSize: 13.5,
     color: '#182332',
-    paddingVertical: 8,
+    paddingVertical: 0,
+    textAlignVertical: 'center',
   },
-  cameraButton: {
-    width: 34,
-    height: 34,
+  animatedSearchPlaceholder: {
+    position: 'absolute',
+    left: 43,
+    top: 12,
+    right: 10,
+    color: '#6E7787',
+    fontSize: 13.5,
+    lineHeight: 20,
+  },
+  imageSearchButton: {
+    width: 38,
+    height: 44,
+    flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -107,6 +107,7 @@ export default function BuyerNotificationsScreen() {
     <View style={styles.screen}>
       <AppHeader
         isBack
+        role={role === 'SUPPLIER' ? 'SUPPLIER' : 'BUYER'}
         title="Notifications"
         showLogo
         rightAction={
