@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { DashboardSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -388,7 +389,7 @@ export default function SupplierDashboard() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadDashboard(true); }} tintColor={PURPLE} />}
       >
         {loading ? (
-          <View style={styles.stateCard}><ActivityIndicator size="large" color={PURPLE} /><Text style={styles.stateText}>Loading your supplier dashboard...</Text></View>
+          <DashboardSkeleton />
         ) : error ? (
           <View style={styles.stateCard}>
             <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#8B929C" />

@@ -360,11 +360,13 @@ export function AppHeader({
             </View>
             <View style={styles.buyerHomeActions}>
               <Pressable
-                disabled
+                onPress={() => {
+                  router.push(guestMode ? '/buyer/wishlist?guest=1' as any : '/buyer/wishlist' as any);
+                }}
                 hitSlop={8}
-                style={styles.chromeIconButton}
+                style={({ pressed }) => [styles.chromeIconButton, pressed && styles.pressed]}
                 accessibilityRole="button"
-                accessibilityLabel="Wishlist coming soon"
+                accessibilityLabel="Open wishlist"
               >
                 <MaterialCommunityIcons name="heart-outline" size={24} color="#111827" />
               </Pressable>

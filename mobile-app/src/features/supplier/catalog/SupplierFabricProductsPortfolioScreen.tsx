@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -293,7 +294,7 @@ export default function SupplierFabricProductsPortfolioScreen() {
 
   return <View style={s.screen}>
     <AppHeader role="SUPPLIER" title="Fabrics Products & Portfolio" activeSection="profile" showLogo />
-    {loading ? <View style={s.center}><ActivityIndicator color={PURPLE}/><Text style={s.muted}>Loading fabric products…</Text></View> :
+    {loading ? <View style={s.content}><ListSkeleton count={3} variant="stacked" /></View> :
       <ScrollView contentContainerStyle={s.content}>
         <Pressable style={s.add} onPress={openNew} disabled={busy}><MaterialCommunityIcons name="plus" size={18} color="#fff"/><Text style={s.addText}>Add Fabric Product</Text></Pressable>
         <Text style={s.hint}>Showcase each fabric separately with its own images, specifications, pricing and availability.</Text>

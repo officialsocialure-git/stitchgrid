@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -296,7 +297,7 @@ export default function SupplierMyOrdersScreen() {
           </Pressable>
         </View>
         </>}
-        ListEmptyComponent=        {loading ? <View style={styles.stateCard}><ActivityIndicator size="large" color={PURPLE} /><Text style={styles.stateText}>Loading purchase orders...</Text></View>
+        ListEmptyComponent=        {loading ? <ListSkeleton count={3} variant="stacked" />
         : error ? <View style={styles.stateCard}><MaterialCommunityIcons name="cloud-alert-outline" size={32} color="#8B929C" /><Text style={styles.stateTitle}>Couldn't load orders</Text><Text style={styles.stateText}>{error}</Text><Pressable style={styles.retryButton} onPress={() => void loadOrders()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
         : <View style={styles.stateCard}><MaterialCommunityIcons name="archive-outline" size={36} color="#A0A6B0" /><Text style={styles.stateTitle}>{orders.length ? 'No matching orders' : 'No purchase orders found'}</Text><Text style={styles.stateText}>{orders.length ? 'Try another search term or status filter.' : 'Purchase orders created when a buyer accepts your quotation will appear here.'}</Text>{(search || filter !== 'ALL') && <Pressable style={styles.retryButton} onPress={() => { setSearch(''); setFilter('ALL'); }}><Text style={styles.retryText}>Clear Search & Filter</Text></Pressable>}</View>}
         renderItem={({ item: order }) => {

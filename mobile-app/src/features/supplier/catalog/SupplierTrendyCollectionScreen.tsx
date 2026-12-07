@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { DetailSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -114,7 +115,7 @@ export default function SupplierTrendyCollectionScreen() {
 
   return <View style={s.screen}>
     <AppHeader role="SUPPLIER" title="Trendy Collection" activeSection="profile" showLogo />
-    {loading ? <View style={s.center}><ActivityIndicator color={purple}/><Text style={s.muted}>Loading collection…</Text></View> :
+    {loading ? <ScrollView contentContainerStyle={s.content}><DetailSkeleton /></ScrollView> :
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         <View style={s.intro}>
           <View style={s.introIcon}><MaterialCommunityIcons name="crown-outline" size={24} color={purple}/></View>

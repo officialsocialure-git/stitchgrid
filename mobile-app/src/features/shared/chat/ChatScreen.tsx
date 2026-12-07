@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -204,7 +205,7 @@ export default function BuyerChatScreen() {
             <Text style={[s.tabText, filter === tab.key && s.tabTextActive]}>{tab.label}</Text>
           </Pressable>)}
         </ScrollView>
-        {loading ? <View style={s.state}><ActivityIndicator color={P} /><Text style={s.muted}>Loading chats...</Text></View>
+        {loading ? <ListSkeleton count={4} />
           : error ? <View style={s.state}><Text style={s.error}>{error}</Text><Pressable style={s.retry} onPress={() => void loadConvs()}><Text style={s.retryText}>Try again</Text></Pressable></View>
           : visibleConversations.length === 0 ? <View style={s.state}><MaterialCommunityIcons name="chat-outline" size={38} color="#A0A7B2" /><Text style={s.empty}>{convs.length ? 'No chats match this filter' : 'No active chats yet'}</Text><Text style={s.muted}>{convs.length ? 'Try another category or search term.' : 'Start a conversation with a supplier to discuss your inquiry or order.'}</Text></View>
           : <View style={s.chatList}>

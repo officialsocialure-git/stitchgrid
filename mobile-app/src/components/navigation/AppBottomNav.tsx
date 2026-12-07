@@ -47,7 +47,12 @@ export function AppBottomNav({ role, activeSection, onNavigate, onLayout, guestM
           : activeSection;
 
   const handleTabPress = (section: string) => {
-    if (section === 'categories') return;
+    if (role === 'BUYER' && section === 'categories') {
+      if (activeSection !== 'categories') {
+        router.push((guestMode ? '/buyer/categories?guest=1' : '/buyer/categories') as any);
+      }
+      return;
+    }
     if (guestMode && section !== 'home') {
       router.push('/login' as any);
       return;

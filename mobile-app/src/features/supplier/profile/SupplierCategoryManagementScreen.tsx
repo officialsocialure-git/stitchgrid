@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -53,7 +54,7 @@ export default function SupplierCategoryManagementScreen() {
   return (
     <View style={s.screen}>
       <AppHeader role="SUPPLIER" title="Manufacturing Capabilities" isBack showLogo/>
-      {loading ? <View style={s.center}><ActivityIndicator size="large" color={PURPLE}/><Text style={s.muted}>Loading your categories…</Text></View> :
+      {loading ? <View style={s.content}><ListSkeleton count={3} /></View> :
         <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
           <Text style={s.heading}>Manufacturing Capabilities</Text>
           <Text style={s.subtitle}>Add your category-wise products and production details.</Text>

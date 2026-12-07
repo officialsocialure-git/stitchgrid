@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { DetailSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Dimensions, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -140,7 +141,7 @@ export default function BuyerSupplierProfileScreen() {
 
   return <View style={s.screen}>
     <AppHeader role="BUYER" isBack onBack={() => router.back()} title="Public Profile Preview" showLogo />
-    {loading ? <View style={s.state}><ActivityIndicator size="large" color={P}/><Text style={s.muted}>Loading supplier profile...</Text></View>
+    {loading ? <ScrollView contentContainerStyle={s.content}><DetailSkeleton /></ScrollView>
     : error || !profile ? <View style={s.state}><MaterialCommunityIcons name="cloud-alert-outline" size={36} color="#98A2B3"/><Text style={s.errorTitle}>Couldn't load supplier profile</Text><Text style={s.muted}>{error || 'Supplier profile not found.'}</Text><Pressable style={s.retry} onPress={() => void load()}><Text style={s.retryText}>Try again</Text></Pressable></View>
     : <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
       <View style={s.hero}>

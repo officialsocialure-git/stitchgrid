@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
@@ -336,7 +337,7 @@ export default function SupplierPaymentsScreen() {
           <Pressable style={[s.tab, tab === 'status' && s.tabActive]} onPress={() => setTab('status')}><Text style={[s.tabText, tab === 'status' && s.tabTextActive]}>Payment Status</Text></Pressable>
           <Pressable style={[s.tab, tab === 'history' && s.tabActive]} onPress={() => setTab('history')}><Text style={[s.tabText, tab === 'history' && s.tabTextActive]}>Payment History</Text></Pressable>
         </View>
-        {loading ? <View style={s.state}><ActivityIndicator color={PURPLE} /><Text style={s.muted}>Loading payment information...</Text></View>
+        {loading ? <ListSkeleton count={3} variant="stacked" />
           : error ? <View style={s.state}><MaterialCommunityIcons name="cloud-alert-outline" size={28} color={ui.muted} /><Text style={s.stateTitle}>Couldn't load payments</Text><Text style={s.muted}>{error}</Text><Pressable style={s.outlineButton} onPress={() => void load()}><Text style={s.outlineButtonText}>Try Again</Text></Pressable></View>
           : tab === 'status' ? (visibleOrders.length ? visibleOrders.map(renderOrder) : <View style={s.state}><MaterialCommunityIcons name="wallet-outline" size={32} color={ui.muted} /><Text style={s.stateTitle}>No supplier payments yet</Text><Text style={s.muted}>Payment schedules for your purchase orders will appear here.</Text></View>)
           : (history.length ? history.map(({ order, transaction, milestoneTitle }) => {

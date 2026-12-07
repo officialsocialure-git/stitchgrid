@@ -6,6 +6,7 @@ import {
   Easing,
   FlatList,
   Image,
+  ImageSourcePropType,
   ListRenderItem,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -16,6 +17,7 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PROMOTIONAL_BANNER_ASSETS } from '@/constants';
 import { API_BASE_URL } from '@/services/api';
@@ -31,7 +33,11 @@ export interface PromotionalCarouselProps {
   onRetry?: () => void;
 }
 
-const AUTO_SLIDE_INTERVAL_MS = 4500;
+const PHOTO_SLIDE_MS = 4500;
+const VIDEO_SLIDE_MS: Record<string, number> = {
+  FABRIC_TO_FASHION: 7600,
+  STITCHING_MANUFACTURING: 5600,
+};
 
 function resolveRemoteImageUrl(url: string): string {
   if (/^https?:\/\//i.test(url)) return url;
@@ -39,216 +45,213 @@ function resolveRemoteImageUrl(url: string): string {
   return `${host}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
-const SlideFabricToFashion = memo(function SlideFabricToFashion({
+/**
+ * Slides 1 & 4: Real commercial MP4 video playback with smooth scrim readability,
+ * poster fallback under VideoView, adjacent frame-0 preloading, and auto-pause
+ * whenever inactive, off-screen, backgrounded, or reduced-motion is active.
+ */
+const SlideCommercialVideo = memo(function SlideCommercialVideo({
   banner,
-  animate,
+  videoSource,
+  posterSource,
+  active,
+  preload,
+  ctaTone = 'primary',
   onPress,
 }: {
   banner: PromotionalBanner;
-  animate: boolean;
+  videoSource: number;
+  posterSource: ImageSourcePropType;
+  active: boolean;
+  preload: boolean;
+  ctaTone?: 'primary' | 'emerald';
   onPress: () => void;
 }) {
-  const phase = useRef(new Animated.Value(0)).current;
-  const assets = PROMOTIONAL_BANNER_ASSETS['fabric-to-fashion'];
+  const player = useVideoPlayer(videoSource, (instance) => {
+    instance.loop = true;
+    instance.muted = true;
+  });
+  const primedRef = useRef(false);
 
   useEffect(() => {
-    if (!animate) {
-      phase.stopAnimation();
-      phase.setValue(0.5);
-      return;
+    if (active) {
+      primedRef.current = true;
+      try {
+        player.play();
+      } catch {}
+    } else {
+      try {
+        player.pause();
+      } catch {}
     }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(phase, {
-          toValue: 1,
-          duration: 2400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(phase, {
-          toValue: 0,
-          duration: 2400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [animate, phase]);
+  }, [active, player]);
 
-  const fabricY = phase.interpolate({ inputRange: [0, 1], outputRange: [3, -4] });
-  const hoodieY = phase.interpolate({ inputRange: [0, 1], outputRange: [-3, 3] });
-  const hoodieScale = phase.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1.03] });
-  const arrowOpacity = phase.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.65, 1, 0.7] });
-  const arrowX = phase.interpolate({ inputRange: [0, 1], outputRange: [-2, 3] });
-
-  return (
-    <Pressable onPress={onPress} style={styles.slidePress}>
-      <LinearGradient
-        colors={['#FAF8FF', '#EDE3FF', '#DBC7FF']}
-        start={{ x: 0, y: 0.2 }}
-        end={{ x: 1, y: 0.9 }}
-        style={styles.slideGradient}
-      >
-        <View style={styles.glowHaloRight} />
-        <View style={styles.leftTextColWide}>
-          <Text numberOfLines={3} style={styles.heroTitleDark}>
-            {banner.title}
-          </Text>
-          {!!banner.subtitle && (
-            <Text numberOfLines={1} style={styles.heroSubtitleDark}>
-              {banner.subtitle}
-            </Text>
-          )}
-          <View style={styles.ctaPillPrimary}>
-            <Text style={styles.ctaTextLight}>{banner.ctaLabel}</Text>
-            <MaterialCommunityIcons name="arrow-right" size={14} color="#FFFFFF" />
-          </View>
-        </View>
-
-        <View style={styles.visualStageRight}>
-          <Animated.View
-            style={[
-              styles.fabricRollWrap,
-              { transform: [{ translateY: fabricY }] },
-            ]}
-          >
-            <Image source={assets.fabricRoll} style={styles.containImage} resizeMode="contain" />
-          </Animated.View>
-
-          <Animated.View
-            style={[
-              styles.transformArrowBadge,
-              { opacity: arrowOpacity, transform: [{ translateX: arrowX }, { rotate: '-22deg' }] },
-            ]}
-          >
-            <MaterialCommunityIcons name="arrow-top-right-thick" size={20} color={ui.accent} />
-          </Animated.View>
-
-          <Animated.View
-            style={[
-              styles.hoodieHeroWrap,
-              { transform: [{ translateY: hoodieY }, { scale: hoodieScale }] },
-            ]}
-          >
-            <Image source={assets.purpleHoodie} style={styles.containImage} resizeMode="contain" />
-          </Animated.View>
-        </View>
-      </LinearGradient>
-    </Pressable>
-  );
-});
-
-const SlideFloatingProducts = memo(function SlideFloatingProducts({
-  banner,
-  animate,
-  onPress,
-}: {
-  banner: PromotionalBanner;
-  animate: boolean;
-  onPress: () => void;
-}) {
-  const floatA = useRef(new Animated.Value(0)).current;
-  const floatB = useRef(new Animated.Value(0)).current;
-  const assets = PROMOTIONAL_BANNER_ASSETS['floating-products'];
-
+  // Prime adjacent slide cleanly once so TextureView shows frame 0 immediately on swipe
   useEffect(() => {
-    if (!animate) {
-      floatA.stopAnimation();
-      floatB.stopAnimation();
-      floatA.setValue(0);
-      floatB.setValue(0);
-      return;
-    }
-    const loopA = Animated.loop(
-      Animated.sequence([
-        Animated.timing(floatA, {
-          toValue: 1,
-          duration: 1900,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(floatA, {
-          toValue: 0,
-          duration: 1900,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    const loopB = Animated.loop(
-      Animated.sequence([
-        Animated.timing(floatB, {
-          toValue: 1,
-          duration: 2300,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(floatB, {
-          toValue: 0,
-          duration: 2300,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loopA.start();
-    loopB.start();
+    if (active || !preload || primedRef.current) return;
+    let pauseTimer: ReturnType<typeof setTimeout> | undefined;
+    const sub = player.addListener('statusChange', ({ status }) => {
+      if (status === 'readyToPlay' && !primedRef.current && !active) {
+        primedRef.current = true;
+        try {
+          player.muted = true;
+          player.play();
+          pauseTimer = setTimeout(() => {
+            try {
+              player.pause();
+            } catch {}
+          }, 100);
+        } catch {}
+      }
+    });
     return () => {
-      loopA.stop();
-      loopB.stop();
+      if (pauseTimer) clearTimeout(pauseTimer);
+      sub.remove();
     };
-  }, [animate, floatA, floatB]);
-
-  const hoodieY = floatA.interpolate({ inputRange: [0, 1], outputRange: [3, -6] });
-  const teeY = floatB.interpolate({ inputRange: [0, 1], outputRange: [-4, 5] });
-  const fabY = floatA.interpolate({ inputRange: [0, 1], outputRange: [-3, 4] });
-  const spoolY = floatB.interpolate({ inputRange: [0, 1], outputRange: [4, -4] });
+  }, [active, preload, player]);
 
   return (
     <Pressable onPress={onPress} style={styles.slidePress}>
-      <LinearGradient
-        colors={['#EFE7FF', '#E1D0FF', '#F3ECFF']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.slideGradient}
-      >
-        <View style={styles.floatingStageLeft}>
-          <View style={styles.floatingPodiumRing} />
-          <Animated.View
-            style={[
-              styles.floatItemHoodie,
-              { transform: [{ translateY: hoodieY }, { rotate: '-8deg' }] },
-            ]}
-          >
-            <Image source={assets.hoodie} style={styles.containImage} resizeMode="contain" />
-          </Animated.View>
-          <Animated.View
-            style={[
-              styles.floatItemTee,
-              { transform: [{ translateY: teeY }, { rotate: '6deg' }] },
-            ]}
-          >
-            <Image source={assets.tshirt} style={styles.containImage} resizeMode="contain" />
-          </Animated.View>
-          <Animated.View
-            style={[styles.floatItemFabrics, { transform: [{ translateY: fabY }] }]}
-          >
-            <Image source={assets.fabrics} style={styles.containImage} resizeMode="contain" />
-          </Animated.View>
-          <Animated.View
-            style={[
-              styles.floatItemSpool,
-              { transform: [{ translateY: spoolY }, { rotate: '7deg' }] },
-            ]}
-          >
-            <Image source={assets.spool} style={styles.containImage} resizeMode="contain" />
-          </Animated.View>
-        </View>
+      <View style={styles.videoContainer}>
+        <Image source={posterSource} style={styles.absoluteFillMedia} resizeMode="cover" />
+        <VideoView
+          player={player}
+          style={styles.absoluteFillMedia}
+          contentFit="cover"
+          surfaceType="textureView"
+          nativeControls={false}
+          pointerEvents="none"
+        />
+        <LinearGradient
+          colors={[
+            'rgba(22, 12, 46, 0.88)',
+            'rgba(48, 18, 108, 0.56)',
+            'rgba(22, 12, 46, 0.14)',
+          ]}
+          locations={[0, 0.52, 1]}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={styles.absoluteFillMedia}
+          pointerEvents="none"
+        />
 
-        <View style={styles.rightTextCol}>
-          <Text numberOfLines={3} style={styles.heroTitleMediumDark}>
+        <View style={styles.videoOverlayContent}>
+          <Text numberOfLines={2} style={styles.heroTitleLight}>
+            {banner.title}
+          </Text>
+          {!!banner.subtitle && (
+            <Text numberOfLines={2} style={styles.heroSubtitleLight}>
+              {banner.subtitle}
+            </Text>
+          )}
+          <View style={ctaTone === 'emerald' ? styles.ctaPillEmerald : styles.ctaPillPrimary}>
+            <Text style={styles.ctaTextLight}>{banner.ctaLabel}</Text>
+            <MaterialCommunityIcons name="arrow-right" size={14} color="#FFFFFF" />
+          </View>
+        </View>
+      </View>
+    </Pressable>
+  );
+});
+
+/**
+ * Slide 2 (reworked): Realistic studio product photography crossfade with
+ * subtle cinema push (zero floating cutouts, zero tilt/oscillation).
+ */
+const SlideProductShowcase = memo(function SlideProductShowcase({
+  banner,
+  animate,
+  onPress,
+}: {
+  banner: PromotionalBanner;
+  animate: boolean;
+  onPress: () => void;
+}) {
+  const photos = PROMOTIONAL_BANNER_ASSETS['floating-products'];
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [nextIdx, setNextIdx] = useState(1);
+  const crossfade = useRef(new Animated.Value(0)).current;
+  const subtleDrift = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!animate) {
+      crossfade.stopAnimation();
+      subtleDrift.stopAnimation();
+      crossfade.setValue(0);
+      subtleDrift.setValue(0);
+      return;
+    }
+
+    subtleDrift.setValue(0);
+    Animated.timing(subtleDrift, {
+      toValue: 1,
+      duration: 2150,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: true,
+    }).start();
+
+    const holdTimer = setTimeout(() => {
+      const targetNext = (currentIdx + 1) % photos.length;
+      setNextIdx(targetNext);
+      crossfade.setValue(0);
+      Animated.timing(crossfade, {
+        toValue: 1,
+        duration: 600,
+        easing: Easing.inOut(Easing.ease),
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) {
+          setCurrentIdx(targetNext);
+          crossfade.setValue(0);
+        }
+      });
+    }, 2100);
+
+    return () => {
+      clearTimeout(holdTimer);
+      crossfade.stopAnimation();
+      subtleDrift.stopAnimation();
+    };
+  }, [animate, currentIdx, photos.length, crossfade, subtleDrift]);
+
+  const scale = subtleDrift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] });
+  const prevOpacity = crossfade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
+
+  return (
+    <Pressable onPress={onPress} style={styles.slidePress}>
+      <View style={styles.showcaseContainer}>
+        <Animated.Image
+          source={photos[nextIdx].image}
+          style={[
+            styles.absoluteFillMedia,
+            { opacity: crossfade, transform: [{ scale }] },
+          ]}
+          resizeMode="cover"
+        />
+        <Animated.Image
+          source={photos[currentIdx].image}
+          style={[
+            styles.absoluteFillMedia,
+            { opacity: prevOpacity, transform: [{ scale }] },
+          ]}
+          resizeMode="cover"
+        />
+
+        <LinearGradient
+          colors={[
+            'rgba(244, 239, 252, 0.96)',
+            'rgba(244, 239, 252, 0.88)',
+            'rgba(244, 239, 252, 0.14)',
+          ]}
+          locations={[0, 0.46, 1]}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={styles.absoluteFillMedia}
+          pointerEvents="none"
+        />
+
+        <View style={styles.showcaseTextCol}>
+          <Text numberOfLines={2} style={styles.heroTitleDark}>
             {banner.title}
           </Text>
           {!!banner.subtitle && (
@@ -261,12 +264,16 @@ const SlideFloatingProducts = memo(function SlideFloatingProducts({
             <MaterialCommunityIcons name="arrow-right" size={14} color="#FFFFFF" />
           </View>
         </View>
-      </LinearGradient>
+      </View>
     </Pressable>
   );
 });
 
-const SlideSlidingCollection = memo(function SlideSlidingCollection({
+/**
+ * Slide 3: Real fashion model lookbook portraits with clean, stepped horizontal
+ * carousel glide (zero dizzy ticker loop).
+ */
+const SlideCollectionShowcase = memo(function SlideCollectionShowcase({
   banner,
   animate,
   onPress,
@@ -275,42 +282,46 @@ const SlideSlidingCollection = memo(function SlideSlidingCollection({
   animate: boolean;
   onPress: () => void;
 }) {
-  const slideX = useRef(new Animated.Value(0)).current;
   const models = PROMOTIONAL_BANNER_ASSETS['new-collection'];
-  const doubledModels = [...models, ...models];
-  const cardWidth = 62;
-  const gap = 8;
-  const trackDistance = (cardWidth + gap) * models.length;
+  const stepX = useRef(new Animated.Value(0)).current;
+  const pageRef = useRef(0);
+  const dirRef = useRef(1);
+  const cardSlot = 78; // 70px card + 8px gap
 
   useEffect(() => {
     if (!animate) {
-      slideX.stopAnimation();
-      slideX.setValue(0);
+      stepX.stopAnimation();
       return;
     }
-    slideX.setValue(0);
-    const loop = Animated.loop(
-      Animated.timing(slideX, {
-        toValue: -trackDistance,
-        duration: 9500,
-        easing: Easing.linear,
+    const maxIndex = Math.max(1, models.length - 2);
+    const timer = setInterval(() => {
+      if (pageRef.current >= maxIndex) dirRef.current = -1;
+      else if (pageRef.current <= 0) dirRef.current = 1;
+      pageRef.current += dirRef.current;
+      Animated.timing(stepX, {
+        toValue: -(pageRef.current * cardSlot),
+        duration: 580,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
-      }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [animate, slideX, trackDistance]);
+      }).start();
+    }, 1850);
+
+    return () => {
+      clearInterval(timer);
+      stepX.stopAnimation();
+    };
+  }, [animate, models.length, stepX]);
 
   return (
     <Pressable onPress={onPress} style={styles.slidePress}>
       <LinearGradient
-        colors={['#F9F6FF', '#ECE2FF', '#DECEFF']}
+        colors={['#FAF8FF', '#EFE7FF', '#E3D5FF']}
         start={{ x: 0, y: 0.2 }}
         end={{ x: 1, y: 0.8 }}
         style={styles.slideGradient}
       >
-        <View style={styles.leftTextColCompact}>
-          <Text numberOfLines={3} style={styles.heroTitleMediumDark}>
+        <View style={styles.collectionTextCol}>
+          <Text numberOfLines={2} style={styles.heroTitleMediumDark}>
             {banner.title}
           </Text>
           {!!banner.subtitle && (
@@ -328,12 +339,12 @@ const SlideSlidingCollection = memo(function SlideSlidingCollection({
           <Animated.View
             style={[
               styles.collectionTrack,
-              { transform: [{ translateX: slideX }] },
+              { transform: [{ translateX: stepX }] },
             ]}
           >
-            {doubledModels.map((img, idx) => (
+            {models.map((img, idx) => (
               <View key={idx} style={styles.collectionModelCard}>
-                <Image source={img} style={styles.coverImage} resizeMode="cover" />
+                <Image source={img} style={styles.coverMedia} resizeMode="cover" />
               </View>
             ))}
           </Animated.View>
@@ -343,7 +354,11 @@ const SlideSlidingCollection = memo(function SlideSlidingCollection({
   );
 });
 
-const SlideStitchingManufacturing = memo(function SlideStitchingManufacturing({
+/**
+ * Slide 5 (reworked): Clean, completely stable trending product photography
+ * pairs with a smooth crossfade (zero 3D tilt, zero rotation).
+ */
+const SlideTrendingStable = memo(function SlideTrendingStable({
   banner,
   animate,
   onPress,
@@ -352,177 +367,66 @@ const SlideStitchingManufacturing = memo(function SlideStitchingManufacturing({
   animate: boolean;
   onPress: () => void;
 }) {
-  const stitchProgress = useRef(new Animated.Value(0)).current;
-  const hero = PROMOTIONAL_BANNER_ASSETS.manufacturing.sewingHero;
+  const pairs = PROMOTIONAL_BANNER_ASSETS['trending-products'];
+  const [pairIdx, setPairIdx] = useState(0);
+  const fade = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    if (!animate) {
-      stitchProgress.stopAnimation();
-      stitchProgress.setValue(0);
+    if (!animate || pairs.length <= 1) {
+      fade.stopAnimation();
+      fade.setValue(1);
       return;
     }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(stitchProgress, {
+
+    const timer = setInterval(() => {
+      Animated.timing(fade, {
+        toValue: 0.2,
+        duration: 240,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (!finished) return;
+        setPairIdx((prev) => (prev + 1) % pairs.length);
+        Animated.timing(fade, {
           toValue: 1,
-          duration: 1800,
-          easing: Easing.linear,
+          duration: 340,
+          easing: Easing.in(Easing.ease),
           useNativeDriver: true,
-        }),
-        Animated.timing(stitchProgress, {
-          toValue: 0,
-          duration: 0,
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [animate, stitchProgress]);
+        }).start();
+      });
+    }, 2200);
 
-  const seamShift = stitchProgress.interpolate({ inputRange: [0, 1], outputRange: [0, 26] });
-  const needlePulse = stitchProgress.interpolate({
-    inputRange: [0, 0.25, 0.5, 0.75, 1],
-    outputRange: [0, -2, 0, -2, 0],
-  });
+    return () => {
+      clearInterval(timer);
+      fade.stopAnimation();
+    };
+  }, [animate, pairs.length, fade]);
 
-  return (
-    <Pressable onPress={onPress} style={styles.slidePress}>
-      <View style={styles.manufacturingContainer}>
-        <Animated.Image
-          source={hero}
-          resizeMode="cover"
-          style={[
-            styles.manufacturingBgImage,
-            { transform: [{ translateY: needlePulse }] },
-          ]}
-        />
-        <LinearGradient
-          colors={['rgba(29, 10, 74, 0.10)', 'rgba(67, 17, 173, 0.72)', 'rgba(41, 10, 110, 0.94)']}
-          locations={[0.05, 0.45, 0.85]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={styles.manufacturingScrim}
-        />
-
-        {/* Animated stitch dashed line matching diagonal sewing path */}
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.stitchSeamLine,
-            { transform: [{ rotate: '19deg' }, { translateX: seamShift }] },
-          ]}
-        >
-          {Array.from({ length: 12 }).map((_, idx) => (
-            <View key={idx} style={styles.stitchDash} />
-          ))}
-        </Animated.View>
-
-        <View style={styles.manufacturingTextCol}>
-          <Text numberOfLines={3} style={styles.heroTitleLight}>
-            {banner.title}
-          </Text>
-          {!!banner.subtitle && (
-            <Text numberOfLines={2} style={styles.heroSubtitleLight}>
-              {banner.subtitle}
-            </Text>
-          )}
-          <View style={styles.ctaPillEmerald}>
-            <Text style={styles.ctaTextLight}>{banner.ctaLabel}</Text>
-            <MaterialCommunityIcons name="arrow-right" size={14} color="#FFFFFF" />
-          </View>
-        </View>
-      </View>
-    </Pressable>
-  );
-});
-
-const SlideCards3DShowcase = memo(function SlideCards3DShowcase({
-  banner,
-  animate,
-  onPress,
-}: {
-  banner: PromotionalBanner;
-  animate: boolean;
-  onPress: () => void;
-}) {
-  const tiltAnim = useRef(new Animated.Value(0)).current;
-  const cards = PROMOTIONAL_BANNER_ASSETS['trending-products'];
-
-  useEffect(() => {
-    if (!animate) {
-      tiltAnim.stopAnimation();
-      tiltAnim.setValue(0.5);
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(tiltAnim, {
-          toValue: 1,
-          duration: 2100,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(tiltAnim, {
-          toValue: 0,
-          duration: 2100,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [animate, tiltAnim]);
+  const activePair = pairs[pairIdx] || pairs[0];
 
   return (
     <Pressable onPress={onPress} style={styles.slidePress}>
       <LinearGradient
-        colors={['#FAF8FF', '#EFE7FF', '#E2D3FF']}
+        colors={['#FAF8FF', '#F2EBFF', '#E6DAFF']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.slideGradient}
       >
-        <View style={styles.cards3dStageLeft}>
-          <View style={styles.cards3dRow}>
-            {cards.map((card, index) => {
-              const even = index % 2 === 0;
-              const rotateY = tiltAnim.interpolate({
-                inputRange: [0, 1],
-                outputRange: even ? ['-11deg', '9deg'] : ['9deg', '-11deg'],
-              });
-              const translateY = tiltAnim.interpolate({
-                inputRange: [0, 1],
-                outputRange: even ? [-4, 4] : [4, -4],
-              });
-              const baseAngle = `${(index - 1.5) * 4}deg`;
-              return (
-                <Animated.View
-                  key={card.label}
-                  style={[
-                    styles.miniCard3D,
-                    {
-                      transform: [
-                        { perspective: 600 },
-                        { translateY },
-                        { rotateZ: baseAngle },
-                        { rotateY },
-                      ],
-                    },
-                  ]}
-                >
-                  <Image source={card.image} style={styles.miniCardImg} resizeMode="contain" />
-                  <Text numberOfLines={1} style={styles.miniCardLabel}>
-                    {card.label}
-                  </Text>
-                </Animated.View>
-              );
-            })}
-          </View>
-        </View>
+        <Animated.View style={[styles.trendingPhotoPair, { opacity: fade }]}>
+          {activePair.map((item) => (
+            <View key={item.label} style={styles.trendingStableCard}>
+              <Image source={item.image} style={styles.trendingCardPhoto} resizeMode="cover" />
+              <View style={styles.trendingCardCaption}>
+                <Text numberOfLines={1} style={styles.trendingCardLabel}>
+                  {item.label}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </Animated.View>
 
-        <View style={styles.rightTextColCompact}>
-          <Text numberOfLines={3} style={styles.heroTitleMediumDark}>
+        <View style={styles.trendingTextCol}>
+          <Text numberOfLines={2} style={styles.heroTitleMediumDark}>
             {banner.title}
           </Text>
           {!!banner.subtitle && (
@@ -549,21 +453,25 @@ const SlideRemoteGeneric = memo(function SlideRemoteGeneric({
 }) {
   return (
     <Pressable onPress={onPress} style={styles.slidePress}>
-      <View style={styles.manufacturingContainer}>
+      <View style={styles.videoContainer}>
         {banner.imageUrl ? (
           <Image
             source={{ uri: resolveRemoteImageUrl(banner.imageUrl) }}
-            style={styles.manufacturingBgImage}
+            style={styles.absoluteFillMedia}
             resizeMode="cover"
           />
         ) : null}
         <LinearGradient
-          colors={['rgba(24, 14, 58, 0.85)', 'rgba(91, 19, 236, 0.55)', 'rgba(24, 14, 58, 0.20)']}
+          colors={[
+            'rgba(22, 12, 46, 0.86)',
+            'rgba(68, 22, 160, 0.52)',
+            'rgba(22, 12, 46, 0.14)',
+          ]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
-          style={styles.manufacturingScrim}
+          style={styles.absoluteFillMedia}
         />
-        <View style={styles.leftTextColWide}>
+        <View style={styles.videoOverlayContent}>
           <Text numberOfLines={2} style={styles.heroTitleLight}>
             {banner.title}
           </Text>
@@ -629,22 +537,23 @@ export function PromotionalCarousel({
     }
   }, [banners.length, activeIndex]);
 
-  const shouldAnimate = isScreenActive && appForeground && !reduceMotion && !isDragging;
+  const allowMotion = isScreenActive && appForeground && !reduceMotion && !isDragging;
 
   useEffect(() => {
-    if (!shouldAnimate || banners.length <= 1) return;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => {
-        const next = (prev + 1) % banners.length;
-        listRef.current?.scrollToOffset({
-          offset: next * cardWidth,
-          animated: true,
-        });
-        return next;
+    if (!allowMotion || banners.length <= 1) return;
+    const currentBanner = banners[activeIndex];
+    const delayMs =
+      (currentBanner && VIDEO_SLIDE_MS[currentBanner.animationType]) || PHOTO_SLIDE_MS;
+    const timer = setTimeout(() => {
+      const next = (activeIndex + 1) % banners.length;
+      setActiveIndex(next);
+      listRef.current?.scrollToOffset({
+        offset: next * cardWidth,
+        animated: true,
       });
-    }, AUTO_SLIDE_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [shouldAnimate, banners.length, cardWidth]);
+    }, delayMs);
+    return () => clearTimeout(timer);
+  }, [allowMotion, banners, activeIndex, cardWidth]);
 
   const handleMomentumEnd = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -671,7 +580,11 @@ export function PromotionalCarousel({
 
   const renderSlide: ListRenderItem<PromotionalBanner> = useCallback(
     ({ item, index }) => {
-      const slideActive = shouldAnimate && activeIndex === index;
+      const slideActive = allowMotion && activeIndex === index;
+      const isAdjacent =
+        banners.length > 1 &&
+        (index === (activeIndex + 1) % banners.length ||
+          index === (activeIndex - 1 + banners.length) % banners.length);
       const onPress = () => onPressBanner(item);
 
       return (
@@ -679,22 +592,38 @@ export function PromotionalCarousel({
           {item.imageUrl ? (
             <SlideRemoteGeneric banner={item} onPress={onPress} />
           ) : item.animationType === 'FABRIC_TO_FASHION' ? (
-            <SlideFabricToFashion banner={item} animate={slideActive} onPress={onPress} />
+            <SlideCommercialVideo
+              banner={item}
+              videoSource={PROMOTIONAL_BANNER_ASSETS['fabric-to-fashion'].video}
+              posterSource={PROMOTIONAL_BANNER_ASSETS['fabric-to-fashion'].poster}
+              active={slideActive}
+              preload={allowMotion && isAdjacent}
+              ctaTone="primary"
+              onPress={onPress}
+            />
           ) : item.animationType === 'FLOATING_PRODUCTS' ? (
-            <SlideFloatingProducts banner={item} animate={slideActive} onPress={onPress} />
+            <SlideProductShowcase banner={item} animate={slideActive} onPress={onPress} />
           ) : item.animationType === 'SLIDING_COLLECTION' ? (
-            <SlideSlidingCollection banner={item} animate={slideActive} onPress={onPress} />
+            <SlideCollectionShowcase banner={item} animate={slideActive} onPress={onPress} />
           ) : item.animationType === 'STITCHING_MANUFACTURING' ? (
-            <SlideStitchingManufacturing banner={item} animate={slideActive} onPress={onPress} />
+            <SlideCommercialVideo
+              banner={item}
+              videoSource={PROMOTIONAL_BANNER_ASSETS.manufacturing.video}
+              posterSource={PROMOTIONAL_BANNER_ASSETS.manufacturing.poster}
+              active={slideActive}
+              preload={allowMotion && isAdjacent}
+              ctaTone="emerald"
+              onPress={onPress}
+            />
           ) : item.animationType === 'CARDS_3D_SHOWCASE' ? (
-            <SlideCards3DShowcase banner={item} animate={slideActive} onPress={onPress} />
+            <SlideTrendingStable banner={item} animate={slideActive} onPress={onPress} />
           ) : (
             <SlideRemoteGeneric banner={item} onPress={onPress} />
           )}
         </View>
       );
     },
-    [cardWidth, bannerHeight, shouldAnimate, activeIndex, onPressBanner],
+    [cardWidth, bannerHeight, allowMotion, activeIndex, banners.length, onPressBanner],
   );
 
   if (loading && banners.length === 0) {
@@ -796,6 +725,47 @@ const styles = StyleSheet.create({
   slidePress: {
     flex: 1,
   },
+  absoluteFillMedia: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+  },
+  coverMedia: {
+    width: '100%',
+    height: '100%',
+  },
+  videoContainer: {
+    flex: 1,
+    position: 'relative',
+    justifyContent: 'center',
+    backgroundColor: '#1E103E',
+  },
+  videoOverlayContent: {
+    width: '62%',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    justifyContent: 'center',
+    gap: 5,
+    zIndex: 2,
+  },
+  showcaseContainer: {
+    flex: 1,
+    position: 'relative',
+    justifyContent: 'center',
+    backgroundColor: '#F4EFFC',
+  },
+  showcaseTextCol: {
+    width: '58%',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    justifyContent: 'center',
+    gap: 5,
+    zIndex: 2,
+  },
   slideGradient: {
     flex: 1,
     flexDirection: 'row',
@@ -803,46 +773,85 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  glowHaloRight: {
-    position: 'absolute',
-    right: -20,
-    top: -15,
-    width: 190,
-    height: 190,
-    borderRadius: 95,
-    backgroundColor: 'rgba(255,255,255,0.52)',
-  },
-  leftTextColWide: {
-    width: '52%',
-    justifyContent: 'center',
-    gap: 5,
-    zIndex: 2,
-  },
-  leftTextColCompact: {
-    width: '41%',
-    justifyContent: 'center',
-    gap: 5,
-    zIndex: 2,
-  },
-  rightTextCol: {
+  collectionTextCol: {
     width: '44%',
     justifyContent: 'center',
-    alignItems: 'flex-start',
-    paddingLeft: 8,
     gap: 5,
+    paddingRight: 6,
     zIndex: 2,
   },
-  rightTextColCompact: {
-    width: '42%',
+  collectionViewport: {
+    width: '56%',
+    height: 132,
+    overflow: 'hidden',
     justifyContent: 'center',
-    alignItems: 'flex-start',
-    paddingLeft: 6,
+  },
+  collectionTrack: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  collectionModelCard: {
+    width: 70,
+    height: 124,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: '#EDE4FF',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    shadowColor: '#2B1F51',
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
+  },
+  trendingPhotoPair: {
+    width: '52%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  trendingStableCard: {
+    width: 72,
+    height: 112,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5DAF8',
+    shadowColor: '#2B1F51',
+    shadowOpacity: 0.08,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  trendingCardPhoto: {
+    width: '100%',
+    height: 86,
+  },
+  trendingCardCaption: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+    backgroundColor: '#FFFFFF',
+  },
+  trendingCardLabel: {
+    fontFamily: 'Inter',
+    fontSize: 9.5,
+    fontWeight: '700',
+    color: '#1F1B2E',
+  },
+  trendingTextCol: {
+    width: '48%',
+    paddingLeft: 10,
+    justifyContent: 'center',
     gap: 5,
-    zIndex: 2,
   },
   heroTitleDark: {
     fontFamily: 'Inter',
-    fontSize: 19,
+    fontSize: 18,
     lineHeight: 22,
     fontWeight: '800',
     color: '#171226',
@@ -865,8 +874,8 @@ const styles = StyleSheet.create({
   },
   heroTitleLight: {
     fontFamily: 'Inter',
-    fontSize: 17,
-    lineHeight: 21,
+    fontSize: 18,
+    lineHeight: 22,
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: -0.3,
@@ -889,7 +898,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6.5,
     borderRadius: 999,
     shadowColor: ui.accent,
-    shadowOpacity: 0.28,
+    shadowOpacity: 0.25,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
@@ -911,210 +920,6 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '700',
     color: '#FFFFFF',
-  },
-  visualStageRight: {
-    width: '48%',
-    height: '100%',
-    position: 'relative',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  fabricRollWrap: {
-    position: 'absolute',
-    left: -6,
-    bottom: 4,
-    width: 82,
-    height: 76,
-    zIndex: 2,
-  },
-  transformArrowBadge: {
-    position: 'absolute',
-    left: 24,
-    top: 32,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: 'rgba(255,255,255,0.85)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 3,
-  },
-  hoodieHeroWrap: {
-    position: 'absolute',
-    right: -4,
-    top: 2,
-    width: 118,
-    height: 136,
-    zIndex: 1,
-  },
-  containImage: {
-    width: '100%',
-    height: '100%',
-  },
-  coverImage: {
-    width: '100%',
-    height: '100%',
-  },
-  floatingStageLeft: {
-    width: '56%',
-    height: '100%',
-    position: 'relative',
-    justifyContent: 'center',
-  },
-  floatingPodiumRing: {
-    position: 'absolute',
-    left: 6,
-    right: 4,
-    bottom: 6,
-    height: 28,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.82)',
-    backgroundColor: 'rgba(255,255,255,0.28)',
-  },
-  floatItemHoodie: {
-    position: 'absolute',
-    left: -4,
-    top: 10,
-    width: 84,
-    height: 98,
-    zIndex: 2,
-  },
-  floatItemTee: {
-    position: 'absolute',
-    left: 62,
-    top: 2,
-    width: 72,
-    height: 82,
-    zIndex: 1,
-  },
-  floatItemFabrics: {
-    position: 'absolute',
-    left: 72,
-    bottom: 6,
-    width: 78,
-    height: 70,
-    zIndex: 3,
-  },
-  floatItemSpool: {
-    position: 'absolute',
-    right: 0,
-    top: 16,
-    width: 46,
-    height: 54,
-    zIndex: 2,
-  },
-  collectionViewport: {
-    width: '59%',
-    height: 132,
-    overflow: 'hidden',
-    justifyContent: 'center',
-    paddingLeft: 4,
-  },
-  collectionTrack: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  collectionModelCard: {
-    width: 62,
-    height: 118,
-    borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: '#E9DEFF',
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-    shadowColor: '#2B1F51',
-    shadowOpacity: 0.14,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3,
-  },
-  manufacturingContainer: {
-    flex: 1,
-    position: 'relative',
-    justifyContent: 'center',
-    backgroundColor: '#2A0F68',
-  },
-  manufacturingBgImage: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-  },
-  manufacturingScrim: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-  },
-  stitchSeamLine: {
-    position: 'absolute',
-    left: -18,
-    bottom: 24,
-    width: 240,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    opacity: 0.9,
-  },
-  stitchDash: {
-    width: 12,
-    height: 2.5,
-    borderRadius: 2,
-    backgroundColor: '#FFFFFF',
-  },
-  manufacturingTextCol: {
-    alignSelf: 'flex-end',
-    width: '54%',
-    paddingRight: 16,
-    paddingVertical: 10,
-    gap: 5,
-    zIndex: 2,
-  },
-  cards3dStageLeft: {
-    width: '58%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  cards3dRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-  },
-  miniCard3D: {
-    width: 44,
-    height: 76,
-    borderRadius: 9,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5DAF8',
-    paddingVertical: 4,
-    paddingHorizontal: 3,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    shadowColor: '#3B1E7A',
-    shadowOpacity: 0.14,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3,
-  },
-  miniCardImg: {
-    width: 34,
-    height: 46,
-  },
-  miniCardLabel: {
-    fontFamily: 'Inter',
-    fontSize: 7.2,
-    fontWeight: '700',
-    color: '#1F1B2E',
-    textAlign: 'center',
   },
   paginationRow: {
     flexDirection: 'row',

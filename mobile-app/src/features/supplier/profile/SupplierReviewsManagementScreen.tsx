@@ -7,6 +7,7 @@ import { apiGet, apiPost, apiRequest } from '@/services/api';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 
 type Testimonial = { id: string; customerName: string; rating: number; comment: string; createdAt: string };
 const purple = ui.accent;
@@ -75,7 +76,7 @@ export default function SupplierReviewsManagementScreen() {
 
   return <View style={s.screen}>
     <AppHeader role="SUPPLIER" title="Reviews & Ratings" activeSection="profile" showLogo />
-    {loading ? <View style={s.center}><ActivityIndicator color={purple} /><Text style={s.muted}>Loading testimonials…</Text></View> : <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+    {loading ? <View style={s.content}><ListSkeleton count={3} variant="stacked" /></View> : <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
       <View style={s.hero}><View style={s.heroIcon}><MaterialCommunityIcons name="star-plus-outline" size={25} color={purple} /></View><View style={{ flex: 1 }}><Text style={s.heroTitle}>Supplier Reviews & Ratings</Text><Text style={s.heroText}>Add customer testimonials and ratings to build trust with buyers.</Text></View></View>
       <View style={s.summary}>
         <View style={s.averageBox}><Text style={s.average}>{items.length ? average.toFixed(1) : '—'} / 5</Text><Text style={s.stars}>★★★★★</Text><Text style={s.muted}>Based on {items.length} testimonials</Text></View>

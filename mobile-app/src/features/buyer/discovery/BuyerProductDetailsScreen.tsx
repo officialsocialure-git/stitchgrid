@@ -10,6 +10,7 @@ import * as SecureStore from 'expo-secure-store';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { apiGet, apiPost, API_BASE_URL } from '@/services/api';
 import { ui } from '@/theme/ui';
+import { DetailSkeleton } from '@/components/Skeleton';
 
 type Media = { id: string; mediaType: string; url: string; sortOrder: number };
 type Review = { id: string; rating: number; comment?: string | null; createdAt: string; reviewerName: string };
@@ -510,7 +511,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
       guestMode={guestMode}
       onBack={() => router.back()}
     />
-    {loading ? <View style={s.state}><ActivityIndicator size="large" color={P}/><Text style={s.muted}>Loading product details…</Text></View>
+    {loading ? <ScrollView contentContainerStyle={s.content}><DetailSkeleton /></ScrollView>
     : !item ? <View style={s.state}><MaterialCommunityIcons name="alert-circle-outline" size={36} color="#B42318"/><Text style={s.error}>{error || 'Product not found.'}</Text><Pressable style={s.retry} onPress={() => void load()}><Text style={s.retryText}>Try again</Text></Pressable></View>
     : <>
       <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.content} scrollEventThrottle={250} onScroll={({ nativeEvent }) => { const { contentOffset, contentSize, layoutMeasurement } = nativeEvent; const remaining = contentSize.height - (contentOffset.y + layoutMeasurement.height); if (remaining < 650 && item && (tab === 'Overview' || tab === 'Supplier')) { if (relatedHasMore && !relatedLoading) void loadRelatedPage(relatedPage + 1); if (vendorHasMore && !vendorLoading) void loadVendorPage(vendorPage + 1); } }}> 

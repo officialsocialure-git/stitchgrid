@@ -8,6 +8,7 @@ import { apiGet, apiPost, apiRequest, API_BASE_URL } from '@/services/api';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import { ui } from '@/theme/ui';
+import { ProductGridSkeleton } from '@/components/Skeleton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 type PriceTierInput = { key: string; minQuantity: string; unitPrice: string };
@@ -359,7 +360,7 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
 
   return <View style={s.screen}>
     <AppHeader role="SUPPLIER" title={businessCategory ? `${businessCategory} Products & Portfolio` : 'Products & Portfolio'} activeSection="profile" showLogo />
-    {loading ? <View style={s.center}><ActivityIndicator color={purple}/><Text style={s.muted}>Loading products…</Text></View> :
+    {loading ? <View style={s.content}><ProductGridSkeleton count={4} /></View> :
       <ScrollView contentContainerStyle={s.content}>
         <Pressable style={s.addButton} onPress={openCreate} disabled={busy}>
           <MaterialCommunityIcons name="plus" color="#fff" size={18}/><Text style={s.addButtonText}>Add Product</Text>

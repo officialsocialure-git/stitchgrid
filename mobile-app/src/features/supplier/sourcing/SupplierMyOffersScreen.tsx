@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, ImageBackground, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -173,7 +174,7 @@ export default function SupplierMyOffersScreen() {
             </View>
           </View>;
         }}
-        ListEmptyComponent={loading ? <View style={styles.state}><ActivityIndicator size="large" color={PURPLE}/><Text style={styles.muted}>Loading your submitted quotes...</Text></View>
+        ListEmptyComponent={loading ? <ListSkeleton count={3} variant="stacked" />
           : error ? <View style={styles.state}><MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#9099A5"/><Text style={styles.stateTitle}>Couldn't load My Offers</Text><Text style={styles.muted}>{error}</Text><Pressable onPress={() => void load()} style={styles.retry}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
           : <View style={styles.state}><MaterialCommunityIcons name="file-document-outline" size={38} color="#9AA1AA"/><Text style={styles.stateTitle}>{rows.length ? 'No matching offers' : 'No offers submitted yet'}</Text><Text style={styles.muted}>{rows.length ? 'Try another status or search term.' : 'Your submitted quotations for Buyer Requests will appear here.'}</Text></View>}
       />

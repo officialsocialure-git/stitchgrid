@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { DetailSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -86,7 +87,7 @@ export default function SupplierAccountSettingsScreen() {
             <Text style={s.subheading}>Manage your personal sign-in details.</Text>
           </View>
         </View>
-        {loading ? <View style={s.state}><ActivityIndicator color={PURPLE} /><Text style={s.muted}>Loading account details...</Text></View> : (
+        {loading ? <ScrollView contentContainerStyle={s.content}><DetailSkeleton /></ScrollView> : (
           <View style={s.card}>
             <Text style={s.sectionTitle}>Personal Information</Text>
             <View style={s.field}>

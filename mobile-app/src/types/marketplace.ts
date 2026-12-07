@@ -51,3 +51,78 @@ export interface PromotionalBanner {
 export interface PromotionalBannersResponse {
   banners: PromotionalBanner[];
 }
+
+export interface StructuredSearchProduct {
+  id: string;
+  name: string;
+  itemType: string;
+  businessCategory: string | null;
+  imageUrl: string | null;
+  unitPrice: number | string | null;
+  moq: number | null;
+}
+
+export interface StructuredSearchSupplier {
+  id: string;
+  supplierProfileId: string | null;
+  name: string;
+  city: string | null;
+  businessType: string | null;
+}
+
+export interface StructuredSearchCategory {
+  id: string;
+  name: string;
+  slug: string;
+  categoryGroup: MarketplaceCategoryGroup;
+  filterType: MarketplaceCategoryFilterType;
+  filterValue: string | null;
+}
+
+export interface SearchSuggestionsResponse {
+  suggestions: string[];
+  structured?: {
+    products: StructuredSearchProduct[];
+    suppliers: StructuredSearchSupplier[];
+    categories: StructuredSearchCategory[];
+  };
+}
+
+export interface ImageSearchProductItem {
+  id: string;
+  name: string;
+  itemType: string;
+  businessCategory?: string | null;
+  imageUrl?: string | null;
+  images?: { imageUrl: string; sortOrder?: number }[];
+  unitPrice?: number | string | null;
+  maxUnitPrice?: number | string | null;
+  moq?: number | null;
+  supplierProfile?: {
+    organization?: {
+      id: string;
+      name: string;
+      city?: string | null;
+      country?: string | null;
+      verificationStatus?: string;
+    };
+  };
+}
+
+export interface ImageSearchResponse {
+  items: ImageSearchProductItem[];
+  total: number;
+  detectedAttributes: {
+    source: 'GALLERY' | 'CAMERA';
+    processedBytes: number;
+    preferredCategory: string;
+    matchedKeywords: string[];
+  };
+}
+
+export interface CategoryHubSummaryResponse {
+  categories: MarketplaceCategory[];
+  productCounts: Record<string, number>;
+  supplierCounts: Record<string, number>;
+  capabilityCounts: Record<string, number>;
+}

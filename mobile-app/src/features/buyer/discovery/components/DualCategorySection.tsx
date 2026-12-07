@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   sectionContainer: {
     marginHorizontal: -12,
     paddingTop: 6,
-    paddingBottom: 8,
+    paddingBottom: 11,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderBottomWidth: 1,

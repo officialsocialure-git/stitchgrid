@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -289,7 +290,7 @@ export default function BuyerRequestsScreen() {
         </View>
         </>}
         ListEmptyComponent=        {loading ? (
-          <View style={styles.stateCard}><ActivityIndicator color={PURPLE} /><Text style={styles.stateText}>Loading your requests...</Text></View>
+          <ListSkeleton count={3} variant="stacked" />
         ) : error ? (
           <View style={styles.stateCard}><MaterialCommunityIcons name="cloud-alert-outline" size={30} color="#8B929C" /><Text style={styles.stateTitle}>Couldn't load requests</Text><Text style={styles.stateText}>{error}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
         ) : (

@@ -2,40 +2,57 @@ import { ImageSourcePropType } from 'react-native';
 
 export const PROMOTIONAL_BANNER_ASSETS = {
   'fabric-to-fashion': {
-    fabricRoll: require('../../assets/image/banners/fabric-to-fashion/purple-fabric-roll.png'),
-    purpleHoodie: require('../../assets/image/banners/fabric-to-fashion/purple-hoodie.png'),
+    video: require('../../assets/image/banners/fabric-to-fashion/fabric-to-fashion.mp4') as number,
+    poster: require('../../assets/welcome-fabrics.jpg') as ImageSourcePropType,
   },
-  'floating-products': {
-    hoodie: require('../../assets/image/banners/floating-products/floating-hoodie.png'),
-    tshirt: require('../../assets/image/banners/floating-products/floating-tshirt.png'),
-    fabrics: require('../../assets/image/banners/floating-products/floating-fabrics.png'),
-    spool: require('../../assets/image/banners/floating-products/floating-spool.png'),
-  },
-  'new-collection': [
-    require('../../assets/image/banners/new-collection/model-pink-overshirt.png'),
-    require('../../assets/image/banners/new-collection/model-puffer-jacket.png'),
-    require('../../assets/image/banners/new-collection/model-olive-overshirt.png'),
-    require('../../assets/image/banners/new-collection/model-knit-sweater.png'),
-  ] as ImageSourcePropType[],
-  manufacturing: {
-    sewingHero: require('../../assets/image/banners/manufacturing/sewing-machine-stitching.jpg'),
-  },
-  'trending-products': [
+  'floating-products': [
     {
       label: 'Garments',
-      image: require('../../assets/image/banners/trending-products/card-garments.png'),
+      image: require('../../assets/image/banners/floating-products/showcase-garments.jpg') as ImageSourcePropType,
     },
     {
       label: 'Fabrics',
-      image: require('../../assets/image/banners/trending-products/card-fabrics.png'),
+      image: require('../../assets/image/banners/floating-products/showcase-fabrics.jpg') as ImageSourcePropType,
+    },
+    {
+      label: 'Shirts',
+      image: require('../../assets/image/banners/floating-products/showcase-shirts.jpg') as ImageSourcePropType,
     },
     {
       label: 'Trims',
-      image: require('../../assets/image/banners/trending-products/card-trims.png'),
+      image: require('../../assets/image/banners/floating-products/showcase-trims.jpg') as ImageSourcePropType,
     },
-    {
-      label: 'Sampling',
-      image: require('../../assets/image/banners/trending-products/card-sampling.png'),
-    },
-  ] as { label: string; image: ImageSourcePropType }[],
+  ],
+  'new-collection': [
+    require('../../assets/image/banners/new-collection/model-pink-overshirt.png') as ImageSourcePropType,
+    require('../../assets/image/banners/new-collection/model-puffer-jacket.png') as ImageSourcePropType,
+    require('../../assets/image/banners/new-collection/model-olive-overshirt.png') as ImageSourcePropType,
+    require('../../assets/image/banners/new-collection/model-knit-sweater.png') as ImageSourcePropType,
+  ],
+  manufacturing: {
+    video: require('../../assets/image/banners/manufacturing/sewing-machine.mp4') as number,
+    poster: require('../../assets/image/banners/manufacturing/sewing-machine-stitching.jpg') as ImageSourcePropType,
+  },
+  'trending-products': [
+    [
+      {
+        label: 'Hoodies',
+        image: require('../../assets/image/banners/trending-products/photo-garments.jpg') as ImageSourcePropType,
+      },
+      {
+        label: 'Denim',
+        image: require('../../assets/image/banners/trending-products/photo-fabrics.jpg') as ImageSourcePropType,
+      },
+    ],
+    [
+      {
+        label: 'Zippers & Trims',
+        image: require('../../assets/image/banners/trending-products/photo-trims.jpg') as ImageSourcePropType,
+      },
+      {
+        label: 'Woven Shirts',
+        image: require('../../assets/image/banners/trending-products/photo-shirts.jpg') as ImageSourcePropType,
+      },
+    ],
+  ],
 };

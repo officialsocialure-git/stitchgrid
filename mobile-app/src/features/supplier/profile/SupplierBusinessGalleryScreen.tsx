@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ProductGridSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -137,7 +138,7 @@ export default function SupplierBusinessGalleryScreen() {
   return (
     <View style={s.screen}>
       <AppHeader role="SUPPLIER" title="Photos & Factory Gallery" activeSection="profile" showLogo />
-      {loading ? <View style={s.state}><ActivityIndicator size="large" color={PURPLE} /><Text style={s.muted}>Loading gallery…</Text></View> : (
+      {loading ? <View style={s.content}><ProductGridSkeleton count={4} /></View> : (
         <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
           <View style={s.tabs}>
             {tabs.map(tab => <Pressable key={tab.key} onPress={() => setActiveTab(tab.key)} style={[s.tab, activeTab === tab.key && s.activeTab]}><Text style={[s.tabText, activeTab === tab.key && s.activeTabText]}>{tab.label}</Text></Pressable>)}

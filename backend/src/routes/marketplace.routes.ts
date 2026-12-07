@@ -4,7 +4,7 @@ import { getBuyerCart, addBuyerCartItem, updateBuyerCartItem, removeBuyerCartIte
 import { authenticate, optionalAuthenticate, requireRole } from "../middleware/auth";
 import { createSupplierTestimonial, deleteSupplierTestimonial, listSupplierTestimonials, updateSupplierTestimonial } from "../controllers/testimonial.controller";
 import { getMyTrendyCollection, upsertMyTrendyCollection, listPublicTrendyCollections } from "../controllers/trendy-collection.controller";
-import { createCatalogItem, listMyCatalogItems, updateCatalogItem, deleteCatalogItem, listMarketplaceProducts, listMarketplaceFilterOptions, listMarketplaceCategories, getMarketplaceProduct, getMarketplaceSearchSuggestions } from "../controllers/catalog.controller";
+import { createCatalogItem, listMyCatalogItems, updateCatalogItem, deleteCatalogItem, listMarketplaceProducts, listMarketplaceFilterOptions, listMarketplaceCategories, getMarketplaceProduct, getMarketplaceSearchSuggestions, searchMarketplaceProductsByImage, getCategoryHubSummary } from "../controllers/catalog.controller";
 import {
   listPromotionalBanners,
   adminListPromotionalBanners,
@@ -34,9 +34,11 @@ router.get("/trendy-collections", listPublicTrendyCollections);
 router.get("/reels/feed", optionalAuthenticate, listSupplierReelFeed);
 router.post("/reels/:reelId/events", authenticate, requireRole("BUYER"), trackSupplierReelEvent);
 router.get("/marketplace-categories", listMarketplaceCategories);
+router.get("/category-hub", getCategoryHubSummary);
 router.get("/promotional-banners", listPromotionalBanners);
 router.get("/products/filters", listMarketplaceFilterOptions);
 router.get("/products/search-suggestions", getMarketplaceSearchSuggestions);
+router.post("/products/image-search", optionalAuthenticate, searchMarketplaceProductsByImage);
 router.get("/products", listMarketplaceProducts);
 router.get("/products/:productId", getMarketplaceProduct);
 

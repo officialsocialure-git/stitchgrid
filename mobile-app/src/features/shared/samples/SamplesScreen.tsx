@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -538,7 +539,7 @@ export default function BuyerSamplesScreen() {
 
 
         {loading ? (
-          <View style={styles.stateCard}><ActivityIndicator color={PURPLE} size="large" /><Text style={styles.stateText}>Loading samples...</Text></View>
+          <ListSkeleton count={3} variant="stacked" />
         ) : error ? (
           <View style={styles.stateCard}>
             <MaterialCommunityIcons name="cloud-alert-outline" size={26} color="#8B929C" />

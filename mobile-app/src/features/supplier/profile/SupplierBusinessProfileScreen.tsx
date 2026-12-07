@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { DetailSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Dimensions, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -131,7 +132,7 @@ export default function SupplierBusinessProfileScreen() {
     <View style={s.screen}>
       <AppHeader role="SUPPLIER" title="My Business Profile" activeSection="profile" showLogo />
       {loading ? (
-        <View style={s.state}><ActivityIndicator size="large" color={PURPLE} /><Text style={s.muted}>Loading your business profile…</Text></View>
+        <ScrollView contentContainerStyle={s.content}><DetailSkeleton /></ScrollView>
       ) : error ? (
         <View style={s.state}>
           <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#98A2B3" />

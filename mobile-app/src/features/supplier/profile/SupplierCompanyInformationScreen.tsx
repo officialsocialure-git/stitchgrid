@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { DetailSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable,
@@ -168,7 +169,7 @@ export default function SupplierCompanyInformationScreen() {
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <AppHeader isBack role="SUPPLIER" title="Company Information" showLogo />
       {loading ? (
-        <View style={s.state}><ActivityIndicator size="large" color={ui.accent} /><Text style={s.muted}>Loading company information…</Text></View>
+        <ScrollView contentContainerStyle={s.content}><DetailSkeleton /></ScrollView>
       ) : (
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <Text style={s.sectionHeading}>Basic Information</Text>

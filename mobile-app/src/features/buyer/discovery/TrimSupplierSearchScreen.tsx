@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -113,7 +114,7 @@ return (
 </View>
 
 {hasSearched && <View style={styles.resultsHeader}><Text style={styles.resultsTitle}>{suppliers.length} Matching Suppliers</Text><Pressable style={styles.sortButton} onPress={() => Alert.alert('Sort suppliers','Choose sorting order',[{text:'Relevance',onPress:()=>setSort('Relevance')},{text:'Rating',onPress:()=>setSort('Rating')},{text:'MOQ: Low to High',onPress:()=>setSort('MOQ: Low to High')},{text:'Capacity: High to Low',onPress:()=>setSort('Capacity: High to Low')},{text:'Cancel',style:'cancel'}])}><Text style={styles.sortText}>Sort: {sort}</Text><MaterialCommunityIcons name="chevron-down" size={20} color="#111827"/></Pressable></View>}
-{loading && <View style={styles.state}><ActivityIndicator color={PURPLE}/><Text style={styles.stateText}>Finding matching trim suppliers...</Text></View>}
+{loading && <ListSkeleton count={3} variant="stacked" />}
 {!!error && <View style={styles.state}><Text style={styles.errorText}>{error}</Text></View>}
 {hasSearched && !loading && !error && !suppliers.length && <View style={styles.state}><MaterialCommunityIcons name="factory" size={30} color="#9CA3AF"/><Text style={styles.stateTitle}>No matching suppliers found</Text><Text style={styles.stateText}>Try another location or adjust your requirements.</Text></View>}
 {sortedSuppliers.map(supplier => {

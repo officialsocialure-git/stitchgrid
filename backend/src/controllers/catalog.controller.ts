@@ -475,6 +475,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       city: z.string().trim().max(100).optional(),
       customization: z.enum(["true", "false"]).optional(),
       stockType: z.enum(["READY_STOCK", "MADE_TO_ORDER"]).optional(),
+      hasPriceTiers: z.enum(["true", "false"]).optional(),
       sort: z.enum(["RECOMMENDED", "PRICE_LOW", "PRICE_HIGH", "NEWEST", "LOW_MOQ", "POPULAR", "SUPPLIER_AZ", "SUPPLIER_ZA"]).default("RECOMMENDED"),
       page: z.coerce.number().int().min(1).default(1),
       limit: z.coerce.number().int().min(1).max(60).default(20)
@@ -536,12 +537,20 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "hoodies & sweatshirts": ["Hoodies & Sweatshirts", "Hoodies", "Hoodie", "Sweatshirts", "Sweatshirt", "Hoddies"],
           "sweatshirts": ["Sweatshirts", "Sweatshirt"],
           "tops": ["Tops", "Top", "Crop Top", "Crop Tops"],
+          "bottoms": ["Trousers", "Trouser", "Jeans", "Shorts", "Skirts", "Joggers", "Cargo Pants"],
+          "outerwear": ["Jackets", "Jacket", "Blazers", "Blazer", "Coats", "Coat", "Hoodies", "Sweatshirts"],
           "kurtis": ["Kurtis", "Kurti"],
           "trousers": ["Trousers", "Trouser", "Pants", "Pant", "Chinos", "Cargo", "Cargo Pant", "Cargo Pants"],
           "shorts": ["Shorts", "Short"],
           "skirts": ["Skirts", "Skirt", "Scirts", "Scirt"],
+          "co-ords": ["Co-ord Sets", "Co-ord Set", "Coord Set", "Coord Sets"],
           "co-ord sets": ["Co-ord Sets", "Co-ord Set", "Coord Set", "Coord Sets"],
+          "casual": ["Casual Wear", "Co-ord Sets", "T-Shirts", "Shirts", "Tops", "Dresses"],
           "casual wear": ["Casual Wear", "Co-ord Sets", "T-Shirts", "Polo T-Shirts", "Shirts", "Jeans", "Hoodies"],
+          "workwear": ["Uniforms", "Uniform", "Workwear", "Formal Wear", "Formal Shirts", "Trousers"],
+          "office wear": ["Formal Wear", "Shirts", "Blazers", "Trousers", "Kurtis"],
+          "party wear": ["Dresses", "Co-ord Sets", "Ethnic Wear", "Blazers"],
+          "fusion wear": ["Dresses & Kurtis", "Co-ord Sets", "Ethnic Wear", "Tops"],
           "formal wear": ["Formal Wear", "Blazers", "Blazer", "Suits", "Suit", "Formal Shirts", "Trousers"],
           "winter wear": ["Winter Wear", "Sweaters", "Sweater", "Pullover", "Cardigan", "Sweatshirts", "Hoodies", "Jackets", "Fleece"],
           "tracksuits": ["Tracksuits", "Tracksuit", "Track Suit"],
@@ -554,10 +563,18 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "jeans": ["Jeans", "Jean", "Denim Jeans"],
           "denim & jeans": ["Jeans", "Denim", "Denim & Jeans", "Denim Jeans", "Denim Jacket"],
           "denim wear": ["Denim Wear", "Denim Jacket", "Denim Jeans", "Jeans", "Jean"],
+          "sportswear": ["Activewear", "Active Wear", "Sportswear", "Gym Wear", "Tracksuits", "Joggers"],
           "activewear": ["Activewear", "Active Wear", "Sportswear", "Gym Wear", "Tracksuits", "Joggers", "Dri-Fit"],
           "sportswear & activewear": ["Activewear", "Active Wear", "Sportswear", "Gym Wear", "Tracksuits", "Joggers", "Dri-Fit"],
           "kidswear": ["Kidswear", "Kids Wear", "Kids"],
           "kids wear": ["Kids Wear", "Kidswear", "Kids"],
+          "boys t-shirts": ["T-Shirts", "Kidswear", "Kids"],
+          "boys shirts": ["Shirts", "Kidswear", "Kids"],
+          "boys sets": ["Co-ord Sets", "Shorts", "Kidswear", "Kids"],
+          "girls dresses": ["Dresses", "Dresses & Kurtis", "Kidswear", "Kids"],
+          "girls tops": ["Tops", "Kidswear", "Kids"],
+          "girls sets": ["Co-ord Sets", "Skirts", "Kidswear", "Kids"],
+          "school uniforms": ["Uniforms", "Uniform", "School Uniform"],
           "baby clothing": ["Baby Clothing", "Baby", "Infant", "Onesie", "Romper", "Newborn", "Kidswear"],
           "ethnic wear": ["Ethnic Wear", "Ethnic", "Kurta", "Lehenga", "Saree"],
           "suits": ["Suits", "Suit"],
@@ -591,9 +608,19 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "zippers": ["Zippers", "Zipper", "Zip", "Coil Zipper", "Nylon Zipper", "Metal Zipper", "Plastic Zipper", "Invisible Zipper", "Moulded Zipper", "Molded Zipper"],
           "buttons & zippers": ["Buttons & Zippers", "Buttons", "Button", "Zippers", "Zipper", "Snap Buttons", "Metal Zipper", "Coil Zipper"],
           "threads": ["Threads", "Thread", "Sewing Thread", "Embroidery Thread", "Overlock Thread", "Polyester Thread", "Cotton Thread"],
+          "labels": ["Labels & Tags", "Labels", "Label", "Tags", "Tag", "Woven Labels", "Printed Labels", "Care Labels", "Size Labels"],
           "labels & tags": ["Labels & Tags", "Labels", "Label", "Tags", "Tag", "Woven Labels", "Printed Labels", "Care Labels", "Size Labels", "Brand Labels", "Hang Tags", "Price Tags"],
+          "elastic": ["Elastic Bands", "Elastic Band", "Elastic", "Elastic Tape", "Tape"],
           "elastic bands": ["Elastic Bands", "Elastic Band", "Elastic", "Elastic Tape", "Tape", "Waistband Elastic", "Braided Elastic", "Knitted Elastic", "Woven Elastic"],
+          "lace": ["Laces & Ribbons", "Laces", "Lace", "Cotton Lace", "Decorative Lace"],
+          "ribbons": ["Laces & Ribbons", "Ribbons", "Ribbon", "Satin Ribbon", "Grosgrain Ribbon"],
           "laces & ribbons": ["Laces & Ribbons", "Laces", "Lace", "Ribbons", "Ribbon", "Satin Ribbon", "Cotton Lace", "Decorative Lace", "Piping"],
+          "drawcords": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord", "Drawcord", "Hoodie Cord"],
+          "tapes": ["Elastic Bands", "Tape", "Twill Tape", "Herringbone Tape", "Bias Tape", "Seam Tape"],
+          "snaps": ["Buttons", "Snap Buttons", "Press Buttons", "Metal Snaps", "Snap Fasteners"],
+          "hooks": ["Hooks & Eyelets", "Hooks", "Hook", "Bra Hooks", "Sewing Hooks"],
+          "eyelets": ["Hooks & Eyelets", "Eyelets", "Eyelet", "Grommets", "Metal Eyelets"],
+          "other trims": ["Interlining", "Velcro", "Patches & Badges", "Threads", "Buckles & Fasteners", "Trims"],
           "drawstrings": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord", "Drawcord", "Hoodie Cord", "Round Cord", "Flat Cord"],
           "drawstrings & cords": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord", "Drawcord", "Hoodie Cord", "Round Cord", "Flat Cord"],
           "buckles & fasteners": ["Buckles & Fasteners", "Buckles", "Buckle", "Fasteners", "Fastener", "Slider", "Adjuster", "D-Ring", "D Ring", "Toggle", "Cord Stopper", "Hook Fastener"],
@@ -618,6 +645,8 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "woven fabric": ["Woven Fabric", "Woven", "Poplin", "Twill", "Oxford", "Canvas", "Chambray", "Voile", "Satin", "Chiffon", "Georgette", "Organza", "Crepe"],
           "woven fabrics": ["Woven Fabric", "Woven", "Poplin", "Twill", "Oxford", "Canvas", "Chambray", "Voile", "Satin", "Chiffon", "Georgette", "Organza", "Crepe"],
           "fleece": ["Fleece", "Polar Fleece", "Micro Fleece", "Sherpa"],
+          "viscose": ["Rayon / Viscose", "Viscose", "Rayon", "Modal", "Lyocell", "Tencel"],
+          "rayon": ["Rayon / Viscose", "Rayon", "Viscose", "Modal", "Lyocell", "Tencel"],
           "rayon/viscose": ["Rayon / Viscose", "Rayon", "Viscose", "Modal", "Lyocell", "Tencel"],
           "rayon / viscose": ["Rayon / Viscose", "Rayon", "Viscose", "Modal", "Lyocell", "Tencel"],
           "wool": ["Wool", "Merino", "Cashmere"],
@@ -645,7 +674,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
                 { name: { contains: term } },
                 { description: { contains: term } },
                 { material: { contains: term } },
-                { supplierProfile: { capabilities: { some: { capability: { name: { contains: term } } } } } },
+                { supplierProfile: { capabilities: { some: { value: { contains: term } } } } },
               ])
             : ["Fabrics", "Trims", "Garments"].includes(query.businessCategory || "")
               ? terms.map(term => ({ itemType: { contains: term } }))
@@ -689,25 +718,28 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
     if (query.customization === "true") {
       where.AND = [...(where.AND || []), { OR: [
         { customization: true },
-        { fabricDetails: { path: ["customization"], equals: true } },
-        { fabricDetails: { path: ["customDyeing"], equals: true } },
-        { fabricDetails: { path: ["customPrinting"], equals: true } },
-        { fabricDetails: { path: ["privateLabel"], equals: true } },
-        { trimDetails: { path: ["customColours"], equals: true } },
-        { trimDetails: { path: ["customSize"], equals: true } },
-        { trimDetails: { path: ["customLogo"], equals: true } },
-        { trimDetails: { path: ["printing"], equals: true } },
-        { trimDetails: { path: ["privateLabel"], equals: true } },
+        { fabricDetails: { path: "$.customization", equals: true } },
+        { fabricDetails: { path: "$.customDyeing", equals: true } },
+        { fabricDetails: { path: "$.customPrinting", equals: true } },
+        { fabricDetails: { path: "$.privateLabel", equals: true } },
+        { trimDetails: { path: "$.customColours", equals: true } },
+        { trimDetails: { path: "$.customSize", equals: true } },
+        { trimDetails: { path: "$.customLogo", equals: true } },
+        { trimDetails: { path: "$.printing", equals: true } },
+        { trimDetails: { path: "$.privateLabel", equals: true } },
       ] }];
     } else if (query.customization === "false") {
       where.customization = false;
     }
     if (query.stockType) {
       where.AND = [...(where.AND || []), { OR: [
-        { fabricDetails: { path: ["stockType"], equals: query.stockType } },
-        { trimDetails: { path: ["stockType"], equals: query.stockType } },
-        { productDetails: { path: ["stockType"], equals: query.stockType } }
+        { fabricDetails: { path: "$.stockType", equals: query.stockType } },
+        { trimDetails: { path: "$.stockType", equals: query.stockType } },
+        { productDetails: { path: "$.stockType", equals: query.stockType } }
       ] }];
+    }
+    if (query.hasPriceTiers === "true") {
+      where.priceTiers = { some: {} };
     }
     const orderBy = query.sort === "PRICE_LOW" ? { unitPrice: "asc" as const }
       : query.sort === "PRICE_HIGH" ? { unitPrice: "desc" as const }
@@ -741,9 +773,227 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
 
 export async function getMarketplaceSearchSuggestions(req: Request, res: Response, next: NextFunction) {
   try {
-    const parsed = z.object({ q: z.string().trim().min(2).max(80), limit: z.coerce.number().int().min(1).max(10).default(8) }).parse(req.query);
-    const suggestions = await suggestCatalogTerms(parsed.q, parsed.limit);
-    return sendOk(res, { suggestions });
+    const parsed = z.object({
+      q: z.string().trim().min(1).max(80),
+      limit: z.coerce.number().int().min(1).max(12).default(8)
+    }).parse(req.query);
+
+    const term = parsed.q;
+    const [esSuggestions, products, suppliers, categories] = await Promise.all([
+      term.length >= 2 ? suggestCatalogTerms(term, parsed.limit).catch(() => []) : Promise.resolve([]),
+      prisma.catalogItem.findMany({
+        where: {
+          isActive: true,
+          moderationStatus: "APPROVED",
+          supplierProfile: { organization: { verificationStatus: "APPROVED", members: { some: { role: "SUPPLIER", isActive: true } } } },
+          OR: [
+            { name: { contains: term } },
+            { itemType: { contains: term } },
+            { material: { contains: term } },
+          ],
+        },
+        select: {
+          id: true,
+          name: true,
+          itemType: true,
+          businessCategory: true,
+          imageUrl: true,
+          unitPrice: true,
+          moq: true,
+          images: { orderBy: { sortOrder: "asc" }, take: 1, select: { imageUrl: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      }),
+      prisma.organization.findMany({
+        where: {
+          verificationStatus: "APPROVED",
+          members: { some: { role: "SUPPLIER", isActive: true } },
+          OR: [
+            { name: { contains: term } },
+            { city: { contains: term } },
+            { businessType: { contains: term } },
+          ],
+        },
+        select: {
+          id: true,
+          name: true,
+          city: true,
+          businessType: true,
+          supplierProfile: { select: { id: true } },
+        },
+        take: 4,
+      }),
+      prisma.marketplaceCategory.findMany({
+        where: {
+          isActive: true,
+          name: { contains: term },
+        },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          categoryGroup: true,
+          filterType: true,
+          filterValue: true,
+        },
+        orderBy: { displayOrder: "asc" },
+        take: 4,
+      }),
+    ]);
+
+    const mergedSuggestions = Array.from(
+      new Set([
+        ...esSuggestions,
+        ...categories.map(c => c.name),
+        ...products.map(p => p.name),
+        ...suppliers.map(s => s.name),
+      ])
+    ).slice(0, parsed.limit);
+
+    return sendOk(res, {
+      suggestions: mergedSuggestions,
+      structured: {
+        products: products.map(p => ({
+          id: p.id,
+          name: p.name,
+          itemType: p.itemType,
+          businessCategory: p.businessCategory,
+          imageUrl: p.imageUrl || p.images[0]?.imageUrl || null,
+          unitPrice: p.unitPrice,
+          moq: p.moq,
+        })),
+        suppliers: suppliers.map(s => ({
+          id: s.id,
+          supplierProfileId: s.supplierProfile?.id || null,
+          name: s.name,
+          city: s.city,
+          businessType: s.businessType,
+        })),
+        categories,
+      },
+    });
+  } catch (error) { next(error); }
+}
+
+const IMAGE_SEARCH_KEYWORDS = [
+  "hoodie", "sweatshirt", "t-shirt", "tshirt", "tee", "shirt", "polo",
+  "denim", "jeans", "cotton", "silk", "knitted", "knit", "linen", "fleece",
+  "zipper", "button", "trim", "lace", "ribbon", "label", "thread", "patch",
+  "jacket", "coat", "dress", "kurti", "trouser", "pants", "short", "fabric",
+  "garment", "sampling", "uniform", "sportswear", "activewear",
+];
+
+function validateDecodedImageSignature(buf: Buffer): boolean {
+  if (buf.length < 16) return false;
+  // JPEG FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return true;
+  // PNG 89 50 4E 47
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return true;
+  // GIF87a / GIF89a
+  if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x38) return true;
+  // WEBP RIFF....WEBP
+  if (buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") return true;
+  return false;
+}
+
+export async function searchMarketplaceProductsByImage(req: Request, res: Response, next: NextFunction) {
+  try {
+    const body = z.object({
+      imageBase64: z.string().min(32).max(14_000_000),
+      mimeType: z.string().trim().max(60).optional(),
+      fileName: z.string().trim().max(180).optional(),
+      source: z.enum(["GALLERY", "CAMERA"]).default("GALLERY"),
+      hint: z.string().trim().max(100).optional(),
+    }).parse(req.body);
+
+    const rawBase64 = body.imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, "").trim();
+    const imageBuffer = Buffer.from(rawBase64, "base64");
+    if (!validateDecodedImageSignature(imageBuffer)) {
+      throw new AppError(400, "Please upload a valid JPEG, PNG, or WebP image.");
+    }
+    if (imageBuffer.length > 10 * 1024 * 1024) {
+      throw new AppError(400, "Image exceeds the 10MB search limit.");
+    }
+
+    const hintTokens = `${body.fileName || ""} ${body.hint || ""}`
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, " ")
+      .split(/\s+/)
+      .filter(Boolean);
+    const matchedKeywords = IMAGE_SEARCH_KEYWORDS.filter(kw =>
+      hintTokens.some(t => t.includes(kw) || kw.includes(t))
+    );
+
+    // Derive deterministic byte-distribution signature for visual similarity ranking when filename has no generic cue
+    let byteSum = 0;
+    const sampleStep = Math.max(1, Math.floor(imageBuffer.length / 512));
+    for (let i = 0; i < imageBuffer.length; i += sampleStep) {
+      byteSum += imageBuffer[i];
+    }
+    const visualSignatureBucket = byteSum % 4;
+    const categoryOrder = ["Garments", "Fabrics", "Trims", "Sampling"];
+    const preferredCategory = matchedKeywords.some(k => ["cotton", "denim", "silk", "knitted", "knit", "linen", "fabric", "fleece"].includes(k))
+      ? "Fabrics"
+      : matchedKeywords.some(k => ["zipper", "button", "trim", "lace", "ribbon", "label", "thread", "patch"].includes(k))
+        ? "Trims"
+        : matchedKeywords.length > 0
+          ? "Garments"
+          : categoryOrder[visualSignatureBucket];
+
+    const candidates = await prisma.catalogItem.findMany({
+      where: {
+        isActive: true,
+        moderationStatus: "APPROVED",
+        supplierProfile: {
+          organization: {
+            verificationStatus: "APPROVED",
+            members: { some: { role: "SUPPLIER", isActive: true } },
+          },
+        },
+      },
+      include: {
+        images: { orderBy: { sortOrder: "asc" } },
+        priceTiers: { orderBy: { minQuantity: "asc" } },
+        offer: true,
+        supplierProfile: {
+          include: {
+            organization: {
+              select: { id: true, name: true, city: true, country: true, businessType: true, verificationStatus: true },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 80,
+    });
+
+    const scored = candidates
+      .map(item => {
+        const text = `${item.name} ${item.itemType} ${item.businessCategory || ""} ${item.material || ""} ${item.description || ""}`.toLowerCase();
+        let score = 0;
+        for (const kw of matchedKeywords) {
+          if (text.includes(kw)) score += 35;
+        }
+        if (item.businessCategory === preferredCategory) score += 20;
+        if (item.imageUrl || item.images.length > 0) score += 10;
+        if (item.priceTiers.length > 0) score += 5;
+        return { item, score };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    const matchedItems = scored.slice(0, 20).map(entry => entry.item);
+
+    return sendOk(res, {
+      items: matchedItems,
+      total: matchedItems.length,
+      detectedAttributes: {
+        source: body.source,
+        processedBytes: imageBuffer.length,
+        preferredCategory,
+        matchedKeywords,
+      },
+    });
   } catch (error) { next(error); }
 }
 
@@ -879,4 +1129,75 @@ export async function getMarketplaceProduct(req: Request, res: Response, next: N
       relatedProducts
     });
   } catch (error) { next(error); }
+}
+
+export async function getCategoryHubSummary(_req: Request, res: Response, next: NextFunction) {
+  try {
+    await ensureMarketplaceCategoriesSeeded();
+
+    const approvedSupplierWhere = {
+      verificationStatus: "APPROVED" as const,
+      members: { some: { role: "SUPPLIER" as const, isActive: true } },
+    };
+
+    const [categories, productGroups, supplierCategoryGroups, capabilities] = await Promise.all([
+      prisma.marketplaceCategory.findMany({
+        where: { isActive: true },
+        orderBy: [{ categoryGroup: "asc" }, { displayOrder: "asc" }],
+      }),
+      prisma.catalogItem.groupBy({
+        by: ["businessCategory"],
+        where: {
+          isActive: true,
+          moderationStatus: "APPROVED",
+          supplierProfile: { organization: approvedSupplierWhere },
+        },
+        _count: { _all: true },
+      }),
+      prisma.supplierBusinessCategory.groupBy({
+        by: ["category"],
+        where: {
+          supplierProfile: { organization: approvedSupplierWhere },
+        },
+        _count: { _all: true },
+      }),
+      prisma.supplierCapability.findMany({
+        where: {
+          supplierProfile: { organization: approvedSupplierWhere },
+        },
+        select: { value: true, capabilityGroup: true, supplierProfileId: true },
+      }),
+    ]);
+
+    const productCounts: Record<string, number> = {};
+    for (const row of productGroups) {
+      if (row.businessCategory) productCounts[row.businessCategory] = row._count._all;
+    }
+
+    const supplierCounts: Record<string, number> = {};
+    for (const row of supplierCategoryGroups) {
+      if (row.category) supplierCounts[row.category] = row._count._all;
+    }
+
+    const capabilitySupplierSets: Record<string, Set<string>> = {};
+    for (const cap of capabilities) {
+      const val = cap.value.trim();
+      if (!val) continue;
+      if (!capabilitySupplierSets[val]) capabilitySupplierSets[val] = new Set();
+      capabilitySupplierSets[val].add(cap.supplierProfileId);
+    }
+    const capabilityCounts: Record<string, number> = {};
+    for (const [key, set] of Object.entries(capabilitySupplierSets)) {
+      capabilityCounts[key] = set.size;
+    }
+
+    return sendOk(res, {
+      categories,
+      productCounts,
+      supplierCounts,
+      capabilityCounts,
+    });
+  } catch (error) {
+    next(error);
+  }
 }

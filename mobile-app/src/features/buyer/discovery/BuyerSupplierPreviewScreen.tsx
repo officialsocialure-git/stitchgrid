@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { DetailSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Dimensions, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
@@ -66,7 +67,7 @@ export default function BuyerSupplierPreviewScreen() {
 
   return <View style={s.screen}>
     <AppHeader role="BUYER" isBack onBack={() => router.back()} title="Supplier Preview" />
-    {loading ? <View style={s.state}><ActivityIndicator size="large" color={P}/><Text style={s.muted}>Loading supplier preview...</Text></View>
+    {loading ? <ScrollView contentContainerStyle={s.content}><DetailSkeleton /></ScrollView>
     : error || !profile ? <View style={s.state}><MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#98A2B3"/><Text style={s.error}>{error || 'Supplier not found.'}</Text><Pressable style={s.retry} onPress={() => void load()}><Text style={s.retryText}>Try Again</Text></Pressable></View>
     : <>
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>

@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
@@ -283,7 +284,7 @@ export default function BuyerPaymentsScreen() {
         </View>
         <Text style={styles.checkoutNote}>{mockPaymentsEnabled ? 'TEST PAYMENT MODE ACTIVE · MOCK_TEST simulator only. No real payment method is used and no money is collected.' : 'TEST PAYMENT MODE DISABLED · Ask the administrator to enable MOCK_PAYMENTS_ENABLED on the backend.'}</Text>
         {loading ? (
-          <View style={styles.stateCard}><ActivityIndicator color={PURPLE} size="large" /><Text style={styles.stateText}>Loading payment plans...</Text></View>
+          <ListSkeleton count={3} variant="stacked" />
         ) : error ? (
           <View style={styles.stateCard}>
             <MaterialCommunityIcons name="cloud-alert-outline" size={28} color="#8B929C" />

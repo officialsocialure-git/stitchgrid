@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { DetailSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -100,7 +101,7 @@ export default function SupplierOfferDetailsScreen() {
   return (
     <View style={styles.screen}>
       <AppHeader role="SUPPLIER" activeSection="offers" isBack onBack={() => router.back()} />
-      {loading ? <View style={styles.state}><ActivityIndicator size="large" color={PURPLE}/><Text style={styles.muted}>Loading RFQ details...</Text></View>
+      {loading ? <ScrollView contentContainerStyle={styles.content}><DetailSkeleton /></ScrollView>
       : error || !rfq ? <View style={styles.state}><MaterialCommunityIcons name="alert-circle-outline" size={34} color="#A0A8B2"/><Text style={styles.stateTitle}>Couldn't load RFQ details</Text><Text style={styles.muted}>{error || 'RFQ not found.'}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
       : <>
         <ScrollView contentContainerStyle={[styles.content,{paddingBottom:22+insets.bottom}]} showsVerticalScrollIndicator={false}>

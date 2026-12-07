@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -1110,9 +1111,7 @@ export default function BuyerDashboard() {
         {category !== 'All' && <View style={styles.activeFilter}><Text style={styles.activeFilterText}>{category}</Text><Pressable onPress={() => setCategory('All')}><MaterialCommunityIcons name="close-circle" size={18} color={PURPLE} /></Pressable></View>}
 
         {loading ? (
-          <View style={{ gap: 16, paddingBottom: 20 }}>
-            {[1,2,3].map(n => <View key={n} style={styles.loadingCard}><ActivityIndicator color={PURPLE} /><Text style={styles.loadingText}>Loading supplier network...</Text></View>)}
-          </View>
+          <ListSkeleton count={3} />
         ) : refreshingError ? (
           <View style={styles.emptyState}>
             <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#8A92A0" />
@@ -1145,7 +1144,7 @@ export default function BuyerDashboard() {
         if (section === 'offers') { openNextPage('My Offers'); return; }
         if (section === 'orders') { openNextPage('Orders'); return; }
         if (section === 'chat') { openNextPage('Chat'); return; }
-        if (section === 'categories' || section === 'profile') return;
+        if (section === 'profile') return;
         openNextPage('Home');
       }} onLayout={event => setBottomNavHeight(event.nativeEvent.layout.height)} />
 

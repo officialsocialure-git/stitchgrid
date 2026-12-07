@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import { AppHeader } from '@/components/layout/AppHeader';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -91,7 +92,7 @@ export default function BuyerPaymentHistoryScreen() {
           <Text style={styles.subtitle}>Verified payments, failed attempts and refund request updates for your orders.</Text>
         </View>
         {loading ? (
-          <View style={styles.state}><ActivityIndicator color={ui.accent} /><Text style={styles.subtitle}>Loading transactions...</Text></View>
+          <ListSkeleton count={4} variant="stacked" />
         ) : error ? (
           <View style={styles.state}><MaterialCommunityIcons name="cloud-alert-outline" size={28} color={ui.muted} /><Text style={styles.stateTitle}>Couldn't load payment history</Text><Text style={styles.subtitle}>{error}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
         ) : items.length === 0 ? (

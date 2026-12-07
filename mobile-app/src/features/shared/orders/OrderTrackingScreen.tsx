@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { DetailSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -196,7 +197,7 @@ export default function BuyerOrderTrackingScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadTracking(true); }} tintColor={PURPLE} />}
       >
         {loading ? (
-          <View style={styles.stateCard}><ActivityIndicator color={PURPLE} size="large" /><Text style={styles.stateText}>Loading production milestones...</Text></View>
+          <DetailSkeleton />
         ) : error ? (
           <View style={styles.stateCard}>
             <MaterialCommunityIcons name="cloud-alert-outline" size={26} color="#8B929C" />

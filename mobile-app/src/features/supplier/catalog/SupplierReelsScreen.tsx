@@ -8,6 +8,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import { apiDelete, apiGet, apiPatch, apiPost, API_BASE_URL } from '@/services/api';
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 
 const PURPLE = ui.accent;
 type Reel = {
@@ -170,7 +171,7 @@ export default function SupplierReelsScreen() {
         </View>
 
         <View style={s.listHeader}><Text style={s.listTitle}>My Reels</Text><Text style={s.count}>{reels.length} uploaded</Text></View>
-        {loading ? <ActivityIndicator color={PURPLE} style={{ marginTop: 24 }} /> : error ? <Text style={s.error}>{error}</Text> : reels.length ? reels.map(reel => (
+        {loading ? <ListSkeleton count={3} /> : error ? <Text style={s.error}>{error}</Text> : reels.length ? reels.map(reel => (
           <View key={reel.id} style={s.reelRow}>
             <View style={s.videoIcon}><MaterialCommunityIcons name="movie-play-outline" size={25} color={PURPLE} /></View>
             <View style={{ flex: 1 }}>

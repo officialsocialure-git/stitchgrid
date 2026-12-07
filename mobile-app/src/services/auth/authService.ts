@@ -3,6 +3,7 @@ import { STORAGE_KEYS } from '@/constants';
 import type { AuthResponse, Membership, SignupPayload } from '@/types';
 import { apiPost } from '@/services/api';
 import { connectRealtime } from '@/services/realtime';
+import { mergeGuestWishlistIntoAccount } from '@/services/wishlist/wishlistService';
 
 export type { AuthResponse, Membership, SignupPayload };
 
@@ -16,6 +17,9 @@ async function persistSession(result: AuthResponse) {
       : SecureStore.deleteItemAsync(STORAGE_KEYS.MEMBERSHIP),
   ]);
   connectRealtime(result.accessToken);
+  await mergeGuestWishlistIntoAccount().catch(() => {
+    // Keep any unsynced guest items locally; they can be merged on the next successful sign-in.
+  });
   return result;
 }
 
@@ -50,6 +54,9 @@ export async function completeGoogleOnboarding(payload: {
   await SecureStore.setItemAsync(STORAGE_KEYS.TOKEN, result.accessToken);
   await SecureStore.setItemAsync(STORAGE_KEYS.MEMBERSHIP, JSON.stringify(result.activeMembership));
   connectRealtime(result.accessToken);
+  await mergeGuestWishlistIntoAccount().catch(() => {
+    // Keep any unsynced guest items locally; they can be merged on the next successful sign-in.
+  });
   return result;
 }
 

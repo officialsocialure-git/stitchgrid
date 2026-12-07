@@ -8,6 +8,7 @@ import {AppBottomNav} from "@/components/navigation/AppBottomNav";
 import {AppHeader} from "@/components/layout/AppHeader";
 import {apiGet,apiPatch,apiRequest,API_BASE_URL} from "@/services/api";
 import {ui} from "@/theme/ui";
+import { ListSkeleton } from "@/components/Skeleton";
 type Product={id:string;name:string;itemType:string;imageUrl?:string|null;images?:{imageUrl:string;sortOrder:number}[];moq?:number|null;unitPrice?:number|string|null;maxUnitPrice?:number|string|null;material?:string|null;gsm?:number|null;gender?:string|null;priceTiers?:{minQuantity:number;unitPrice:number|string}[];isActive:boolean;supplierProfile:{organization:{id:string;name:string;city?:string|null;country?:string|null;verificationStatus:string}}};
 type Row={id:string;quantity:number;catalogItem:Product};
 type CartData={items:Row[]};
@@ -28,7 +29,7 @@ export default function BuyerCartScreen(){
  return <View style={s.screen}>
   <AppHeader role="BUYER" showLogo showCart buyerHomeHeader />
   <View style={[s.header,{paddingTop:8}]}><Pressable onPress={()=>router.back()}><MaterialCommunityIcons name="arrow-left" size={27} color="#151827"/></Pressable><Text style={s.title}>My Cart ({items.length})</Text><Pressable disabled={!items.length||clearing} onPress={clear}><Text style={[s.clear,(!items.length||clearing)&&{opacity:.35}]}>Clear All</Text></Pressable></View>
-  {loading?<View style={s.center}><ActivityIndicator color={ui.accent}/><Text style={s.muted}>Loading your cart...</Text></View>:error?<View style={s.center}><Text style={s.error}>{error}</Text><Pressable onPress={()=>void load()}><Text style={s.link}>Try Again</Text></Pressable></View>:!items.length?<View style={s.center}><MaterialCommunityIcons name="cart-outline" size={62} color="#C5C7D0"/><Text style={s.emptyTitle}>Your cart is empty</Text><Text style={s.muted}>Explore supplier products and add items to request quotations.</Text><Pressable style={s.shop} onPress={()=>router.push("/buyer/products" as any)}><Text style={s.shopText}>Explore Products</Text></Pressable></View>:<>
+  {loading?<ScrollView contentContainerStyle={s.list}><ListSkeleton count={3} variant="stacked" /></ScrollView>:error?<View style={s.center}><Text style={s.error}>{error}</Text><Pressable onPress={()=>void load()}><Text style={s.link}>Try Again</Text></Pressable></View>:!items.length?<View style={s.center}><MaterialCommunityIcons name="cart-outline" size={62} color="#C5C7D0"/><Text style={s.emptyTitle}>Your cart is empty</Text><Text style={s.muted}>Explore supplier products and add items to request quotations.</Text><Pressable style={s.shop} onPress={()=>router.push("/buyer/products" as any)}><Text style={s.shopText}>Explore Products</Text></Pressable></View>:<>
    <ScrollView contentContainerStyle={s.list} showsVerticalScrollIndicator={false}>
     {items.map(row=>{const p=row.catalogItem,orgInfo=p.supplierProfile.organization,photo=p.imageUrl||p.images?.[0]?.imageUrl;return <View key={row.id} style={s.card}>
       <View style={s.photo}>{photo?<Image source={{uri:img(photo)}} style={s.image}/>:<MaterialCommunityIcons name="tshirt-crew-outline" size={40} color="#999"/>}</View>

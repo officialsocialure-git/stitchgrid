@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import { SourcingTabs } from '@/components/navigation/SourcingTabs';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -251,7 +252,7 @@ export default function SupplierRequestsScreen() {
           <Pressable onPress={() => { setCategory('ALL'); setLocation('ALL'); setFilterStatus('ALL'); setSearch(''); }}><Text style={styles.clearFilters}>Clear all filters</Text></Pressable>
         </View>}
         </View>}
-        ListEmptyComponent={loading ? <View style={styles.state}><ActivityIndicator size="large" color={PURPLE} /><Text style={styles.stateText}>Loading buyer requests...</Text></View>
+        ListEmptyComponent={loading ? <ListSkeleton count={3} variant="stacked" />
           : error ? <View style={styles.state}><MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#9099A5" /><Text style={styles.stateTitle}>Couldn't load buyer requests</Text><Text style={styles.stateText}>{error}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
           : <View style={styles.state}><MaterialCommunityIcons name="file-search-outline" size={34} color="#9099A5" /><Text style={styles.stateTitle}>No buyer requests found</Text><Text style={styles.stateText}>Try changing your search or filters, or check back shortly.</Text></View>}
         renderItem={({ item: rfq }) => {

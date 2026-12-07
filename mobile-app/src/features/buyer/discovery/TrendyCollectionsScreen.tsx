@@ -1,4 +1,5 @@
 import { ui } from '@/theme/ui';
+import { ListSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -59,7 +60,7 @@ export default function TrendyCollectionsScreen() {
           <Text style={s.subtitle}>Discover featured collections from verified STITCHGRID suppliers.</Text>
         </View>
         {loading ? (
-          <View style={s.state}><ActivityIndicator color={ui.accent} /><Text style={s.stateText}>Loading collections...</Text></View>
+          <ListSkeleton count={3} variant="stacked" />
         ) : error ? (
           <View style={s.state}>
             <MaterialCommunityIcons name="cloud-alert-outline" size={30} color={ui.muted} />
