@@ -47,6 +47,9 @@ type PurchaseOrderSummary = {
   id: string;
   buyerOrgId: string;
   status: string;
+  deliveryAddressStatus?: string;
+  buyerReviewSubmitted?: boolean;
+  samples?: { notes?: string | null; status?: string }[];
 };
 
 type PaymentOrderSummary = {
@@ -56,6 +59,7 @@ type PaymentOrderSummary = {
     milestones?: { status: string }[];
   } | null;
   paymentTransactions?: {
+    status: string;
     refunds?: { status: string }[];
   }[];
 };
@@ -195,25 +199,21 @@ export default function BuyerProfileScreen() {
   useRealtimeRefresh(() => loadProfileData(true), ['*']);
 
   const orderCounts = useMemo(() => {
-    const preShipStatuses = new Set([
-      'PO_CREATED',
-      'PENDING_ACCEPTANCE',
-      'ACCEPTED',
-      'SAMPLE_PENDING',
-      'SAMPLE_APPROVED',
-      'PRODUCTION_STARTED',
-      'IN_PRODUCTION',
-      'QC_PENDING',
-      'QC',
-      'READY_TO_DISPATCH',
-    ]);
-    const toPay = paymentOrders.filter(o =>
-      (o.paymentPlan?.milestones || []).some(m => m.status === 'DUE'),
-    ).length;
-    const toShip = orders.filter(o => preShipStatuses.has(o.status)).length;
+    const duePaymentOrderIds = new Set(paymentOrders.filter(o => (o.paymentPlan?.milestones || []).some(m => m.status === 'DUE')).map(o => o.id));
+    orders.forEach(order => {
+      const hasUnpaidSample = (order.samples || []).some(sample => {
+        try {
+          const meta = JSON.parse(sample.notes || '{}');
+          return Number(meta.samplePrice || 0) > 0 && !['PAID', 'COMPLETED'].includes(String(meta.samplePaymentStatus || sample.status || '').toUpperCase());
+        } catch { return false; }
+      });
+      if (hasUnpaidSample) duePaymentOrderIds.add(order.id);
+    });
+    const toPay = duePaymentOrderIds.size;
+    const toShip = orders.filter(o => o.status === 'READY_TO_DISPATCH' && o.deliveryAddressStatus === 'CONFIRMED').length;
     const toReceive = orders.filter(o => o.status === 'DISPATCHED').length;
-    const toReview = orders.filter(o => ['DELIVERED', 'COMPLETED'].includes(o.status)).length;
-    const refund = orders.filter(o => o.status === 'CANCELLED').length;
+    const toReview = orders.filter(o => ['DELIVERED', 'COMPLETED'].includes(o.status) && !o.buyerReviewSubmitted).length;
+    const refund = paymentOrders.filter(o => (o.paymentTransactions || []).some(tx => (tx.refunds || []).length > 0)).length;
     return { toPay, toShip, toReceive, toReview, refund };
   }, [orders, paymentOrders]);
 

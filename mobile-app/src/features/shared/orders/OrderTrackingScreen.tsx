@@ -36,6 +36,7 @@ type Order = {
   buyer?: { id: string; name: string; city?: string | null };
   milestones?: Milestone[];
 };
+type PaymentMilestoneSummary = { id: string; title: string; sequence: number; amount: number | string; status: string };
 type Membership = { organizationId?: string; organization?: { id?: string }; role?: string };
 
 const dateLabel = (value?: string | null) => {
@@ -69,6 +70,8 @@ export default function BuyerOrderTrackingScreen() {
   const params = useLocalSearchParams<{ orderId?: string }>();
   const orderId = typeof params.orderId === 'string' ? params.orderId : '';
   const [order, setOrder] = useState<Order | null>(null);
+  const [paymentMilestones, setPaymentMilestones] = useState<PaymentMilestoneSummary[]>([]);
+  const [paymentCurrency, setPaymentCurrency] = useState('INR');
   const [isSupplier, setIsSupplier] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -96,6 +99,14 @@ export default function BuyerOrderTrackingScreen() {
         : visibleOrders[0];
       if (orderId && !selected) throw new Error('This purchase order is not available in your workspace.');
       setOrder(selected || null);
+      if (selected && !supplierMode) {
+        try {
+          const dashboard = await apiGet<{ orders?: { id: string; paymentPlan?: { currency?: string; milestones?: PaymentMilestoneSummary[] } | null }[] }>('/payments/dashboard');
+          const paymentOrder = dashboard.orders?.find(item => item.id === selected.id);
+          setPaymentMilestones([...(paymentOrder?.paymentPlan?.milestones || [])].sort((a, b) => a.sequence - b.sequence));
+          setPaymentCurrency(paymentOrder?.paymentPlan?.currency || 'INR');
+        } catch { setPaymentMilestones([]); }
+      } else setPaymentMilestones([]);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to load production tracking.');
     } finally {
@@ -224,6 +235,12 @@ export default function BuyerOrderTrackingScreen() {
               {isSupplier && <Pressable style={styles.requestButton} disabled={requestingReport} onPress={requestLineReport}>{requestingReport ? <ActivityIndicator color={PURPLE} /> : <MaterialCommunityIcons name="camera-outline" size={21} color="#17202D" />}<Text style={styles.requestButtonText}>{requestingReport ? 'Sending Request...' : 'Request Line Photo / QC Report'}</Text></Pressable>}
             </View>
 
+            {!isSupplier && <View style={styles.paymentSummaryCard}>
+              <View style={styles.paymentSummaryHeader}><View><Text style={styles.paymentSummaryTitle}>Payment Milestones</Text><Text style={styles.paymentSummarySubtitle}>Sample, production and final payment status</Text></View><Pressable onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payments', orderId: order.id } } as any)}><Text style={styles.paymentSummaryLink}>View All</Text></Pressable></View>
+              {paymentMilestones.length ? paymentMilestones.map(milestone => <View key={milestone.id} style={styles.paymentSummaryRow}><View style={{ flex: 1 }}><Text style={styles.paymentSummaryName}>{milestone.title}</Text><Text style={styles.paymentSummaryStatus}>{milestone.status.replaceAll('_', ' ')}</Text></View><Text style={styles.paymentSummaryAmount}>{new Intl.NumberFormat('en-IN', { style: 'currency', currency: paymentCurrency, maximumFractionDigits: 0 }).format(Number(milestone.amount || 0))}</Text></View>) : <Text style={styles.paymentSummarySubtitle}>Payment schedule will appear once it is created for this order.</Text>}
+              {paymentMilestones.some(item => item.status === 'DUE') && <Pressable style={styles.paymentSummaryPayButton} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payments', orderId: order.id } } as any)}><Text style={styles.paymentSummaryPayText}>Pay Due Milestone</Text></Pressable>}
+            </View>}
+
             <View style={styles.timelineCard}>
               {orderedMilestones.length ? (
                 <View style={styles.timeline}>
@@ -330,6 +347,17 @@ const styles = StyleSheet.create({
   milestoneCompleteButton:{backgroundColor:PURPLE,borderColor:PURPLE},
   milestoneActionText:{fontSize:13,fontWeight: '700',color:ui.ink},
   milestoneCompleteText:{color:ui.surface},
+  paymentSummaryCard:{backgroundColor:ui.surface,borderRadius:17,borderWidth:1,borderColor:'#E6E1F0',padding:14,gap:10},
+  paymentSummaryHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
+  paymentSummaryTitle:{fontSize:15,fontWeight:'800',color:ui.ink},
+  paymentSummarySubtitle:{fontSize:11,color:ui.muted,marginTop:3},
+  paymentSummaryLink:{fontSize:12,fontWeight:'800',color:PURPLE},
+  paymentSummaryRow:{minHeight:43,flexDirection:'row',alignItems:'center',borderTopWidth:1,borderTopColor:'#EEF0F4',paddingTop:8,gap:8},
+  paymentSummaryName:{fontSize:12,fontWeight:'700',color:ui.ink},
+  paymentSummaryStatus:{fontSize:10,color:ui.muted,marginTop:3},
+  paymentSummaryAmount:{fontSize:12,fontWeight:'800',color:ui.ink},
+  paymentSummaryPayButton:{minHeight:40,backgroundColor:PURPLE,borderRadius:10,alignItems:'center',justifyContent:'center'},
+  paymentSummaryPayText:{fontSize:12,fontWeight:'800',color:'#FFFFFF'},
   timelineCard:{backgroundColor:ui.surface,borderRadius:23,borderWidth:1,borderColor:'#E6E8EE',paddingHorizontal:14,paddingVertical:20,elevation: 0},
   timeline:{gap:0},
   timelineRow:{flexDirection:'row',alignItems:'stretch'},

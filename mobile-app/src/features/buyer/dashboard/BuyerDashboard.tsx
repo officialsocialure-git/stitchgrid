@@ -2,6 +2,7 @@ import { ui } from '@/theme/ui';
 import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import * as SecureStore from 'expo-secure-store';
 import {
   ActivityIndicator, Alert, Animated, Easing, FlatList, Image, Modal, PanResponder, Pressable, RefreshControl, ScrollView, StyleSheet,
   Text, TextInput, View, useWindowDimensions,

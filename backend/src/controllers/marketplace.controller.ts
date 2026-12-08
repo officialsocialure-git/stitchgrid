@@ -1418,7 +1418,14 @@ export async function listPurchaseOrders(req: Request, res: Response, next: Next
       },
       orderBy: { createdAt: "desc" }
     });
-    return sendOk(res, orders);
+    const orderIds = orders.map(order => order.id);
+    const buyerOrgIds = memberships.filter(member => member.role === "BUYER").map(member => member.organizationId);
+    const buyerReviews = orderIds.length && buyerOrgIds.length ? await prisma.review.findMany({
+      where: { purchaseOrderId: { in: orderIds }, reviewerOrgId: { in: buyerOrgIds } },
+      select: { purchaseOrderId: true, reviewerOrgId: true }
+    }) : [];
+    const reviewedOrderIds = new Set(buyerReviews.map(review => review.purchaseOrderId));
+    return sendOk(res, orders.map(order => ({ ...order, buyerReviewSubmitted: reviewedOrderIds.has(order.id) })));
   } catch (e) { next(e); }
 }
 

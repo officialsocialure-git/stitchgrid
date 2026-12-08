@@ -2047,7 +2047,7 @@ const styles = StyleSheet.create({
   homeQuickFilterText: { fontSize: 12, fontWeight: '600', color: '#252331' },
   homeQuickFilterDivider: { width: 1, height: 22, backgroundColor: '#E6E2EB' },
   sortOverlay: { flex: 1, justifyContent: 'flex-end' },
-  sortScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.62)' },
+  sortScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.62)' },
   sortSheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 26 },
   sortSheetHandle: { width: 38, height: 4, borderRadius: 3, backgroundColor: '#888391', alignSelf: 'center', marginBottom: 16 },
   sortSheetHeader: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#E8E5EC', marginBottom: 8 },

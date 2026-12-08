@@ -1,5 +1,6 @@
 import { ui } from '@/theme/ui';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import * as SecureStore from 'expo-secure-store';
 import {ActivityIndicator,Alert,Image,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import type {ScrollViewInstance} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';

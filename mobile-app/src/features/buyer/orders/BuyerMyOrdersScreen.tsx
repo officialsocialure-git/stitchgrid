@@ -33,6 +33,10 @@ type Order = {
   supplier?: { id: string; name: string; city?: string | null };
   items?: OrderItem[]; quotation?: { rfq?: { id: string; title?: string; sampleImageUrl?: string | null } | null } | null; milestones?: Milestone[]; samples?: { id: string; status: string }[]; qcReports?: QcReport[];
   deliveryAddressStatus?: string;
+  trackingNumber?: string | null;
+  dispatchDate?: string | null;
+  deliveryDate?: string | null;
+  buyerReviewSubmitted?: boolean;
   deliveryRecipientName?: string | null; deliveryPhone?: string | null; deliveryAddressLine?: string | null;
   deliveryCity?: string | null; deliveryState?: string | null; deliveryPostalCode?: string | null; deliveryCountry?: string | null;
   deliveryLatitude?: number | null; deliveryLongitude?: number | null;
@@ -41,7 +45,10 @@ type Membership = { organizationId?: string; organization?: { id?: string }; rol
 type PaymentSummary = {
   id: string;
   buyerOrgId: string;
+  poNumber?: string;
+  supplier?: { name: string };
   paymentPlan?: { totalAmount: number | string; currency: string; milestones: { id: string; title: string; sequence: number; percentage: number | string; amount: number | string; status: string }[] } | null;
+  paymentTransactions?: { id: string; amount: number | string; currency: string; status: string; provider: string; paymentMethod?: string | null; createdAt: string; capturedAt?: string | null; refunds?: { id: string; amount: number | string; status: string; reason?: string | null; createdAt: string }[] }[];
 };
 
 const money = (value: number | string | null | undefined, currency = 'INR') => {
@@ -137,7 +144,11 @@ export default function BuyerMyOrdersScreen() {
   const [reviewBusy, setReviewBusy] = useState(false);
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
   const [reviewedOrderIds, setReviewedOrderIds] = useState<string[]>([]);
-  const [paymentSummaries, setPaymentSummaries] = useState<Record<string, PaymentSummary['paymentPlan']>>({});
+  const [paymentSummaries, setPaymentSummaries] = useState<Record<string, PaymentSummary>>({});
+  const [orderSearch, setOrderSearch] = useState('');
+  const [refundFilter, setRefundFilter] = useState<'ALL' | 'REQUESTED' | 'PROCESSING' | 'COMPLETED'>('ALL');
+  const [paymentFilter, setPaymentFilter] = useState<'ALL' | 'SAMPLE' | 'PRODUCTION' | 'FINAL'>('ALL');
+  const [reviewFilter, setReviewFilter] = useState<'PENDING' | 'REVIEWED'>('PENDING');
   const [samplesByOrder, setSamplesByOrder] = useState<Record<string, SamplePaymentInfo[]>>({});
   const [samplePaymentOpen, setSamplePaymentOpen] = useState<{ order: Order; sample: SamplePaymentInfo } | null>(null);
   const [samplePaymentBusy, setSamplePaymentBusy] = useState(false);
@@ -168,6 +179,7 @@ export default function BuyerMyOrdersScreen() {
       // My Orders must show only POs where the signed-in organization is the buyer.
       const buyerOrders = list.filter(order => order.buyerOrgId === orgId);
       setOrders(buyerOrders);
+      setReviewedOrderIds(buyerOrders.filter(order => order.buyerReviewSubmitted).map(order => order.id));
       const sampleMap: Record<string, SamplePaymentInfo[]> = {};
       (Array.isArray(sampleData) ? sampleData : []).forEach(sample => {
         const sampleOrderId = (sample as SamplePaymentInfo & { purchaseOrderId?: string }).purchaseOrderId;
@@ -183,7 +195,7 @@ export default function BuyerMyOrdersScreen() {
           paymentDashboard = await apiGet<{ orders: PaymentSummary[] }>('/payments/dashboard');
           paymentOrders = (paymentDashboard.orders || []).filter(order => order.buyerOrgId === orgId);
         }
-        setPaymentSummaries(Object.fromEntries(paymentOrders.map(order => [order.id, order.paymentPlan || null])));
+        setPaymentSummaries(Object.fromEntries(paymentOrders.map(order => [order.id, order])));
       } catch {
         // Keep order tracking available if payment services are temporarily unavailable.
         setPaymentSummaries({});
@@ -204,32 +216,31 @@ export default function BuyerMyOrdersScreen() {
 
   useRealtimeRefresh(loadOrders, ['*']);
 
-  const preShipStatuses = new Set([
-    'PO_CREATED',
-    'PENDING_ACCEPTANCE',
-    'ACCEPTED',
-    'SAMPLE_PENDING',
-    'SAMPLE_APPROVED',
-    'PRODUCTION_STARTED',
-    'IN_PRODUCTION',
-    'QC_PENDING',
-    'QC',
-    'READY_TO_DISPATCH',
-  ]);
-
   const visibleOrders = orders.filter(order => {
+    const payment = paymentSummaries[order.id];
+    const dueMilestones = payment?.paymentPlan?.milestones || [];
+    const dueSamples = (samplesByOrder[order.id] || []).some(sample => Number(sample.parsedMeta?.samplePrice || 0) > 0 && !['PAID', 'COMPLETED'].includes(String(sample.parsedMeta?.samplePaymentStatus || sample.status).toUpperCase()));
+    const hasDuePayment = dueMilestones.some(m => m.status === 'DUE') || dueSamples;
+    const refunds = (payment?.paymentTransactions || []).flatMap(transaction => transaction.refunds || []);
+    const hasRefund = (payment?.paymentTransactions || []).some(transaction => transaction.status === 'PAID' || (transaction.refunds || []).length > 0);
     if (orderFilter === 'TO_PAY') {
-      const milestones = paymentSummaries[order.id]?.milestones || [];
-      return milestones.some(m => m.status === 'DUE');
+      if (paymentFilter === 'SAMPLE') return dueSamples;
+      if (paymentFilter === 'PRODUCTION') return dueMilestones.some(m => m.status === 'DUE' && /production/i.test(m.title));
+      if (paymentFilter === 'FINAL') return dueMilestones.some(m => m.status === 'DUE' && /final/i.test(m.title));
+      return hasDuePayment;
     }
-    if (orderFilter === 'TO_SHIP') return preShipStatuses.has(order.status);
+    if (orderFilter === 'TO_SHIP') return order.status === 'READY_TO_DISPATCH' && order.deliveryAddressStatus === 'CONFIRMED';
     if (orderFilter === 'TO_RECEIVE') return order.status === 'DISPATCHED';
-    if (orderFilter === 'TO_REVIEW') return ['DELIVERED', 'COMPLETED'].includes(order.status);
-    if (orderFilter === 'REFUND') return order.status === 'CANCELLED';
+    if (orderFilter === 'TO_REVIEW') return ['DELIVERED', 'COMPLETED'].includes(order.status) && (reviewFilter === 'REVIEWED' ? reviewedOrderIds.includes(order.id) : !reviewedOrderIds.includes(order.id));
+    if (orderFilter === 'REFUND') return refundFilter === 'ALL' ? hasRefund : refunds.some(refund => refundFilter === 'COMPLETED' ? ['PROCESSED', 'COMPLETED'].includes(refund.status) : refund.status === refundFilter);
     if (orderFilter === 'COMPLETED') return ['COMPLETED', 'DELIVERED'].includes(order.status);
     if (orderFilter === 'CANCELLED') return order.status === 'CANCELLED';
     if (orderFilter === 'IN_PROGRESS') return !['COMPLETED', 'DELIVERED', 'CANCELLED'].includes(order.status);
     return true;
+  }).filter(order => {
+    const query = orderSearch.trim().toLowerCase();
+    if (!query) return true;
+    return [order.poNumber, order.supplier?.name, ...(order.items || []).map(item => item.name)].some(value => String(value || '').toLowerCase().includes(query));
   });
 
   const navigate = (section: string) => {
@@ -410,8 +421,8 @@ export default function BuyerMyOrdersScreen() {
             </View>
           </View>
         </ImageBackground>
-        <Pressable disabled>
-        <Text style={styles.pageTitle}>My Orders</Text>
+        <View>
+        <Text style={styles.pageTitle}>{({ ALL: 'My Orders', TO_PAY: 'To Pay', TO_SHIP: 'To Ship', TO_RECEIVE: 'To Receive', TO_REVIEW: 'To Review', REFUND: 'Refunds', IN_PROGRESS: 'In Progress', COMPLETED: 'Completed', CANCELLED: 'Cancelled' } as Record<OrderFilterKey, string>)[orderFilter]}</Text>
         {orders.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.orderFilters}>
             {([
@@ -431,10 +442,20 @@ export default function BuyerMyOrdersScreen() {
             ))}
           </ScrollView>
         )}
-
-
-
-        </Pressable>
+        {orderFilter !== 'ALL' && orderFilter !== 'IN_PROGRESS' && orderFilter !== 'COMPLETED' && orderFilter !== 'CANCELLED' && (
+          <View style={{ gap: 10, marginTop: 10 }}>
+            <View style={styles.searchBox}>
+              <MaterialCommunityIcons name="magnify" size={19} color="#7A8190" />
+              <TextInput value={orderSearch} onChangeText={setOrderSearch} placeholder="Search by Order ID, Supplier..." placeholderTextColor="#9299A3" style={styles.searchInput} returnKeyType="search" />
+              {!!orderSearch && <Pressable onPress={() => setOrderSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#8A8F98" /></Pressable>}
+            </View>
+            {orderFilter === 'TO_PAY' && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.orderFilters}>{([{key:'ALL',label:'All'},{key:'SAMPLE',label:'Sample'},{key:'PRODUCTION',label:'Production'},{key:'FINAL',label:'Final'}] as const).map(item => <Pressable key={item.key} onPress={() => setPaymentFilter(item.key)} style={[styles.orderFilterChip, paymentFilter === item.key && styles.orderFilterChipActive]}><Text style={[styles.orderFilterText, paymentFilter === item.key && styles.orderFilterTextActive]}>{item.label}</Text></Pressable>)}</ScrollView>}
+            {orderFilter === 'TO_REVIEW' && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.orderFilters}>{([{key:'PENDING',label:'Pending Review'},{key:'REVIEWED',label:'Reviewed'}] as const).map(item => <Pressable key={item.key} onPress={() => setReviewFilter(item.key)} style={[styles.orderFilterChip, reviewFilter === item.key && styles.orderFilterChipActive]}><Text style={[styles.orderFilterText, reviewFilter === item.key && styles.orderFilterTextActive]}>{item.label}</Text></Pressable>)}</ScrollView>}
+            {orderFilter === 'TO_RECEIVE' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="bell-ring-outline" size={16} color={PURPLE}/><Text style={styles.sectionNoticeText}>Shipment updates refresh automatically when new order events arrive. You can also pull down to refresh.</Text></View>}
+            {orderFilter === 'REFUND' && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.orderFilters}>{([{key:'ALL',label:'All'},{key:'REQUESTED',label:'Requested'},{key:'PROCESSING',label:'Processing'},{key:'COMPLETED',label:'Completed'}] as const).map(item => <Pressable key={item.key} onPress={() => setRefundFilter(item.key)} style={[styles.orderFilterChip, refundFilter === item.key && styles.orderFilterChipActive]}><Text style={[styles.orderFilterText, refundFilter === item.key && styles.orderFilterTextActive]}>{item.label}</Text></Pressable>)}</ScrollView>}
+          </View>
+        )}
+        </View>
 
         <View style={styles.topDivider} />
 
@@ -480,16 +501,21 @@ export default function BuyerMyOrdersScreen() {
               : 'Garment Production Order';
             const buyerName = order.buyer?.name || 'Your Organization';
             const canReview = ['DELIVERED', 'COMPLETED'].includes(order.status) && !reviewedOrderIds.includes(order.id);
-            const paymentPlan = paymentSummaries[order.id];
+            const paymentSummary = paymentSummaries[order.id];
+            const paymentPlan = paymentSummary?.paymentPlan;
             const paymentMilestones = [...(paymentPlan?.milestones || [])].sort((a, b) => a.sequence - b.sequence);
             const paymentPaid = paymentMilestones.filter(item => ['PAID', 'RELEASED'].includes(item.status)).reduce((sum, item) => sum + Number(item.amount || 0), 0);
             const paymentTotal = Number(paymentPlan?.totalAmount || order.totalAmount || 0);
+            const orderRefunds = (paymentSummary?.paymentTransactions || []).flatMap(transaction => (transaction.refunds || []).map(refund => ({ ...refund, transaction, currency: transaction.currency }))).filter(refund => refundFilter === 'ALL' || (refundFilter === 'COMPLETED' ? ['PROCESSED', 'COMPLETED'].includes(refund.status) : refund.status === refundFilter));
             const paymentPercent = paymentTotal > 0 ? Math.min(100, Math.round(paymentPaid / paymentTotal * 100)) : 0;
             const paidCount = paymentMilestones.filter(item => ['PAID', 'RELEASED'].includes(item.status)).length;
             const pendingPaymentCount = paymentMilestones.filter(item => item.status === 'DUE').length;
             const orderPendingSampleCount = (samplesByOrder[order.id] || []).filter(sample => String((sample as any).status).toUpperCase() === 'DISPATCHED').length;
             return (
               <View key={order.id} style={styles.orderCard}>
+                {orderFilter === 'TO_PAY' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="wallet-outline" size={17} color={PURPLE}/><Text style={styles.sectionNoticeText}>Pending payments for this purchase order. Only payments marked Due can be paid.</Text></View>}
+                {orderFilter === 'TO_SHIP' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="map-marker-check-outline" size={17} color="#087653"/><Text style={styles.sectionNoticeText}>Delivery address confirmed. This order is ready for supplier dispatch.</Text></View>}
+                {orderFilter === 'TO_RECEIVE' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="truck-fast-outline" size={17} color={PURPLE}/><Text style={styles.sectionNoticeText}>Shipment dispatched{order.trackingNumber ? ` · Tracking: ${order.trackingNumber}` : ''}{order.dispatchDate ? ` · ${dateLabel(order.dispatchDate)}` : ''}. Confirm receipt only after goods arrive.</Text></View>}
                 <View style={styles.orderProductRow}>
                   {order.quotation?.rfq?.sampleImageUrl ? <Image source={{ uri: order.quotation.rfq.sampleImageUrl }} style={styles.orderProductImage} resizeMode="cover" /> : <View style={styles.orderProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={34} color="#A78ACD" /></View>}
                   <View style={styles.orderProductInfo}>
@@ -557,6 +583,7 @@ export default function BuyerMyOrdersScreen() {
                 ) : order.status === 'DELIVERED' ? (
                   <Pressable style={styles.buyerActionButton} onPress={() => updateOrderStatus(order, 'COMPLETED')}><MaterialCommunityIcons name="cash-check" size={19} color="#fff" /><Text style={styles.buyerActionText}>Release Payment & Complete</Text></Pressable>
                 ) : null}
+                {orderFilter === 'TO_PAY' && pendingPaymentCount > 0 && <Pressable style={styles.payNowAction} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payments', orderId: order.id } } as any)}><MaterialCommunityIcons name="credit-card-check-outline" size={19} color="#FFFFFF"/><Text style={styles.payNowActionText}>Pay Now · {pendingPaymentCount} Due</Text></Pressable>}
                 {(samplesByOrder[order.id] || []).filter(sample => Number(sample.parsedMeta?.samplePrice || 0) > 0).slice(0, 1).map(sample => {
                   const samplePaid = sample.parsedMeta?.samplePaymentStatus === 'PAID';
                   return <Pressable key={sample.id} style={[styles.samplePaymentButton, samplePaid && styles.samplePaymentPaidButton]} onPress={() => setSamplePaymentOpen({ order, sample })}>
@@ -565,18 +592,19 @@ export default function BuyerMyOrdersScreen() {
                     <Text style={[styles.samplePaymentAmount, samplePaid && styles.samplePaymentPaidText]}>{money(sample.parsedMeta?.samplePrice, order.currency)}</Text>
                   </Pressable>;
                 })}
+                {orderFilter === 'REFUND' && <View style={styles.refundList}>{orderRefunds.map(refund => <View key={refund.id} style={styles.refundRow}><View style={{ flex: 1, gap: 3 }}><Text style={styles.refundTitle}>{money(refund.amount, refund.currency)} · {refund.status.replaceAll('_', ' ')}</Text><Text style={styles.refundReason}>{refund.reason || 'Refund request submitted'}</Text><Text style={styles.refundReason}>{dateLabel(refund.createdAt)}</Text></View><MaterialCommunityIcons name={['PROCESSED','COMPLETED'].includes(refund.status) ? 'check-circle' : refund.status === 'FAILED' || refund.status === 'REJECTED' ? 'alert-circle' : 'clock-outline'} size={22} color={['PROCESSED','COMPLETED'].includes(refund.status) ? '#087653' : '#9A5B00'} /></View>)}{refundFilter === 'ALL' && (paymentSummary?.paymentTransactions || []).filter(transaction => transaction.status === 'PAID' && !(transaction.refunds || []).some(refund => ['REQUESTED','PROCESSING','PROCESSED'].includes(refund.status))).map(transaction => <View key={transaction.id} style={styles.refundRow}><View style={{ flex: 1, gap: 3 }}><Text style={styles.refundTitle}>Eligible payment · {money(transaction.amount, transaction.currency)}</Text><Text style={styles.refundReason}>Paid transaction · {dateLabel(transaction.capturedAt || transaction.createdAt)}</Text></View><Pressable onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payments', orderId: order.id } } as any)}><Text style={styles.refundAction}>Request</Text></Pressable></View>)}<Pressable style={styles.paymentDetailsButton} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payment-history', orderId: order.id } } as any)}><MaterialCommunityIcons name="receipt-text-outline" size={18} color={PURPLE}/><Text style={styles.paymentDetailsText}>View payment & refund history</Text><MaterialCommunityIcons name="chevron-right" size={20} color={PURPLE}/></Pressable></View>}
                 <View style={styles.cardDivider} />
                 {canReview && (
                   <Pressable style={styles.reviewButton} onPress={() => { setReviewOrder(order); setRating(5); setComment(''); }}>
                     <MaterialCommunityIcons name="star-outline" size={24} color="#152033" />
-                    <Text style={styles.reviewButtonText}>Submit Supplier Review</Text>
+                    <Text style={styles.reviewButtonText}>Rate Supplier & Share Feedback</Text>
                   </Pressable>
                 )}
                 {reviewedOrderIds.includes(order.id) && <View style={styles.reviewedTag}><MaterialCommunityIcons name="check-circle" size={17} color="#087653" /><Text style={styles.reviewedText}>Review Submitted</Text></View>}
                 <View style={styles.actionsRow}>
                   <Pressable style={styles.actionItemActive} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'tracking', orderId: order.id } } as any)}>
                     <MaterialCommunityIcons name="factory" size={27} color="#17202D" />
-                    <Text style={styles.actionLabel}>Track Milestones</Text>
+                    <Text style={styles.actionLabel}>Order Details</Text>
                   </Pressable>
                   <Pressable style={styles.actionItem} onPress={() => navigate('samples')}>
                     <View style={styles.sampleActionIconWrap}><MaterialCommunityIcons name="hanger" size={27} color="#17202D" />{orderPendingSampleCount > 0 && <View style={styles.sampleActionBadge}><Text style={styles.sampleActionBadgeText}>{orderPendingSampleCount > 99 ? "99+" : orderPendingSampleCount}</Text></View>}</View>
@@ -773,8 +801,9 @@ export default function BuyerMyOrdersScreen() {
         <KeyboardAvoidingView style={styles.reviewBackdrop} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <ScrollView contentContainerStyle={styles.reviewScroll} keyboardShouldPersistTaps="handled" bounces={false}>
             <View style={styles.reviewSheet}>
-              <View style={styles.sheetHeader}><View style={{ flex: 1 }}><Text style={styles.sheetTitle}>Review Supplier</Text><Text style={styles.sheetSubtitle}>{reviewOrder?.poNumber}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Close review" style={styles.reviewClose} onPress={() => setReviewOrder(null)}><MaterialCommunityIcons name="close" size={24} color={ui.muted} /></Pressable></View>
-              <Text style={styles.ratingPrompt}>How was your experience?</Text>
+              <View style={styles.sheetHeader}><View style={{ flex: 1 }}><Text style={styles.sheetTitle}>Rate Supplier</Text><Text style={styles.sheetSubtitle}>{reviewOrder?.poNumber}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Close review" style={styles.reviewClose} onPress={() => setReviewOrder(null)}><MaterialCommunityIcons name="close" size={24} color={ui.muted} /></Pressable></View>
+              <Text style={styles.ratingPrompt}>Rate your supplier experience</Text>
+              <Text style={{ color: ui.muted, fontSize: 12, lineHeight: 18 }}>Your rating will be linked to this completed purchase order and supplier profile.</Text>
               <View style={styles.starsRow}>{[1, 2, 3, 4, 5].map(value => <Pressable key={value} accessibilityRole="radio" accessibilityLabel={`${value} out of 5 stars`} accessibilityState={{ checked: rating === value }} style={styles.starButton} onPress={() => setRating(value)}><MaterialCommunityIcons name={value <= rating ? 'star' : 'star-outline'} size={32} color="#B67806" /></Pressable>)}</View>
               <TextInput accessibilityLabel="Review comment" value={comment} onChangeText={setComment} placeholder="Share your feedback (optional)" placeholderTextColor={ui.muted} multiline style={styles.commentInput} />
               <Pressable disabled={reviewBusy} onPress={submitReview} style={[styles.submitReviewButton, reviewBusy && { opacity: .6 }]}>{reviewBusy ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitReviewText}>Submit Review</Text>}</Pressable>
@@ -811,6 +840,15 @@ const styles = StyleSheet.create({
   issueButton: { minHeight: 58, alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#4B00B8', borderRadius: 13, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, elevation: 0 },
   issueButtonText: { fontSize: 16, fontWeight: '700', color: ui.surface },
   topDivider: { height: 1, backgroundColor: '#E7E9EF', marginTop: -7, marginBottom: 1 },
+  searchBox: { minHeight: 43, borderWidth: 1, borderColor: '#D7D2E3', borderRadius: 12, backgroundColor: '#FFFFFF', paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  searchInput: { flex: 1, minWidth: 0, color: ui.ink, fontSize: 13, paddingVertical: 8 },
+  sectionNotice: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F4F0FC', borderRadius: 10, padding: 10, marginBottom: 12 },
+  sectionNoticeText: { flex: 1, fontSize: 11, lineHeight: 16, color: '#51436C', fontWeight: '600' },
+  refundList: { gap: 9, marginBottom: 8 },
+  refundRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F8F6FC', borderWidth: 1, borderColor: '#E9E1F5', borderRadius: 11, padding: 11 },
+  refundTitle: { fontSize: 13, fontWeight: '800', color: ui.ink },
+  refundReason: { fontSize: 11, lineHeight: 15, color: ui.muted },
+  refundAction: { fontSize: 12, fontWeight: '800', color: PURPLE, paddingHorizontal: 10, paddingVertical: 7 },
   orderCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: '#E4E6EB', padding: 16, gap: 0, elevation: 0, shadowColor: '#1D2433', shadowOpacity: 0, shadowRadius: 7, shadowOffset: { width: 0, height: 2 }, marginTop: 0, marginBottom: 2 },
   orderProductRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 2 },
   orderProductImage: { width: 94, height: 112, borderRadius: 12, backgroundColor: '#F4F1F8' },
@@ -889,6 +927,8 @@ const styles = StyleSheet.create({
   milestoneIcon: { width: 35, height: 35, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   milestoneTitle: { fontSize: 13, fontWeight: '700', color: '#303744' },
   milestoneMeta: { fontSize: 12, color: ui.muted, marginTop: 4 },
+  payNowAction: { minHeight: 47, backgroundColor: PURPLE, borderRadius: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 },
+  payNowActionText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
   samplePaymentButton: { minHeight: 48, backgroundColor: PURPLE, borderRadius: 12, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 12 },
   samplePaymentButtonText: { flex: 1, fontSize: 13, fontWeight: '700', color: '#fff' },
   samplePaymentAmount: { fontSize: 13, fontWeight: '800', color: '#fff' },
