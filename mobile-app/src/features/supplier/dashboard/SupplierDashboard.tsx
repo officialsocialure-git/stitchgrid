@@ -9,12 +9,11 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as SecureStore from 'expo-secure-store';
 import { apiGet, apiRequest, API_BASE_URL } from '@/services/api';
+import { clearSession } from '@/services/auth/sessionService';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
-import { disconnectRealtime } from '@/services/realtime';
 import { getSupplierProfileCompletion } from '@/features/supplier/profile/utils/supplierProfileCompletion';
 
 const PURPLE = ui.accent;
@@ -232,12 +231,7 @@ export default function SupplierDashboard() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Logout', style: 'destructive', onPress: async () => {
         try {
-          await Promise.all([
-            SecureStore.deleteItemAsync('sg_token'),
-            SecureStore.deleteItemAsync('sg_user'),
-            SecureStore.deleteItemAsync('sg_membership'),
-          ]);
-          disconnectRealtime();
+          await clearSession();
           router.replace('/' as any);
         } catch {
           Alert.alert('Logout failed', 'Please try again.');

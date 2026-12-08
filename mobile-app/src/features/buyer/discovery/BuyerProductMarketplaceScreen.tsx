@@ -206,6 +206,7 @@ export default function BuyerProductMarketplaceScreen({
     gender?: string;
     stockType?: string;
     favorites?: string;
+    openFilters?: string;
   }>();
   const paramSearch = typeof params.q === 'string' ? params.q : '';
   const paramCategory = typeof params.category === 'string' ? params.category : '';
@@ -223,6 +224,7 @@ export default function BuyerProductMarketplaceScreen({
   const paramGender = typeof params.gender === 'string' ? params.gender : '';
   const paramStockType = typeof params.stockType === 'string' ? params.stockType : '';
   const paramFavoritesOnly = params.favorites === '1' || params.favorites === 'true';
+  const paramOpenFilters = params.openFilters === '1';
 
   const [supplierSourcingCategories, setSupplierSourcingCategories] = useState<MarketplaceCategory[]>([]);
   const [productGarmentCategories, setProductGarmentCategories] = useState<MarketplaceCategory[]>([]);
@@ -345,6 +347,10 @@ export default function BuyerProductMarketplaceScreen({
   useEffect(() => {
     setFavoritesOnly(paramFavoritesOnly);
   }, [paramFavoritesOnly]);
+
+  useEffect(() => {
+    if (paramOpenFilters) setFilterOpen(true);
+  }, [paramOpenFilters]);
 
   useFocusEffect(
     useCallback(() => {
@@ -667,6 +673,11 @@ export default function BuyerProductMarketplaceScreen({
 
   const handleSelectDualCategory = useCallback(
     (category: MarketplaceCategory) => {
+      if (category.slug === 'all-categories' && !marketplaceListingMode) {
+        router.push((guestMode ? '/buyer/categories?guest=1' : '/buyer/categories') as any);
+        return;
+      }
+
       if (!marketplaceListingMode) {
         router.push({
           pathname: '/buyer/products',
@@ -958,7 +969,7 @@ export default function BuyerProductMarketplaceScreen({
               <Image
                 source={{ uri: resolveImageUrl(photo) }}
                 style={styles.productImage}
-                resizeMode="cover"
+                resizeMode="contain"
               />
             ) : (
               <View style={styles.noPhoto}>

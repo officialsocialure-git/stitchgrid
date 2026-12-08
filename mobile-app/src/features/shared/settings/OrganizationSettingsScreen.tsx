@@ -3,7 +3,6 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Image,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import type {ScrollViewInstance} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import * as SecureStore from 'expo-secure-store';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import {API_BASE_URL,apiGet,apiPost,apiRequest} from '@/services/api';
@@ -11,7 +10,7 @@ import {AppHeader} from '@/components/layout/AppHeader';
 import {AppBottomNav} from '@/components/navigation/AppBottomNav';
 import {useRouter} from 'expo-router';
 import {useKeyboardVisible} from '@/hooks/useKeyboardVisible';
-import {disconnectRealtime} from '@/services/realtime';
+import {clearSession} from '@/services/auth/sessionService';
 
 const PURPLE = ui.accent;
 type OrgProfile={id:string;name:string;legalName?:string|null;businessType?:string|null;taxId?:string|null;city?:string|null;country?:string|null;address?:string|null;serviceableRegions?:string|null;verificationStatus:string;businessMedia?:{id?:string;mediaType:string;url:string;fileName?:string|null}[];supplierProfile?:{description?:string|null;yearsInBusiness?:number|null;productionCapacity?:number|null;categories?:{id:string;category:string}[]}|null};
@@ -21,8 +20,7 @@ export default function OrganizationSettingsScreen(){
   {text:'Cancel',style:'cancel'},
   {text:'Logout',style:'destructive',onPress:async()=>{
    try{
-    await Promise.all([SecureStore.deleteItemAsync('sg_token'),SecureStore.deleteItemAsync('sg_user'),SecureStore.deleteItemAsync('sg_membership')]);
-    disconnectRealtime();
+    await clearSession();
     router.replace('/' as any);
    }catch{Alert.alert('Logout failed','Please try again.');}
   }},

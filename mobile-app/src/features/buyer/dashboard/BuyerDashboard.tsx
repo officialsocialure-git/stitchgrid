@@ -10,14 +10,13 @@ import type { ScrollViewInstance } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import * as SecureStore from 'expo-secure-store';
 import { apiGet, apiPost, API_BASE_URL } from '@/services/api';
+import { clearSession } from '@/services/auth/sessionService';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { LinearGradient } from 'expo-linear-gradient';
 import CreateRfqModal from '@/features/buyer/sourcing/CreateRfqModal';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
-import { disconnectRealtime } from '@/services/realtime';
 import BuyerProductMarketplaceScreen from '@/features/buyer/discovery/BuyerProductMarketplaceScreen';
 
 const PURPLE = ui.accent;
@@ -710,12 +709,7 @@ export default function BuyerDashboard() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Logout', style: 'destructive', onPress: async () => {
         try {
-          await Promise.all([
-            SecureStore.deleteItemAsync('sg_token'),
-            SecureStore.deleteItemAsync('sg_user'),
-            SecureStore.deleteItemAsync('sg_membership'),
-          ]);
-          disconnectRealtime();
+          await clearSession();
           router.replace('/' as any);
         } catch {
           Alert.alert('Logout failed', 'Please try again.');
@@ -926,6 +920,46 @@ export default function BuyerDashboard() {
           )}
         </View>
 
+        <View style={styles.marketplaceQuickFilters}>
+          <Pressable style={styles.marketplaceQuickFilterItem} onPress={() => Alert.alert('Sort products', 'Choose how you want to sort products.', [
+            { text: 'Recommended', onPress: () => router.push({ pathname: '/buyer/products', params: { sort: 'ALL' } } as any) },
+            { text: 'Newest', onPress: () => router.push({ pathname: '/buyer/products', params: { sort: 'NEWEST' } } as any) },
+            { text: 'Popular', onPress: () => router.push({ pathname: '/buyer/products', params: { sort: 'POPULAR' } } as any) },
+            { text: 'Lowest MOQ', onPress: () => router.push({ pathname: '/buyer/products', params: { sort: 'LOW_MOQ' } } as any) },
+            { text: 'Cancel', style: 'cancel' },
+          ])}>
+            <MaterialCommunityIcons name="sort" size={17} color="#252331" />
+            <Text style={styles.marketplaceQuickFilterText}>Sort</Text>
+          </Pressable>
+          <View style={styles.marketplaceQuickFilterDivider} />
+          <Pressable style={styles.marketplaceQuickFilterItem} onPress={() => Alert.alert('Choose category', 'Browse products by category.', [
+            { text: 'Garments', onPress: () => router.push({ pathname: '/buyer/products', params: { businessCategory: 'Garments' } } as any) },
+            { text: 'Fabrics', onPress: () => router.push({ pathname: '/buyer/products', params: { businessCategory: 'Fabrics' } } as any) },
+            { text: 'Trims', onPress: () => router.push({ pathname: '/buyer/products', params: { businessCategory: 'Trims' } } as any) },
+            { text: 'Sampling', onPress: () => router.push({ pathname: '/buyer/products', params: { businessCategory: 'Sampling' } } as any) },
+            { text: 'Cancel', style: 'cancel' },
+          ])}>
+            <Text style={styles.marketplaceQuickFilterText}>Category</Text>
+            <MaterialCommunityIcons name="chevron-down" size={16} color="#252331" />
+          </Pressable>
+          <View style={styles.marketplaceQuickFilterDivider} />
+          <Pressable style={styles.marketplaceQuickFilterItem} onPress={() => Alert.alert('Choose gender', 'Filter garment products by gender.', [
+            { text: 'Men', onPress: () => router.push({ pathname: '/buyer/products', params: { gender: 'Men' } } as any) },
+            { text: 'Women', onPress: () => router.push({ pathname: '/buyer/products', params: { gender: 'Women' } } as any) },
+            { text: 'Kids', onPress: () => router.push({ pathname: '/buyer/products', params: { gender: 'Kids' } } as any) },
+            { text: 'Unisex', onPress: () => router.push({ pathname: '/buyer/products', params: { gender: 'Unisex' } } as any) },
+            { text: 'Cancel', style: 'cancel' },
+          ])}>
+            <Text style={styles.marketplaceQuickFilterText}>Gender</Text>
+            <MaterialCommunityIcons name="chevron-down" size={16} color="#252331" />
+          </Pressable>
+          <View style={styles.marketplaceQuickFilterDivider} />
+          <Pressable style={styles.marketplaceQuickFilterItem} onPress={() => router.push({ pathname: '/buyer/products', params: { openFilters: '1' } } as any)}>
+            <MaterialCommunityIcons name="tune-variant" size={16} color="#252331" />
+            <Text style={styles.marketplaceQuickFilterText}>Filters</Text>
+          </Pressable>
+        </View>
+
         <View style={styles.productCategoriesSection}>
           <Text style={styles.productCategoriesTitle}>Product Categories</Text>
 
@@ -991,7 +1025,7 @@ export default function BuyerDashboard() {
                   accessibilityLabel={`Browse ${item.label} fabrics`}
                 >
                   <View style={[styles.productCategoryArtwork, { backgroundColor: item.tint }]}>
-                    <Image source={item.image} style={styles.productCategoryPhoto} resizeMode="cover" />
+                    <Image source={item.image} style={styles.productCategoryPhoto} resizeMode="contain" />
                   </View>
                   <Text style={styles.productCategoryLabel} numberOfLines={1}>{item.label}</Text>
                 </Pressable>
@@ -1026,7 +1060,7 @@ export default function BuyerDashboard() {
                   accessibilityLabel={`Browse ${item.label}`}
                 >
                   <View style={[styles.productCategoryArtwork, { backgroundColor: item.tint }]}>
-                    <Image source={item.image} style={styles.productCategoryPhoto} resizeMode="cover" />
+                    <Image source={item.image} style={styles.productCategoryPhoto} resizeMode="contain" />
                   </View>
                   <Text style={styles.productCategoryLabel} numberOfLines={1}>{item.label}</Text>
                 </Pressable>
@@ -1343,6 +1377,10 @@ const styles = StyleSheet.create({
   trendyDotActive:{width:16,height:6,borderRadius:3,backgroundColor:'#5B0EE8'},
   trendyEmpty:{minHeight:62,borderWidth:1,borderStyle:'dashed',borderColor:'#DDD5EA',borderRadius:12,backgroundColor:'#FAF8FD',paddingHorizontal:12,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:9},
   trendyEmptyText:{flex:1,fontSize:11,lineHeight:16,color:'#7B718D'},
+  marketplaceQuickFilters:{minHeight:48,marginTop:-4,marginBottom:2,backgroundColor:'#FFFFFF',borderTopWidth:1,borderBottomWidth:1,borderColor:'#E9E7ED',flexDirection:'row',alignItems:'center',justifyContent:'space-around',paddingHorizontal:3},
+  marketplaceQuickFilterItem:{flex:1,minHeight:46,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,paddingHorizontal:2},
+  marketplaceQuickFilterText:{fontSize:12.5,fontWeight:'600',color:'#252331'},
+  marketplaceQuickFilterDivider:{width:1,height:22,backgroundColor:'#E6E2EB'},
   fullFill:{position:'absolute',top:0,left:0,right:0,bottom:0},
   reelsSection:{gap:12,marginTop:4,marginBottom:2},
   reelsHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingHorizontal:2},

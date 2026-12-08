@@ -280,9 +280,11 @@ export async function login(req: Request, res: Response, next: NextFunction) {
       throw new AppError(401, "Invalid email/mobile or password.", "INVALID_CREDENTIALS");
     }
 
-    // Select primary membership (prefer ADMIN if user is admin, otherwise first active membership)
-    let membership =
+    // Select primary membership: ADMIN first, then SUPPLIER, then the first active membership.
+    // This ensures supplier accounts land in the Supplier workspace when they have multiple memberships.
+    const membership =
       user.memberships.find((m) => m.role === "ADMIN") ||
+      user.memberships.find((m) => m.role === "SUPPLIER") ||
       (user.memberships.length > 0 ? user.memberships[0] : null);
 
     const accessToken = issueAccessToken(user.id, membership?.organizationId, membership?.role);

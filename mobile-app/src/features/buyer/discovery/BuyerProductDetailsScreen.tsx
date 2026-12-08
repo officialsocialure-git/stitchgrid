@@ -526,7 +526,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
         )}
         {tab === 'Overview' && <>
           <Pressable style={s.gallery} onPress={() => setGalleryModalOpen(true)}>
-            {activeImage ? <Image source={{ uri: imageUrl(activeImage) }} style={s.heroImage} resizeMode="cover"/> : <MaterialCommunityIcons name="tshirt-crew-outline" size={70} color="#AAA"/>}
+            {activeImage ? <Image source={{ uri: imageUrl(activeImage) }} style={s.heroImage} resizeMode="contain"/> : <MaterialCommunityIcons name="tshirt-crew-outline" size={70} color="#AAA"/>}
             <View style={s.galleryTopActions}>
               <Pressable onPress={() => void shareProduct()} style={s.galleryActionButton} accessibilityRole="button" accessibilityLabel="Share product">
                 <MaterialCommunityIcons name="share-variant-outline" size={20} color="#17152A"/>
@@ -550,7 +550,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
             <MaterialCommunityIcons name="chevron-right" size={19} color="#111827" style={s.offerChevron} />
           </Pressable>}
           {!!images.length && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.thumbnails}>
-            {images.map((photo, index) => <Pressable key={photo + index} onPress={() => setActiveImage(photo)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}><Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage} resizeMode="cover"/></Pressable>)}
+            {images.map((photo, index) => <Pressable key={photo + index} onPress={() => setActiveImage(photo)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}><Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage} resizeMode="contain"/></Pressable>)}
             <Pressable style={s.moreThumbCard} onPress={() => setGalleryModalOpen(true)}>
               <Text style={s.moreThumbText}>More</Text>
               <MaterialCommunityIcons name="chevron-right" size={16} color="#111827"/>

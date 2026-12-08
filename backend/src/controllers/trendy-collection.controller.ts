@@ -25,7 +25,7 @@ export async function upsertMyTrendyCollection(req: Request, res: Response, next
   try {
     const input = z.object({
       imageUrl: z.string().url().max(2000),
-      images: z.array(z.string().url().max(2000)).min(1).max(5).optional(),
+      images: z.array(z.string().url().max(2000)).min(1).max(3).optional(),
       isActive: z.boolean().optional(),
     }).parse(req.body);
     const organizationId = await supplierOrganization(req);

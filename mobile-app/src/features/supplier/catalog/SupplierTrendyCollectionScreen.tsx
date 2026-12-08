@@ -28,7 +28,7 @@ export default function SupplierTrendyCollectionScreen() {
     try {
       const data = await apiGet<Collection | null>('/trendy-collections/mine');
       setItem(data);
-      setPhotos(data?.images?.length ? data.images : data?.imageUrl ? [data.imageUrl] : []);
+      setPhotos(data?.images?.length ? data.images.slice(0, 3) : data?.imageUrl ? [data.imageUrl] : []);
       setIsActive(!!data?.isActive);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load your collection.'); }
     finally { setLoading(false); }
@@ -38,9 +38,9 @@ export default function SupplierTrendyCollectionScreen() {
   const choosePhotos = async (mode: 'add' | 'replace', replaceIndex?: number) => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) { Alert.alert('Permission required', 'Allow photo library access to choose collection images.'); return; }
-    const remaining = Math.max(0, 5 - photos.length);
+    const remaining = Math.max(0, 3 - photos.length);
     if (mode === 'add' && remaining === 0) {
-      Alert.alert('Maximum 5 images', 'You can upload up to 5 photos for one product.');
+      Alert.alert('Maximum 3 images', 'You can upload up to 3 photos for one collection.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -58,9 +58,9 @@ export default function SupplierTrendyCollectionScreen() {
       setPhotos(current => current.map((photo, index) => index === replaceIndex ? selected[0] : photo));
       return;
     }
-    setPhotos(current => [...current, ...selected].slice(0, 5));
+    setPhotos(current => [...current, ...selected].slice(0, 3));
     if (result.assets.length > remaining) {
-      Alert.alert('Maximum 5 images', `Only ${remaining} more image(s) can be added.`);
+      Alert.alert('Maximum 3 images', `Only ${remaining} more image(s) can be added.`);
     }
   };
 
@@ -87,7 +87,7 @@ export default function SupplierTrendyCollectionScreen() {
         timeoutMs: 180000,
       });
       setItem(saved);
-      setPhotos(saved.images?.length ? saved.images : [saved.imageUrl]);
+      setPhotos(saved.images?.length ? saved.images.slice(0, 3) : [saved.imageUrl]);
       setIsActive(!!saved.isActive);
       Alert.alert('Collection submitted', saved.status === 'PENDING'
         ? 'Your collection images have been sent for admin review. They will appear to buyers after approval.'
@@ -100,7 +100,7 @@ export default function SupplierTrendyCollectionScreen() {
     if (!item || item.status !== 'APPROVED') { Alert.alert('Approval required', 'Your collection must be approved by an admin before you can publish it.'); return; }
     setSaving(true);
     try {
-      const persistedImages = item.images?.length ? item.images : [item.imageUrl];
+      const persistedImages = item.images?.length ? item.images.slice(0, 3) : [item.imageUrl];
       const saved = await apiRequest<Collection>('/trendy-collections/mine', {
         method: 'PUT', body: { imageUrl: persistedImages[0], images: persistedImages, isActive: value },
       });
@@ -119,12 +119,12 @@ export default function SupplierTrendyCollectionScreen() {
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         <View style={s.intro}>
           <View style={s.introIcon}><MaterialCommunityIcons name="crown-outline" size={24} color={purple}/></View>
-          <View style={{flex:1}}><Text style={s.title}>Showcase your Trendy Collection</Text><Text style={s.muted}>Upload up to 5 product or collection photos. Buyers can swipe through them and open any image full-screen.</Text></View>
+          <View style={{flex:1}}><Text style={s.title}>Showcase your Trendy Collection</Text><Text style={s.muted}>Upload up to 3 photos for your collection. Buyers can explore your collection images on any mobile screen.</Text></View>
         </View>
         {!!error && <View style={s.error}><Text style={s.errorText}>{error}</Text><Pressable onPress={() => void load()}><Text style={s.retry}>Retry</Text></Pressable></View>}
         <View style={s.card}>
-          <View style={s.cardHead}><Text style={s.cardTitle}>Collection Gallery</Text><Text style={s.optional}>{displayedImages.length}/5 images</Text></View>
-          <Text style={s.imageSizeNotice}>Upload images in size 1200 × 1800 px (Portrait)</Text>
+          <View style={s.cardHead}><Text style={s.cardTitle}>Collection Gallery</Text><Text style={s.optional}>{displayedImages.length}/3 images</Text></View>
+          <Text style={s.imageSizeNotice}>Recommended image size: 1200 × 1800 px · Portrait (2:3 ratio)</Text>
           <View style={s.gallery}>
             {displayedImages.map((uri,index)=><View key={`${index}-${uri.slice(-24)}`} style={[s.thumbWrap,index === 0 && s.coverThumb]}>
               <Image source={{uri}} style={s.thumb} resizeMode="cover"/>
@@ -134,10 +134,10 @@ export default function SupplierTrendyCollectionScreen() {
                 <MaterialCommunityIcons name="refresh" size={13} color="#fff"/><Text style={s.changeText}>Replace</Text>
               </Pressable>
             </View>)}
-            {displayedImages.length < 5 && <Pressable style={s.addPhoto} onPress={() => void choosePhotos('add')} disabled={saving}>
+            {displayedImages.length < 3 && <Pressable style={s.addPhoto} onPress={() => void choosePhotos('add')} disabled={saving}>
               <MaterialCommunityIcons name="plus-circle-outline" size={27} color={purple}/>
               <Text style={s.addPhotoText}>Add Images</Text>
-              <Text style={s.addPhotoHint}>Up to {5-displayedImages.length} more</Text>
+              <Text style={s.addPhotoHint}>Up to {3-displayedImages.length} more</Text>
             </Pressable>}
             {!displayedImages.length && <Text style={s.hint}>Add 1 to 5 photos of the same product.</Text>}
           </View>
@@ -145,7 +145,7 @@ export default function SupplierTrendyCollectionScreen() {
           <View style={s.activeRow}><View style={{flex:1}}><Text style={s.statusTitle}>Publish collection</Text><Text style={s.mutedSmall}>{item?.status === 'APPROVED' ? 'Show or hide your approved collection on the buyer home page.' : 'Available after admin approval.'}</Text></View><Switch value={isActive} onValueChange={toggleActive} disabled={saving || item?.status !== 'APPROVED'} trackColor={{false:'#D0D5DD',true:'#C8B5FF'}} thumbColor={isActive ? purple : '#F9FAFB'}/></View>
           <Pressable style={[s.save,saving && {opacity:0.65}]} onPress={() => void save()} disabled={saving}>{saving ? <ActivityIndicator color="#fff"/> : <><MaterialCommunityIcons name="cloud-upload-outline" size={17} color="#fff"/><Text style={s.saveText}>{item ? 'Save Gallery' : 'Submit Collection'}</Text></>}</Pressable>
         </View>
-        <Text style={s.footnote}>Maximum 5 images per supplier. New or edited galleries require admin approval before appearing publicly.</Text>
+        <Text style={s.footnote}>Maximum 3 images per supplier. New or edited galleries require admin approval before appearing publicly.</Text>
       </ScrollView>}
     <AppBottomNav role="SUPPLIER" activeSection="profile" onNavigate={section => { if(section === 'home') router.replace('/workspace?role=SUPPLIER' as any); else router.push({pathname:'/supplier/[section]',params:{section:section === 'profile' ? 'business-profile' : section}} as any); }}/>
   </View>;

@@ -13,7 +13,6 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   CATEGORY_MODULE_SCREENS,
   type CategoryActionTarget,
@@ -28,7 +27,7 @@ import {
 } from '@/services/marketplace/categoryService';
 import type { CategoryHubSummaryResponse } from '@/types';
 
-const SIDEBAR_WIDTH = 82;
+const SIDEBAR_WIDTH = 86;
 const BRAND_PURPLE = '#5B13EC';
 const SCREEN_BG = '#FFFFFF';
 const SIDEBAR_BG = '#F8F7FC';
@@ -255,7 +254,7 @@ export default function BuyerCategoriesScreen({ initialTab, guestMode = false }:
             <Image
               source={item.image}
               style={styles.segmentImage}
-              resizeMode="cover"
+              resizeMode="contain"
             />
           ) : null}
         </Pressable>
@@ -307,7 +306,7 @@ export default function BuyerCategoriesScreen({ initialTab, guestMode = false }:
               <Image
                 source={item.image}
                 style={styles.fillImage}
-                resizeMode="cover"
+                resizeMode="contain"
               />
             ) : (
               <MaterialCommunityIcons
@@ -349,7 +348,7 @@ export default function BuyerCategoriesScreen({ initialTab, guestMode = false }:
             <Image
               source={item.image}
               style={styles.fillImage}
-              resizeMode="cover"
+              resizeMode="contain"
             />
           ) : (
             <View style={styles.grid4IconInner}>
@@ -457,7 +456,7 @@ export default function BuyerCategoriesScreen({ initialTab, guestMode = false }:
                       <Image
                         source={tab.sidebarImage}
                         style={styles.sidebarThumbImage}
-                        resizeMode="cover"
+                        resizeMode="contain"
                       />
                     ) : (
                       <MaterialCommunityIcons
@@ -503,53 +502,6 @@ export default function BuyerCategoriesScreen({ initialTab, guestMode = false }:
           }
           contentContainerStyle={styles.rightScrollContent}
         >
-          {/* Promotional Hero Banner */}
-          <Pressable
-            onPress={() => handleAction(activeConfig.banner.action)}
-            style={({ pressed }) => [
-              styles.heroBanner,
-              pressed && styles.pressedCard,
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={activeConfig.banner.ctaLabel}
-          >
-            <Image
-              source={activeConfig.banner.image}
-              style={styles.heroBannerImage}
-              resizeMode="cover"
-            />
-            <LinearGradient
-              colors={[
-                'rgba(241, 234, 254, 0.98)',
-                'rgba(241, 234, 254, 0.90)',
-                'rgba(241, 234, 254, 0.35)',
-                'rgba(241, 234, 254, 0.04)',
-              ]}
-              locations={[0, 0.45, 0.72, 1]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={styles.heroGradient}
-            />
-            <View style={styles.heroTextContent}>
-              <Text style={styles.heroTitle} numberOfLines={3}>
-                {activeConfig.banner.title}
-              </Text>
-              <Text style={styles.heroSubtitle} numberOfLines={2}>
-                {activeConfig.banner.subtitle}
-              </Text>
-              <View style={styles.heroCtaPill}>
-                <Text style={styles.heroCtaText}>
-                  {activeConfig.banner.ctaLabel}
-                </Text>
-                <MaterialCommunityIcons
-                  name="arrow-right"
-                  size={12}
-                  color="#FFFFFF"
-                />
-              </View>
-            </View>
-          </Pressable>
-
           {/* Dynamic Category Sections */}
           {activeConfig.sections.map((section, sectionIdx) => (
             <View key={`${activeConfig.key}-${section.title}`} style={styles.sectionBlock}>
@@ -891,13 +843,13 @@ const styles = StyleSheet.create({
     borderColor: BRAND_PURPLE,
   },
   sidebarThumbImage: {
-    width: '100%',
-    height: '100%',
+    width: '88%',
+    height: '88%',
   },
   sidebarLabel: {
     marginTop: 4,
-    fontSize: 10,
-    lineHeight: 12.5,
+    fontSize: 9.5,
+    lineHeight: 12,
     fontWeight: '500',
     color: '#374151',
     textAlign: 'center',
@@ -923,14 +875,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E6DCFA',
     position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  heroBannerImageWrap: {
+    width: '40%',
+    height: '100%',
+    padding: 6,
+    alignItems: 'center',
     justifyContent: 'center',
   },
   heroBannerImage: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
     width: '100%',
     height: '100%',
   },
@@ -942,8 +897,9 @@ const styles = StyleSheet.create({
     left: 0,
   },
   heroTextContent: {
-    width: '66%',
+    flex: 1,
     paddingLeft: 12,
+    paddingRight: 4,
     paddingVertical: 10,
     justifyContent: 'center',
   },
@@ -1015,12 +971,13 @@ const styles = StyleSheet.create({
   },
   grid3ImageBox: {
     width: '100%',
-    aspectRatio: 1.04,
+    aspectRatio: 1,
     borderRadius: 10,
-    backgroundColor: CARD_TINT,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#EFEBF8',
     overflow: 'hidden',
+    padding: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1036,10 +993,11 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 1,
     borderRadius: 10,
-    backgroundColor: CARD_TINT,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#EFEBF8',
     overflow: 'hidden',
+    padding: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },

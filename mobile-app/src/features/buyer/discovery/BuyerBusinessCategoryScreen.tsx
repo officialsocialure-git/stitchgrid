@@ -71,7 +71,7 @@ export default function BuyerBusinessCategoryScreen({ category }: { category: 'F
             >
               <View style={[s.artwork, { backgroundColor: item.tint }]}>
                 {item.image
-                  ? <Image source={item.image} style={s.categoryImage} resizeMode="cover" />
+                  ? <Image source={item.image} style={s.categoryImage} resizeMode="contain" />
                   : <MaterialCommunityIcons name={item.icon as any} size={42} color={item.color} />}
               </View>
               <Text style={s.label} numberOfLines={2}>{item.label}</Text>

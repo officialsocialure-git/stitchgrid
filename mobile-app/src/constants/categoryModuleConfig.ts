@@ -10,6 +10,7 @@ export type CategoryScreenKey =
   | 'mens-wear'
   | 'womens-wear'
   | 'kids-wear'
+  | 'unisex'
   | 'more';
 
 export type CategoryActionTarget =
@@ -135,7 +136,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
             id: 'seg-unisex',
             label: 'Unisex',
             image: require('../../assets/image/categories/more/segment-unisex.jpg'),
-            action: { type: 'products', label: 'Unisex Wear', params: { gender: 'Unisex', businessCategory: 'Garments' } },
+            action: { type: 'tab', tab: 'unisex' },
           },
         ],
       },
@@ -201,13 +202,31 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: 'g-blazers',
             label: 'Blazers',
-            image: require('../../assets/image/categories/garments/blazers.jpg'),
+            icon: 'coat-rack',
             action: { type: 'products', label: 'Blazers', params: { businessCategory: 'Garments', category: 'Blazers' } },
+          },
+          {
+            id: 'g-jeans',
+            label: 'Jeans',
+            image: require('../../assets/categories/clothing/jeans.png'),
+            action: { type: 'products', label: 'Jeans', params: { categorySlug: 'jeans-and-denim-wear', businessCategory: 'Garments', category: 'Jeans' } },
+          },
+          {
+            id: 'g-trousers',
+            label: 'Trousers',
+            image: require('../../assets/categories/clothing/trousers.png'),
+            action: { type: 'products', label: 'Trousers', params: { businessCategory: 'Garments', category: 'Trousers' } },
+          },
+          {
+            id: 'g-dresses',
+            label: 'Dresses & Kurtis',
+            image: require('../../assets/image/categories/dresses-and-kurtis.png'),
+            action: { type: 'products', label: 'Dresses & Kurtis', params: { categorySlug: 'dresses-and-kurtis', businessCategory: 'Garments', category: 'Dresses' } },
           },
           {
             id: 'g-uniforms',
             label: 'Uniforms',
-            image: require('../../assets/image/categories/garments/uniforms.jpg'),
+            icon: 'badge-account-outline',
             action: { type: 'products', label: 'Uniforms', params: { categorySlug: 'uniforms-and-workwear', businessCategory: 'Garments', category: 'Uniforms' } },
           },
         ],
@@ -312,6 +331,30 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
             label: 'Fleece',
             image: require('../../assets/image/categories/fabrics/fleece.jpg'),
             action: { type: 'products', label: 'Fleece Fabric', params: { businessCategory: 'Fabrics', category: 'Fleece' } },
+          },
+          {
+            id: 'f-silk',
+            label: 'Silk',
+            image: require('../../assets/categories/fabrics/silk.png'),
+            action: { type: 'products', label: 'Silk Fabric', params: { businessCategory: 'Fabrics', category: 'Silk' } },
+          },
+          {
+            id: 'f-wool',
+            label: 'Wool',
+            image: require('../../assets/categories/fabrics/wool.png'),
+            action: { type: 'products', label: 'Wool Fabric', params: { businessCategory: 'Fabrics', category: 'Wool' } },
+          },
+          {
+            id: 'f-nylon',
+            label: 'Nylon',
+            image: require('../../assets/categories/fabrics/Nylon.png'),
+            action: { type: 'products', label: 'Nylon Fabric', params: { businessCategory: 'Fabrics', category: 'Nylon' } },
+          },
+          {
+            id: 'f-woven',
+            label: 'Woven',
+            image: require('../../assets/categories/fabrics/woven.png'),
+            action: { type: 'products', label: 'Woven Fabrics', params: { categorySlug: 'woven-fabrics', businessCategory: 'Fabrics', category: 'Woven' } },
           },
         ],
       },
@@ -736,10 +779,22 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
             action: { type: 'products', label: "Men's Shirts", params: { businessCategory: 'Garments', category: 'Shirts', gender: 'Men' } },
           },
           {
+            id: 'mw-polo',
+            label: 'Polo Shirts',
+            image: require('../../assets/categories/clothing/polo t-shirts.png'),
+            action: { type: 'products', label: "Men's Polo Shirts", params: { businessCategory: 'Garments', category: 'Polo Shirts', gender: 'Men' } },
+          },
+          {
             id: 'mw-hoodies',
             label: 'Hoodies',
             image: require('../../assets/image/categories/mens-wear/hoodies.jpg'),
             action: { type: 'products', label: "Men's Hoodies", params: { businessCategory: 'Garments', category: 'Hoodies', gender: 'Men' } },
+          },
+          {
+            id: 'mw-sweatshirts',
+            label: 'Sweatshirts',
+            image: require('../../assets/image/categories/mens-wear/sweatshirts.jpg'),
+            action: { type: 'products', label: "Men's Sweatshirts", params: { businessCategory: 'Garments', category: 'Sweatshirts', gender: 'Men' } },
           },
           {
             id: 'mw-jackets',
@@ -748,10 +803,10 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
             action: { type: 'products', label: "Men's Jackets", params: { businessCategory: 'Garments', category: 'Jackets', gender: 'Men' } },
           },
           {
-            id: 'mw-sweatshirts',
-            label: 'Sweatshirts',
-            image: require('../../assets/image/categories/mens-wear/sweatshirts.jpg'),
-            action: { type: 'products', label: "Men's Sweatshirts", params: { businessCategory: 'Garments', category: 'Sweatshirts', gender: 'Men' } },
+            id: 'mw-jeans',
+            label: 'Jeans',
+            image: require('../../assets/categories/clothing/jeans.png'),
+            action: { type: 'products', label: "Men's Jeans", params: { categorySlug: 'jeans-and-denim-wear', businessCategory: 'Garments', category: 'Jeans', gender: 'Men' } },
           },
           {
             id: 'mw-trousers',
@@ -766,10 +821,46 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
             action: { type: 'products', label: "Men's Shorts", params: { businessCategory: 'Garments', category: 'Shorts', gender: 'Men' } },
           },
           {
+            id: 'mw-trackpants',
+            label: 'Track Pants',
+            icon: 'run-fast',
+            action: { type: 'products', label: "Men's Track Pants", params: { categorySlug: 'sportswear-and-activewear', businessCategory: 'Garments', category: 'Track Pants', gender: 'Men' } },
+          },
+          {
+            id: 'mw-suits',
+            label: 'Suits',
+            icon: 'tie',
+            action: { type: 'products', label: "Men's Suits", params: { categorySlug: 'formal-wear', businessCategory: 'Garments', category: 'Suits', gender: 'Men' } },
+          },
+          {
             id: 'mw-blazers',
             label: 'Blazers',
-            image: require('../../assets/image/categories/mens-wear/blazers.jpg'),
+            icon: 'coat-rack',
             action: { type: 'products', label: "Men's Blazers", params: { businessCategory: 'Garments', category: 'Blazers', gender: 'Men' } },
+          },
+          {
+            id: 'mw-ethnic',
+            label: 'Ethnic Wear',
+            icon: 'star-crescent',
+            action: { type: 'products', label: "Men's Ethnic Wear", params: { categorySlug: 'ethnic-wear', businessCategory: 'Garments', category: 'Ethnic Wear', gender: 'Men' } },
+          },
+          {
+            id: 'mw-innerwear',
+            label: 'Innerwear',
+            icon: 'tshirt-v-outline',
+            action: { type: 'products', label: "Men's Innerwear", params: { categorySlug: 'innerwear-and-loungewear', businessCategory: 'Garments', category: 'Innerwear', gender: 'Men' } },
+          },
+          {
+            id: 'mw-winter',
+            label: 'Winter Wear',
+            image: require('../../assets/image/categories/mens-wear/winter-wear.jpg'),
+            action: { type: 'products', label: "Men's Winter Wear", params: { categorySlug: 'winter-wear', businessCategory: 'Garments', category: 'Winter Wear', gender: 'Men' } },
+          },
+          {
+            id: 'mw-uniforms',
+            label: 'Uniforms',
+            icon: 'badge-account-outline',
+            action: { type: 'products', label: "Men's Uniforms", params: { categorySlug: 'uniforms-and-workwear', businessCategory: 'Garments', category: 'Uniforms', gender: 'Men' } },
           },
         ],
       },
@@ -786,19 +877,19 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: 'mwc-work',
             label: 'Workwear',
-            image: require('../../assets/image/categories/mens-wear/workwear.jpg'),
+            icon: 'briefcase-outline',
             action: { type: 'products', label: "Men's Workwear", params: { businessCategory: 'Garments', category: 'Workwear', gender: 'Men' } },
           },
           {
             id: 'mwc-sport',
             label: 'Sportswear',
-            image: require('../../assets/image/categories/mens-wear/sportswear.jpg'),
+            icon: 'run',
             action: { type: 'products', label: "Men's Sportswear", params: { businessCategory: 'Garments', category: 'Sportswear', gender: 'Men' } },
           },
           {
             id: 'mwc-ethnic',
             label: 'Ethnic Wear',
-            image: require('../../assets/image/categories/mens-wear/ethnic-wear.jpg'),
+            icon: 'star-crescent',
             action: { type: 'products', label: "Men's Ethnic Wear", params: { businessCategory: 'Garments', category: 'Ethnic Wear', gender: 'Men' } },
           },
         ],
@@ -856,10 +947,34 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
             action: { type: 'products', label: 'Skirts', params: { businessCategory: 'Garments', category: 'Skirts', gender: 'Women' } },
           },
           {
+            id: 'ww-jeans',
+            label: 'Jeans',
+            image: require('../../assets/categories/clothing/jeans.png'),
+            action: { type: 'products', label: "Women's Jeans", params: { categorySlug: 'jeans-and-denim-wear', businessCategory: 'Garments', category: 'Jeans', gender: 'Women' } },
+          },
+          {
             id: 'ww-trousers',
             label: 'Trousers',
             image: require('../../assets/image/categories/womens-wear/trousers.jpg'),
             action: { type: 'products', label: "Women's Trousers", params: { businessCategory: 'Garments', category: 'Trousers', gender: 'Women' } },
+          },
+          {
+            id: 'ww-tshirts',
+            label: 'T-Shirts',
+            image: require('../../assets/categories/clothing/tshirts.png'),
+            action: { type: 'products', label: "Women's T-Shirts", params: { businessCategory: 'Garments', category: 'T-Shirts', gender: 'Women' } },
+          },
+          {
+            id: 'ww-shirts',
+            label: 'Shirts',
+            image: require('../../assets/categories/clothing/shirt.png'),
+            action: { type: 'products', label: "Women's Shirts", params: { businessCategory: 'Garments', category: 'Shirts', gender: 'Women' } },
+          },
+          {
+            id: 'ww-hoodies',
+            label: 'Hoodies',
+            image: require('../../assets/categories/clothing/hoddies.png'),
+            action: { type: 'products', label: "Women's Hoodies", params: { categorySlug: 'hoodies-and-sweatshirts', businessCategory: 'Garments', category: 'Hoodies', gender: 'Women' } },
           },
           {
             id: 'ww-jackets',
@@ -966,14 +1081,38 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: 'kw-uniforms',
             label: 'School Uniforms',
-            image: require('../../assets/image/categories/kids-wear/school-uniforms.jpg'),
+            icon: 'school-outline',
             action: { type: 'products', label: 'School Uniforms', params: { businessCategory: 'Garments', category: 'School Uniforms' } },
+          },
+          {
+            id: 'kw-hoodies',
+            label: 'Hoodies',
+            image: require('../../assets/categories/clothing/hoddies.png'),
+            action: { type: 'products', label: 'Kids Hoodies', params: { categorySlug: 'hoodies-and-sweatshirts', businessCategory: 'Garments', category: 'Hoodies', gender: 'Kids' } },
+          },
+          {
+            id: 'kw-jeans',
+            label: 'Jeans',
+            image: require('../../assets/categories/clothing/jeans.png'),
+            action: { type: 'products', label: 'Kids Jeans', params: { categorySlug: 'jeans-and-denim-wear', businessCategory: 'Garments', category: 'Jeans', gender: 'Kids' } },
+          },
+          {
+            id: 'kw-baby',
+            label: 'Baby Clothing',
+            icon: 'baby-carriage',
+            action: { type: 'products', label: 'Baby Clothing', params: { categorySlug: 'baby-clothing', businessCategory: 'Garments', category: 'Baby Clothing' } },
           },
           {
             id: 'kw-winter',
             label: 'Winter Wear',
             image: require('../../assets/image/categories/kids-wear/winter-wear.jpg'),
             action: { type: 'products', label: 'Kids Winter Wear', params: { categorySlug: 'winter-wear', businessCategory: 'Garments', category: 'Winter Wear' } },
+          },
+          {
+            id: 'kw-nightwear',
+            label: 'Nightwear',
+            icon: 'weather-night',
+            action: { type: 'products', label: 'Kids Nightwear', params: { categorySlug: 'nightwear', businessCategory: 'Garments', category: 'Nightwear', gender: 'Kids' } },
           },
         ],
       },
@@ -984,13 +1123,13 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: 'kwa-0-2',
             label: '0–2 Years',
-            image: require('../../assets/image/categories/kids-wear/age-0-2.jpg'),
+            icon: 'baby-face-outline',
             action: { type: 'products', label: '0–2 Years Kids', params: { categorySlug: 'baby-clothing', businessCategory: 'Garments', category: 'Baby Clothing' } },
           },
           {
             id: 'kwa-3-5',
             label: '3–5 Years',
-            image: require('../../assets/image/categories/kids-wear/age-3-5.jpg'),
+            icon: 'teddy-bear',
             action: { type: 'products', label: '3–5 Years Kids', params: { categorySlug: 'kids-wear', businessCategory: 'Garments', category: 'Kidswear' } },
           },
           {
@@ -1010,7 +1149,109 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
     ],
   },
 
-  // 10. More
+  // 10. Unisex
+  {
+    key: 'unisex',
+    sidebarLabel: 'Unisex',
+    headerTitle: 'Unisex Wear',
+    showBackArrow: true,
+    sidebarIcon: 'account-group-outline',
+    banner: {
+      title: 'Unisex Apparel\nSourcing & Bulk',
+      subtitle: 'Oversized Tees • Hoodies • Sweatshirts • Uniforms',
+      ctaLabel: 'Explore Unisex Wear',
+      image: require('../../assets/image/categories/more/segment-unisex.jpg'),
+      action: { type: 'products', label: 'Unisex Wear', params: { gender: 'Unisex', businessCategory: 'Garments' } },
+    },
+    sections: [
+      {
+        title: 'Shop by Category',
+        layout: 'grid4',
+        items: [
+          {
+            id: 'ux-tshirts',
+            label: 'T-Shirts',
+            image: require('../../assets/image/categories/garments/t-shirts.jpg'),
+            action: { type: 'products', label: 'Unisex T-Shirts', params: { businessCategory: 'Garments', category: 'T-Shirts', gender: 'Unisex' } },
+          },
+          {
+            id: 'ux-hoodies',
+            label: 'Hoodies',
+            image: require('../../assets/image/categories/garments/hoodies.jpg'),
+            action: { type: 'products', label: 'Unisex Hoodies', params: { categorySlug: 'hoodies-and-sweatshirts', businessCategory: 'Garments', category: 'Hoodies', gender: 'Unisex' } },
+          },
+          {
+            id: 'ux-sweatshirts',
+            label: 'Sweatshirts',
+            image: require('../../assets/image/categories/garments/sweatshirts.jpg'),
+            action: { type: 'products', label: 'Unisex Sweatshirts', params: { categorySlug: 'hoodies-and-sweatshirts', businessCategory: 'Garments', category: 'Sweatshirts', gender: 'Unisex' } },
+          },
+          {
+            id: 'ux-polo',
+            label: 'Polo Shirts',
+            image: require('../../assets/image/categories/garments/polo-shirts.jpg'),
+            action: { type: 'products', label: 'Unisex Polo Shirts', params: { businessCategory: 'Garments', category: 'Polo Shirts', gender: 'Unisex' } },
+          },
+          {
+            id: 'ux-jackets',
+            label: 'Jackets',
+            image: require('../../assets/image/categories/garments/jackets.jpg'),
+            action: { type: 'products', label: 'Unisex Jackets', params: { businessCategory: 'Garments', category: 'Jackets', gender: 'Unisex' } },
+          },
+          {
+            id: 'ux-trackpants',
+            label: 'Track Pants',
+            icon: 'run-fast',
+            action: { type: 'products', label: 'Unisex Track Pants', params: { categorySlug: 'sportswear-and-activewear', businessCategory: 'Garments', category: 'Track Pants', gender: 'Unisex' } },
+          },
+          {
+            id: 'ux-shorts',
+            label: 'Shorts',
+            image: require('../../assets/categories/clothing/shorts.png'),
+            action: { type: 'products', label: 'Unisex Shorts', params: { businessCategory: 'Garments', category: 'Shorts', gender: 'Unisex' } },
+          },
+          {
+            id: 'ux-uniforms',
+            label: 'Uniforms',
+            icon: 'badge-account-outline',
+            action: { type: 'products', label: 'Unisex Uniforms', params: { categorySlug: 'uniforms-and-workwear', businessCategory: 'Garments', category: 'Uniforms', gender: 'Unisex' } },
+          },
+        ],
+      },
+      {
+        title: 'Shop by Collection',
+        layout: 'grid4',
+        items: [
+          {
+            id: 'uxc-casual',
+            label: 'Streetwear',
+            image: require('../../assets/image/categories/mens-wear/casual-wear.jpg'),
+            action: { type: 'products', label: 'Unisex Streetwear', params: { businessCategory: 'Garments', category: 'Hoodies', gender: 'Unisex' } },
+          },
+          {
+            id: 'uxc-active',
+            label: 'Athleisure',
+            icon: 'run',
+            action: { type: 'products', label: 'Unisex Athleisure', params: { categorySlug: 'sportswear-and-activewear', businessCategory: 'Garments', gender: 'Unisex' } },
+          },
+          {
+            id: 'uxc-work',
+            label: 'Corporate Wear',
+            icon: 'briefcase-outline',
+            action: { type: 'products', label: 'Unisex Workwear', params: { categorySlug: 'uniforms-and-workwear', businessCategory: 'Garments', gender: 'Unisex' } },
+          },
+          {
+            id: 'uxc-winter',
+            label: 'Winter Fleece',
+            image: require('../../assets/image/categories/mens-wear/winter-wear.jpg'),
+            action: { type: 'products', label: 'Unisex Winter Wear', params: { categorySlug: 'winter-wear', businessCategory: 'Garments', gender: 'Unisex' } },
+          },
+        ],
+      },
+    ],
+  },
+
+  // 11. More
   {
     key: 'more',
     sidebarLabel: 'More',
