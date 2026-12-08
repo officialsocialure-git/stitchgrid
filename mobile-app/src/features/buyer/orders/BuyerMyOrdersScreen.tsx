@@ -15,6 +15,7 @@ import * as Location from 'expo-location';
 import { apiGet, apiPost, apiRequest } from '@/services/api';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
+import { resolveOrderImageUrl } from '@/features/buyer/orders/orderService';
 
 const PURPLE = ui.accent;
 const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
@@ -517,7 +518,7 @@ export default function BuyerMyOrdersScreen() {
                 {orderFilter === 'TO_SHIP' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="map-marker-check-outline" size={17} color="#087653"/><Text style={styles.sectionNoticeText}>Delivery address confirmed. This order is ready for supplier dispatch.</Text></View>}
                 {orderFilter === 'TO_RECEIVE' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="truck-fast-outline" size={17} color={PURPLE}/><Text style={styles.sectionNoticeText}>Shipment dispatched{order.trackingNumber ? ` · Tracking: ${order.trackingNumber}` : ''}{order.dispatchDate ? ` · ${dateLabel(order.dispatchDate)}` : ''}. Confirm receipt only after goods arrive.</Text></View>}
                 <View style={styles.orderProductRow}>
-                  {order.quotation?.rfq?.sampleImageUrl ? <Image source={{ uri: order.quotation.rfq.sampleImageUrl }} style={styles.orderProductImage} resizeMode="cover" /> : <View style={styles.orderProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={34} color="#A78ACD" /></View>}
+                  {order.quotation?.rfq?.sampleImageUrl ? <Image source={{ uri: resolveOrderImageUrl(order.quotation.rfq.sampleImageUrl) }} style={styles.orderProductImage} resizeMode="contain" /> : <View style={styles.orderProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={34} color="#A78ACD" /></View>}
                   <View style={styles.orderProductInfo}>
                 <View style={styles.orderMeta}>
                   <Text style={styles.poNumber}>{order.poNumber}</Text>
@@ -602,7 +603,7 @@ export default function BuyerMyOrdersScreen() {
                 )}
                 {reviewedOrderIds.includes(order.id) && <View style={styles.reviewedTag}><MaterialCommunityIcons name="check-circle" size={17} color="#087653" /><Text style={styles.reviewedText}>Review Submitted</Text></View>}
                 <View style={styles.actionsRow}>
-                  <Pressable style={styles.actionItemActive} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'tracking', orderId: order.id } } as any)}>
+                  <Pressable style={styles.actionItemActive} onPress={() => router.push(`/buyer/order/${order.id}` as any)}>
                     <MaterialCommunityIcons name="factory" size={27} color="#17202D" />
                     <Text style={styles.actionLabel}>Order Details</Text>
                   </Pressable>

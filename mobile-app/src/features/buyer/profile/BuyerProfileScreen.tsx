@@ -23,6 +23,7 @@ import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import { apiGet, API_BASE_URL } from '@/services/api';
 import { clearSession } from '@/services/auth/sessionService';
 import { getWishlistIds } from '@/services/wishlist/wishlistService';
+import { PRE_SHIP_STATUS_SET } from '@/features/buyer/orders/orderService';
 
 const PURPLE = '#5B13EC';
 const LIGHT_PURPLE = '#F3EEFC';
@@ -210,7 +211,7 @@ export default function BuyerProfileScreen() {
       if (hasUnpaidSample) duePaymentOrderIds.add(order.id);
     });
     const toPay = duePaymentOrderIds.size;
-    const toShip = orders.filter(o => o.status === 'READY_TO_DISPATCH' && o.deliveryAddressStatus === 'CONFIRMED').length;
+    const toShip = orders.filter(o => PRE_SHIP_STATUS_SET.has(o.status)).length;
     const toReceive = orders.filter(o => o.status === 'DISPATCHED').length;
     const toReview = orders.filter(o => ['DELIVERED', 'COMPLETED'].includes(o.status) && !o.buyerReviewSubmitted).length;
     const refund = paymentOrders.filter(o => (o.paymentTransactions || []).some(tx => (tx.refunds || []).length > 0)).length;
@@ -280,9 +281,23 @@ export default function BuyerProfileScreen() {
   const openOrdersFilter = (
     filterKey: 'ALL' | 'TO_PAY' | 'TO_SHIP' | 'TO_RECEIVE' | 'TO_REVIEW' | 'REFUND',
   ) => {
+    const dedicatedRouteMap: Record<
+      Exclude<typeof filterKey, 'ALL'>,
+      '/buyer/to-pay' | '/buyer/to-ship' | '/buyer/to-receive' | '/buyer/to-review' | '/buyer/refunds'
+    > = {
+      TO_PAY: '/buyer/to-pay',
+      TO_SHIP: '/buyer/to-ship',
+      TO_RECEIVE: '/buyer/to-receive',
+      TO_REVIEW: '/buyer/to-review',
+      REFUND: '/buyer/refunds',
+    };
+    if (filterKey !== 'ALL') {
+      router.push(dedicatedRouteMap[filterKey] as any);
+      return;
+    }
     router.push({
       pathname: '/buyer/[section]',
-      params: filterKey === 'ALL' ? { section: 'orders' } : { section: 'orders', filter: filterKey },
+      params: { section: 'orders' },
     } as any);
   };
 
