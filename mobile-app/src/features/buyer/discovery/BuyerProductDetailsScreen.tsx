@@ -11,6 +11,8 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { apiGet, apiPost, API_BASE_URL } from '@/services/api';
 import { ui } from '@/theme/ui';
 import { DetailSkeleton } from '@/components/Skeleton';
+import { getWishlistIds, toggleWishlistProduct } from '@/services/wishlist/wishlistService';
+import { addGuestCartItem, type CartVariantSelections } from '@/services/marketplace/cartService';
 
 type Media = { id: string; mediaType: string; url: string; sortOrder: number };
 type Review = { id: string; rating: number; comment?: string | null; createdAt: string; reviewerName: string };
@@ -89,8 +91,19 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
   const [supplierBusinessMedia, setSupplierBusinessMedia] = useState<Media[]>([]);
   const [titleExpanded, setTitleExpanded] = useState(false);
   const [keyAttributesModalOpen, setKeyAttributesModalOpen] = useState(false);
-  const [galleryModalOpen, setGalleryModalOpen] = useState(false);
+  const [galleryWidth, setGalleryWidth] = useState(0);
   const [cartBusy, setCartBusy] = useState(false);
+  const cartBusyRef = React.useRef(false);
+  const [cartDone, setCartDone] = useState(false);
+  const cartDoneTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [variantSheetOpen, setVariantSheetOpen] = useState(false);
+  const [variantColor, setVariantColor] = useState('');
+  const [variantSizeQuantities, setVariantSizeQuantities] = useState<Record<string, number>>({});
+  const [variantTrimSize, setVariantTrimSize] = useState('');
+  const [variantFinish, setVariantFinish] = useState('');
+  const [variantQuantity, setVariantQuantity] = useState(0);
+  const [isWishlisted, setIsWishlisted] = useState(false);
+  const wishlistBusyRef = React.useRef(false);
   const [relatedFeed, setRelatedFeed] = useState<ProductCard[]>([]);
   const [relatedPage, setRelatedPage] = useState(0);
   const [relatedHasMore, setRelatedHasMore] = useState(true);
@@ -102,6 +115,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
   const vendorLoadingRef = React.useRef(false);
   const relatedLoadingRef = React.useRef(false);
   const scrollRef = React.useRef<ScrollViewInstance | null>(null);
+  const galleryScrollRef = React.useRef<ScrollViewInstance | null>(null);
   const [pricePanelY, setPricePanelY] = useState(0);
 
   const load = useCallback(async () => {
@@ -135,6 +149,17 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
   }, [productId]);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    if (!item?.id) return;
+    let active = true;
+    getWishlistIds(guestMode).then(ids => {
+      if (active) setIsWishlisted(ids.includes(item.id));
+    }).catch(() => {
+      if (active) setIsWishlisted(false);
+    });
+    return () => { active = false; };
+  }, [item?.id, guestMode]);
 
   const loadRelatedPage = useCallback(async (page: number, reset = false) => {
     if (!item || relatedLoadingRef.current) return;
@@ -216,8 +241,29 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
     if (!item) return [];
     return [...new Set([item.imageUrl, ...(item.images || []).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).map(x => x.imageUrl)].filter((v): v is string => !!v))];
   }, [item]);
+  useEffect(() => {
+    if (galleryWidth > 0 && images.length > 0) {
+      galleryScrollRef.current?.scrollTo({ x: Math.max(0, images.indexOf(activeImage)) * galleryWidth, animated: false });
+    }
+  }, [item?.id, galleryWidth]);
+  useEffect(() => () => {
+    if (cartDoneTimer.current) clearTimeout(cartDoneTimer.current);
+  }, []);
   const sizes = listValue(item?.sizes);
   const colors = listValue(item?.colors);
+  const productCategory = item?.businessCategory === 'Fabrics' ? 'Fabrics' : item?.businessCategory === 'Trims' ? 'Trims' : 'Garments';
+  const fabricColors = Array.isArray(item?.fabricDetails?.colours) ? item.fabricDetails.colours.map(String) : listValue(item?.fabricDetails?.colours || item?.colors);
+  const trimColors = Array.isArray(item?.trimDetails?.colors) ? item.trimDetails.colors.map(String) : listValue(item?.trimDetails?.colors || item?.colors);
+  const trimSizes = listValue(item?.trimDetails?.size);
+  const trimFinishes = listValue(item?.trimDetails?.finish);
+  const variantColors = productCategory === 'Fabrics' ? fabricColors : productCategory === 'Trims' ? trimColors : colors;
+  const variantMinQty = Math.max(1, Number(item?.moq) || 1);
+  const variantUnitPrice = Number(item?.unitPrice) || 0;
+  const variantTotalQty = productCategory === 'Garments'
+    ? Object.values(variantSizeQuantities).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0)
+    : Math.max(0, Number(variantQuantity) || 0);
+  const variantTier = [...(item?.priceTiers || [])].filter(tier => Number(tier.minQuantity) <= variantTotalQty).sort((a, b) => Number(b.minQuantity) - Number(a.minQuantity))[0];
+  const variantAppliedUnitPrice = variantTier ? Number(variantTier.unitPrice) : variantUnitPrice;
   const unit = item?.businessCategory === 'Fabrics'
     ? String(item.fabricDetails?.priceUnit || 'meter').toLowerCase()
     : item?.businessCategory === 'Trims' ? String(item.trimDetails?.priceUnit || 'piece').toLowerCase() : 'piece';
@@ -231,6 +277,8 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
     const discounted = activeOffer.discountType === 'PERCENTAGE' ? original * (1 - discount / 100) : original - discount;
     return discounted > 0 ? Math.round((discounted + Number.EPSILON) * 100) / 100 : null;
   };
+  const variantDiscountedUnitPrice = variantTotalQty > 0 ? discountedUnitPrice(variantAppliedUnitPrice, variantTotalQty) : null;
+  const variantTotalPrice = variantTotalQty * (variantDiscountedUnitPrice ?? variantAppliedUnitPrice);
   const offerQuantityNote = activeOffer?.minQuantity ? ` on ${Number(activeOffer.minQuantity).toLocaleString('en-IN')}+ ${pluralizeUnit(unit, Number(activeOffer.minQuantity))}` : '';
   const offerBannerText = activeOffer
     ? activeOffer.message?.trim()
@@ -310,17 +358,6 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
     return rows;
   }, [a1GalleryImages]);
 
-  const startChat = async () => {
-    if (!org?.id || !buyerOrgId) {
-      Alert.alert('Sign in required', 'Please sign in with your buyer organization to contact this supplier.');
-      return;
-    }
-    try {
-      const conversation = await apiPost<{ id: string }>('/conversations', { buyerOrgId, supplierOrgId: org.id });
-      router.push({ pathname: '/buyer/[section]', params: { section: 'chat', conversationId: conversation.id } } as any);
-    } catch (e) { Alert.alert('Chat unavailable', e instanceof Error ? e.message : 'Please try again.'); }
-  };
-
   const submitProductReview = async () => {
     if (!item || !buyerOrgId) {
       Alert.alert('Buyer sign-in required', 'Please sign in with your buyer organization before submitting a review.');
@@ -343,6 +380,13 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
 
   const sendInquiry = () => {
     if (!item) return;
+    if (guestMode || !buyerOrgId) {
+      Alert.alert('Sign in required', 'Please sign in with your buyer organization to start an order.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Sign in', onPress: () => router.push('/login' as any) },
+      ]);
+      return;
+    }
     router.push({
       pathname: '/buyer/post-rfq',
       params: {
@@ -359,6 +403,23 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
     if (org?.id) router.push({ pathname: '/buyer/supplier/[organizationId]', params: { organizationId: org.id } } as any);
   };
 
+  const toggleProductWishlist = async () => {
+    if (!item || wishlistBusyRef.current) return;
+    const wasWishlisted = isWishlisted;
+    const nextWishlisted = !wasWishlisted;
+    wishlistBusyRef.current = true;
+    setIsWishlisted(nextWishlisted);
+    try {
+      const ids = await toggleWishlistProduct(item.id, wasWishlisted, guestMode);
+      setIsWishlisted(ids.includes(item.id));
+    } catch (e) {
+      setIsWishlisted(wasWishlisted);
+      Alert.alert('Wishlist unavailable', e instanceof Error ? e.message : 'Please try again.');
+    } finally {
+      wishlistBusyRef.current = false;
+    }
+  };
+
   const shareProduct = async () => {
     if (!item) return;
     try {
@@ -370,28 +431,108 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
     }
   };
 
+  const openVariantSheet = () => {
+    if (!item) return;
+    setVariantColor(variantColors[0] || '');
+    setVariantSizeQuantities({});
+    setVariantQuantity(0);
+    setVariantTrimSize(trimSizes[0] || item.trimDetails?.size || '');
+    setVariantFinish(trimFinishes[0] || item.trimDetails?.finish || '');
+    setVariantSheetOpen(true);
+  };
+
   const addToCart = async () => {
-    if (!item || cartBusy) return;
-    if (!buyerOrgId) {
-      Alert.alert('Sign in required', 'Please sign in with your buyer organization to add items to your cart.');
+    if (!item || cartBusyRef.current) return;
+    const selectedLines = productCategory === 'Garments'
+      ? sizes.filter(size => Number(variantSizeQuantities[size]) > 0).map(size => ({
+          variantKey: JSON.stringify({ color: variantColor, size }),
+          attributes: { ...(variantColor ? { color: variantColor } : {}), size },
+          quantity: Math.floor(Number(variantSizeQuantities[size]) || 0),
+          unitPrice: variantDiscountedUnitPrice ?? variantAppliedUnitPrice,
+        }))
+      : [{
+          variantKey: JSON.stringify(productCategory === 'Fabrics'
+            ? { color: variantColor, purchaseType: 'By ' + unit }
+            : { color: variantColor, size: variantTrimSize, finish: variantFinish }),
+          attributes: {
+            ...(variantColor ? { color: variantColor } : {}),
+            ...(productCategory === 'Fabrics'
+              ? { purchaseType: 'By ' + unit }
+              : { ...(variantTrimSize ? { size: variantTrimSize } : {}), ...(variantFinish ? { finish: variantFinish } : {}) }),
+          },
+          quantity: Math.floor(Number(variantQuantity) || 0),
+          unitPrice: variantDiscountedUnitPrice ?? variantAppliedUnitPrice,
+        }].filter(line => line.quantity > 0);
+
+    const selectedTotal = selectedLines.reduce((sum, line) => sum + line.quantity, 0);
+    if (variantColors.length && !variantColor) {
+      Alert.alert('Select a colour', 'Choose an available colour before adding this product.');
       return;
     }
+    if (productCategory === 'Garments' && !sizes.length) {
+      Alert.alert('Variants unavailable', 'The supplier has not configured garment sizes for this product.');
+      return;
+    }
+    if (selectedTotal < variantMinQty) {
+      Alert.alert('Minimum order quantity', 'Select at least ' + variantMinQty + ' ' + pluralizeUnit(unit, variantMinQty) + ' to continue.');
+      return;
+    }
+    if (productCategory === 'Trims' && trimSizes.length > 1 && !variantTrimSize) {
+      Alert.alert('Select a size', 'Choose a trim size before adding this product.');
+      return;
+    }
+
+    cartBusyRef.current = true;
     setCartBusy(true);
+    setCartDone(false);
+    if (cartDoneTimer.current) clearTimeout(cartDoneTimer.current);
+    const variantSelections: CartVariantSelections = {
+      category: productCategory,
+      unit,
+      ...(productCategory === 'Fabrics' ? { purchaseType: 'By ' + unit } : {}),
+      lines: selectedLines,
+    };
     try {
-      const orderQty = Math.max(Number(item.moq) || 1, quantity || 1);
-      await apiPost('/cart/items', {
-        buyerOrgId,
-        catalogItemId: item.id,
-        quantity: orderQty,
-      });
+      if (guestMode || !buyerOrgId) {
+        await addGuestCartItem({
+          catalogItemId: item.id,
+          quantity: selectedTotal,
+          variantSelections,
+          product: {
+            id: item.id,
+            name: item.name,
+            businessCategory: item.businessCategory,
+            itemType: item.itemType,
+            imageUrl: item.imageUrl,
+            unitPrice: item.unitPrice,
+            currency: item.currency,
+            moq: item.moq,
+            material: item.material,
+            colors: item.colors,
+            sizes: item.sizes,
+            fabricDetails: item.fabricDetails,
+            trimDetails: item.trimDetails,
+          },
+        });
+      } else {
+        const savedCartItem = await apiPost<{ id?: string; variantSelections?: CartVariantSelections }>('/cart/items', {
+          buyerOrgId,
+          catalogItemId: item.id,
+          quantity: selectedTotal,
+          variantSelections,
+        });
+        if (!savedCartItem?.variantSelections?.lines?.length) {
+          throw new Error('The server did not save the selected sizes and quantities. Please try again after the latest backend is deployed.');
+        }
+      }
+      setVariantSheetOpen(false);
       DeviceEventEmitter.emit('stitchgrid:cart-updated');
-      Alert.alert('Added to cart', `${item.name} (${orderQty.toLocaleString('en-IN')} ${pluralizeUnit(unit, orderQty)}) added to your cart.`, [
-        { text: 'Continue', style: 'cancel' },
-        { text: 'View Cart', onPress: () => router.push('/buyer/cart' as any) },
-      ]);
+      setCartDone(true);
+      cartDoneTimer.current = setTimeout(() => setCartDone(false), 1500);
     } catch (e) {
       Alert.alert('Unable to add to cart', e instanceof Error ? e.message : 'Please try again.');
     } finally {
+      cartBusyRef.current = false;
       setCartBusy(false);
     }
   };
@@ -500,6 +641,12 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
   ].filter(([, value]) => present(value) && value !== '') as [string, unknown][];
   const deliveryTerms = item?.productDetails?.deliveryTerms;
   const deliveryTiers = Array.isArray(deliveryTerms?.tiers) ? deliveryTerms.tiers.filter((tier: any) => Number(tier.minQuantity) > 0 && (tier.negotiable || Number(tier.leadTimeDays) > 0)).slice(0, 4) : [];
+  const selectGalleryImage = (photo: string, index: number) => {
+    setActiveImage(photo);
+    if (galleryWidth > 0) {
+      galleryScrollRef.current?.scrollTo({ x: index * galleryWidth, animated: true });
+    }
+  };
 
   return <View style={s.screen}>
     <AppHeader
@@ -525,15 +672,40 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
           </View>
         )}
         {tab === 'Overview' && <>
-          <Pressable style={s.gallery} onPress={() => setGalleryModalOpen(true)}>
-            {activeImage ? <Image source={{ uri: imageUrl(activeImage) }} style={s.heroImage} resizeMode="contain"/> : <MaterialCommunityIcons name="tshirt-crew-outline" size={70} color="#AAA"/>}
+          <View style={s.gallery} onLayout={event => setGalleryWidth(event.nativeEvent.layout.width)}>
+            {images.length > 0 && galleryWidth > 0 ? (
+              <ScrollView
+                ref={galleryScrollRef}
+                style={{ width: '100%', height: '100%' }}
+                horizontal
+                pagingEnabled
+                nestedScrollEnabled
+                directionalLockEnabled
+                showsHorizontalScrollIndicator={false}
+                decelerationRate="fast"
+                scrollEventThrottle={16}
+                onMomentumScrollEnd={event => {
+                  const nextIndex = Math.max(0, Math.min(images.length - 1, Math.round(event.nativeEvent.contentOffset.x / galleryWidth)));
+                  if (images[nextIndex] && images[nextIndex] !== activeImage) setActiveImage(images[nextIndex]);
+                }}
+              >
+                {images.map((photo, index) => (
+                  <View key={`${photo}-${index}`} style={{ width: galleryWidth, height: '100%', alignItems: 'center', justifyContent: 'center' }}>
+                    <Image source={{ uri: imageUrl(photo) }} style={s.heroImage} resizeMode="contain"/>
+                  </View>
+                ))}
+              </ScrollView>
+            ) : <MaterialCommunityIcons name="tshirt-crew-outline" size={70} color="#AAA"/>}
             <View style={s.galleryTopActions}>
+              <Pressable onPress={() => void toggleProductWishlist()} style={s.galleryActionButton} accessibilityRole="button" accessibilityLabel={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}>
+                <MaterialCommunityIcons name={isWishlisted ? 'heart' : 'heart-outline'} size={21} color={isWishlisted ? '#E11D48' : '#17152A'}/>
+              </Pressable>
               <Pressable onPress={() => void shareProduct()} style={s.galleryActionButton} accessibilityRole="button" accessibilityLabel="Share product">
                 <MaterialCommunityIcons name="share-variant-outline" size={20} color="#17152A"/>
               </Pressable>
             </View>
             <View style={s.imageCount}><Text style={s.imageCountText}>Photos {Math.max(1, images.indexOf(activeImage) + 1)}/{Math.max(1, images.length)}</Text></View>
-          </Pressable>
+          </View>
           {!!activeOffer && <Pressable
             style={s.offerBanner}
             onPress={() => scrollRef.current?.scrollTo({ y: Math.max(0, pricePanelY - 12), animated: true })}
@@ -550,11 +722,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
             <MaterialCommunityIcons name="chevron-right" size={19} color="#111827" style={s.offerChevron} />
           </Pressable>}
           {!!images.length && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.thumbnails}>
-            {images.map((photo, index) => <Pressable key={photo + index} onPress={() => setActiveImage(photo)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}><Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage} resizeMode="contain"/></Pressable>)}
-            <Pressable style={s.moreThumbCard} onPress={() => setGalleryModalOpen(true)}>
-              <Text style={s.moreThumbText}>More</Text>
-              <MaterialCommunityIcons name="chevron-right" size={16} color="#111827"/>
-            </Pressable>
+            {images.map((photo, index) => <Pressable key={photo + index} onPress={() => selectGalleryImage(photo, index)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}><Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage} resizeMode="contain"/></Pressable>)}
           </ScrollView>}
           <View style={s.titleBlock}>
             <Pressable style={s.titleRow} onPress={() => setTitleExpanded(value => !value)}>
@@ -1036,48 +1204,100 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
           </View>
         </View>
       </Modal>
-      <Modal visible={galleryModalOpen} transparent animationType="fade" onRequestClose={() => setGalleryModalOpen(false)}>
-        <View style={s.factoryModalOverlay}>
-          <View style={s.factoryModalCard}>
-            <View style={s.factoryModalHeader}>
-              <View style={{ flex: 1 }}>
-                <Text style={s.factoryModalTitle}>Product Photos ({images.length})</Text>
-                <Text style={s.factoryModalSubtitle}>{item.name}</Text>
+      <Modal visible={variantSheetOpen} transparent animationType="slide" onRequestClose={() => setVariantSheetOpen(false)}>
+        <View style={s.variantBackdrop}>
+          <Pressable style={s.variantDismissArea} onPress={() => setVariantSheetOpen(false)} />
+          <View style={[s.variantSheet, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+            <View style={s.variantHandle} />
+            <View style={s.variantHeader}>
+              <Text style={s.variantTitle}>{productCategory === 'Garments' ? 'Select Variant' : productCategory === 'Fabrics' ? 'Select Fabric Option' : 'Select Trim Option'}</Text>
+              <Pressable onPress={() => setVariantSheetOpen(false)} hitSlop={10}><MaterialCommunityIcons name="close" size={23} color="#252239" /></Pressable>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.variantContent}>
+              <View style={s.variantProductRow}>
+                {item?.imageUrl ? <Image source={{ uri: imageUrl(item.imageUrl) }} style={s.variantProductImage} resizeMode="cover" /> : <View style={s.variantProductImage}><MaterialCommunityIcons name="image-outline" size={28} color="#A6A0B2" /></View>}
+                <View style={{ flex: 1, gap: 3 }}>
+                  <Text numberOfLines={2} style={s.variantProductName}>{item?.name}</Text>
+                  <Text style={s.variantPrice}>{money(item?.unitPrice, item?.currency)} / {unit}</Text>
+                  <Text style={s.variantMoq}>MOQ: {variantMinQty.toLocaleString('en-IN')} {pluralizeUnit(unit, variantMinQty)}</Text>
+                </View>
               </View>
-              <Pressable onPress={() => setGalleryModalOpen(false)} style={s.factoryModalClose}>
-                <MaterialCommunityIcons name="close" size={22} color="#30264A"/>
+
+              {!!variantColors.length && <>
+                <Text style={s.variantSectionTitle}>{productCategory === 'Fabrics' ? 'Shade / Color' : 'Color'}</Text>
+                <View style={s.variantOptionWrap}>
+                  {variantColors.map(color => <Pressable key={color} onPress={() => setVariantColor(color)} style={[s.variantColorOption, variantColor === color && s.variantOptionSelected]}>
+                    <Text numberOfLines={1} style={[s.variantOptionText, variantColor === color && s.variantOptionTextSelected]}>{color}</Text>
+                    {variantColor === color && <MaterialCommunityIcons name="check-circle" size={15} color={P} />}
+                  </Pressable>)}
+                </View>
+              </>}
+
+              {productCategory === 'Garments' ? <>
+                <Text style={s.variantSectionTitle}>Size & Quantity ({unit})</Text>
+                {sizes.map(size => <View key={size} style={s.variantSizeRow}>
+                  <Text style={s.variantSizeLabel}>{size}</Text>
+                  <Text style={s.variantUnitPrice}>{money(item?.unitPrice, item?.currency)} / {unit}</Text>
+                  <View style={s.variantCounter}>
+                    <Pressable onPress={() => setVariantSizeQuantities(old => ({ ...old, [size]: Math.max(0, (Number(old[size]) || 0) - 1) }))} style={s.variantCounterButton}><MaterialCommunityIcons name="minus" size={17} color="#29243A" /></Pressable>
+                    <TextInput value={variantSizeQuantities[size] ? String(variantSizeQuantities[size]) : ''} placeholder="0" keyboardType="number-pad" onChangeText={value => setVariantSizeQuantities(old => ({ ...old, [size]: Math.min(100000, Math.max(0, Math.floor(Number(value.replace(/[^0-9]/g, '')) || 0))) }))} style={s.variantCounterInput} />
+                    <Pressable onPress={() => setVariantSizeQuantities(old => ({ ...old, [size]: Math.min(100000, (Number(old[size]) || 0) + 1) }))} style={s.variantCounterButton}><MaterialCommunityIcons name="plus" size={17} color="#29243A" /></Pressable>
+                  </View>
+                </View>)}
+              </> : <>
+                {productCategory === 'Fabrics' ? <>
+                  <Text style={s.variantSectionTitle}>Purchase Unit</Text>
+                  <View style={s.variantPurchaseType}><View style={s.variantPurchaseActive}><Text style={s.variantPurchaseActiveText}>By {unit}</Text></View></View>
+                  <Text style={s.variantSectionTitle}>Quantity ({unit})</Text>
+                </> : <>
+                  {!!trimSizes.length && <>
+                    <Text style={s.variantSectionTitle}>Size</Text>
+                    <View style={s.variantOptionWrap}>{trimSizes.map(value => <Pressable key={value} onPress={() => setVariantTrimSize(value)} style={[s.variantChip, variantTrimSize === value && s.variantOptionSelected]}><Text style={[s.variantOptionText, variantTrimSize === value && s.variantOptionTextSelected]}>{value}</Text></Pressable>)}</View>
+                  </>}
+                  {!!trimFinishes.length && <>
+                    <Text style={s.variantSectionTitle}>Finish</Text>
+                    <View style={s.variantOptionWrap}>{trimFinishes.map(value => <Pressable key={value} onPress={() => setVariantFinish(value)} style={[s.variantChip, variantFinish === value && s.variantOptionSelected]}><Text style={[s.variantOptionText, variantFinish === value && s.variantOptionTextSelected]}>{value}</Text></Pressable>)}</View>
+                  </>}
+                  <Text style={s.variantSectionTitle}>Quantity ({unit})</Text>
+                </>}
+                <View style={s.variantQuantityRow}>
+                  <Text style={s.variantMoq}>Minimum {variantMinQty.toLocaleString('en-IN')} {pluralizeUnit(unit, variantMinQty)}</Text>
+                  <View style={s.variantCounter}>
+                    <Pressable onPress={() => setVariantQuantity(value => Math.max(0, value - 1))} style={s.variantCounterButton}><MaterialCommunityIcons name="minus" size={17} color="#29243A" /></Pressable>
+                    <TextInput value={variantQuantity ? String(variantQuantity) : ''} placeholder="0" keyboardType="number-pad" onChangeText={value => setVariantQuantity(Math.min(100000, Math.max(0, Math.floor(Number(value.replace(/[^0-9]/g, '')) || 0))))} style={s.variantCounterInput} />
+                    <Pressable onPress={() => setVariantQuantity(value => Math.min(100000, value + 1))} style={s.variantCounterButton}><MaterialCommunityIcons name="plus" size={17} color="#29243A" /></Pressable>
+                  </View>
+                </View>
+              </>}
+            </ScrollView>
+            <View style={s.variantFooter}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={s.variantTotalLabel}>Total: {variantTotalQty.toLocaleString('en-IN')} {pluralizeUnit(unit, variantTotalQty)}</Text>
+                <Text style={s.variantTotalPrice}>{money(variantTotalPrice, item?.currency)}</Text>
+              </View>
+              <Pressable style={[s.variantAddButton, (cartBusy || variantTotalQty < variantMinQty) && { opacity: 0.55 }]} onPress={() => void addToCart()} disabled={cartBusy || variantTotalQty < variantMinQty}>
+                {cartBusy ? <ActivityIndicator color="#fff" /> : <><MaterialCommunityIcons name="cart-plus" size={19} color="#fff" /><Text style={s.variantAddButtonText}>Add to Cart</Text></>}
               </Pressable>
             </View>
-            {activeImage ? <Image source={{ uri: imageUrl(activeImage) }} style={s.factoryModalFullImage} resizeMode="contain"/> : null}
-            {!!images.length && (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.thumbnails}>
-                {images.map((photo, index) => (
-                  <Pressable key={`modal-${photo}-${index}`} onPress={() => setActiveImage(photo)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}>
-                    <Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage} resizeMode="cover"/>
-                  </Pressable>
-                ))}
-              </ScrollView>
-            )}
           </View>
         </View>
       </Modal>
-      {!guestMode ? (
-        <View style={[s.bottomActions, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-          <Pressable style={s.addCartAction} onPress={() => void addToCart()} disabled={cartBusy} accessibilityRole="button" accessibilityLabel="Add to cart">
-            {cartBusy ? <ActivityIndicator size="small" color="#111827"/> : <MaterialCommunityIcons name="cart-plus" size={22} color="#111827"/>}
-            <Text style={s.addCartText}>Add to cart</Text>
-          </Pressable>
-          <Pressable style={s.chatButton} onPress={() => void startChat()}><MaterialCommunityIcons name="message-processing-outline" size={18} color={P}/><Text style={s.chatText}>Chat Now</Text></Pressable>
-          <Pressable style={s.inquiryButton} onPress={sendInquiry}><Text style={s.inquiryText}>Start Order</Text></Pressable>
-        </View>
-      ) : null}
+      <View style={[s.bottomActions, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+        <Pressable style={s.addCartAction} onPress={openVariantSheet} disabled={cartBusy} accessibilityRole="button" accessibilityLabel={cartDone ? 'Done' : 'Add to cart'}>
+          {cartDone ? <MaterialCommunityIcons name="check-circle" size={19} color="#15803D"/> : !cartBusy ? <MaterialCommunityIcons name="cart-plus" size={19} color={P}/> : null}
+          <Text style={[s.addCartText, cartDone && { color: '#15803D' }]}>{cartDone ? 'Done' : cartBusy ? 'Adding...' : 'Add to Cart'}</Text>
+        </Pressable>
+        <Pressable style={s.inquiryButton} onPress={sendInquiry} accessibilityRole="button" accessibilityLabel="Order now">
+          <Text style={s.inquiryText}>Order Now</Text>
+        </Pressable>
+      </View>
     </>}
   </View>;
 }
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FFFFFF' },
-  content: { padding: 13, paddingBottom: 22, gap: 11 },
+  content: { padding: 13, paddingBottom: 104, gap: 11 },
   tabs: { flexDirection: 'row', backgroundColor: '#EFECF7', borderRadius: 24, padding: 4, gap: 4 },
   tab: { flex: 1, minHeight: 39, alignItems: 'center', justifyContent: 'center', borderRadius: 21 },
   tabActive: { backgroundColor: P },
@@ -1315,14 +1535,47 @@ const s = StyleSheet.create({
   relatedMoq: { color: '#777185', fontSize: 9 },
   vendorName: { color: P, fontSize: 9, fontWeight: '800' },
   bottomActions: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 10, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#ECEEF2' },
-  addCartAction: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, minWidth: 62 },
-  addCartText: { color: '#111827', fontSize: 10.5, fontWeight: '700', marginTop: 2 },
-  chatButton: { flex: 1, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: P, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  chatText: { color: '#111827', fontSize: 13.5, fontWeight: '800' },
-  inquiryButton: { flex: 1.15, height: 44, borderRadius: 22, backgroundColor: P, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  addCartAction: { flex: 1, height: 48, borderRadius: 12, borderWidth: 1.4, borderColor: P, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
+  addCartText: { color: '#211638', fontSize: 13, fontWeight: '800' },
+  inquiryButton: { flex: 1, height: 48, borderRadius: 12, backgroundColor: P, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   inquiryText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '800' },
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24 },
   error: { color: '#B42318', fontSize: 13, textAlign: 'center' },
   retry: { backgroundColor: P, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 },
   retryText: { color: '#fff', fontWeight: '800' },
+  variantBackdrop: { flex: 1, backgroundColor: 'rgba(16,14,26,0.48)', justifyContent: 'flex-end' },
+  variantDismissArea: { flex: 1 },
+  variantSheet: { maxHeight: '86%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 16, paddingTop: 8 },
+  variantHandle: { width: 42, height: 4, borderRadius: 3, backgroundColor: '#C9C7D0', alignSelf: 'center', marginBottom: 12 },
+  variantHeader: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#EEEAF4', paddingBottom: 10 },
+  variantTitle: { fontSize: 17, fontWeight: '800', color: '#19162A' },
+  variantContent: { paddingTop: 13, paddingBottom: 14, gap: 9 },
+  variantProductRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#F0EDF4' },
+  variantProductImage: { width: 76, height: 76, borderRadius: 9, backgroundColor: '#F2F0F5', alignItems: 'center', justifyContent: 'center' },
+  variantProductName: { fontSize: 14, fontWeight: '800', color: '#1D1A2B' },
+  variantPrice: { fontSize: 14, fontWeight: '800', color: P },
+  variantMoq: { fontSize: 12, color: '#777383' },
+  variantSectionTitle: { fontSize: 14, fontWeight: '800', color: '#211D30', marginTop: 7 },
+  variantOptionWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  variantColorOption: { minHeight: 38, paddingHorizontal: 11, borderRadius: 9, borderWidth: 1, borderColor: '#E5E2EB', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '48%' },
+  variantChip: { minHeight: 38, minWidth: 58, paddingHorizontal: 13, borderRadius: 9, borderWidth: 1, borderColor: '#E5E2EB', alignItems: 'center', justifyContent: 'center' },
+  variantOptionSelected: { borderColor: P, backgroundColor: '#F5F0FF' },
+  variantOptionText: { fontSize: 12, color: '#3D394B', fontWeight: '600' },
+  variantOptionTextSelected: { color: P, fontWeight: '800' },
+  variantSizeRow: { minHeight: 43, flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderBottomColor: '#F1EFF4' },
+  variantSizeLabel: { width: 52, fontSize: 13, fontWeight: '800', color: '#242033' },
+  variantUnitPrice: { flex: 1, fontSize: 11, color: '#777383' },
+  variantCounter: { height: 34, minWidth: 108, borderWidth: 1, borderColor: '#E7E4EC', borderRadius: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#FFFFFF' },
+  variantCounterButton: { width: 34, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F4F7', borderRadius: 8 },
+  variantCounterValue: { minWidth: 30, textAlign: 'center', fontSize: 13, fontWeight: '800', color: '#211D30' },
+  variantCounterInput: { minWidth: 34, maxWidth: 54, height: 32, padding: 0, textAlign: 'center', fontSize: 13, fontWeight: '800', color: '#211D30' },
+  variantPurchaseType: { flexDirection: 'row' },
+  variantPurchaseActive: { minHeight: 39, paddingHorizontal: 15, borderWidth: 1.2, borderColor: P, borderRadius: 9, backgroundColor: '#F5F0FF', alignItems: 'center', justifyContent: 'center' },
+  variantPurchaseActiveText: { fontSize: 12, color: P, fontWeight: '800' },
+  variantQuantityRow: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  variantFooter: { minHeight: 74, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: '#EEEAF4', paddingTop: 10 },
+  variantTotalLabel: { fontSize: 12, color: '#29243A', fontWeight: '700' },
+  variantTotalPrice: { fontSize: 20, color: P, fontWeight: '900' },
+  variantAddButton: { minWidth: 155, height: 48, paddingHorizontal: 15, borderRadius: 11, backgroundColor: P, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
+  variantAddButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
 });

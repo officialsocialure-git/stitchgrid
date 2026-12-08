@@ -58,7 +58,8 @@ export async function addBuyerCartItem(req: Request, res: Response, next: NextFu
     const input = z.object({
       buyerOrgId: z.string().min(1),
       catalogItemId: z.string().min(1),
-      quantity: z.coerce.number().int().positive().max(100000).optional()
+      quantity: z.coerce.number().int().positive().max(100000).optional(),
+      variantSelections: z.record(z.string(), z.any()).optional()
     }).parse(req.body);
     await requireBuyerMembership(req.auth!.userId, input.buyerOrgId);
     const product = await prisma.catalogItem.findFirst({
@@ -71,14 +72,43 @@ export async function addBuyerCartItem(req: Request, res: Response, next: NextFu
     });
     if (!product) throw new AppError(404, "This product is no longer available in the marketplace");
     const quantity = input.quantity ?? Math.max(product.moq || 1, 1);
-    if (product.moq && quantity < product.moq) throw new AppError(400, `Minimum order quantity is ${product.moq} pcs`);
+    if (input.variantSelections?.lines && Array.isArray(input.variantSelections.lines)) {
+      const incomingQuantity = input.variantSelections.lines.reduce((sum: number, line: any) => sum + Number(line.quantity || 0), 0);
+      if (incomingQuantity !== quantity) throw new AppError(400, "Variant quantities must add up to the submitted quantity");
+    }
+    const existing = await prisma.cartItem.findUnique({
+      where: { buyerOrgId_catalogItemId: { buyerOrgId: input.buyerOrgId, catalogItemId: input.catalogItemId } }
+    });
+    const previous = existing?.variantSelections as any;
+    const incoming = input.variantSelections;
+    let variantSelections = incoming || previous || null;
+    let totalQuantity = quantity;
+    if (incoming?.lines && Array.isArray(incoming.lines)) {
+      const merged = new Map<string, any>();
+      const previousLines = Array.isArray(previous?.lines)
+        ? previous.lines
+        : existing ? [{ variantKey: "legacy", attributes: {}, quantity: existing.quantity }] : [];
+      for (const line of [...previousLines, ...incoming.lines]) {
+        const key = String(line.variantKey || JSON.stringify(line.attributes || {}));
+        const current = merged.get(key);
+        merged.set(key, { ...current, ...line, quantity: Number(current?.quantity || 0) + Number(line.quantity || 0) });
+      }
+      const lines = [...merged.values()];
+      totalQuantity = lines.reduce((sum, line) => sum + Number(line.quantity || 0), 0);
+      variantSelections = { ...incoming, lines };
+    } else if (existing && incoming) {
+      totalQuantity = existing.quantity + quantity;
+    } else if (existing && !incoming) {
+      totalQuantity = existing.quantity + quantity;
+    }
+    if (!Number.isSafeInteger(totalQuantity) || totalQuantity <= 0 || totalQuantity > 100000) throw new AppError(400, "Selected variant quantity must be between 1 and 100,000");
+    if (product.moq && totalQuantity < product.moq) throw new AppError(400, `Minimum order quantity is ${product.moq} ${product.businessCategory === "Fabrics" ? (product as any).fabricDetails?.priceUnit || "meters" : product.businessCategory === "Trims" ? (product as any).trimDetails?.priceUnit || "pieces" : "pieces"}`);
     const item = await prisma.cartItem.upsert({
       where: { buyerOrgId_catalogItemId: { buyerOrgId: input.buyerOrgId, catalogItemId: input.catalogItemId } },
-      create: { buyerOrgId: input.buyerOrgId, catalogItemId: input.catalogItemId, quantity },
-      update: {},
+      create: { buyerOrgId: input.buyerOrgId, catalogItemId: input.catalogItemId, quantity: totalQuantity, variantSelections: variantSelections as any },
+      update: { quantity: totalQuantity, variantSelections: variantSelections as any },
       include: cartInclude
     });
-    if (product.moq && item.quantity < product.moq) throw new AppError(400, `Minimum order quantity is ${product.moq} pcs`);
     await emitBuyerCartUpdate(input.buyerOrgId);
     return sendOk(res, item, 201);
   } catch (error) { next(error); }
@@ -88,7 +118,8 @@ export async function updateBuyerCartItem(req: Request, res: Response, next: Nex
   try {
     const input = z.object({
       buyerOrgId: z.string().min(1),
-      quantity: z.coerce.number().int().positive().max(100000)
+      quantity: z.coerce.number().int().positive().max(100000),
+      variantSelections: z.record(z.string(), z.any()).optional()
     }).parse(req.body);
     await requireBuyerMembership(req.auth!.userId, input.buyerOrgId);
     const existing = await prisma.cartItem.findFirst({
@@ -97,11 +128,20 @@ export async function updateBuyerCartItem(req: Request, res: Response, next: Nex
     });
     if (!existing) throw new AppError(404, "Cart item not found");
     if (existing.catalogItem.moq && input.quantity < existing.catalogItem.moq) {
-      throw new AppError(400, `Minimum order quantity is ${existing.catalogItem.moq} pcs`);
+      const unit = existing.catalogItem.businessCategory === "Fabrics"
+        ? String((existing.catalogItem as any).fabricDetails?.priceUnit || "meters")
+        : existing.catalogItem.businessCategory === "Trims"
+          ? String((existing.catalogItem as any).trimDetails?.priceUnit || "pieces")
+          : "pieces";
+      throw new AppError(400, `Minimum order quantity is ${existing.catalogItem.moq} ${unit}`);
+    }
+    if (input.variantSelections?.lines && Array.isArray(input.variantSelections.lines)) {
+      const selectedQuantity = input.variantSelections.lines.reduce((sum: number, line: any) => sum + Number(line.quantity || 0), 0);
+      if (selectedQuantity !== input.quantity) throw new AppError(400, "Variant quantities must add up to the cart quantity");
     }
     const updated = await prisma.cartItem.update({
       where: { id: existing.id },
-      data: { quantity: input.quantity },
+      data: { quantity: input.quantity, ...(input.variantSelections ? { variantSelections: input.variantSelections as any } : {}) },
       include: cartInclude
     });
     await emitBuyerCartUpdate(input.buyerOrgId);
@@ -222,10 +262,15 @@ export async function submitCartAsRfq(req: Request, res: Response, next: NextFun
                   row.product.gsm ? `GSM: ${row.product.gsm}` : null,
                   row.product.sizes ? `Sizes: ${row.product.sizes}` : null,
                   row.product.colors ? `Colours: ${row.product.colors}` : null,
+                  row.cartRow.variantSelections ? `Selected variants: ${JSON.stringify(row.cartRow.variantSelections)}` : null,
                   row.specifications ? `Buyer requirements: ${row.specifications}` : null
                 ].filter(Boolean).join("\\n"),
                 quantity: row.quantity,
-                unit: "pieces"
+                unit: String((row.cartRow.variantSelections as any)?.unit || (row.product.businessCategory === "Fabrics"
+                  ? (row.product as any).fabricDetails?.priceUnit || "meters"
+                  : row.product.businessCategory === "Trims"
+                    ? (row.product as any).trimDetails?.priceUnit || "pieces"
+                    : "pieces").toLowerCase()).toLowerCase()
               }))
             },
             invitations: { create: { supplierOrgId, status: "INVITED" } }

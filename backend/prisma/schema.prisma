@@ -541,6 +541,7 @@ model CartItem {
   buyerOrgId    String
   catalogItemId String
   quantity      Int          @default(1)
+  variantSelections Json?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   buyer         Organization @relation(fields: [buyerOrgId], references: [id], onDelete: Cascade)

@@ -22,6 +22,7 @@ import { apiGet, apiPost } from '@/services/api';
 import { connectRealtime } from '@/services/realtime';
 import type { Membership } from '@/types';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
+import { getGuestCart } from '@/services/marketplace/cartService';
 
 export const HEADER_PURPLE = ui.accent;
 
@@ -220,8 +221,13 @@ export function AppHeader({
   }, [role, guestMode]);
 
   const refreshBuyerCartCount = useCallback(async () => {
-    if (guestMode || role !== 'BUYER') {
+    if (role !== 'BUYER') {
       setBuyerCartCount(0);
+      return;
+    }
+    if (guestMode) {
+      const guestItems = await getGuestCart().catch(() => []);
+      setBuyerCartCount(guestItems.length);
       return;
     }
     try {
