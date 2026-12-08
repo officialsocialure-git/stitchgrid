@@ -5,6 +5,7 @@ import { apiPost } from '@/services/api';
 import { connectRealtime } from '@/services/realtime';
 import { mergeGuestWishlistIntoAccount } from '@/services/wishlist/wishlistService';
 import { mergeGuestCartIntoAccount } from '@/services/marketplace/cartService';
+import { mergeGuestAddressesIntoAccount } from '@/services/marketplace/addressService';
 
 export type { AuthResponse, Membership, SignupPayload };
 
@@ -23,6 +24,9 @@ async function persistSession(result: AuthResponse) {
   });
   await mergeGuestCartIntoAccount().catch(() => {
     // Keep guest cart rows locally if the cart cannot be synchronized yet.
+  });
+  await mergeGuestAddressesIntoAccount().catch(() => {
+    // Preserve guest delivery addresses locally if merging fails.
   });
   return result;
 }
@@ -63,6 +67,9 @@ export async function completeGoogleOnboarding(payload: {
   });
   await mergeGuestCartIntoAccount().catch(() => {
     // Keep guest cart rows locally if the cart cannot be synchronized yet.
+  });
+  await mergeGuestAddressesIntoAccount().catch(() => {
+    // Preserve guest delivery addresses locally if merging fails.
   });
   return result;
 }

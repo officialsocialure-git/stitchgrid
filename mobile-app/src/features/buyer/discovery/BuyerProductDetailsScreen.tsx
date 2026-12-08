@@ -504,14 +504,23 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
             businessCategory: item.businessCategory,
             itemType: item.itemType,
             imageUrl: item.imageUrl,
+            images: item.images,
             unitPrice: item.unitPrice,
+            maxUnitPrice: item.maxUnitPrice,
             currency: item.currency,
             moq: item.moq,
             material: item.material,
+            gsm: item.gsm,
+            gender: item.gender,
             colors: item.colors,
             sizes: item.sizes,
             fabricDetails: item.fabricDetails,
             trimDetails: item.trimDetails,
+            priceTiers: item.priceTiers,
+            offer: item.offer,
+            supplierProfile: item.supplierProfile?.organization
+              ? { organization: item.supplierProfile.organization }
+              : undefined,
           },
         });
       } else {

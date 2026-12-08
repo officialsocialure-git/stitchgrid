@@ -378,10 +378,6 @@ export function AppHeader({
               </Pressable>
               <Pressable
                 onPress={() => {
-                  if (guestMode) {
-                    router.push('/login' as any);
-                    return;
-                  }
                   if (onCartPress) onCartPress();
                   else router.push('/buyer/cart' as any);
                 }}
