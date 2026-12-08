@@ -472,6 +472,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       maxPrice: z.coerce.number().positive().optional(),
       minPrice: z.coerce.number().nonnegative().optional(),
       supplierType: z.string().trim().max(80).optional(),
+      material: z.string().trim().max(120).optional(),
       city: z.string().trim().max(100).optional(),
       customization: z.enum(["true", "false"]).optional(),
       stockType: z.enum(["READY_STOCK", "MADE_TO_ORDER"]).optional(),
@@ -714,6 +715,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       where.AND = [...(where.AND || []), { OR: [{ AND: priceConditions }, { priceTiers: { some: tierPriceWhere } }] }];
     }
     if (query.supplierType) where.supplierProfile.organization.businessType = { contains: query.supplierType };
+    if (query.material) where.material = { contains: query.material };
     if (query.city) where.supplierProfile.organization.city = { contains: query.city };
     if (query.customization === "true") {
       where.AND = [...(where.AND || []), { OR: [
