@@ -139,28 +139,6 @@ export default function BuyerCartScreen() {
     return computeOfferDiscountedUnitPrice(base, editProduct.offer).finalUnitPrice;
   }, [editLines, editProduct, editTotalQty]);
 
-  const formatVariantChipLabel = (
-    category: string,
-    line: CartVariantLine,
-    purchaseType?: string,
-  ) => {
-    const a = line.attributes || {};
-    if (category === 'Garments') {
-      const prefix = [a.color, a.size].filter(Boolean).join(' · ') || 'Selected variant';
-      return `${prefix} × ${line.quantity}`;
-    }
-    if (category === 'Fabrics') {
-      const label =
-        [a.shade || a.color, a.purchaseType || purchaseType].filter(Boolean).join(' · ') ||
-        'Selected shade';
-      return `${label} × ${line.quantity}`;
-    }
-    const trimLabel =
-      [a.size, a.finish || a.color, a.pack || purchaseType].filter(Boolean).join(' · ') ||
-      'Selected option';
-    return `${trimLabel} × ${line.quantity}`;
-  };
-
   const editLineTitle = (line: CartVariantLine) => {
     const a = line.attributes || {};
     if (editCategory === 'Garments') {
@@ -452,9 +430,6 @@ export default function BuyerCartScreen() {
               const rowPricing = calculateRowPricing(row);
               const category =
                 row.variantSelections?.category || p.businessCategory || p.itemType || 'Garments';
-              const variantLines = (row.variantSelections?.lines || []).filter(
-                line => Number(line.quantity) > 0,
-              );
               const isBusy = busyId === row.id;
 
               return (
@@ -521,27 +496,6 @@ export default function BuyerCartScreen() {
                         {p.itemType || category}
                         {p.material ? ` · ${p.material}` : ''}
                       </Text>
-
-                      {/* Variant breakdown chips */}
-                      {variantLines.length > 0 ? (
-                        <View style={styles.variantRow}>
-                          {variantLines.map((line, index) => (
-                            <Pressable
-                              key={line.variantKey || String(index)}
-                              onPress={() => openEdit(row)}
-                              style={styles.variantChip}
-                            >
-                              <Text style={styles.variantChipText}>
-                                {formatVariantChipLabel(
-                                  category,
-                                  line,
-                                  row.variantSelections?.purchaseType,
-                                )}
-                              </Text>
-                            </Pressable>
-                          ))}
-                        </View>
-                      ) : null}
 
                       {/* Inline Qty Control */}
                       <View style={styles.qtyControlRow}>
@@ -938,25 +892,6 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     color: '#6B7280',
     fontWeight: '500',
-  },
-  variantRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 5,
-    marginTop: 2,
-  },
-  variantChip: {
-    backgroundColor: '#F5F0FE',
-    borderRadius: 6,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderWidth: 1,
-    borderColor: '#E9DDFE',
-  },
-  variantChipText: {
-    fontSize: 10.5,
-    fontWeight: '600',
-    color: '#4B16B5',
   },
   qtyControlRow: {
     flexDirection: 'row',

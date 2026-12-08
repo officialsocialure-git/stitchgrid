@@ -6,7 +6,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import { apiGet, API_BASE_URL } from '@/services/api';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 type TrendyCollection = {
   id: string;
@@ -21,6 +21,8 @@ function imageUri(path: string) {
 
 export default function TrendyCollectionsScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ guest?: string }>();
+  const isGuest = params.guest === '1';
   const [items, setItems] = useState<TrendyCollection[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -50,7 +52,7 @@ export default function TrendyCollectionsScreen() {
 
   return (
     <View style={s.screen}>
-      <AppHeader role="BUYER" title="Trendy Collection" activeSection="home" showLogo showCart />
+      <AppHeader role="BUYER" title="Trendy Collection" activeSection="home" showLogo showCart guestMode={isGuest} />
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <View style={s.heading}>
           <View style={s.headingTitle}>
@@ -76,7 +78,7 @@ export default function TrendyCollectionsScreen() {
           <>
             <View style={s.grid}>
               {items.map(item => (
-                <Pressable key={item.id} style={s.card} onPress={() => router.push({ pathname: '/buyer/supplier-preview/[organizationId]', params: { organizationId: item.organization.id, collectionImageUrl: item.imageUrl } } as any)}>
+                <Pressable key={item.id} style={s.card} onPress={() => router.push({ pathname: '/buyer/supplier-preview/[organizationId]', params: { organizationId: item.organization.id, collectionImageUrl: item.imageUrl, ...(isGuest ? { guest: '1' } : {}) } } as any)}>
                   <Image source={{ uri: imageUri(item.imageUrl) }} style={s.image} resizeMode="cover" />
                   <Text style={s.name} numberOfLines={1}>{item.organization.name}</Text>
                   {!!item.organization.city && <Text style={s.city} numberOfLines={1}>{item.organization.city}</Text>}
@@ -91,7 +93,12 @@ export default function TrendyCollectionsScreen() {
           </>
         )}
       </ScrollView>
-      <AppBottomNav role="BUYER" activeSection="home" onNavigate={section => {
+      <AppBottomNav role="BUYER" activeSection="home" guestMode={isGuest} onNavigate={section => {
+        if (isGuest) {
+          if (section === 'home') router.replace('/buyer/products?guest=1' as any);
+          else router.push('/login' as any);
+          return;
+        }
         if (section === 'home') router.replace('/workspace?role=BUYER' as any);
         else router.push({ pathname: '/buyer/[section]', params: { section } } as any);
       }} />

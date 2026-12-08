@@ -463,6 +463,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
     const query = z.object({
       category: z.string().trim().max(100).optional(),
       categorySlug: z.string().trim().max(100).optional(),
+      subcategory: z.string().trim().max(100).optional(),
       businessCategory: z.enum(["Garments", "Fabrics", "Sampling", "Trims"]).optional(),
       supplierProfileId: z.string().trim().min(1).max(100).optional(),
       gender: z.string().trim().max(30).optional(),
@@ -473,6 +474,13 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       minPrice: z.coerce.number().nonnegative().optional(),
       supplierType: z.string().trim().max(80).optional(),
       material: z.string().trim().max(120).optional(),
+      size: z.string().trim().max(40).optional(),
+      gsm: z.coerce.number().positive().optional(),
+      finish: z.string().trim().max(80).optional(),
+      brand: z.string().trim().max(120).optional(),
+      minReviewRating: z.coerce.number().min(1).max(5).optional(),
+      minDiscount: z.coerce.number().min(1).max(99).optional(),
+      tag: z.string().trim().max(100).optional(),
       city: z.string().trim().max(100).optional(),
       customization: z.enum(["true", "false"]).optional(),
       stockType: z.enum(["READY_STOCK", "MADE_TO_ORDER"]).optional(),
@@ -492,6 +500,13 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
     if (query.categorySlug) {
       const catRecord = await prisma.marketplaceCategory.findUnique({ where: { slug: query.categorySlug } });
       if (catRecord) {
+        if (catRecord.categoryGroup === "PRODUCT_GARMENT") {
+          where.businessCategory = "Garments";
+        } else if (["denim", "knitted-fabrics", "woven-fabrics"].includes(catRecord.slug)) {
+          where.businessCategory = "Fabrics";
+        } else if (["labels-and-tags", "buttons-and-zippers", "laces-and-ribbons", "textile-accessories"].includes(catRecord.slug)) {
+          where.businessCategory = "Trims";
+        }
         if (catRecord.filterType === "ALL") {
           resolvedCategoryMode = "ALL";
           resolvedCategory = undefined;
@@ -688,6 +703,12 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
         where.AND = [...(where.AND || []), { OR: categoryMatches }];
       }
     }
+    if (query.subcategory) {
+      where.AND = [...(where.AND || []), { OR: [
+        { itemType: { contains: query.subcategory } },
+        { name: { contains: query.subcategory } },
+      ] }];
+    }
     if (query.gender && query.gender !== "All") where.gender = query.gender;
     const elasticSearchResult = query.q ? await searchCatalogIds({
       q: query.q,
@@ -716,6 +737,36 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
     }
     if (query.supplierType) where.supplierProfile.organization.businessType = { contains: query.supplierType };
     if (query.material) where.material = { contains: query.material };
+    if (query.size) {
+      where.AND = [...(where.AND || []), { OR: [
+        { sizes: { contains: query.size } },
+        { trimDetails: { path: "$.size", equals: query.size } },
+      ] }];
+    }
+    if (query.gsm) where.gsm = query.gsm;
+    if (query.finish) where.trimDetails = { path: "$.finish", equals: query.finish };
+    if (query.brand) where.supplierProfile.organization.name = { contains: query.brand };
+    if (query.minReviewRating) where.reviews = { some: { rating: { gte: query.minReviewRating } } };
+    if (query.minDiscount) {
+      const now = new Date();
+      where.offer = {
+        is: {
+          isActive: true,
+          discountType: "PERCENTAGE",
+          discountValue: { gte: query.minDiscount },
+          startsAt: { lte: now },
+          endsAt: { gte: now },
+        },
+      };
+    }
+    if (query.tag) {
+      where.AND = [...(where.AND || []), { OR: [
+        { itemType: { contains: query.tag } },
+        { name: { contains: query.tag } },
+        { description: { contains: query.tag } },
+        { material: { contains: query.tag } },
+      ] }];
+    }
     if (query.city) where.supplierProfile.organization.city = { contains: query.city };
     if (query.customization === "true") {
       where.AND = [...(where.AND || []), { OR: [

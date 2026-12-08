@@ -16,6 +16,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import {
@@ -28,6 +29,10 @@ import { useRealtimeRefresh } from '@/hooks';
 import CreateRfqModal from '@/features/buyer/sourcing/CreateRfqModal';
 import { DualCategorySection } from '@/features/buyer/discovery/components/DualCategorySection';
 import { PromotionalCarousel } from '@/features/buyer/discovery/components/PromotionalCarousel';
+import {
+  TrendingCreatorsSection,
+  type TrendingCreatorItem,
+} from '@/features/buyer/discovery/components/TrendingCreatorsSection';
 import type { MarketplaceCategory, PromotionalBanner } from '@/types';
 import { ui } from '@/theme/ui';
 import { ProductGridSkeleton } from '@/components/Skeleton';
@@ -150,6 +155,16 @@ const POPULAR_SUBCATEGORIES = [
   'Proto Sample',
 ];
 
+const GARMENT_CATEGORY_SLUGS = [
+  'mens-wear', 'womens-wear', 'kids-wear', 't-shirts', 'shirts', 'hoodies-and-sweatshirts',
+  'jackets-and-coats', 'jeans-and-denim-wear', 'dresses-and-kurtis', 'sportswear-and-activewear',
+  'uniforms-and-workwear', 'innerwear-and-loungewear', 'ethnic-wear', 'casual-wear', 'formal-wear',
+  'winter-wear', 'nightwear', 'baby-clothing', 'bags-and-backpacks', 'caps-and-hats', 'socks',
+  'scarves-and-stoles', 'towels-and-bath-linen', 'bedsheets-and-home-furnishing',
+];
+const FABRIC_CATEGORY_SLUGS = ['denim', 'knitted-fabrics', 'woven-fabrics'];
+const TRIM_CATEGORY_SLUGS = ['labels-and-tags', 'buttons-and-zippers', 'laces-and-ribbons'];
+
 function supportsCustomization(product: Product): boolean {
   if (product.customization) return true;
   const f = product.fabricDetails;
@@ -192,6 +207,7 @@ export default function BuyerProductMarketplaceScreen({
   marketplaceListingMode?: boolean;
 }) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
   const params = useLocalSearchParams<{
     category?: string;
@@ -234,7 +250,9 @@ export default function BuyerProductMarketplaceScreen({
   const [categoriesError, setCategoriesError] = useState('');
   const [promotionalBanners, setPromotionalBanners] = useState<PromotionalBanner[]>([]);
   const [bannersLoading, setBannersLoading] = useState(true);
-  const [trendingCollections, setTrendingCollections] = useState<{ id: string; name: string; description?: string | null; imageUrl: string; organization: { id: string; name: string; city?: string | null } }[]>([]);
+  const [trendingCollections, setTrendingCollections] = useState<TrendingCreatorItem[]>([]);
+  const [trendingLoading, setTrendingLoading] = useState(true);
+  const [trendingError, setTrendingError] = useState('');
   const [bannersError, setBannersError] = useState('');
   const [isScreenFocused, setIsScreenFocused] = useState(true);
   const [selectedCategorySlug, setSelectedCategorySlug] = useState(paramCategorySlug);
@@ -247,6 +265,8 @@ export default function BuyerProductMarketplaceScreen({
   const [total, setTotal] = useState(0);
   const [locations, setLocations] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMoreProducts, setHasMoreProducts] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [search, setSearch] = useState(paramSearch);
@@ -279,13 +299,22 @@ export default function BuyerProductMarketplaceScreen({
   const [maxPrice, setMaxPrice] = useState('');
   const [supplierType, setSupplierType] = useState('');
   const [material, setMaterial] = useState('');
-  const [activeFilterTab, setActiveFilterTab] = useState('Category');
+  const [sizeFilter, setSizeFilter] = useState('');
+  const [gsmFilter, setGsmFilter] = useState('');
+  const [finishFilter, setFinishFilter] = useState('');
+  const [brandFilter, setBrandFilter] = useState('');
+  const [minReviewRating, setMinReviewRating] = useState('');
+  const [minDiscount, setMinDiscount] = useState('');
+  const [tagFilter, setTagFilter] = useState('');
+  const [activeFilterTab, setActiveFilterTab] = useState('Price');
   const [categoryFilterSearch, setCategoryFilterSearch] = useState('');
   const [filterOpen, setFilterOpen] = useState(false);
+  const filterSnapshotRef = useRef<any>(null);
   const [sortOpen, setSortOpen] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   // Prevent an older, slower API response from overwriting the latest category/filter results.
   const productsRequestId = useRef(0);
+  const productsPageRef = useRef(1);
 
   useEffect(() => {
     if (paramCategorySlug) {
@@ -367,11 +396,39 @@ export default function BuyerProductMarketplaceScreen({
   );
 
   const loadTrendingCollections = useCallback(async () => {
+    setTrendingLoading(true);
+    setTrendingError('');
     try {
-      const result = await apiGet<{ items?: typeof trendingCollections }>(`/trendy-collections?page=1&limit=24`);
-      setTrendingCollections(Array.isArray(result?.items) ? result.items.slice(0, 10) : []);
-    } catch {
+      const seed = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const collected: TrendingCreatorItem[] = [];
+      const seen = new Set<string>();
+      let page = 1;
+      let hasMore = true;
+
+      while (hasMore && page <= 10) {
+        const result = await apiGet<{
+          items?: TrendingCreatorItem[];
+          hasMore?: boolean;
+        }>(`/trendy-collections?page=${page}&limit=24&seed=${encodeURIComponent(seed)}`);
+        const pageItems = Array.isArray(result?.items) ? result.items : [];
+        for (const item of pageItems) {
+          if (item?.id && !seen.has(item.id)) {
+            seen.add(item.id);
+            collected.push(item);
+          }
+        }
+        hasMore = Boolean(result?.hasMore) && pageItems.length > 0;
+        page += 1;
+      }
+
+      setTrendingCollections(collected);
+    } catch (e) {
+      setTrendingError(
+        e instanceof Error ? e.message : 'Unable to load trending creators.',
+      );
       setTrendingCollections([]);
+    } finally {
+      setTrendingLoading(false);
     }
   }, []);
 
@@ -496,9 +553,11 @@ export default function BuyerProductMarketplaceScreen({
   }, [placeholderIndex, search, placeholderTranslateY, placeholderOpacity]);
 
   const loadProducts = useCallback(
-    async (isRefresh = false) => {
+    async (isRefresh = false, requestedPage = 1) => {
       const requestId = ++productsRequestId.current;
-      if (isRefresh) setRefreshing(true);
+      if (requestedPage === 1) productsPageRef.current = 1;
+      if (requestedPage > 1) setLoadingMore(true);
+      else if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError('');
       try {
@@ -508,8 +567,9 @@ export default function BuyerProductMarketplaceScreen({
           query.set('categorySlug', selectedCategorySlug);
         }
         if (businessCategory) query.set('businessCategory', businessCategory);
-        if (subcategory && (!selectedCategorySlug || selectedCategorySlug === 'all-categories')) {
-          query.set('category', subcategory);
+        if (subcategory) {
+          if (selectedCategorySlug && selectedCategorySlug !== 'all-categories') query.set('subcategory', subcategory);
+          else query.set('category', subcategory);
         }
         if (gender !== 'All') query.set('gender', gender);
         if (city) query.set('city', city);
@@ -522,6 +582,13 @@ export default function BuyerProductMarketplaceScreen({
         if (maxPrice) query.set('maxPrice', maxPrice);
         if (supplierType) query.set('supplierType', supplierType);
         if (material) query.set('material', material);
+        if (sizeFilter) query.set('size', sizeFilter);
+        if (gsmFilter) query.set('gsm', gsmFilter);
+        if (finishFilter) query.set('finish', finishFilter);
+        if (brandFilter.trim()) query.set('brand', brandFilter.trim());
+        if (minReviewRating) query.set('minReviewRating', minReviewRating);
+        if (minDiscount) query.set('minDiscount', minDiscount);
+        if (tagFilter.trim()) query.set('tag', tagFilter.trim());
 
         if (quickFilter === 'NEWEST') query.set('sort', 'NEWEST');
         else if (quickFilter === 'LOW_MOQ') query.set('sort', 'LOW_MOQ');
@@ -534,7 +601,8 @@ export default function BuyerProductMarketplaceScreen({
         if (readyStockOnly) query.set('stockType', 'READY_STOCK');
         if (bulkPricingOnly) query.set('hasPriceTiers', 'true');
         if (supplierProfileFilter) query.set('supplierProfileId', supplierProfileFilter);
-        query.set('limit', '40');
+        query.set('page', String(requestedPage));
+        query.set('limit', '60');
 
         const result = await apiGet<{ items: Product[]; total: number }>(
           `/products?${query.toString()}`,
@@ -549,21 +617,27 @@ export default function BuyerProductMarketplaceScreen({
         });
         const ordered = filtered;
         if (requestId !== productsRequestId.current) return;
-        setItems(ordered);
-        setTotal(
-          filtered.length !== fetched.length
-            ? filtered.length
-            : Number(result?.total) || 0,
-        );
+        setItems(current => {
+          if (requestedPage === 1) return ordered;
+          const seen = new Set(current.map(product => product.id));
+          return [...current, ...ordered.filter(product => !seen.has(product.id))];
+        });
+        setTotal(Number(result?.total) || 0);
+        setHasMoreProducts(fetched.length === 60);
+        productsPageRef.current = requestedPage;
       } catch (e) {
         if (requestId !== productsRequestId.current) return;
         setError(e instanceof Error ? e.message : 'Unable to load marketplace products.');
-        setItems([]);
-        setTotal(0);
+        if (requestedPage === 1) {
+          setItems([]);
+          setTotal(0);
+          setHasMoreProducts(false);
+        }
       } finally {
         if (requestId === productsRequestId.current) {
-          setLoading(false);
+          if (requestedPage === 1) setLoading(false);
           setRefreshing(false);
+          setLoadingMore(false);
         }
       }
     },
@@ -579,6 +653,13 @@ export default function BuyerProductMarketplaceScreen({
       maxPrice,
       supplierType,
       material,
+      sizeFilter,
+      gsmFilter,
+      finishFilter,
+      brandFilter,
+      minReviewRating,
+      minDiscount,
+      tagFilter,
       quickFilter,
       customizationOnly,
       readyStockOnly,
@@ -597,13 +678,14 @@ export default function BuyerProductMarketplaceScreen({
   }, [loadMarketplaceCategories, loadPromotionalBanners, loadLocations, loadFavorites, guestMode]);
 
   useEffect(() => {
-    void loadProducts();
-  }, [loadProducts]);
+    if (!filterOpen) void loadProducts();
+  }, [loadProducts, filterOpen]);
 
   useRealtimeRefresh(
     () => {
       void loadMarketplaceCategories();
       void loadPromotionalBanners();
+      void loadTrendingCollections();
       void loadProducts(true);
     },
     ['catalog:updated', 'catalog:moderated', 'supplier:updated'],
@@ -673,6 +755,13 @@ export default function BuyerProductMarketplaceScreen({
     setMaxPrice('');
     setSupplierType('');
     setMaterial('');
+    setSizeFilter('');
+    setGsmFilter('');
+    setFinishFilter('');
+    setBrandFilter('');
+    setMinReviewRating('');
+    setMinDiscount('');
+    setTagFilter('');
     setGender('All');
     setQuickFilter('ALL');
     setCustomizationOnly(false);
@@ -686,6 +775,74 @@ export default function BuyerProductMarketplaceScreen({
     setSubcategory('');
     setSelectedCategorySlug('');
     setSelectedCategoryLabel('');
+  };
+
+  const clearCategoryFilters = useCallback(() => {
+    setCategoryFilterSearch('');
+    setCity('');
+    setMoq('');
+    setMinPrice('');
+    setMaxPrice('');
+    setSupplierType('');
+    setMaterial('');
+    setSizeFilter('');
+    setGsmFilter('');
+    setFinishFilter('');
+    setBrandFilter('');
+    setMinReviewRating('');
+    setMinDiscount('');
+    setTagFilter('');
+    setGender('All');
+    setSubcategory('');
+    setCustomizationOnly(false);
+    setReadyStockOnly(false);
+    setBulkPricingOnly(false);
+  }, []);
+
+  const openCategoryFilters = (tab?: string) => {
+    filterSnapshotRef.current = {
+      city, moq, minPrice, maxPrice, supplierType, material, sizeFilter, gsmFilter,
+      finishFilter, brandFilter, minReviewRating, minDiscount, tagFilter, gender, customizationOnly, readyStockOnly, bulkPricingOnly, subcategory,
+    };
+    setActiveFilterTab(tab || categoryFilterTabs[0] || 'Price');
+    setFilterOpen(true);
+  };
+
+  const discardCategoryFilters = () => {
+    const snapshot = filterSnapshotRef.current;
+    if (snapshot) {
+      setCity(snapshot.city);
+      setMoq(snapshot.moq);
+      setMinPrice(snapshot.minPrice);
+      setMaxPrice(snapshot.maxPrice);
+      setSupplierType(snapshot.supplierType);
+      setMaterial(snapshot.material);
+      setSizeFilter(snapshot.sizeFilter);
+      setGsmFilter(snapshot.gsmFilter);
+      setFinishFilter(snapshot.finishFilter);
+      setBrandFilter(snapshot.brandFilter);
+      setMinReviewRating(snapshot.minReviewRating);
+      setMinDiscount(snapshot.minDiscount);
+      setTagFilter(snapshot.tagFilter);
+      setGender(snapshot.gender);
+      setCustomizationOnly(snapshot.customizationOnly);
+      setReadyStockOnly(snapshot.readyStockOnly);
+      setBulkPricingOnly(snapshot.bulkPricingOnly);
+      setSubcategory(snapshot.subcategory);
+    }
+    filterSnapshotRef.current = null;
+    setFilterOpen(false);
+  };
+
+  const applyCategoryFilters = () => {
+    const min = Number(minPrice);
+    const max = Number(maxPrice);
+    if (minPrice && maxPrice && min > max) {
+      Alert.alert('Invalid price range', 'Minimum price cannot be greater than maximum price.');
+      return;
+    }
+    filterSnapshotRef.current = null;
+    setFilterOpen(false);
   };
 
   const handleSelectDualCategory = useCallback(
@@ -722,6 +879,7 @@ export default function BuyerProductMarketplaceScreen({
 
       const isTogglingOff = selectedCategorySlug === category.slug;
       if (isTogglingOff) {
+        clearCategoryFilters();
         setSelectedCategorySlug('all-categories');
         setSelectedCategoryLabel('');
         setBusinessCategory('');
@@ -745,6 +903,14 @@ export default function BuyerProductMarketplaceScreen({
       setMinPrice('');
       setMaxPrice('');
       setSupplierType('');
+      setMaterial('');
+      setSizeFilter('');
+      setGsmFilter('');
+      setFinishFilter('');
+      setBrandFilter('');
+      setMinReviewRating('');
+      setMinDiscount('');
+      setTagFilter('');
       setQuickFilter('ALL');
       if (category.filterType === 'BUSINESS_CATEGORY' && category.filterValue) {
         setBusinessCategory(category.filterValue);
@@ -758,7 +924,7 @@ export default function BuyerProductMarketplaceScreen({
         categoryGroup: category.categoryGroup,
       } as any);
     },
-    [marketplaceListingMode, router, guestMode, selectedCategorySlug],
+    [marketplaceListingMode, router, guestMode, selectedCategorySlug, clearCategoryFilters],
   );
 
   const handlePressBanner = useCallback(
@@ -812,6 +978,13 @@ export default function BuyerProductMarketplaceScreen({
       moq ||
       minPrice ||
       maxPrice ||
+      sizeFilter ||
+      gsmFilter ||
+      finishFilter ||
+      brandFilter ||
+      minReviewRating ||
+      minDiscount ||
+      tagFilter ||
       supplierType ||
       subcategory ||
       debouncedSearch.trim() ||
@@ -822,10 +995,44 @@ export default function BuyerProductMarketplaceScreen({
   const hasAdvancedFilters = Boolean(
     hasCategoryOrFilter || customizationOnly || readyStockOnly || bulkPricingOnly,
   );
-  const modalSubcategories = useMemo(
-    () => (businessCategory ? SUBCATEGORY_OPTIONS[businessCategory] || [] : POPULAR_SUBCATEGORIES),
-    [businessCategory],
-  );
+  const isGarmentCategory = businessCategory === 'Garments' || GARMENT_CATEGORY_SLUGS.includes(selectedCategorySlug);
+  const isFabricCategory = businessCategory === 'Fabrics' || FABRIC_CATEGORY_SLUGS.includes(selectedCategorySlug);
+  const isTrimCategory = businessCategory === 'Trims' || TRIM_CATEGORY_SLUGS.includes(selectedCategorySlug);
+  const modalSubcategories = useMemo(() => {
+    const filterCategory = businessCategory || (isGarmentCategory ? 'Garments' : isFabricCategory ? 'Fabrics' : isTrimCategory ? 'Trims' : '');
+    return filterCategory ? SUBCATEGORY_OPTIONS[filterCategory] || [] : POPULAR_SUBCATEGORIES;
+  }, [businessCategory, isGarmentCategory, isFabricCategory, isTrimCategory]);
+  const activeCategoryTitle = useMemo(() => {
+    if (selectedCategoryLabel) return selectedCategoryLabel;
+    const labels: Record<string, string> = {
+      garments: 'Garments', fabrics: 'Fabrics', trims: 'Trims', sampling: 'Sampling',
+      'mens-wear': "Men's Wear", 'womens-wear': "Women's Wear", 'kids-wear': 'Kids Wear',
+      't-shirts': 'T-Shirts', shirts: 'Shirts', 'hoodies-and-sweatshirts': 'Hoodies & Sweatshirts',
+      'jackets-and-coats': 'Jackets & Coats', 'jeans-and-denim-wear': 'Jeans & Denim Wear',
+      'dresses-and-kurtis': 'Dresses & Kurtis', 'sportswear-and-activewear': 'Sportswear & Activewear',
+      'uniforms-and-workwear': 'Uniforms & Workwear', 'innerwear-and-loungewear': 'Innerwear & Loungewear',
+      'ethnic-wear': 'Ethnic Wear', 'casual-wear': 'Casual Wear', 'formal-wear': 'Formal Wear',
+      'winter-wear': 'Winter Wear', nightwear: 'Nightwear', 'baby-clothing': 'Baby Clothing',
+      denim: 'Denim', 'knitted-fabrics': 'Knitted Fabrics', 'woven-fabrics': 'Woven Fabrics',
+      'labels-and-tags': 'Labels & Tags', 'buttons-and-zippers': 'Buttons & Zippers',
+      'laces-and-ribbons': 'Laces & Ribbons',
+    };
+    return labels[selectedCategorySlug] || selectedCategorySlug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  }, [selectedCategoryLabel, selectedCategorySlug]);
+  const categoryFilterTabs = useMemo(() => {
+    const common = ['Price', 'Rating', 'Brand', 'Category', 'Discount', 'Tags', 'MOQ', 'Supplier', 'Location', 'Customization'];
+    if (isGarmentCategory) {
+      return ['Price', 'Rating', 'Brand', 'Category', 'Discount', 'Gender', 'Size', 'Tags', 'MOQ', 'Supplier', 'Location', 'Customization'];
+    }
+    if (isFabricCategory) {
+      return ['Price', 'Rating', 'Brand', 'Category', 'Discount', 'Material', 'GSM', 'Tags', 'MOQ', 'Supplier', 'Location', 'Customization'];
+    }
+    if (isTrimCategory) {
+      return ['Price', 'Rating', 'Brand', 'Category', 'Discount', 'Material', 'Size', 'Finish', 'Tags', 'MOQ', 'Supplier', 'Location', 'Customization'];
+    }
+    if (businessCategory === 'Sampling') return ['Price', 'Rating', 'Brand', 'Category', 'Discount', 'Tags', 'MOQ', 'Supplier', 'Location'];
+    return common;
+  }, [businessCategory, selectedCategorySlug]);
 
   const categories = useMemo(
     () =>
@@ -1110,6 +1317,17 @@ export default function BuyerProductMarketplaceScreen({
 
   return (
     <View style={styles.screen}>
+      {selectedCategorySlug && selectedCategorySlug !== 'all-categories' ? (
+        <View style={[styles.categoryListingHeader, { paddingTop: insets.top, minHeight: 58 + insets.top }]}>
+          <Pressable onPress={() => router.canGoBack() ? router.back() : clearFilters()} style={styles.categoryBackButton} accessibilityRole="button" accessibilityLabel="Go back">
+            <MaterialCommunityIcons name="arrow-left" size={25} color="#151827" />
+          </Pressable>
+          <Text numberOfLines={1} style={styles.categoryListingTitle}>{activeCategoryTitle} Category</Text>
+          <Pressable onPress={() => router.push({ pathname: '/buyer/search', params: guestMode ? { guest: '1' } : undefined } as any)} style={styles.categorySearchButton} accessibilityRole="button" accessibilityLabel="Search products">
+            <MaterialCommunityIcons name="magnify" size={22} color="#202536" />
+          </Pressable>
+        </View>
+      ) : null}
       <ScrollView
         style={{ flex: 1, minHeight: 0 }}
         contentContainerStyle={styles.content}
@@ -1124,6 +1342,7 @@ export default function BuyerProductMarketplaceScreen({
           />
         }
       >
+        {!selectedCategorySlug || selectedCategorySlug === 'all-categories' ? (
         <View style={styles.searchActionsRow}>
           <View style={styles.searchBar}>
             <MaterialCommunityIcons name="magnify" size={21} color="#182332" />
@@ -1161,8 +1380,9 @@ export default function BuyerProductMarketplaceScreen({
             <MaterialCommunityIcons name="image-search-outline" size={23} color="#182332" />
           </Pressable>
         </View>
+        ) : null}
 
-        {searchSuggestionsVisible && searchSuggestions.length > 0 ? (
+        {(!selectedCategorySlug || selectedCategorySlug === 'all-categories') && searchSuggestionsVisible && searchSuggestions.length > 0 ? (
           <View style={{ backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E8E3F0', marginTop: -7, overflow: 'hidden' }}>
             {searchSuggestions.map((suggestion, index) => (
               <Pressable
@@ -1181,15 +1401,48 @@ export default function BuyerProductMarketplaceScreen({
           </View>
         ) : null}
 
-        <DualCategorySection
-          supplierSourcing={supplierSourcingCategories}
-          productGarment={productGarmentCategories}
-          selectedSlug={selectedCategorySlug || 'all-categories'}
-          loading={categoriesLoading}
-          error={categoriesError}
-          onSelectCategory={handleSelectDualCategory}
-          onRetry={() => void loadMarketplaceCategories()}
-        />
+        {!selectedCategorySlug || selectedCategorySlug === 'all-categories' ? (
+          <DualCategorySection
+            supplierSourcing={supplierSourcingCategories}
+            productGarment={productGarmentCategories}
+            selectedSlug={selectedCategorySlug || 'all-categories'}
+            loading={categoriesLoading}
+            error={categoriesError}
+            onSelectCategory={handleSelectDualCategory}
+            onRetry={() => void loadMarketplaceCategories()}
+          />
+        ) : null}
+
+        {selectedCategorySlug && selectedCategorySlug !== 'all-categories' ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryFilterBar}>
+            <Pressable style={styles.categoryFilterChip} onPress={() => openCategoryFilters(categoryFilterTabs[0] || 'Price')}>
+              <MaterialCommunityIcons name="tune-variant" size={15} color={ui.accent} />
+              <Text style={styles.categoryFilterChipText}>Filters</Text>
+            </Pressable>
+            <Pressable style={styles.categoryFilterChip} onPress={() => setSortOpen(true)}>
+              <MaterialCommunityIcons name="sort" size={15} color="#7C3AED" />
+              <Text style={styles.categoryFilterChipText}>Sort By</Text>
+              <MaterialCommunityIcons name="chevron-down" size={15} color="#55515F" />
+            </Pressable>
+            <Pressable style={styles.categoryFilterChip} onPress={() => openCategoryFilters('Price')}>
+              <MaterialCommunityIcons name="currency-inr" size={15} color="#16A34A" />
+              <Text style={styles.categoryFilterChipText}>Price</Text>
+              <MaterialCommunityIcons name="chevron-down" size={15} color="#55515F" />
+            </Pressable>
+            <Pressable style={styles.categoryFilterChip} onPress={() => openCategoryFilters('Rating')}>
+              <MaterialCommunityIcons name="star" size={15} color="#E5A000" />
+              <Text style={styles.categoryFilterChipText}>Rating</Text>
+              <MaterialCommunityIcons name="chevron-down" size={15} color="#55515F" />
+            </Pressable>
+            {isGarmentCategory ? (
+              <Pressable style={styles.categoryFilterChip} onPress={() => openCategoryFilters('Gender')}>
+                <MaterialCommunityIcons name="gender-male-female" size={15} color="#D9469B" />
+                <Text style={styles.categoryFilterChipText}>Gender</Text>
+                <MaterialCommunityIcons name="chevron-down" size={15} color="#55515F" />
+              </Pressable>
+            ) : null}
+          </ScrollView>
+        ) : null}
 
         {!marketplaceListingMode ||
         (!paramCategorySlug &&
@@ -1211,36 +1464,29 @@ export default function BuyerProductMarketplaceScreen({
         ) : null}
 
         {!paramCategorySlug && !paramSearch ? (
-          <View style={styles.homeTrendingSection}>
-            <View style={styles.homeTrendingHeader}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.homeTrendingTitle}>Trending Collection</Text>
-                <Text style={styles.homeTrendingSubtitle}>Explore collections from our suppliers</Text>
-              </View>
-              <Pressable onPress={() => router.push('/buyer/trendy-collections' as any)} style={styles.homeTrendingViewAll}>
-                <Text style={styles.homeTrendingViewAllText}>View All</Text>
-                <MaterialCommunityIcons name="arrow-right" size={16} color={ui.accent} />
-              </Pressable>
-            </View>
-            {trendingCollections.length ? (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.homeTrendingList}>
-                {trendingCollections.map(collection => (
-                  <Pressable key={collection.id} style={[styles.homeTrendingCard, { width: Math.min(168, Math.max(128, screenWidth * 0.39)) }]} onPress={() => router.push({ pathname: '/buyer/supplier-preview/[organizationId]', params: { organizationId: collection.organization.id, collectionImageUrl: collection.imageUrl } } as any)}>
-                    <Image source={{ uri: resolveImageUrl(collection.imageUrl) }} style={styles.homeTrendingImage} resizeMode="cover" />
-                    <View style={styles.homeTrendingCaption}>
-                      <Text numberOfLines={1} style={styles.homeTrendingName}>{collection.name}</Text>
-                      <Text numberOfLines={1} style={styles.homeTrendingSupplier}>{collection.organization.name}</Text>
-                    </View>
-                  </Pressable>
-                ))}
-              </ScrollView>
-            ) : (
-              <View style={styles.homeTrendingEmpty}>
-                <MaterialCommunityIcons name="image-multiple-outline" size={19} color="#8B819B" />
-                <Text style={styles.homeTrendingEmptyText}>Approved supplier collections will appear here.</Text>
-              </View>
-            )}
-          </View>
+          <TrendingCreatorsSection
+            creators={trendingCollections}
+            loading={trendingLoading}
+            error={trendingError}
+            isScreenActive={isScreenFocused}
+            resolveImageUrl={resolveImageUrl}
+            onPressCreator={collection =>
+              router.push({
+                pathname: '/buyer/supplier-preview/[organizationId]',
+                params: {
+                  organizationId: collection.organization.id,
+                  collectionImageUrl: collection.imageUrl,
+                  ...(guestMode ? { guest: '1' } : {}),
+                },
+              } as any)
+            }
+            onPressViewAll={() =>
+              router.push(
+                (guestMode ? '/buyer/trendy-collections?guest=1' : '/buyer/trendy-collections') as any,
+              )
+            }
+            onRetry={() => void loadTrendingCollections()}
+          />
         ) : null}
 
         {!paramCategorySlug && !paramSearch ? (
@@ -1387,7 +1633,31 @@ export default function BuyerProductMarketplaceScreen({
                 <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
               </Pressable>
             )}
-            <Pressable style={styles.clearAllInline} onPress={clearFilters}>
+            {!!brandFilter && (
+              <Pressable style={styles.activeFilterPill} onPress={() => setBrandFilter('')}>
+                <Text style={styles.activeFilterText}>Brand: {brandFilter}</Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            {!!minReviewRating && (
+              <Pressable style={styles.activeFilterPill} onPress={() => setMinReviewRating('')}>
+                <Text style={styles.activeFilterText}>{minReviewRating}★+ reviews</Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            {!!minDiscount && (
+              <Pressable style={styles.activeFilterPill} onPress={() => setMinDiscount('')}>
+                <Text style={styles.activeFilterText}>{minDiscount}%+ discount</Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            {!!tagFilter && (
+              <Pressable style={styles.activeFilterPill} onPress={() => setTagFilter('')}>
+                <Text style={styles.activeFilterText}>Tag: {tagFilter}</Text>
+                <MaterialCommunityIcons name="close-circle" size={14} color={ui.accent} />
+              </Pressable>
+            )}
+            <Pressable style={styles.clearAllInline} onPress={selectedCategorySlug && selectedCategorySlug !== 'all-categories' ? clearCategoryFilters : clearFilters}>
               <Text style={styles.clearAllInlineText}>Reset all</Text>
             </Pressable>
           </View>
@@ -1428,31 +1698,38 @@ export default function BuyerProductMarketplaceScreen({
             </Pressable>
           </View>
         ) : (
-          <View style={styles.productGrid}>{items.map(renderProduct)}</View>
+          <>
+            <View style={styles.productGrid}>{items.map(renderProduct)}</View>
+            {hasMoreProducts ? (
+              <Pressable style={styles.loadMoreButton} onPress={() => { if (!loadingMore) void loadProducts(false, productsPageRef.current + 1); }} disabled={loadingMore}>
+                {loadingMore ? <ActivityIndicator size="small" color={ui.accent} /> : <Text style={styles.loadMoreText}>Load More Products</Text>}
+              </Pressable>
+            ) : null}
+          </>
         )}
       </ScrollView>
 
       <Modal
         visible={filterOpen}
-        transparent
+        transparent={false}
         animationType="slide"
-        onRequestClose={() => setFilterOpen(false)}
+        onRequestClose={discardCategoryFilters}
       >
         <View style={styles.filterOverlay}>
-          <Pressable style={styles.scrim} onPress={() => setFilterOpen(false)} />
           <View style={styles.filterSheet}>
             <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitle}>FILTERS</Text>
-              <Pressable onPress={() => setFilterOpen(false)}>
-                <MaterialCommunityIcons name="close" size={22} color="#202536" />
+              <Pressable onPress={discardCategoryFilters} style={styles.filterBackButton}>
+                <MaterialCommunityIcons name="arrow-left" size={24} color="#171827" />
+              </Pressable>
+              <Text style={styles.sheetTitle}>Filters</Text>
+              <Pressable onPress={clearCategoryFilters}>
+                <Text style={styles.clearFiltersHeader}>Clear Filters</Text>
               </Pressable>
             </View>
 
             <View style={styles.advancedFilterBody}>
               <ScrollView style={styles.filterTabs} showsVerticalScrollIndicator={false}>
-                {[
-                  'Product Type', 'Category', 'Gender', 'MOQ', 'Price', 'Supplier', 'Location', 'Fabric / Material', 'Customization', 'Lead Time',
-                ].map((tab) => (
+                {categoryFilterTabs.map((tab) => (
                   <Pressable key={tab} onPress={() => setActiveFilterTab(tab)}
                     style={[styles.filterTab, activeFilterTab === tab && styles.filterTabActive]}>
                     <Text style={[styles.filterTabText, activeFilterTab === tab && styles.filterTabTextActive]}>{tab}</Text>
@@ -1492,6 +1769,75 @@ export default function BuyerProductMarketplaceScreen({
                     ))}
                   </ScrollView>
                 </> : null}
+                {activeFilterTab === 'Rating' ? <>
+                  <Text style={styles.filterSectionTitle}>Minimum Product Review Rating</Text>
+                  <Text style={styles.filterHelpText}>Show products with at least one review at or above the selected rating.</Text>
+                  <View style={styles.wrapOptions}>
+                    {[
+                      { label: 'Any rating', value: '' },
+                      { label: '3★ & above', value: '3' },
+                      { label: '4★ & above', value: '4' },
+                      { label: '5★ only', value: '5' },
+                    ].map(option => (
+                      <Pressable key={option.label} onPress={() => setMinReviewRating(option.value)} style={[styles.optionChip, minReviewRating === option.value && styles.optionChipActive]}>
+                        <Text style={[styles.optionText, minReviewRating === option.value && styles.optionTextActive]}>{option.label}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </> : null}
+                {activeFilterTab === 'Brand' ? <>
+                  <Text style={styles.filterSectionTitle}>Supplier / Brand</Text>
+                  <TextInput value={brandFilter} onChangeText={setBrandFilter} placeholder="Search supplier or brand name" placeholderTextColor="#96919E" style={styles.priceInput} />
+                </> : null}
+                {activeFilterTab === 'Tags' ? <>
+                  <Text style={styles.filterSectionTitle}>Product Tags / Keywords</Text>
+                  <TextInput value={tagFilter} onChangeText={setTagFilter} placeholder="Search tags, material or product keywords" placeholderTextColor="#96919E" style={styles.priceInput} />
+                </> : null}
+                {activeFilterTab === 'Discount' ? <>
+                  <Text style={styles.filterSectionTitle}>Minimum Active Discount</Text>
+                  <View style={styles.wrapOptions}>
+                    {[
+                      { label: 'Any discount', value: '' },
+                      { label: '10% & above', value: '10' },
+                      { label: '20% & above', value: '20' },
+                      { label: '30% & above', value: '30' },
+                      { label: '50% & above', value: '50' },
+                    ].map(option => (
+                      <Pressable key={option.label} onPress={() => setMinDiscount(option.value)} style={[styles.optionChip, minDiscount === option.value && styles.optionChipActive]}>
+                        <Text style={[styles.optionText, minDiscount === option.value && styles.optionTextActive]}>{option.label}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </> : null}
+                {activeFilterTab === 'Size' ? <>
+                  <Text style={styles.filterSectionTitle}>{isTrimCategory ? 'Trim Size' : 'Available Sizes'}</Text>
+                  {isGarmentCategory ? (
+                    <View style={styles.wrapOptions}>
+                      {['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'].map(value => (
+                        <Pressable key={value} onPress={() => setSizeFilter(sizeFilter === value ? '' : value)} style={[styles.optionChip, sizeFilter === value && styles.optionChipActive]}>
+                          <Text style={[styles.optionText, sizeFilter === value && styles.optionTextActive]}>{value}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  ) : (
+                    <TextInput value={sizeFilter} onChangeText={setSizeFilter} placeholder="Enter trim size" placeholderTextColor="#96919E" style={styles.priceInput} />
+                  )}
+                </> : null}
+                {activeFilterTab === 'GSM' ? <>
+                  <Text style={styles.filterSectionTitle}>Fabric GSM</Text>
+                  <Text style={styles.filterHelpText}>Enter the exact GSM value to match product specifications.</Text>
+                  <TextInput value={gsmFilter} onChangeText={value => setGsmFilter(value.replace(/[^0-9]/g, ''))} keyboardType="number-pad" placeholder="e.g. 180" placeholderTextColor="#96919E" style={styles.priceInput} />
+                </> : null}
+                {activeFilterTab === 'Finish' ? <>
+                  <Text style={styles.filterSectionTitle}>Finish / Color Finish</Text>
+                  <View style={styles.wrapOptions}>
+                    {['Matte', 'Glossy', 'Antique', 'Gold', 'Silver', 'Nickel', 'Black'].map(value => (
+                      <Pressable key={value} onPress={() => setFinishFilter(finishFilter === value ? '' : value)} style={[styles.optionChip, finishFilter === value && styles.optionChipActive]}>
+                        <Text style={[styles.optionText, finishFilter === value && styles.optionTextActive]}>{value}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </> : null}
                 {activeFilterTab === 'Gender' ? <>
                   <Text style={styles.filterSectionTitle}>Gender</Text>
                   <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={styles.categoryOptionsList}>
@@ -1520,8 +1866,8 @@ export default function BuyerProductMarketplaceScreen({
                   </View>
                 </> : null}
                 {activeFilterTab === 'Price' ? <>
-                  <Text style={styles.filterSectionTitle}>Price Range (Per Unit)</Text>
-                  <Text style={styles.filterHelpText}>Filter products by per-piece price range.</Text>
+                  <Text style={styles.filterSectionTitle}>Price Range (Per {isFabricCategory ? 'Meter / Roll' : isTrimCategory ? 'Unit / Pack' : 'Piece'})</Text>
+                  <Text style={styles.filterHelpText}>Filter products by their listed unit price.</Text>
                   <View style={styles.priceRangeLabels}>
                     <Text style={styles.priceFieldLabel}>Minimum price</Text>
                     <Text style={styles.priceFieldLabel}>Maximum price</Text>
@@ -1531,7 +1877,7 @@ export default function BuyerProductMarketplaceScreen({
                     <Text style={styles.toText}>to</Text>
                     <TextInput keyboardType="numeric" value={maxPrice} onChangeText={value => setMaxPrice(value.replace(/[^0-9]/g, ''))} placeholder="e.g. ₹2,000" placeholderTextColor="#96919E" style={styles.priceInput} />
                   </View>
-                  <Text style={styles.priceHint}>Enter your expected per-piece price.</Text>
+                  <Text style={styles.priceHint}>Enter your expected unit price.</Text>
                   <Text style={styles.priceQuickTitle}>Quick select</Text>
                   <View style={styles.filterCheckboxList}>
                     {[
@@ -1553,7 +1899,7 @@ export default function BuyerProductMarketplaceScreen({
                   </View>
                   <View style={styles.priceInfoNote}>
                     <MaterialCommunityIcons name="information-outline" size={17} color="#77718A" />
-                    <Text style={styles.filterHelpText}>Prices are per piece (INR ₹).</Text>
+                    <Text style={styles.filterHelpText}>Prices are in INR (₹); units follow each product listing.</Text>
                   </View>
                 </> : null}
                 {activeFilterTab === 'Supplier' ? <>
@@ -1575,10 +1921,13 @@ export default function BuyerProductMarketplaceScreen({
                   </View>
                   <Pressable onPress={chooseNearMe} style={styles.nearMe}><MaterialCommunityIcons name="crosshairs-gps" size={18} color={ui.accent} /><Text style={styles.nearMeText}>Use my location</Text></Pressable>
                 </> : null}
-                {activeFilterTab === 'Fabric / Material' ? <>
-                  <Text style={styles.filterSectionTitle}>Fabric & Material</Text>
+                {activeFilterTab === 'Material' ? <>
+                  <Text style={styles.filterSectionTitle}>{isTrimCategory ? 'Trim Material' : 'Fabric & Material'}</Text>
                   <View style={styles.filterCheckboxList}>
-                    {['Cotton', 'Denim', 'Polyester', 'Linen', 'Silk', 'Rayon', 'Knitted', 'Woven', 'Fleece', 'Wool', 'Nylon', 'Blended'].map(value => (
+                    {(isTrimCategory
+                      ? ['Metal', 'Brass', 'Zinc Alloy', 'Plastic', 'Nylon', 'Polyester', 'Cotton', 'Rubber']
+                      : ['Cotton', 'Denim', 'Polyester', 'Linen', 'Silk', 'Rayon', 'Knitted', 'Woven', 'Fleece', 'Wool', 'Nylon', 'Blended']
+                    ).map(value => (
                       <Pressable key={value} onPress={() => setMaterial(material === value ? '' : value)} style={styles.filterCheckRow}>
                         <MaterialCommunityIcons name={material === value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={material === value ? ui.accent : '#85818B'} />
                         <Text style={styles.categoryOptionText}>{value}</Text>
@@ -1608,19 +1957,8 @@ export default function BuyerProductMarketplaceScreen({
             </View>
 
             <View style={styles.sheetActions}>
-              <Pressable onPress={clearFilters} style={styles.clearButton}>
-                <Text style={styles.clearText}>Reset</Text>
-              </Pressable>
-              <Pressable onPress={() => {
-                const min = Number(minPrice);
-                const max = Number(maxPrice);
-                if (minPrice && maxPrice && min > max) {
-                  Alert.alert('Invalid price range', 'Minimum price cannot be greater than maximum price.');
-                  return;
-                }
-                setFilterOpen(false);
-              }} style={styles.applyButton}>
-                <Text style={styles.applyText}>Show {total} Products</Text>
+              <Pressable onPress={applyCategoryFilters} style={styles.applyButton}>
+                <Text style={styles.applyText}>Apply Filters</Text>
               </Pressable>
             </View>
           </View>
@@ -1704,20 +2042,6 @@ const styles = StyleSheet.create({
     maxWidth: 900,
     alignSelf: 'center',
   },
-  homeTrendingSection: { gap: 9, marginTop: 2, marginBottom: 1 },
-  homeTrendingHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  homeTrendingTitle: { fontSize: 18, fontWeight: '800', color: '#171525' },
-  homeTrendingSubtitle: { fontSize: 11.5, color: '#747080', marginTop: 2 },
-  homeTrendingViewAll: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 4 },
-  homeTrendingViewAllText: { fontSize: 12.5, fontWeight: '700', color: ui.accent },
-  homeTrendingList: { gap: 9, paddingVertical: 2 },
-  homeTrendingCard: { height: 176, borderRadius: 14, overflow: 'hidden', backgroundColor: '#EEEAF5', borderWidth: 1, borderColor: '#E7E2EF' },
-  homeTrendingImage: { width: '100%', height: '100%', position: 'absolute' },
-  homeTrendingCaption: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 9, paddingVertical: 9, backgroundColor: 'rgba(17,14,27,0.62)' },
-  homeTrendingName: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '800' },
-  homeTrendingSupplier: { color: 'rgba(255,255,255,0.9)', fontSize: 10.5, marginTop: 2 },
-  homeTrendingEmpty: { minHeight: 54, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: '#DDD5EA', backgroundColor: '#FAF8FD', paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  homeTrendingEmptyText: { flex: 1, fontSize: 11.5, color: '#7B718D' },
   homeQuickFilters: { minHeight: 48, marginTop: 0, marginBottom: 1, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#E9E7ED', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 2 },
   homeQuickFilterItem: { flex: 1, minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 1 },
   homeQuickFilterText: { fontSize: 12, fontWeight: '600', color: '#252331' },
@@ -1822,6 +2146,61 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 2,
+  },
+  categoryListingHeader: {
+    minHeight: 58,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    gap: 12,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#ECE9F0',
+  },
+  categoryBackButton: {
+    width: 30,
+    height: 42,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+  },
+  categoryListingTitle: {
+    flex: 1,
+    color: '#171827',
+    fontSize: 21,
+    fontWeight: '700',
+  },
+  categorySearchButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#DAD7E0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  categoryFilterBar: {
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 9,
+    backgroundColor: '#FFFFFF',
+  },
+  categoryFilterChip: {
+    minHeight: 42,
+    paddingHorizontal: 13,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: '#DAD7E0',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
+  },
+  categoryFilterChipText: {
+    fontSize: 13,
+    color: '#35313D',
+    fontWeight: '600',
   },
   sectionTitle: {
     fontSize: 17,
@@ -1942,6 +2321,22 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
     color: '#6B7280',
+  },
+  loadMoreButton: {
+    minHeight: 44,
+    marginTop: 14,
+    marginBottom: 12,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: ui.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  loadMoreText: {
+    color: ui.accent,
+    fontSize: 13,
+    fontWeight: '800',
   },
   productGrid: {
     flexDirection: 'row',
@@ -2126,22 +2521,13 @@ const styles = StyleSheet.create({
   },
   filterOverlay: {
     flex: 1,
-    justifyContent: 'flex-end',
-  },
-  scrim: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: 'rgba(12,10,20,0.45)',
+    backgroundColor: '#FFFFFF',
   },
   filterSheet: {
-    height: '88%',
+    flex: 1,
     backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
     padding: 0,
+    paddingTop: 28,
     paddingBottom: 22,
     overflow: 'hidden',
   },
@@ -2164,17 +2550,31 @@ const styles = StyleSheet.create({
   filterCheckRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 9, borderBottomWidth: 1, borderBottomColor: '#F0EDF4' },
   filterUnavailable: { padding: 12, borderRadius: 10, backgroundColor: '#F6F3FA', flexDirection: 'row', gap: 8, alignItems: 'flex-start' }, 
   sheetHeader: {
-    minHeight: 54,
+    minHeight: 58,
     paddingHorizontal: 18,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E9E7ED',
+  },
+  filterBackButton: {
+    width: 30,
+    height: 42,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
   },
   sheetTitle: {
-    fontSize: 16,
-    fontWeight: '900',
-    letterSpacing: 0.4,
-    color: '#202536',
+    flex: 1,
+    fontSize: 21,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+    color: '#171827',
+  },
+  clearFiltersHeader: {
+    color: '#D88AA5',
+    fontSize: 13,
+    fontWeight: '700',
   },
   filterLabel: {
     fontSize: 10,
@@ -2253,6 +2653,9 @@ const styles = StyleSheet.create({
     marginTop: 0,
     paddingHorizontal: 16,
     paddingTop: 12,
+    paddingBottom: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#E9E7ED',
   },
   clearButton: {
     flex: 1,

@@ -7,18 +7,21 @@ import BuyerProductMarketplaceScreen from '@/features/buyer/discovery/BuyerProdu
 
 export default function BuyerProductsRoute() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ guest?: string }>();
+  const params = useLocalSearchParams<{ guest?: string; categorySlug?: string }>();
   const isGuest = params.guest === '1';
+  const isCategoryListing = Boolean(params.categorySlug && params.categorySlug !== 'all-categories');
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F8F7FC' }}>
-      <AppHeader
-        role="BUYER"
-        showLogo
-        showCart
-        buyerHomeHeader
-        guestMode={isGuest}
-      />
+      {!isCategoryListing ? (
+        <AppHeader
+          role="BUYER"
+          showLogo
+          showCart
+          buyerHomeHeader
+          guestMode={isGuest}
+        />
+      ) : null}
 
       <BuyerProductMarketplaceScreen guestMode={isGuest} marketplaceListingMode />
       <AppBottomNav

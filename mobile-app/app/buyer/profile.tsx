@@ -1,6 +1,6 @@
 import React from 'react';
-import OrganizationSettingsScreen from '@/features/shared/settings/OrganizationSettingsScreen';
+import BuyerProfileScreen from '@/features/buyer/profile/BuyerProfileScreen';
 
 export default function BuyerProfileRoute() {
-  return <OrganizationSettingsScreen />;
+  return <BuyerProfileScreen />;
 }

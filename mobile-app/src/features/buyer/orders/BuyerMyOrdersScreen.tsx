@@ -7,7 +7,7 @@ import {
   ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -82,11 +82,47 @@ const statusColor = (status: string) => status === 'COMPLETED' || status === 'DE
   : status === 'CANCELLED' ? { bg: '#FEECEC', fg: '#B42318' }
     : { bg: '#F1E6FF', fg: '#5B13B8' };
 
+type OrderFilterKey =
+  | 'ALL'
+  | 'TO_PAY'
+  | 'TO_SHIP'
+  | 'TO_RECEIVE'
+  | 'TO_REVIEW'
+  | 'REFUND'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'CANCELLED';
+
+const VALID_FILTERS = new Set<OrderFilterKey>([
+  'ALL',
+  'TO_PAY',
+  'TO_SHIP',
+  'TO_RECEIVE',
+  'TO_REVIEW',
+  'REFUND',
+  'IN_PROGRESS',
+  'COMPLETED',
+  'CANCELLED',
+]);
+
 export default function BuyerMyOrdersScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ filter?: string }>();
   const insets = useSafeAreaInsets();
   const [orders, setOrders] = useState<Order[]>([]);
-  const [orderFilter, setOrderFilter] = useState<'ALL' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'>('ALL');
+  const [orderFilter, setOrderFilter] = useState<OrderFilterKey>(() => {
+    const requested = typeof params.filter === 'string' ? params.filter.toUpperCase() : '';
+    return VALID_FILTERS.has(requested as OrderFilterKey)
+      ? (requested as OrderFilterKey)
+      : 'ALL';
+  });
+
+  useEffect(() => {
+    const requested = typeof params.filter === 'string' ? params.filter.toUpperCase() : '';
+    if (requested && VALID_FILTERS.has(requested as OrderFilterKey)) {
+      setOrderFilter(requested as OrderFilterKey);
+    }
+  }, [params.filter]);
   const [membership, setMembership] = useState<Membership | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -168,7 +204,28 @@ export default function BuyerMyOrdersScreen() {
 
   useRealtimeRefresh(loadOrders, ['*']);
 
+  const preShipStatuses = new Set([
+    'PO_CREATED',
+    'PENDING_ACCEPTANCE',
+    'ACCEPTED',
+    'SAMPLE_PENDING',
+    'SAMPLE_APPROVED',
+    'PRODUCTION_STARTED',
+    'IN_PRODUCTION',
+    'QC_PENDING',
+    'QC',
+    'READY_TO_DISPATCH',
+  ]);
+
   const visibleOrders = orders.filter(order => {
+    if (orderFilter === 'TO_PAY') {
+      const milestones = paymentSummaries[order.id]?.milestones || [];
+      return milestones.some(m => m.status === 'DUE');
+    }
+    if (orderFilter === 'TO_SHIP') return preShipStatuses.has(order.status);
+    if (orderFilter === 'TO_RECEIVE') return order.status === 'DISPATCHED';
+    if (orderFilter === 'TO_REVIEW') return ['DELIVERED', 'COMPLETED'].includes(order.status);
+    if (orderFilter === 'REFUND') return order.status === 'CANCELLED';
     if (orderFilter === 'COMPLETED') return ['COMPLETED', 'DELIVERED'].includes(order.status);
     if (orderFilter === 'CANCELLED') return order.status === 'CANCELLED';
     if (orderFilter === 'IN_PROGRESS') return !['COMPLETED', 'DELIVERED', 'CANCELLED'].includes(order.status);
@@ -356,9 +413,14 @@ export default function BuyerMyOrdersScreen() {
         <Pressable disabled>
         <Text style={styles.pageTitle}>My Orders</Text>
         {orders.length > 0 && (
-          <View style={styles.orderFilters}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.orderFilters}>
             {([
               { key: 'ALL', label: 'All Orders', icon: 'layers-outline' },
+              { key: 'TO_PAY', label: 'To Pay', icon: 'credit-card-outline' },
+              { key: 'TO_SHIP', label: 'To Ship', icon: 'cube-outline' },
+              { key: 'TO_RECEIVE', label: 'To Receive', icon: 'truck-outline' },
+              { key: 'TO_REVIEW', label: 'To Review', icon: 'check-circle-outline' },
+              { key: 'REFUND', label: 'Refund', icon: 'cached' },
               { key: 'IN_PROGRESS', label: 'In Progress', icon: 'clock-outline' },
               { key: 'COMPLETED', label: 'Completed', icon: 'check-circle-outline' },
               { key: 'CANCELLED', label: 'Cancelled', icon: 'close-circle-outline' },
@@ -367,7 +429,7 @@ export default function BuyerMyOrdersScreen() {
                 <Text style={[styles.orderFilterText, orderFilter === filter.key && styles.orderFilterTextActive]}>{filter.label}</Text>
               </Pressable>
             ))}
-          </View>
+          </ScrollView>
         )}
 
 
@@ -394,7 +456,21 @@ export default function BuyerMyOrdersScreen() {
           </View>
         ) : (
           visibleOrders.length === 0 ? (
-            <View style={styles.stateCard}><MaterialCommunityIcons name="filter-off-outline" size={30} color="#A0A6B0" /><Text style={styles.stateTitle}>No orders in this category</Text><Text style={styles.stateText}>Try another order filter to see your purchase orders.</Text></View>
+            <View style={styles.stateCard}>
+              <MaterialCommunityIcons name="filter-off-outline" size={30} color="#A0A6B0" />
+              <Text style={styles.stateTitle}>No orders in this category</Text>
+              <Text style={styles.stateText}>Try another order filter to see your purchase orders.</Text>
+              {orderFilter === 'REFUND' || orderFilter === 'TO_PAY' ? (
+                <Pressable
+                  style={styles.emptyButton}
+                  onPress={() => navigate(orderFilter === 'REFUND' ? 'payment-history' : 'payments')}
+                >
+                  <Text style={styles.emptyButtonText}>
+                    {orderFilter === 'REFUND' ? 'View Payment & Refund History' : 'Open Milestone Payments'}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
           ) : visibleOrders.map(order => {
             const progress = progressFor(order.status);
             const currentMilestone = milestoneFor(order);
@@ -727,7 +803,7 @@ const styles = StyleSheet.create({
   ordersHeroButton: { minHeight: 43, alignSelf: 'flex-start', minWidth: 125, paddingHorizontal: 16, borderRadius: 24, backgroundColor: '#4B00B8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 3 },
   ordersHeroButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
   pageTitle: { fontSize: 26, fontWeight: '800', color: '#101828', marginTop: 5, marginBottom: 0 },
-  orderFilters: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 1, width: '100%' },
+  orderFilters: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 2, paddingRight: 8 },
   orderFilterChip: { flex: 1, minWidth: 0, minHeight: 42, borderRadius: 24, borderWidth: 1, borderColor: '#E0E3E9', backgroundColor: '#FFFFFF', paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   orderFilterChipActive: { backgroundColor: '#4B00B8', borderColor: '#4B00B8' },
   orderFilterText: { color: '#202735', fontSize: 11, fontWeight: '700' },
