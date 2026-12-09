@@ -466,6 +466,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       subcategory: z.string().trim().max(100).optional(),
       businessCategory: z.enum(["Garments", "Fabrics", "Sampling", "Trims"]).optional(),
       supplierProfileId: z.string().trim().min(1).max(100).optional(),
+      feedSeed: z.string().trim().max(80).optional(),
       gender: z.string().trim().max(30).optional(),
       q: z.string().trim().max(120).optional(),
       minMoq: z.coerce.number().int().positive().optional(),
@@ -801,18 +802,29 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       : query.sort === "SUPPLIER_AZ" ? { supplierProfile: { organization: { name: "asc" as const } } }
       : query.sort === "SUPPLIER_ZA" ? { supplierProfile: { organization: { name: "desc" as const } } }
       : { createdAt: "desc" as const };
-    const [databaseItems, total] = await Promise.all([
-      prisma.catalogItem.findMany({
-        where, include: {
-          images: { orderBy: { sortOrder: "asc" } },
-          priceTiers: { orderBy: { minQuantity: "asc" } },
-          offer: true,
-          supplierProfile: { include: { organization: { select: { id: true, name: true, city: true, country: true, businessType: true, verificationStatus: true } } } }
-        }, orderBy,
-        ...(elasticSearchResult && elasticSearchResult.ids.length > 0 ? {} : { skip: (query.page - 1) * query.limit, take: query.limit }),
-      }),
-      prisma.catalogItem.count({ where })
-    ]);
+    const total = await prisma.catalogItem.count({ where });
+    let pageSkip = (query.page - 1) * query.limit;
+    // Recommended mobile feeds use a stable, seed-based starting window. This makes
+    // different devices and pull-to-refresh sessions discover different real products
+    // without changing explicit sorting, search results, or any applied filters.
+    if (query.feedSeed && query.sort === "RECOMMENDED" && !query.q) {
+      let seedHash = 0;
+      for (let index = 0; index < query.feedSeed.length; index += 1) {
+        seedHash = (seedHash * 31 + query.feedSeed.charCodeAt(index)) >>> 0;
+      }
+      const maxStart = Math.max(total - query.limit, 0);
+      const seedStart = maxStart > 0 ? seedHash % (maxStart + 1) : 0;
+      pageSkip = seedStart + (query.page - 1) * query.limit;
+    }
+    const databaseItems = await prisma.catalogItem.findMany({
+      where, include: {
+        images: { orderBy: { sortOrder: "asc" } },
+        priceTiers: { orderBy: { minQuantity: "asc" } },
+        offer: true,
+        supplierProfile: { include: { organization: { select: { id: true, name: true, city: true, country: true, businessType: true, verificationStatus: true } } } }
+      }, orderBy,
+      ...(elasticSearchResult && elasticSearchResult.ids.length > 0 ? {} : { skip: pageSkip, take: query.limit }),
+    });
     const items = elasticSearchResult && elasticSearchResult.ids.length > 0
       ? query.sort === "RECOMMENDED"
         ? databaseItems

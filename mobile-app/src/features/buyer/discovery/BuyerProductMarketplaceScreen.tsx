@@ -315,6 +315,8 @@ export default function BuyerProductMarketplaceScreen({
   // Prevent an older, slower API response from overwriting the latest category/filter results.
   const productsRequestId = useRef(0);
   const productsPageRef = useRef(1);
+  // A fresh feed seed gives each app session/device a different recommended product window.
+  const feedSeedRef = useRef(`${Date.now()}-${Math.random().toString(36).slice(2, 12)}`);
 
   useEffect(() => {
     if (paramCategorySlug) {
@@ -601,6 +603,7 @@ export default function BuyerProductMarketplaceScreen({
         if (readyStockOnly) query.set('stockType', 'READY_STOCK');
         if (bulkPricingOnly) query.set('hasPriceTiers', 'true');
         if (supplierProfileFilter) query.set('supplierProfileId', supplierProfileFilter);
+        if (quickFilter === 'ALL') query.set('feedSeed', feedSeedRef.current);
         query.set('page', String(requestedPage));
         query.set('limit', '60');
 
@@ -1193,7 +1196,7 @@ export default function BuyerProductMarketplaceScreen({
               <Image
                 source={{ uri: resolveImageUrl(photo) }}
                 style={styles.productImage}
-                resizeMode="contain"
+                resizeMode="cover"
               />
             ) : (
               <View style={styles.noPhoto}>
@@ -1336,7 +1339,10 @@ export default function BuyerProductMarketplaceScreen({
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={() => void loadProducts(true)}
+            onRefresh={() => {
+              feedSeedRef.current = `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+              void loadProducts(true);
+            }}
             tintColor={ui.accent}
             colors={[ui.accent]}
           />
@@ -2342,22 +2348,16 @@ const styles = StyleSheet.create({
   },
   productCard: {
     width: '48.6%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#EAE6F2',
-    overflow: 'hidden',
-    shadowColor: '#2B1654',
-    shadowOpacity: 0.06,
-    shadowRadius: 7,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2,
+    backgroundColor: 'transparent',
+    overflow: 'visible',
   },
   productPhotoWrap: {
     position: 'relative',
     width: '100%',
     height: 168,
     backgroundColor: '#F4F0EB',
+    borderRadius: 6,
+    overflow: 'hidden',
   },
   productPhoto: {
     width: '100%',
@@ -2392,9 +2392,9 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   productInfo: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 0,
     paddingTop: 8,
-    paddingBottom: 7,
+    paddingBottom: 4,
   },
   productName: {
     fontSize: 13.5,
@@ -2459,16 +2459,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 9,
+    paddingHorizontal: 0,
     paddingVertical: 6,
-    borderTopWidth: 1,
-    borderTopColor: '#F3F1F6',
+    marginTop: 3,
   },
   cardHighlightBarAmber: {
-    backgroundColor: '#FFF6ED',
+    backgroundColor: 'transparent',
   },
   cardHighlightBarGreen: {
-    backgroundColor: '#EAFBF1',
+    backgroundColor: 'transparent',
   },
   cardHighlightLeft: {
     flex: 1,

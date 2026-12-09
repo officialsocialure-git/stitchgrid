@@ -8,6 +8,7 @@ type Collection = {
   id: string;
   name?: string;
   imageUrl: string;
+  images?: string[] | null;
   status: "PENDING" | "APPROVED" | "REJECTED" | "HIDDEN";
   isActive: boolean;
   moderationNote?: string | null;
@@ -136,23 +137,22 @@ export default function AdminTrendyCollectionsPage() {
 
     {loading ? <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-slate-500"><LoaderCircle className="animate-spin"/> Loading collections...</div> : visible.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center"><ImageIcon className="mx-auto text-slate-300" size={32}/><p className="mt-3 text-sm font-semibold text-slate-600">No collections found</p><p className="mt-1 text-xs text-slate-400">Supplier submissions will appear here for review.</p></div> :
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{visible.map(item => <article key={item.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="relative aspect-[4/3] overflow-hidden bg-[#F8F7FB]">
-          <button
-            type="button"
-            onClick={() => setImagePreview({ src: item.imageUrl, alt: `${item.organization.name} Trending Collection` })}
-            className="group absolute inset-0 flex h-full w-full items-center justify-center p-3 sm:p-4"
-            aria-label={`View collection image from ${item.organization.name}`}
-          >
-            <img
-              src={item.imageUrl}
-              alt={`${item.organization.name} Trending Collection`}
-              className="h-full w-full rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]"
-            />
-            <span className="absolute inset-0 flex items-center justify-center bg-slate-950/0 text-white opacity-0 transition group-hover:bg-slate-950/25 group-hover:opacity-100">
-              <span className="rounded-full bg-slate-950/65 px-3 py-2 text-xs font-semibold">View image</span>
-            </span>
-          </button>
-          <div className="pointer-events-none absolute left-3 top-3">{badge(item.status)}</div>
+        <div className="relative bg-[#F8F7FB] p-3">
+          <div className="grid grid-cols-2 gap-2">
+            {(Array.isArray(item.images) && item.images.length ? item.images : [item.imageUrl]).map((src, index) => (
+              <button
+                key={`${item.id}-${index}-${src}`}
+                type="button"
+                onClick={() => setImagePreview({ src, alt: `${item.organization.name} Trending Collection image ${index + 1}` })}
+                className={`group relative flex aspect-[4/3] min-w-0 items-center justify-center overflow-hidden rounded-lg bg-white ${index === 0 ? "col-span-2" : ""}`}
+                aria-label={`View collection image ${index + 1} from ${item.organization.name}`}
+              >
+                <img src={src} alt={`${item.organization.name} Trending Collection ${index + 1}`} className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
+                <span className="absolute bottom-2 left-2 rounded-full bg-slate-950/70 px-2 py-1 text-[10px] font-bold text-white">Image {index + 1}{index === 0 ? " · Cover" : ""}</span>
+              </button>
+            ))}
+          </div>
+          <div className="pointer-events-none absolute left-5 top-5">{badge(item.status)}</div>
         </div>
         <div className="space-y-3 p-4">
           <div><h2 className="font-bold text-slate-900">{item.organization.name}</h2><p className="mt-1 text-[11px] text-slate-500">Supplier verification: {item.organization.verificationStatus} · Submitted {new Date(item.createdAt).toLocaleDateString()}</p></div>

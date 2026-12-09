@@ -559,7 +559,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
             ? `${money(product.unitPrice, product.currency)}${product.maxUnitPrice != null && Number(product.maxUnitPrice) !== Number(product.unitPrice) ? ` – ${money(product.maxUnitPrice, product.currency)}` : ''}`
             : 'Price on request';
           return <Pressable key={product.id} style={s.relatedFeedCard} onPress={() => openProduct(product)}>
-            {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.relatedFeedImage} resizeMode="contain" /> : <View style={s.relatedFeedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#A59AB8"/></View>}
+            {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.relatedFeedImage} resizeMode="cover" /> : <View style={s.relatedFeedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#A59AB8"/></View>}
             <Text numberOfLines={2} style={s.relatedName}>{product.name}</Text>
             <Text numberOfLines={1} style={s.relatedPrice}>{price}</Text>
             <Text style={s.relatedMoq}>MOQ: {product.moq || 'On request'} {product.businessCategory === 'Fabrics' ? 'm' : 'pcs'}</Text>
@@ -588,7 +588,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
               : 'Price on request';
             return (
               <Pressable key={product.id} style={s.relatedFeedCard} onPress={() => openProduct(product)}>
-                {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.vendorFeedImage} resizeMode="contain" /> : <View style={s.relatedFeedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#A59AB8"/></View>}
+                {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.vendorFeedImage} resizeMode="cover" /> : <View style={s.relatedFeedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#A59AB8"/></View>}
                 <Text numberOfLines={2} style={s.relatedName}>{product.name}</Text>
                 <Text numberOfLines={1} style={s.relatedPrice}>{price}</Text>
                 <Text style={s.relatedMoq}>MOQ: {product.moq || 'On request'} {product.businessCategory === 'Fabrics' ? 'm' : 'pcs'}</Text>
@@ -1487,10 +1487,10 @@ const s = StyleSheet.create({
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   relatedFeedSection: { backgroundColor: '#FFFFFF', borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2', padding: 12, gap: 10 },
   relatedFeedGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
-  relatedFeedCard: { width: '49%', backgroundColor: '#FAF9FC', borderRadius: 10, borderWidth: 1, borderColor: '#E9E4F0', padding: 7, gap: 5 },
-  relatedFeedImage: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 7, backgroundColor: '#F1EFF5' },
-  vendorFeedImage: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 7, backgroundColor: '#F1EFF5' },
-  relatedFeedPlaceholder: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 7, backgroundColor: '#F1EFF5', alignItems: 'center', justifyContent: 'center' },
+  relatedFeedCard: { width: '49%', backgroundColor: 'transparent', borderRadius: 0, borderWidth: 0, padding: 0, gap: 5 },
+  relatedFeedImage: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 6, backgroundColor: '#F1EFF5' },
+  vendorFeedImage: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 6, backgroundColor: '#F1EFF5' },
+  relatedFeedPlaceholder: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 6, backgroundColor: '#F1EFF5', alignItems: 'center', justifyContent: 'center' },
   relatedFeedLoading: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   relatedFeedEnd: { color: '#8A8498', fontSize: 10, textAlign: 'center', paddingVertical: 8 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

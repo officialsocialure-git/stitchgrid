@@ -21,6 +21,14 @@ export async function getMyTrendyCollection(req: Request, res: Response, next: N
   } catch (error) { next(error); }
 }
 
+export async function deleteMyTrendyCollection(req: Request, res: Response, next: NextFunction) {
+  try {
+    const organizationId = await supplierOrganization(req);
+    await prisma.trendyCollection.deleteMany({ where: { organizationId } });
+    return sendOk(res, { deleted: true });
+  } catch (error) { next(error); }
+}
+
 export async function upsertMyTrendyCollection(req: Request, res: Response, next: NextFunction) {
   try {
     const input = z.object({

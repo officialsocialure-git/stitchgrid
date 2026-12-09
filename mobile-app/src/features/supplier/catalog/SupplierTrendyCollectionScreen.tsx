@@ -84,8 +84,31 @@ export default function SupplierTrendyCollectionScreen() {
     }
   };
 
+  const removePhoto = (index: number) => {
+    Alert.alert('Remove image?', 'This image will be removed from your collection when you save.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => {
+        const removedPhoto = photos[index];
+        setPhotos(current => current.filter((_, photoIndex) => photoIndex !== index));
+        setProductLinks(current => current.filter(link => link.imageUrl !== removedPhoto));
+      }},
+    ]);
+  };
+
   const save = async () => {
-    if (!photos.length) { Alert.alert('Collection images required', 'Upload at least 1 image before saving.'); return; }
+    if (!photos.length) {
+      if (!item) { Alert.alert('No collection images', 'Add an image if you want to create a Trendy Collection.'); return; }
+      setSaving(true);
+      try {
+        await apiRequest('/trendy-collections/mine', { method: 'DELETE' });
+        setItem(null);
+        setProductLinks([]);
+        setIsActive(false);
+        Alert.alert('Collection removed', 'Your Trendy Collection has been removed and will no longer appear to buyers.');
+      } catch (e) { Alert.alert('Unable to remove collection', e instanceof Error ? e.message : 'Please try again.'); }
+      finally { setSaving(false); }
+      return;
+    }
     const missingLinks = photos.filter(photo => !productLinks.some(link => link.imageUrl === photo && link.productId));
     if (missingLinks.length) { Alert.alert('Link every image to a product', 'Select one existing approved product for each collection image before saving.'); return; }
     if (new Set(productLinks.map(link => link.productId)).size !== photos.length) { Alert.alert('Different products required', 'Each collection image must link to a different product.'); return; }
@@ -143,18 +166,16 @@ export default function SupplierTrendyCollectionScreen() {
     <AppHeader role="SUPPLIER" title="Trendy Collection" activeSection="profile" showLogo />
     {loading ? <ScrollView contentContainerStyle={s.content}><DetailSkeleton /></ScrollView> :
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-        <View style={s.intro}>
-          <View style={s.introIcon}><MaterialCommunityIcons name="crown-outline" size={24} color={purple}/></View>
-          <View style={{flex:1}}><Text style={s.title}>Showcase your Trendy Collection</Text><Text style={s.muted}>Upload up to 3 photos for your collection. Buyers can explore your collection images on any mobile screen.</Text></View>
-        </View>
         {!!error && <View style={s.error}><Text style={s.errorText}>{error}</Text><Pressable onPress={() => void load()}><Text style={s.retry}>Retry</Text></Pressable></View>}
         <View style={s.card}>
           <View style={s.cardHead}><Text style={s.cardTitle}>Collection Gallery</Text><Text style={s.optional}>{displayedImages.length}/3 images</Text></View>
-          <Text style={s.imageSizeNotice}>Recommended image size: 1200 × 1800 px · Portrait (2:3 ratio)</Text>
           <View style={s.gallery}>
             {displayedImages.map((uri,index)=><View key={`${index}-${uri.slice(-24)}`} style={[s.thumbWrap,index === 0 && s.coverThumb]}>
               <Image source={{uri}} style={s.thumb} resizeMode="cover"/>
               <View style={s.number}><Text style={s.numberText}>{index+1}</Text></View>
+              <Pressable style={s.removePhoto} onPress={() => removePhoto(index)} disabled={saving} accessibilityRole="button" accessibilityLabel={`Remove image ${index + 1}`}>
+                <MaterialCommunityIcons name="close" size={15} color="#fff"/>
+              </Pressable>
               {index === 0 && <View style={s.coverBadge}><MaterialCommunityIcons name="crown" size={10} color="#fff"/><Text style={s.coverBadgeText}>Front · Cover</Text></View>}
               <Pressable style={s.replacePhoto} onPress={() => void choosePhotos('replace',index)} disabled={saving}>
                 <MaterialCommunityIcons name="refresh" size={13} color="#fff"/><Text style={s.changeText}>Replace</Text>
@@ -169,11 +190,11 @@ export default function SupplierTrendyCollectionScreen() {
               <Text style={s.addPhotoText}>Add Images</Text>
               <Text style={s.addPhotoHint}>Up to {3-displayedImages.length} more</Text>
             </Pressable>}
-            {!displayedImages.length && <Text style={s.hint}>Add 1 to 5 photos of the same product.</Text>}
+            {!displayedImages.length && <Text style={s.hint}>No collection images added. You can keep this section empty or add up to 3 images.</Text>}
           </View>
           {item && <View style={s.statusBox}><View style={{flex:1}}><Text style={s.statusTitle}>Admin review status</Text><Text style={[s.statusValue,{color:statusColor}]}>{statusLabel}</Text>{!!item.moderationNote && <Text style={s.moderationNote}>{item.moderationNote}</Text>}</View><MaterialCommunityIcons name={item.status === 'APPROVED' ? 'check-decagram' : 'clock-outline'} size={22} color={statusColor}/></View>}
           <View style={s.activeRow}><View style={{flex:1}}><Text style={s.statusTitle}>Publish collection</Text><Text style={s.mutedSmall}>{item?.status === 'APPROVED' ? 'Show or hide your approved collection on the buyer home page.' : 'Available after admin approval.'}</Text></View><Switch value={isActive} onValueChange={toggleActive} disabled={saving || item?.status !== 'APPROVED'} trackColor={{false:'#D0D5DD',true:'#C8B5FF'}} thumbColor={isActive ? purple : '#F9FAFB'}/></View>
-          <Pressable style={[s.save,saving && {opacity:0.65}]} onPress={() => void save()} disabled={saving}>{saving ? <ActivityIndicator color="#fff"/> : <><MaterialCommunityIcons name="cloud-upload-outline" size={17} color="#fff"/><Text style={s.saveText}>{item ? 'Save Gallery' : 'Submit Collection'}</Text></>}</Pressable>
+          <Pressable style={[s.save,saving && {opacity:0.65}]} onPress={() => void save()} disabled={saving}>{saving ? <ActivityIndicator color="#fff"/> : <><MaterialCommunityIcons name="cloud-upload-outline" size={17} color="#fff"/><Text style={s.saveText}>{!photos.length && item ? 'Remove Collection' : item ? 'Save Gallery' : 'Submit Collection'}</Text></>}</Pressable>
         </View>
         <Text style={s.footnote}>Maximum 3 images per supplier. New or edited galleries require admin approval before appearing publicly.</Text>
       </ScrollView>}
@@ -207,7 +228,8 @@ export default function SupplierTrendyCollectionScreen() {
 const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:ui.canvas},content:{padding:14,paddingBottom:28,gap:13,maxWidth:840,width:'100%',alignSelf:'center'},
  linkProductButton:{position:'absolute',left:6,right:6,bottom:42,minHeight:27,borderRadius:7,backgroundColor:'rgba(91,19,236,0.92)',paddingHorizontal:5,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},
+ removePhoto:{position:'absolute',top:6,right:6,width:25,height:25,borderRadius:13,backgroundColor:'rgba(190,24,93,0.95)',alignItems:'center',justifyContent:'center',zIndex:2},
  modalBackdrop:{flex:1,backgroundColor:'rgba(16,24,40,0.45)',justifyContent:'flex-end'},productPicker:{backgroundColor:'#fff',borderTopLeftRadius:22,borderTopRightRadius:22,padding:18,paddingBottom:28},pickerHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},pickerTitle:{fontSize:17,fontWeight:'900',color:'#202B3C'},pickerHint:{fontSize:12,color:'#7D8796',marginTop:5,marginBottom:12},productOption:{minHeight:66,borderBottomWidth:1,borderBottomColor:'#F0EEF4',flexDirection:'row',alignItems:'center',gap:12,paddingVertical:9},productOptionImage:{width:48,height:48,borderRadius:8,backgroundColor:'#F3F1F7'},productOptionName:{fontSize:13,fontWeight:'800',color:'#263044'},productOptionMeta:{fontSize:11,color:'#8A8496',marginTop:3},pickerEmpty:{padding:18,textAlign:'center',fontSize:12,color:'#7D8796'},
  center:{flex:1,alignItems:'center',justifyContent:'center',gap:9},intro:{backgroundColor:'#F3EEFF',borderRadius:13,padding:13,flexDirection:'row',alignItems:'center',gap:11},introIcon:{width:42,height:42,borderRadius:12,backgroundColor:'#fff',alignItems:'center',justifyContent:'center'},title:{fontSize:15,fontWeight:'900',color:'#202B3C'},muted:{fontSize:11,color:'#7D8796',lineHeight:17},mutedSmall:{fontSize:10,color:'#7D8796',lineHeight:15,marginTop:3},
- card:{backgroundColor:'#fff',borderRadius:14,borderWidth:1,borderColor:'#E7E7EF',padding:13,gap:10},cardHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},cardTitle:{fontSize:14,fontWeight:'900',color:'#253044'},optional:{fontSize:10,color:'#8992A0'},imageSizeNotice:{fontSize:11,fontWeight:'800',color:'#E32636',marginTop:-5,marginBottom:1},gallery:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'flex-start'},thumbWrap:{width:'31%',aspectRatio:2/3,borderRadius:10,overflow:'hidden',backgroundColor:'#F0ECF7',borderWidth:1,borderColor:'#E5E0EF',position:'relative'},coverThumb:{borderWidth:2,borderColor:purple},thumb:{width:'100%',height:'100%'},number:{position:'absolute',top:6,left:6,width:22,height:22,borderRadius:12,backgroundColor:'rgba(0,0,0,0.68)',alignItems:'center',justifyContent:'center'},numberText:{fontSize:11,color:'#fff',fontWeight:'900'},coverBadge:{position:'absolute',top:6,left:32,backgroundColor:purple,borderRadius:10,paddingHorizontal:6,paddingVertical:4,flexDirection:'row',alignItems:'center',gap:3},coverBadgeText:{fontSize:8,fontWeight:'900',color:'#fff'},replacePhoto:{position:'absolute',bottom:6,left:6,right:6,minHeight:29,borderRadius:7,backgroundColor:'rgba(24,20,35,0.86)',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},changeText:{fontSize:10,fontWeight:'800',color:'#fff'},addPhoto:{width:'31%',aspectRatio:2/3,borderRadius:10,borderWidth:1.5,borderStyle:'dashed',borderColor:purple,backgroundColor:'#FAF8FF',alignItems:'center',justifyContent:'center',padding:5,gap:5},addPhotoText:{fontSize:11,fontWeight:'900',color:purple,textAlign:'center'},addPhotoHint:{fontSize:9,color:'#8992A0',textAlign:'center'},hint:{fontSize:10,color:'#8992A0'},statusBox:{backgroundColor:'#FAF9FC',borderRadius:10,padding:11,flexDirection:'row',alignItems:'center',borderWidth:1,borderColor:'#EEEAF5'},statusTitle:{fontSize:12,fontWeight:'800',color:'#263044'},statusValue:{fontSize:11,fontWeight:'800',marginTop:3},moderationNote:{fontSize:10,color:'#7D8796',marginTop:4},activeRow:{flexDirection:'row',alignItems:'center',paddingVertical:7,borderTopWidth:1,borderTopColor:'#F0EEF4'},save:{height:45,backgroundColor:purple,borderRadius:10,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,marginTop:2},saveText:{fontSize:12,fontWeight:'900',color:'#fff'},footnote:{fontSize:10,color:'#8992A0',lineHeight:15,textAlign:'center',paddingHorizontal:8},error:{backgroundColor:'#FEF3F2',padding:12,borderRadius:9},errorText:{fontSize:11,color:'#B42318'},retry:{fontSize:11,color:purple,fontWeight:'900',marginTop:5}
+ card:{backgroundColor:'#fff',borderRadius:14,borderWidth:1,borderColor:'#E7E7EF',padding:13,gap:10},cardHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},cardTitle:{fontSize:14,fontWeight:'900',color:'#253044'},optional:{fontSize:10,color:'#8992A0'},imageSizeNotice:{fontSize:11,fontWeight:'800',color:'#E32636',marginTop:-5,marginBottom:1},gallery:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'flex-start'},thumbWrap:{width:'48%',aspectRatio:4/5,borderRadius:10,overflow:'hidden',backgroundColor:'#F0ECF7',borderWidth:1,borderColor:'#E5E0EF',position:'relative'},coverThumb:{borderWidth:2,borderColor:purple},thumb:{width:'100%',height:'100%'},number:{position:'absolute',top:6,left:6,width:22,height:22,borderRadius:12,backgroundColor:'rgba(0,0,0,0.68)',alignItems:'center',justifyContent:'center'},numberText:{fontSize:11,color:'#fff',fontWeight:'900'},coverBadge:{position:'absolute',top:6,left:32,backgroundColor:purple,borderRadius:10,paddingHorizontal:6,paddingVertical:4,flexDirection:'row',alignItems:'center',gap:3},coverBadgeText:{fontSize:8,fontWeight:'900',color:'#fff'},replacePhoto:{position:'absolute',bottom:6,left:6,right:6,minHeight:29,borderRadius:7,backgroundColor:'rgba(24,20,35,0.86)',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},changeText:{fontSize:10,fontWeight:'800',color:'#fff'},addPhoto:{width:'48%',aspectRatio:4/5,borderRadius:10,borderWidth:1.5,borderStyle:'dashed',borderColor:purple,backgroundColor:'#FAF8FF',alignItems:'center',justifyContent:'center',padding:5,gap:5},addPhotoText:{fontSize:11,fontWeight:'900',color:purple,textAlign:'center'},addPhotoHint:{fontSize:9,color:'#8992A0',textAlign:'center'},hint:{fontSize:10,color:'#8992A0'},statusBox:{backgroundColor:'#FAF9FC',borderRadius:10,padding:11,flexDirection:'row',alignItems:'center',borderWidth:1,borderColor:'#EEEAF5'},statusTitle:{fontSize:12,fontWeight:'800',color:'#263044'},statusValue:{fontSize:11,fontWeight:'800',marginTop:3},moderationNote:{fontSize:10,color:'#7D8796',marginTop:4},activeRow:{flexDirection:'row',alignItems:'center',paddingVertical:7,borderTopWidth:1,borderTopColor:'#F0EEF4'},save:{height:45,backgroundColor:purple,borderRadius:10,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,marginTop:2},saveText:{fontSize:12,fontWeight:'900',color:'#fff'},footnote:{fontSize:10,color:'#8992A0',lineHeight:15,textAlign:'center',paddingHorizontal:8},error:{backgroundColor:'#FEF3F2',padding:12,borderRadius:9},errorText:{fontSize:11,color:'#B42318'},retry:{fontSize:11,color:purple,fontWeight:'900',marginTop:5}
 });

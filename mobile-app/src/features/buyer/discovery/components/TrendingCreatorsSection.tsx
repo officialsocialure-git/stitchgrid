@@ -11,10 +11,9 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 
 const BRAND_PURPLE = '#5B13EC';
-const CARD_HEIGHT = 84;
+const CARD_HEIGHT = 96;
 const CARD_GAP = 9;
 const SCROLL_SPEED_PX_PER_SEC = 26;
 
@@ -265,30 +264,7 @@ const AutoScrollCreatorRow = memo(function AutoScrollCreatorRow({
                   resizeMode="cover"
                 />
               ) : null}
-              <LinearGradient
-                colors={[
-                  'rgba(32, 29, 40, 0.84)',
-                  'rgba(32, 29, 40, 0.56)',
-                  'rgba(32, 29, 40, 0.10)',
-                ]}
-                locations={[0, 0.52, 1]}
-                start={{ x: 0, y: 0.5 }}
-                end={{ x: 1, y: 0.5 }}
-                style={styles.cardScrim}
-              />
-              <View style={styles.cardOverlayContent}>
-                <Text numberOfLines={2} style={styles.creatorName}>
-                  {displayName}
-                </Text>
-                <View style={styles.viewLinkRow}>
-                  <Text style={styles.viewText}>View</Text>
-                  <MaterialCommunityIcons
-                    name="arrow-right"
-                    size={12}
-                    color="#E9D8FF"
-                  />
-                </View>
-              </View>
+
             </Pressable>
           );
         })}
@@ -320,7 +296,8 @@ export const TrendingCreatorsSection = memo(function TrendingCreatorsSection({
 }: SectionProps) {
   const { width: screenWidth } = useWindowDimensions();
   const containerWidth = Math.max(280, Math.min(screenWidth, 900) - 24);
-  const cardWidth = Math.max(128, Math.min(168, Math.floor((containerWidth - 16) / 2.45)));
+  // Wider collection cards make supplier imagery easier to see; the marquee remains horizontally scrollable.
+  const cardWidth = Math.max(220, Math.min(280, Math.floor(containerWidth * 0.68)));
 
   const { upperRow, lowerRow } = useMemo(() => {
     if (creators.length <= 1) {

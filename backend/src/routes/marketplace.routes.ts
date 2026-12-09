@@ -3,7 +3,7 @@ import { createSupplierReel, deleteSupplierReel, listMySupplierReels, listSuppli
 import { getBuyerCart, addBuyerCartItem, updateBuyerCartItem, removeBuyerCartItem, clearBuyerCart, submitCartAsRfq } from "../controllers/cart.controller";
 import { authenticate, optionalAuthenticate, requireRole } from "../middleware/auth";
 import { createSupplierTestimonial, deleteSupplierTestimonial, listSupplierTestimonials, updateSupplierTestimonial } from "../controllers/testimonial.controller";
-import { getMyTrendyCollection, upsertMyTrendyCollection, listPublicTrendyCollections } from "../controllers/trendy-collection.controller";
+import { getMyTrendyCollection, upsertMyTrendyCollection, deleteMyTrendyCollection, listPublicTrendyCollections } from "../controllers/trendy-collection.controller";
 import { createCatalogItem, listMyCatalogItems, updateCatalogItem, deleteCatalogItem, listMarketplaceProducts, listMarketplaceFilterOptions, listMarketplaceCategories, getMarketplaceProduct, getMarketplaceSearchSuggestions, searchMarketplaceProductsByImage, getCategoryHubSummary } from "../controllers/catalog.controller";
 import {
   listPromotionalBanners,
@@ -56,6 +56,7 @@ router.put("/product-favorites/:productId", requireRole("BUYER"), saveBuyerProdu
 router.delete("/product-favorites/:productId", requireRole("BUYER"), removeBuyerProductFavorite);
 router.get("/trendy-collections/mine", requireRole("SUPPLIER"), getMyTrendyCollection);
 router.put("/trendy-collections/mine", requireRole("SUPPLIER"), upsertMyTrendyCollection);
+router.delete("/trendy-collections/mine", requireRole("SUPPLIER"), deleteMyTrendyCollection);
 router.get("/supplier/reels", requireRole("SUPPLIER"), listMySupplierReels);
 router.post("/supplier/reels", requireRole("SUPPLIER"), createSupplierReel);
 router.patch("/supplier/reels/:reelId", requireRole("SUPPLIER"), updateSupplierReel);
