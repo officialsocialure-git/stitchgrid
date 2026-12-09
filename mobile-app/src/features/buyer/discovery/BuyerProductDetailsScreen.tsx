@@ -705,6 +705,14 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
                 ))}
               </ScrollView>
             ) : <MaterialCommunityIcons name="tshirt-crew-outline" size={70} color="#AAA"/>}
+            <View style={s.galleryActions}>
+              <Pressable onPress={() => void toggleProductWishlist()} style={s.offerActionButton} accessibilityRole="button" accessibilityLabel={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}>
+                <MaterialCommunityIcons name={isWishlisted ? 'heart' : 'heart-outline'} size={19} color={isWishlisted ? '#E11D48' : '#17152A'}/>
+              </Pressable>
+              <Pressable onPress={() => void shareProduct()} style={s.offerActionButton} accessibilityRole="button" accessibilityLabel="Share product">
+                <MaterialCommunityIcons name="share-variant-outline" size={18} color="#17152A"/>
+              </Pressable>
+            </View>
           </View>
           {!!activeOffer && <View style={s.offerBanner}>
             <Pressable
@@ -721,15 +729,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
                 <Text numberOfLines={1} ellipsizeMode="tail" style={s.offerMessage}>{offerBannerText}</Text>
               </View>
             </Pressable>
-            <View style={s.offerActions}>
-              <Pressable onPress={() => void toggleProductWishlist()} style={s.offerActionButton} accessibilityRole="button" accessibilityLabel={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}>
-                <MaterialCommunityIcons name={isWishlisted ? 'heart' : 'heart-outline'} size={19} color={isWishlisted ? '#E11D48' : '#17152A'}/>
-              </Pressable>
-              <Pressable onPress={() => void shareProduct()} style={s.offerActionButton} accessibilityRole="button" accessibilityLabel="Share product">
-                <MaterialCommunityIcons name="share-variant-outline" size={18} color="#17152A"/>
-              </Pressable>
-            </View>
-          </View>}
+          </View>
           {!!images.length && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.thumbnails}>
             {images.map((photo, index) => <Pressable key={photo + index} onPress={() => selectGalleryImage(photo, index)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}><Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage} resizeMode="contain"/></Pressable>)}
           </ScrollView>}
@@ -1312,7 +1312,8 @@ const s = StyleSheet.create({
   tabActive: { backgroundColor: P },
   tabText: { color: '#252239', fontSize: 13, fontWeight: '800' },
   tabTextActive: { color: '#fff' },
-  gallery: { height: 390, marginHorizontal: -13, marginTop: -13, backgroundColor: '#F3EFEA', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }, 
+  gallery: { height: 390, marginHorizontal: -13, marginTop: -13, backgroundColor: '#F3EFEA', overflow: 'hidden', alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  galleryActions: { position: 'absolute', right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
   heroImage: { width: '100%', height: '100%' },
    galleryActionButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   imageCount: { position: 'absolute', bottom: 10, right: 12, backgroundColor: 'rgba(20,20,26,0.72)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
