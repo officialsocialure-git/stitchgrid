@@ -109,11 +109,6 @@ export default function BuyerWishlistScreen({ guestMode = false }: { guestMode?:
     </View>
     <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loadWishlist(true)} tintColor={ui.accent} colors={[ui.accent]}/>}>
-      <View style={s.syncBanner}>
-        <MaterialCommunityIcons name="sync" size={30} color={ui.accent}/>
-        <View style={s.syncCopy}><Text style={s.syncTitle}>{guestMode ? 'Your saved items are stored on this device' : 'Saved items stay in sync across your devices'}</Text><Text style={s.syncSubtitle}>{guestMode ? 'Log in to sync your wishlist across devices.' : 'Your wishlist is automatically updated.'}</Text></View>
-        {guestMode ? <Pressable onPress={() => router.push('/login' as any)}><Text style={s.loginLink}>Log in</Text></Pressable> : null}
-      </View>
       <View style={s.countRow}><Text style={s.count}>{items.length} saved items</Text><View style={s.sort}><Text style={s.sortText}>Recently added</Text><MaterialCommunityIcons name="chevron-down" size={18} color="#374151"/></View></View>
       {loading ? <ProductGridSkeleton count={4}/> : items.length ? <View style={s.grid}>{items.map(renderProduct)}</View> :
         <View style={s.empty}><MaterialCommunityIcons name="heart-outline" size={46} color="#A78BFA"/><Text style={s.emptyTitle}>Your wishlist is empty</Text><Text style={s.emptyText}>Save products from the marketplace and they’ll appear here.</Text><Pressable style={s.exploreButton} onPress={() => router.replace(guestMode ? '/buyer/products?guest=1' as any : '/buyer/products' as any)}><Text style={s.exploreText}>Explore Products</Text></Pressable></View>}

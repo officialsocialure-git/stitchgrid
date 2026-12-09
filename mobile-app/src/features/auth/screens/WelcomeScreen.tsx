@@ -103,7 +103,6 @@ export default function WelcomeScreen() {
                 <Text style={styles.primaryBtnText}>Continue</Text>
                 <MaterialCommunityIcons name="arrow-right" size={23} color="#FFFFFF" />
               </View>
-              <Text style={styles.primaryBtnSubtitle}>Browse products as a Guest</Text>
             </Pressable>
 
             <Pressable
@@ -246,7 +245,7 @@ const styles = StyleSheet.create({
   primaryBtn: {
     position: 'relative',
     width: '100%',
-    minHeight: 66,
+    minHeight: 58,
     borderRadius: 999,
     backgroundColor: '#5B0EE8',
     alignItems: 'center',
@@ -259,10 +258,9 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 5,
   },
-  primaryBtnCompact: { minHeight: 62, paddingVertical: 7 },
+  primaryBtnCompact: { minHeight: 56, paddingVertical: 7 },
   primaryBtnTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   primaryBtnText: { fontSize: 17, fontWeight: '800', color: '#FFFFFF' },
-  primaryBtnSubtitle: { marginTop: 2, fontSize: 11.5, lineHeight: 15, fontWeight: '500', color: '#F1EAFE' },
   secondaryBtn: {
     width: '100%',
     minHeight: 58,

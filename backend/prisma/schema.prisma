@@ -170,6 +170,7 @@ model TrendyCollection {
   description    String?                @db.VarChar(500)
   imageUrl       String                 @db.VarChar(2000)
   images         Json?
+  productLinks   Json?
   isActive       Boolean                @default(false)
   status         TrendyCollectionStatus @default(PENDING)
   moderationNote String?                @db.VarChar(500)

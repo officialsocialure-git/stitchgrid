@@ -423,26 +423,7 @@ export default function BuyerMyOrdersScreen() {
           </View>
         </ImageBackground>
         <View>
-        <Text style={styles.pageTitle}>{({ ALL: 'My Orders', TO_PAY: 'To Pay', TO_SHIP: 'To Ship', TO_RECEIVE: 'To Receive', TO_REVIEW: 'To Review', REFUND: 'Refunds', IN_PROGRESS: 'In Progress', COMPLETED: 'Completed', CANCELLED: 'Cancelled' } as Record<OrderFilterKey, string>)[orderFilter]}</Text>
-        {orders.length > 0 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.orderFilters}>
-            {([
-              { key: 'ALL', label: 'All Orders', icon: 'layers-outline' },
-              { key: 'TO_PAY', label: 'To Pay', icon: 'credit-card-outline' },
-              { key: 'TO_SHIP', label: 'To Ship', icon: 'cube-outline' },
-              { key: 'TO_RECEIVE', label: 'To Receive', icon: 'truck-outline' },
-              { key: 'TO_REVIEW', label: 'To Review', icon: 'check-circle-outline' },
-              { key: 'REFUND', label: 'Refund', icon: 'cached' },
-              { key: 'IN_PROGRESS', label: 'In Progress', icon: 'clock-outline' },
-              { key: 'COMPLETED', label: 'Completed', icon: 'check-circle-outline' },
-              { key: 'CANCELLED', label: 'Cancelled', icon: 'close-circle-outline' },
-            ] as const).map(filter => (
-              <Pressable key={filter.key} onPress={() => setOrderFilter(filter.key)} style={[styles.orderFilterChip, orderFilter === filter.key && styles.orderFilterChipActive]}>
-                <Text style={[styles.orderFilterText, orderFilter === filter.key && styles.orderFilterTextActive]}>{filter.label}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        )}
+        <Text style={styles.pageTitle}>My Orders</Text>
         {orderFilter !== 'ALL' && orderFilter !== 'IN_PROGRESS' && orderFilter !== 'COMPLETED' && orderFilter !== 'CANCELLED' && (
           <View style={{ gap: 10, marginTop: 10 }}>
             <View style={styles.searchBox}>
@@ -828,11 +809,11 @@ const styles = StyleSheet.create({
   ordersHeroBackground: { width: '100%', height: '100%', borderRadius: 20 },
   ordersHeroInner: { flex: 1, justifyContent: 'center', paddingVertical: 16, paddingLeft: 18, paddingRight: 8 },
   ordersHeroCopy: { width: '52%', zIndex: 3, gap: 8 },
-  ordersHeroTitle: { color: '#24104F', fontSize: 22, lineHeight: 25, fontWeight: '800' },
+  ordersHeroTitle: { color: '#24104F', fontSize: 19, lineHeight: 22, fontWeight: '800' },
   ordersHeroDescription: { color: '#28184B', fontSize: 13, lineHeight: 18, fontWeight: '500' },
   ordersHeroButton: { minHeight: 43, alignSelf: 'flex-start', minWidth: 125, paddingHorizontal: 16, borderRadius: 24, backgroundColor: '#4B00B8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 3 },
   ordersHeroButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
-  pageTitle: { fontSize: 26, fontWeight: '800', color: '#101828', marginTop: 5, marginBottom: 0 },
+  pageTitle: { fontSize: 23, fontWeight: '800', color: '#101828', marginTop: 5, marginBottom: 0 },
   orderFilters: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 2, paddingRight: 8 },
   orderFilterChip: { flex: 1, minWidth: 0, minHeight: 42, borderRadius: 24, borderWidth: 1, borderColor: '#E0E3E9', backgroundColor: '#FFFFFF', paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   orderFilterChipActive: { backgroundColor: '#4B00B8', borderColor: '#4B00B8' },
@@ -856,14 +837,14 @@ const styles = StyleSheet.create({
   orderProductPlaceholder: { width: 94, height: 112, borderRadius: 12, backgroundColor: '#F4F1F8', alignItems: 'center', justifyContent: 'center' },
   orderProductInfo: { flex: 1, minWidth: 0 },
   orderMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 7 },
-  poNumber: { fontSize: 13, fontWeight: '700', color: '#5314B8' },
+  poNumber: { fontSize: 12, fontWeight: '700', color: '#5314B8' },
   statusPill: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 18 },
   statusText: { fontSize: 12, fontWeight: '700' },
-  orderTitle: { fontSize: 19, fontWeight: '700', color: ui.ink, lineHeight: 25 },
+  orderTitle: { fontSize: 17, fontWeight: '700', color: ui.ink, lineHeight: 22 },
   buyerLine: { fontSize: 14, color: ui.muted, marginTop: 8 },
   buyerName: { fontWeight: '700', color: ui.ink },
   amountRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginTop: 21, marginBottom: 17 },
-  amount: { fontSize: 27, fontWeight: '700', color: '#5314B8' },
+  amount: { fontSize: 24, fontWeight: '700', color: '#5314B8' },
   targetDate: { fontSize: 13, color: ui.muted, textAlign: 'right', flexShrink: 0 },
   progressPanel: { backgroundColor: '#F5F0FC', borderRadius: 16, padding: 14, marginBottom: 14 },
   progressTextRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginBottom: 9 },

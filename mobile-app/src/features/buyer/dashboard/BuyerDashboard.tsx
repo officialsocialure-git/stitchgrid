@@ -569,7 +569,7 @@ export default function BuyerDashboard() {
   const dashboardScrollRef = useRef<ScrollViewInstance | null>(null);
   const heroSlideRef = useRef<ScrollViewInstance | null>(null);
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
-  const [trendyCollections, setTrendyCollections] = useState<{ id: string; name: string; description?: string | null; imageUrl: string; organization: { id: string; name: string; city?: string | null; businessMedia?: { url: string }[] } }[]>([]);
+  const [trendyCollections, setTrendyCollections] = useState<{ id: string; productId: string; name: string; description?: string | null; imageUrl: string; organization: { id: string; name: string; city?: string | null; businessMedia?: { url: string }[] } }[]>([]);
   const [refreshingTrendy, setRefreshingTrendy] = useState(false);
   const [activeTrendyIndex, setActiveTrendyIndex] = useState(1);
   const trendyScrollRef = useRef<ScrollViewInstance | null>(null);
@@ -878,7 +878,7 @@ export default function BuyerDashboard() {
                         },
                         isHighlighted && styles.trendyCardActive,
                       ]}
-                      onPress={() => router.push({ pathname: '/buyer/supplier-preview/[organizationId]', params: { organizationId: collection.organization.id, collectionImageUrl: collection.imageUrl } } as any)}
+                      onPress={() => router.push({ pathname: '/buyer/product/[productId]', params: { productId: collection.productId } } as any)}
                     >
                       <Image source={{ uri: cardImg }} style={styles.trendyImage} resizeMode="cover" />
                       {isHighlighted && (

@@ -20,6 +20,7 @@ const SCROLL_SPEED_PX_PER_SEC = 26;
 
 export type TrendingCreatorItem = {
   id: string;
+  productId: string;
   name?: string | null;
   imageUrl: string;
   images?: string[] | null;

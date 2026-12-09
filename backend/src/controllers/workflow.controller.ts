@@ -596,7 +596,11 @@ export async function listConversations(req: Request, res: Response, next: NextF
         OR: [
           { buyerOrgId: { in: orgIds } },
           { supplierOrgId: { in: orgIds } }
-        ]
+        ],
+        // Show a conversation in this user's inbox only after this user has
+        // personally sent a message. Existing messages and conversation history
+        // remain untouched; order-created and sample/demo threads stay hidden.
+        messages: { some: { senderUserId: req.auth!.userId } }
       },
       include: {
         messages: { orderBy: { createdAt: "desc" }, take: 1 }

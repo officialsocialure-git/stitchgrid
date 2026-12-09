@@ -10,6 +10,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 type TrendyCollection = {
   id: string;
+  productId: string;
   imageUrl: string;
   organization: { id: string; name: string; city?: string | null };
 };
@@ -78,7 +79,7 @@ export default function TrendyCollectionsScreen() {
           <>
             <View style={s.grid}>
               {items.map(item => (
-                <Pressable key={item.id} style={s.card} onPress={() => router.push({ pathname: '/buyer/supplier-preview/[organizationId]', params: { organizationId: item.organization.id, collectionImageUrl: item.imageUrl, ...(isGuest ? { guest: '1' } : {}) } } as any)}>
+                <Pressable key={item.id} style={s.card} onPress={() => router.push({ pathname: '/buyer/product/[productId]', params: { productId: item.productId, ...(isGuest ? { guest: '1' } : {}) } } as any)}>
                   <Image source={{ uri: imageUri(item.imageUrl) }} style={s.image} resizeMode="cover" />
                   <Text style={s.name} numberOfLines={1}>{item.organization.name}</Text>
                   {!!item.organization.city && <Text style={s.city} numberOfLines={1}>{item.organization.city}</Text>}

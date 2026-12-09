@@ -705,31 +705,31 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
                 ))}
               </ScrollView>
             ) : <MaterialCommunityIcons name="tshirt-crew-outline" size={70} color="#AAA"/>}
-            <View style={s.galleryTopActions}>
-              <Pressable onPress={() => void toggleProductWishlist()} style={s.galleryActionButton} accessibilityRole="button" accessibilityLabel={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}>
-                <MaterialCommunityIcons name={isWishlisted ? 'heart' : 'heart-outline'} size={21} color={isWishlisted ? '#E11D48' : '#17152A'}/>
-              </Pressable>
-              <Pressable onPress={() => void shareProduct()} style={s.galleryActionButton} accessibilityRole="button" accessibilityLabel="Share product">
-                <MaterialCommunityIcons name="share-variant-outline" size={20} color="#17152A"/>
-              </Pressable>
-            </View>
-            <View style={s.imageCount}><Text style={s.imageCountText}>Photos {Math.max(1, images.indexOf(activeImage) + 1)}/{Math.max(1, images.length)}</Text></View>
           </View>
-          {!!activeOffer && <Pressable
-            style={s.offerBanner}
-            onPress={() => scrollRef.current?.scrollTo({ y: Math.max(0, pricePanelY - 12), animated: true })}
-            accessibilityRole="button"
-            accessibilityLabel={offerBannerText}
-          >
-            <View style={s.offerBadge}>
-              <MaterialCommunityIcons name="tag" size={14} color="#FFFFFF" style={s.offerTagIcon} />
-              <Text style={s.offerBadgeText}>SALE</Text>
+          {!!activeOffer && <View style={s.offerBanner}>
+            <Pressable
+              style={s.offerBannerMain}
+              onPress={() => scrollRef.current?.scrollTo({ y: Math.max(0, pricePanelY - 12), animated: true })}
+              accessibilityRole="button"
+              accessibilityLabel={offerBannerText}
+            >
+              <View style={s.offerBadge}>
+                <MaterialCommunityIcons name="tag" size={14} color="#FFFFFF" style={s.offerTagIcon} />
+                <Text style={s.offerBadgeText}>SALE</Text>
+              </View>
+              <View style={s.offerMessageWrap}>
+                <Text numberOfLines={1} ellipsizeMode="tail" style={s.offerMessage}>{offerBannerText}</Text>
+              </View>
+            </Pressable>
+            <View style={s.offerActions}>
+              <Pressable onPress={() => void toggleProductWishlist()} style={s.offerActionButton} accessibilityRole="button" accessibilityLabel={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}>
+                <MaterialCommunityIcons name={isWishlisted ? 'heart' : 'heart-outline'} size={19} color={isWishlisted ? '#E11D48' : '#17152A'}/>
+              </Pressable>
+              <Pressable onPress={() => void shareProduct()} style={s.offerActionButton} accessibilityRole="button" accessibilityLabel="Share product">
+                <MaterialCommunityIcons name="share-variant-outline" size={18} color="#17152A"/>
+              </Pressable>
             </View>
-            <View style={s.offerMessageWrap}>
-              <Text numberOfLines={1} ellipsizeMode="tail" style={s.offerMessage}>{offerBannerText}</Text>
-            </View>
-            <MaterialCommunityIcons name="chevron-right" size={19} color="#111827" style={s.offerChevron} />
-          </Pressable>}
+          </View>}
           {!!images.length && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.thumbnails}>
             {images.map((photo, index) => <Pressable key={photo + index} onPress={() => selectGalleryImage(photo, index)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}><Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage} resizeMode="contain"/></Pressable>)}
           </ScrollView>}
@@ -1314,11 +1314,13 @@ const s = StyleSheet.create({
   tabTextActive: { color: '#fff' },
   gallery: { height: 390, marginHorizontal: -13, marginTop: -13, backgroundColor: '#F3EFEA', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }, 
   heroImage: { width: '100%', height: '100%' },
-  galleryTopActions: { position: 'absolute', top: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  galleryActionButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+   galleryActionButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   imageCount: { position: 'absolute', bottom: 10, right: 12, backgroundColor: 'rgba(20,20,26,0.72)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
   imageCountText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-  offerBanner: { height: 40, borderRadius: 8, backgroundColor: '#FFE7EE', flexDirection: 'row', alignItems: 'center', overflow: 'hidden', marginTop: 1 },
+  offerBanner: { minHeight: 40, borderRadius: 8, backgroundColor: '#FFE7EE', flexDirection: 'row', alignItems: 'center', overflow: 'hidden', marginTop: 1 },
+ offerBannerMain: { flex: 1, minWidth: 0, height: 40, flexDirection: 'row', alignItems: 'center' },
+ offerActions: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 6 },
+ offerActionButton: { width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center' },
   offerBadge: { height: '100%', paddingHorizontal: 14, backgroundColor: '#F51042', borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   offerTagIcon: { transform: [{ rotate: '-25deg' }] },
   offerBadgeText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900', letterSpacing: 0.3 },
@@ -1367,8 +1369,8 @@ const s = StyleSheet.create({
   trimColorChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   trimColorChip: { backgroundColor: '#F4F0FA', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
   trimColorChipText: { color: '#3D3154', fontSize: 11, fontWeight: '700' }, 
-  price: { color: '#111827', fontSize: 25, fontWeight: '900', letterSpacing: -0.3 },
-  originalPrice: { color: '#8E95A2', fontSize: 16, fontWeight: '500', textDecorationLine: 'line-through', letterSpacing: -0.2, flexShrink: 1 },
+  price: { color: '#111827', fontSize: 22, fontWeight: '900', letterSpacing: -0.3 },
+  originalPrice: { color: '#8E95A2', fontSize: 14, fontWeight: '500', textDecorationLine: 'line-through', letterSpacing: -0.2, flexShrink: 1 },
   priceCaption: { color: '#374151', fontSize: 12.5, fontWeight: '500', marginTop: 4 },
   certificationRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   certificationChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F0F8FF', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 7, maxWidth: '48%' },

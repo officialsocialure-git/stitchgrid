@@ -1472,12 +1472,8 @@ export default function BuyerProductMarketplaceScreen({
             resolveImageUrl={resolveImageUrl}
             onPressCreator={collection =>
               router.push({
-                pathname: '/buyer/supplier-preview/[organizationId]',
-                params: {
-                  organizationId: collection.organization.id,
-                  collectionImageUrl: collection.imageUrl,
-                  ...(guestMode ? { guest: '1' } : {}),
-                },
+                pathname: '/buyer/product/[productId]',
+                params: { productId: collection.productId, ...(guestMode ? { guest: '1' } : {}) },
               } as any)
             }
             onPressViewAll={() =>

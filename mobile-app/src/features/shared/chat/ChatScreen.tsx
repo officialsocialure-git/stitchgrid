@@ -2,7 +2,7 @@ import { ui } from '@/theme/ui';
 import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
@@ -19,7 +19,6 @@ type Conv = {
   createdAt: string; messages?: Msg[]; linkedOrder?: { id: string; poNumber: string; status: string; item: string } | null;
   linkedSamplesCount?: number; unreadCount?: number;
 };
-type ChatFilter = 'ALL' | 'INQUIRIES' | 'ORDERS' | 'SAMPLES';
 const mediaUrl = (url?: string | null) => !url ? '' : url.startsWith('http') ? url : `${API_BASE_URL.replace('/api', '')}${url.startsWith('/') ? '' : '/'}${url}`;
 const clock = (value?: string) => {
   if (!value) return '';
@@ -31,9 +30,10 @@ const clock = (value?: string) => {
   if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 };
-const categoryOf = (conversation: Conv): Exclude<ChatFilter, 'ALL'> =>
+type ConversationCategory = 'INQUIRIES' | 'ORDERS' | 'SAMPLES';
+const categoryOf = (conversation: Conv): ConversationCategory =>
   (conversation.linkedSamplesCount || 0) > 0 ? 'SAMPLES' : conversation.linkedOrder ? 'ORDERS' : 'INQUIRIES';
-const categoryLabel = (category: Exclude<ChatFilter, 'ALL'>) =>
+const categoryLabel = (category: ConversationCategory) =>
   category === 'SAMPLES' ? 'Sample' : category === 'ORDERS' ? 'Order' : 'Inquiry';
 
 export default function BuyerChatScreen() {
@@ -46,7 +46,6 @@ export default function BuyerChatScreen() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [draft, setDraft] = useState('');
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<ChatFilter>('ALL');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -134,34 +133,16 @@ export default function BuyerChatScreen() {
     return () => { show.remove(); hide.remove(); };
   }, []);
 
-  const counts = useMemo(() => ({
-    ALL: convs.length,
-    INQUIRIES: convs.filter(item => categoryOf(item) === 'INQUIRIES').length,
-    ORDERS: convs.filter(item => categoryOf(item) === 'ORDERS').length,
-    SAMPLES: convs.filter(item => categoryOf(item) === 'SAMPLES').length,
-  }), [convs]);
-
   const visibleConversations = useMemo(() => {
     const query = search.trim().toLowerCase();
     return convs.filter(item => {
       const org = otherOrg(item);
-      const matchesFilter = filter === 'ALL' || categoryOf(item) === filter;
       const matchesUnread = !unreadOnly || (item.unreadCount || 0) > 0;
       const latest = item.messages?.[0]?.body || '';
       const matchesSearch = !query || [org.name, org.city || '', latest, item.linkedOrder?.poNumber || '', item.linkedOrder?.item || ''].join(' ').toLowerCase().includes(query);
-      return matchesFilter && matchesUnread && matchesSearch;
+      return matchesUnread && matchesSearch;
     });
-  }, [convs, filter, search, unreadOnly]);
-
-  const startNewChat = () => Alert.alert('Start a new chat', 'Choose the type of supplier you want to contact.', [
-    { text: 'Garment Supplier', onPress: () => router.push('/buyer/garments' as any) },
-    { text: 'Fabric Supplier', onPress: () => router.push('/buyer/fabrics' as any) },
-    { text: 'More suppliers', onPress: () => Alert.alert('More supplier types', 'Choose another supplier category.', [
-      { text: 'Trims', onPress: () => router.push('/buyer/trims' as any) },
-      { text: 'Sampling', onPress: () => router.push('/buyer/sampling' as any) },
-      { text: 'Cancel', style: 'cancel' },
-    ]) },
-  ]);
+  }, [convs, search, unreadOnly]);
 
   const renderMessage = ({ item }: { item: Msg }) => {
     const mine = !!user?.id && item.senderUserId === user.id;
@@ -183,7 +164,6 @@ export default function BuyerChatScreen() {
       >
         <View style={s.headingBlock}>
           <Text style={s.title}>Chats</Text>
-          <Text style={s.subtitle}>Communicate with suppliers, negotiate quotes, and track orders.</Text>
         </View>
         <View style={s.searchRow}>
           <View style={s.searchBox}>
@@ -195,19 +175,13 @@ export default function BuyerChatScreen() {
             <MaterialCommunityIcons name="tune-variant" size={23} color={unreadOnly ? '#FFFFFF' : P} />
           </Pressable>
         </View>
-        <ScrollView horizontal style={s.tabsScroll} showsHorizontalScrollIndicator={false} contentContainerStyle={s.tabs}>
-          {([
-            { key: 'ALL', label: 'All' },
-            { key: 'INQUIRIES', label: 'Inquiries' },
-            { key: 'ORDERS', label: 'Orders' },
-            { key: 'SAMPLES', label: 'Samples' },
-          ] as const).map(tab => <Pressable key={tab.key} onPress={() => setFilter(tab.key)} style={[s.tab, filter === tab.key && s.tabActive]}>
-            <Text style={[s.tabText, filter === tab.key && s.tabTextActive]}>{tab.label}</Text>
-          </Pressable>)}
-        </ScrollView>
         {loading ? <ListSkeleton count={4} />
           : error ? <View style={s.state}><Text style={s.error}>{error}</Text><Pressable style={s.retry} onPress={() => void loadConvs()}><Text style={s.retryText}>Try again</Text></Pressable></View>
-          : visibleConversations.length === 0 ? <View style={s.state}><MaterialCommunityIcons name="chat-outline" size={38} color="#A0A7B2" /><Text style={s.empty}>{convs.length ? 'No chats match this filter' : 'No active chats yet'}</Text><Text style={s.muted}>{convs.length ? 'Try another category or search term.' : 'Start a conversation with a supplier to discuss your inquiry or order.'}</Text></View>
+          : visibleConversations.length === 0 ? <View style={s.emptyState}>
+            <View style={s.emptyIllustration}><MaterialCommunityIcons name="chat-processing-outline" size={64} color="#8B5CF6" /></View>
+            <Text style={s.emptyTitle}>{convs.length ? 'No matching conversations' : 'No Conversations Yet'}</Text>
+            <Text style={s.emptyDescription}>{convs.length ? 'Try a different search or turn off the unread filter.' : 'Start a conversation with suppliers to negotiate quotes and track orders.'}</Text>
+          </View>
           : <View style={s.chatList}>
             {visibleConversations.map(item => {
               const org = otherOrg(item);
@@ -241,12 +215,6 @@ export default function BuyerChatScreen() {
               </Pressable>;
             })}
           </View>}
-        {activeRole === 'BUYER' && <View style={s.newChatRow}>
-          <Pressable style={s.newChatButton} onPress={startNewChat}>
-            <MaterialCommunityIcons name="message-plus-outline" size={21} color="#FFFFFF" />
-            <Text style={s.newChatText}>New Chat</Text>
-          </Pressable>
-        </View>}
       </ScrollView>
     </View> : <KeyboardAvoidingView style={s.thread} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <FlatList ref={list} style={{ flex: 1 }} contentContainerStyle={s.msgList} data={messages} keyExtractor={message => message.id} renderItem={renderMessage} keyboardShouldPersistTaps="handled" scrollEventThrottle={100} onScroll={({ nativeEvent }) => { const { contentOffset, contentSize, layoutMeasurement } = nativeEvent; stickToBottom.current = contentSize.height - contentOffset.y - layoutMeasurement.height < 90; }} onContentSizeChange={() => { if (stickToBottom.current) list.current?.scrollToEnd({ animated: false }); }} ListEmptyComponent={<View style={s.state}><MaterialCommunityIcons name="forum-outline" size={34} color="#A0A7B2" /><Text style={s.muted}>Send a message to start communicating.</Text></View>} />
@@ -267,18 +235,11 @@ const s = StyleSheet.create({
   inboxContent: { paddingHorizontal: 14, paddingTop: 15, paddingBottom: 18, flexGrow: 1 },
   headingBlock: { marginBottom: 17 },
   title: { fontSize: 25, lineHeight: 31, fontWeight: '800', color: '#101828' },
-  subtitle: { fontSize: 14, lineHeight: 21, color: '#667085', marginTop: 4 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 17 },
   searchBox: { flex: 1, minWidth: 0, height: 54, backgroundColor: '#FFFFFF', borderRadius: 28, borderWidth: 1, borderColor: '#ECECF2', paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 10, elevation: 1 },
   searchInput: { flex: 1, minWidth: 0, paddingVertical: 0, fontSize: 14, color: '#202939' },
   filterButton: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#ECECF2', alignItems: 'center', justifyContent: 'center', elevation: 1 },
   filterButtonActive: { backgroundColor: P, borderColor: P },
-  tabsScroll: { flexGrow: 0, flexShrink: 0, height: 54 },
-  tabs: { flexDirection: 'row', alignItems: 'center', height: 54, gap: 8, paddingBottom: 10, flexGrow: 0 },
-  tab: { height: 42, minHeight: 42, flexGrow: 0, flexShrink: 0, alignSelf: 'center', paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, borderColor: '#E6E7EC', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', elevation: 1 },
-  tabActive: { backgroundColor: P, borderColor: P },
-  tabText: { color: '#172033', fontSize: 13, fontWeight: '700' },
-  tabTextActive: { color: '#FFFFFF' },
   chatList: { gap: 8 },
   chatCard: { minHeight: 103, borderRadius: 19, borderWidth: 1, borderColor: '#ECECF2', backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 12, elevation: 1 },
   avatar: { width: 70, height: 70, borderRadius: 17, backgroundColor: '#F1E8FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
@@ -304,13 +265,16 @@ const s = StyleSheet.create({
   unreadText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
   state: { minHeight: 190, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
   muted: { fontSize: 13, color: '#7A8493', textAlign: 'center', lineHeight: 19 },
+  emptyState: { flex: 1, minHeight: 420, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 36, gap: 14 },
+  emptyIllustration: { width: 170, height: 170, borderRadius: 85, backgroundColor: '#F3ECFF', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  emptyTitle: { fontSize: 21, lineHeight: 27, fontWeight: '800', color: '#172033', textAlign: 'center' },
+  emptyDescription: { maxWidth: 310, fontSize: 15, lineHeight: 23, color: '#737D8D', textAlign: 'center' },
+  findSuppliersButton: { minHeight: 54, minWidth: 220, paddingHorizontal: 24, borderRadius: 28, backgroundColor: P, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 12, elevation: 3 },
+  findSuppliersText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
   empty: { fontSize: 16, fontWeight: '800', color: '#273244' },
   error: { fontSize: 13, color: '#B42318', textAlign: 'center' },
   retry: { backgroundColor: ui.accentSoft, paddingHorizontal: 17, paddingVertical: 10, borderRadius: 11 },
   retryText: { fontSize: 13, fontWeight: '700', color: P },
-  newChatRow: { alignItems: 'flex-end', paddingTop: 24, paddingBottom: 12 },
-  newChatButton: { minHeight: 53, paddingHorizontal: 20, borderRadius: 28, backgroundColor: P, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, elevation: 4 },
-  newChatText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
   thread: { flex: 1, backgroundColor: ui.surfaceMuted },
   msgList: { paddingHorizontal: 14, paddingVertical: 16, gap: 13, flexGrow: 1 },
   msgRow: { width: '100%', flexDirection: 'row' },

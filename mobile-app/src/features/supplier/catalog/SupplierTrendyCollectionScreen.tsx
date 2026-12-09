@@ -1,15 +1,18 @@
 import { ui } from '@/theme/ui';
 import { DetailSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import { apiGet, apiPost, apiRequest, API_BASE_URL } from '@/services/api';
+import * as SecureStore from 'expo-secure-store';
 
-type Collection = { id: string; name?: string; description?: string | null; imageUrl: string; images?: string[] | null; isActive: boolean; status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN'; moderationNote?: string | null };
+type ProductLink = { imageUrl: string; productId: string };
+type CatalogProduct = { id: string; name: string; imageUrl?: string | null; moderationStatus: string; isActive: boolean; businessCategory?: string | null; itemType?: string };
+type Collection = { id: string; name?: string; description?: string | null; imageUrl: string; images?: string[] | null; productLinks?: ProductLink[] | null; isActive: boolean; status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN'; moderationNote?: string | null };
 type Upload = { url: string; filename: string };
 const purple = ui.accent;
 const mediaUrl = (url?: string | null) => !url ? '' : url.startsWith('http') || url.startsWith('data:') ? url : `${API_BASE_URL.replace('/api', '')}${url.startsWith('/') ? '' : '/'}${url}`;
@@ -18,6 +21,9 @@ export default function SupplierTrendyCollectionScreen() {
   const router = useRouter();
   const [item, setItem] = useState<Collection | null>(null);
   const [photos, setPhotos] = useState<string[]>([]);
+  const [products, setProducts] = useState<CatalogProduct[]>([]);
+  const [productLinks, setProductLinks] = useState<ProductLink[]>([]);
+  const [productPickerIndex, setProductPickerIndex] = useState<number | null>(null);
   const [isActive, setIsActive] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -26,10 +32,23 @@ export default function SupplierTrendyCollectionScreen() {
   const load = useCallback(async () => {
     setLoading(true); setError('');
     try {
-      const data = await apiGet<Collection | null>('/trendy-collections/mine');
+      const [data, membershipRaw] = await Promise.all([
+        apiGet<Collection | null>('/trendy-collections/mine'),
+        SecureStore.getItemAsync('sg_membership'),
+      ]);
+      const images = data?.images?.length ? data.images.slice(0, 3) : data?.imageUrl ? [data.imageUrl] : [];
       setItem(data);
-      setPhotos(data?.images?.length ? data.images.slice(0, 3) : data?.imageUrl ? [data.imageUrl] : []);
+      setPhotos(images);
+      setProductLinks(Array.isArray(data?.productLinks) ? data!.productLinks!.filter(link => images.includes(link.imageUrl)) : []);
       setIsActive(!!data?.isActive);
+      if (membershipRaw) {
+        const membership = JSON.parse(membershipRaw);
+        const organizationId = membership.organizationId || membership.organization?.id;
+        if (organizationId) {
+          const rows = await apiGet<CatalogProduct[]>(`/catalog-items?organizationId=${encodeURIComponent(organizationId)}`);
+          setProducts(Array.isArray(rows) ? rows.filter(product => product.isActive && product.moderationStatus === 'APPROVED') : []);
+        }
+      }
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load your collection.'); }
     finally { setLoading(false); }
   }, []);
@@ -56,6 +75,7 @@ export default function SupplierTrendyCollectionScreen() {
     if (!selected.length) return;
     if (mode === 'replace' && typeof replaceIndex === 'number') {
       setPhotos(current => current.map((photo, index) => index === replaceIndex ? selected[0] : photo));
+      setProductLinks(current => current.filter(link => link.imageUrl !== photos[replaceIndex]));
       return;
     }
     setPhotos(current => [...current, ...selected].slice(0, 3));
@@ -66,6 +86,9 @@ export default function SupplierTrendyCollectionScreen() {
 
   const save = async () => {
     if (!photos.length) { Alert.alert('Collection images required', 'Upload at least 1 image before saving.'); return; }
+    const missingLinks = photos.filter(photo => !productLinks.some(link => link.imageUrl === photo && link.productId));
+    if (missingLinks.length) { Alert.alert('Link every image to a product', 'Select one existing approved product for each collection image before saving.'); return; }
+    if (new Set(productLinks.map(link => link.productId)).size !== photos.length) { Alert.alert('Different products required', 'Each collection image must link to a different product.'); return; }
     setSaving(true);
     try {
       const images: string[] = [];
@@ -83,11 +106,12 @@ export default function SupplierTrendyCollectionScreen() {
       }
       const saved = await apiRequest<Collection>('/trendy-collections/mine', {
         method: 'PUT',
-        body: { imageUrl: images[0], images, isActive },
+        body: { imageUrl: images[0], images, productLinks: images.map((image, index) => ({ imageUrl: image, productId: productLinks.find(link => link.imageUrl === photos[index])!.productId })), isActive },
         timeoutMs: 180000,
       });
       setItem(saved);
       setPhotos(saved.images?.length ? saved.images.slice(0, 3) : [saved.imageUrl]);
+      setProductLinks(Array.isArray(saved.productLinks) ? saved.productLinks : []);
       setIsActive(!!saved.isActive);
       Alert.alert('Collection submitted', saved.status === 'PENDING'
         ? 'Your collection images have been sent for admin review. They will appear to buyers after approval.'
@@ -101,8 +125,10 @@ export default function SupplierTrendyCollectionScreen() {
     setSaving(true);
     try {
       const persistedImages = item.images?.length ? item.images.slice(0, 3) : [item.imageUrl];
+      const persistedLinks = persistedImages.map((image, index) => ({ imageUrl: image, productId: productLinks.find(link => link.imageUrl === photos[index])?.productId || item.productLinks?.find(link => link.imageUrl === image)?.productId || '' })).filter(link => link.productId);
+      if (persistedLinks.length !== persistedImages.length) { Alert.alert('Link products first', 'Link an approved product to every collection image before publishing.'); return; }
       const saved = await apiRequest<Collection>('/trendy-collections/mine', {
-        method: 'PUT', body: { imageUrl: persistedImages[0], images: persistedImages, isActive: value },
+        method: 'PUT', body: { imageUrl: persistedImages[0], images: persistedImages, productLinks: persistedLinks, isActive: value },
       });
       setItem(saved); setIsActive(saved.isActive);
     } catch (e) { Alert.alert('Unable to update status', e instanceof Error ? e.message : 'Please try again.'); }
@@ -133,6 +159,10 @@ export default function SupplierTrendyCollectionScreen() {
               <Pressable style={s.replacePhoto} onPress={() => void choosePhotos('replace',index)} disabled={saving}>
                 <MaterialCommunityIcons name="refresh" size={13} color="#fff"/><Text style={s.changeText}>Replace</Text>
               </Pressable>
+              <Pressable style={s.linkProductButton} onPress={() => setProductPickerIndex(index)} disabled={saving}>
+                <MaterialCommunityIcons name="link-variant" size={12} color="#fff"/>
+                <Text style={s.changeText} numberOfLines={1}>{products.find(product => product.id === productLinks.find(link => link.imageUrl === photos[index])?.productId)?.name || 'Link Product'}</Text>
+              </Pressable>
             </View>)}
             {displayedImages.length < 3 && <Pressable style={s.addPhoto} onPress={() => void choosePhotos('add')} disabled={saving}>
               <MaterialCommunityIcons name="plus-circle-outline" size={27} color={purple}/>
@@ -147,12 +177,37 @@ export default function SupplierTrendyCollectionScreen() {
         </View>
         <Text style={s.footnote}>Maximum 3 images per supplier. New or edited galleries require admin approval before appearing publicly.</Text>
       </ScrollView>}
+    <Modal visible={productPickerIndex !== null} transparent animationType="slide" onRequestClose={() => setProductPickerIndex(null)}>
+      <View style={s.modalBackdrop}>
+        <View style={s.productPicker}>
+          <View style={s.pickerHeader}><Text style={s.pickerTitle}>Link an Existing Product</Text><Pressable onPress={() => setProductPickerIndex(null)}><MaterialCommunityIcons name="close" size={23} color="#263044"/></Pressable></View>
+          <Text style={s.pickerHint}>Choose a different approved product for this collection image.</Text>
+          <ScrollView style={{maxHeight:420}} keyboardShouldPersistTaps="handled">
+            {products.filter(product => !productLinks.some(link => link.productId === product.id && link.imageUrl !== photos[productPickerIndex ?? -1])).map(product => (
+              <Pressable key={product.id} style={s.productOption} onPress={() => {
+                if (productPickerIndex === null) return;
+                const imageUrl = photos[productPickerIndex];
+                setProductLinks(current => [...current.filter(link => link.imageUrl !== imageUrl && link.productId !== product.id), { imageUrl, productId: product.id }]);
+                setProductPickerIndex(null);
+              }}>
+                {!!product.imageUrl && <Image source={{uri:mediaUrl(product.imageUrl)}} style={s.productOptionImage}/>}
+                <View style={{flex:1}}><Text style={s.productOptionName}>{product.name}</Text><Text style={s.productOptionMeta}>{product.businessCategory || product.itemType || 'Catalog product'}</Text></View>
+                <MaterialCommunityIcons name="chevron-right" size={20} color="#8A8496"/>
+              </Pressable>
+            ))}
+            {!products.length && <Text style={s.pickerEmpty}>No approved products found. Add and get a product approved in Product & Portfolio first.</Text>}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
     <AppBottomNav role="SUPPLIER" activeSection="profile" onNavigate={section => { if(section === 'home') router.replace('/workspace?role=SUPPLIER' as any); else router.push({pathname:'/supplier/[section]',params:{section:section === 'profile' ? 'business-profile' : section}} as any); }}/>
   </View>;
 }
 
 const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:ui.canvas},content:{padding:14,paddingBottom:28,gap:13,maxWidth:840,width:'100%',alignSelf:'center'},
+ linkProductButton:{position:'absolute',left:6,right:6,bottom:42,minHeight:27,borderRadius:7,backgroundColor:'rgba(91,19,236,0.92)',paddingHorizontal:5,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},
+ modalBackdrop:{flex:1,backgroundColor:'rgba(16,24,40,0.45)',justifyContent:'flex-end'},productPicker:{backgroundColor:'#fff',borderTopLeftRadius:22,borderTopRightRadius:22,padding:18,paddingBottom:28},pickerHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},pickerTitle:{fontSize:17,fontWeight:'900',color:'#202B3C'},pickerHint:{fontSize:12,color:'#7D8796',marginTop:5,marginBottom:12},productOption:{minHeight:66,borderBottomWidth:1,borderBottomColor:'#F0EEF4',flexDirection:'row',alignItems:'center',gap:12,paddingVertical:9},productOptionImage:{width:48,height:48,borderRadius:8,backgroundColor:'#F3F1F7'},productOptionName:{fontSize:13,fontWeight:'800',color:'#263044'},productOptionMeta:{fontSize:11,color:'#8A8496',marginTop:3},pickerEmpty:{padding:18,textAlign:'center',fontSize:12,color:'#7D8796'},
  center:{flex:1,alignItems:'center',justifyContent:'center',gap:9},intro:{backgroundColor:'#F3EEFF',borderRadius:13,padding:13,flexDirection:'row',alignItems:'center',gap:11},introIcon:{width:42,height:42,borderRadius:12,backgroundColor:'#fff',alignItems:'center',justifyContent:'center'},title:{fontSize:15,fontWeight:'900',color:'#202B3C'},muted:{fontSize:11,color:'#7D8796',lineHeight:17},mutedSmall:{fontSize:10,color:'#7D8796',lineHeight:15,marginTop:3},
  card:{backgroundColor:'#fff',borderRadius:14,borderWidth:1,borderColor:'#E7E7EF',padding:13,gap:10},cardHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},cardTitle:{fontSize:14,fontWeight:'900',color:'#253044'},optional:{fontSize:10,color:'#8992A0'},imageSizeNotice:{fontSize:11,fontWeight:'800',color:'#E32636',marginTop:-5,marginBottom:1},gallery:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'flex-start'},thumbWrap:{width:'31%',aspectRatio:2/3,borderRadius:10,overflow:'hidden',backgroundColor:'#F0ECF7',borderWidth:1,borderColor:'#E5E0EF',position:'relative'},coverThumb:{borderWidth:2,borderColor:purple},thumb:{width:'100%',height:'100%'},number:{position:'absolute',top:6,left:6,width:22,height:22,borderRadius:12,backgroundColor:'rgba(0,0,0,0.68)',alignItems:'center',justifyContent:'center'},numberText:{fontSize:11,color:'#fff',fontWeight:'900'},coverBadge:{position:'absolute',top:6,left:32,backgroundColor:purple,borderRadius:10,paddingHorizontal:6,paddingVertical:4,flexDirection:'row',alignItems:'center',gap:3},coverBadgeText:{fontSize:8,fontWeight:'900',color:'#fff'},replacePhoto:{position:'absolute',bottom:6,left:6,right:6,minHeight:29,borderRadius:7,backgroundColor:'rgba(24,20,35,0.86)',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},changeText:{fontSize:10,fontWeight:'800',color:'#fff'},addPhoto:{width:'31%',aspectRatio:2/3,borderRadius:10,borderWidth:1.5,borderStyle:'dashed',borderColor:purple,backgroundColor:'#FAF8FF',alignItems:'center',justifyContent:'center',padding:5,gap:5},addPhotoText:{fontSize:11,fontWeight:'900',color:purple,textAlign:'center'},addPhotoHint:{fontSize:9,color:'#8992A0',textAlign:'center'},hint:{fontSize:10,color:'#8992A0'},statusBox:{backgroundColor:'#FAF9FC',borderRadius:10,padding:11,flexDirection:'row',alignItems:'center',borderWidth:1,borderColor:'#EEEAF5'},statusTitle:{fontSize:12,fontWeight:'800',color:'#263044'},statusValue:{fontSize:11,fontWeight:'800',marginTop:3},moderationNote:{fontSize:10,color:'#7D8796',marginTop:4},activeRow:{flexDirection:'row',alignItems:'center',paddingVertical:7,borderTopWidth:1,borderTopColor:'#F0EEF4'},save:{height:45,backgroundColor:purple,borderRadius:10,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,marginTop:2},saveText:{fontSize:12,fontWeight:'900',color:'#fff'},footnote:{fontSize:10,color:'#8992A0',lineHeight:15,textAlign:'center',paddingHorizontal:8},error:{backgroundColor:'#FEF3F2',padding:12,borderRadius:9},errorText:{fontSize:11,color:'#B42318'},retry:{fontSize:11,color:purple,fontWeight:'900',marginTop:5}
 });
