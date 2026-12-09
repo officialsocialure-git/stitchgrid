@@ -328,29 +328,35 @@ export function getDuePaymentStage(order: BuyerOrderRecord): {
       break;
     }
   }
-  const dueMilestones = (order.paymentPlan?.milestones || []).filter(m => m.status === 'DUE');
+  const dueMilestones = (order.paymentPlan?.milestones || []).filter(m => ['DUE', 'APPROVED', 'FAILED', 'PAYMENT_PENDING'].includes(String(m.status).toUpperCase()));
   const prodDue = dueMilestones.find(m => /production|advance/i.test(m.title));
   const finalDue = dueMilestones.find(m => !/production|advance/i.test(m.title));
+  const samplePaymentEligible = !['PO_CREATED', 'PENDING_ACCEPTANCE', 'CANCELLED'].includes(order.status);
+  const hasSamplePaymentRecord = (order.samples || []).some(sample => parseSampleMeta(sample).samplePrice > 0);
+  const sampleApprovedStatuses = ['SAMPLE_APPROVED', 'PRODUCTION_STARTED', 'IN_PRODUCTION', 'QC_PENDING', 'QC', 'READY_TO_DISPATCH', 'DISPATCHED', 'DELIVERED', 'COMPLETED'];
+  const productionPaymentEligible = !hasSamplePaymentRecord || sampleApprovedStatuses.includes(order.status);
 
-  if (prodDue) {
+  // Sample payment is the first buyer payment after supplier acceptance.
+  // Production payment stays locked until the buyer approves the sample.
+  if (samplePaymentEligible && unpaidSamplePrice > 0) {
+    return {
+      kind: 'SAMPLE',
+      label: 'Sample Payment',
+      amount: unpaidSamplePrice,
+    };
+  }
+  if (prodDue && productionPaymentEligible) {
     return {
       kind: 'PRODUCTION',
       label: 'Production Payment',
       amount: Number(prodDue.amount || order.totalAmount || 0),
     };
   }
-  if (finalDue) {
+  if (finalDue && productionPaymentEligible) {
     return {
       kind: 'FINAL',
       label: 'Final Payment',
       amount: Number(finalDue.amount || order.totalAmount || 0),
-    };
-  }
-  if (unpaidSamplePrice > 0) {
-    return {
-      kind: 'SAMPLE',
-      label: 'Sample Payment',
-      amount: unpaidSamplePrice,
     };
   }
   return { kind: null, label: '', amount: Number(order.totalAmount || 0) };

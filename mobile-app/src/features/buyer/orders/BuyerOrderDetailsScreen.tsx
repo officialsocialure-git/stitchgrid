@@ -449,70 +449,24 @@ export default function BuyerOrderDetailsScreen() {
             ) : null}
           </View>
 
-          {/* Shipment & Delivery Address */}
-          <View style={styles.card}>
-            <Text style={styles.cardHeading}>Shipment &amp; Delivery</Text>
-            <View style={styles.infoPair}>
-              <Text style={styles.infoLabel}>Tracking ID</Text>
-              <Text style={styles.infoValue}>{order.trackingNumber || 'Not dispatched yet'}</Text>
-            </View>
-            <View style={styles.infoPair}>
-              <Text style={styles.infoLabel}>Expected Delivery</Text>
-              <Text style={styles.infoValue}>{formatOrderDate(order.expectedDate)}</Text>
-            </View>
-            {order.deliveryAddressLine ? (
-              <View style={styles.addressBox}>
-                <Text style={styles.addrName}>
-                  {order.deliveryRecipientName || 'Delivery Destination'}
-                  {order.deliveryPhone ? ` · ${order.deliveryPhone}` : ''}
-                </Text>
-                <Text style={styles.addrLine}>
-                  {[
-                    order.deliveryAddressLine,
-                    order.deliveryCity,
-                    order.deliveryState,
-                    order.deliveryPostalCode,
-                    order.deliveryCountry,
-                  ]
-                    .filter(Boolean)
-                    .join(', ')}
-                </Text>
-              </View>
-            ) : null}
-
-            <View style={styles.bottomActionsRow}>
-              <Pressable
-                onPress={() =>
-                  router.push({
-                    pathname: '/buyer/[section]',
-                    params: { section: 'tracking', orderId: order.id },
-                  } as any)
-                }
-                style={styles.outlineFullBtn}
-              >
-                <Text style={styles.outlineFullText}>Live Production Tracking</Text>
-              </Pressable>
-
-              {order.status === 'DISPATCHED' ? (
-                <Pressable
-                  onPress={confirmDelivery}
-                  disabled={updatingStatus}
-                  style={styles.solidFullBtn}
-                >
-                  <Text style={styles.solidFullText}>
-                    {updatingStatus ? 'Updating...' : 'Confirm Delivery'}
-                  </Text>
-                </Pressable>
-              ) : ['DELIVERED', 'COMPLETED'].includes(order.status) && !order.buyerReviewSubmitted ? (
-                <Pressable
-                  onPress={() => router.push('/buyer/to-review' as any)}
-                  style={styles.solidFullBtn}
-                >
-                  <Text style={styles.solidFullText}>Write a Review</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          </View>
+          {order.status === 'DISPATCHED' ? (
+            <Pressable
+              onPress={confirmDelivery}
+              disabled={updatingStatus}
+              style={[styles.solidFullBtn, { marginBottom: 16 }]}
+            >
+              <Text style={styles.solidFullText}>
+                {updatingStatus ? 'Updating...' : 'Confirm Delivery'}
+              </Text>
+            </Pressable>
+          ) : ['DELIVERED', 'COMPLETED'].includes(order.status) && !order.buyerReviewSubmitted ? (
+            <Pressable
+              onPress={() => router.push('/buyer/to-review' as any)}
+              style={[styles.solidFullBtn, { marginBottom: 16 }]}
+            >
+              <Text style={styles.solidFullText}>Write a Review</Text>
+            </Pressable>
+          ) : null}
         </ScrollView>
       )}
 

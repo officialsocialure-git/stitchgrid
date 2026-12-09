@@ -729,7 +729,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
                 <Text numberOfLines={1} ellipsizeMode="tail" style={s.offerMessage}>{offerBannerText}</Text>
               </View>
             </Pressable>
-          </View>
+          </View>}
           {!!images.length && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.thumbnails}>
             {images.map((photo, index) => <Pressable key={photo + index} onPress={() => selectGalleryImage(photo, index)} style={[s.thumbnail, activeImage === photo && s.thumbnailActive]}><Image source={{ uri: imageUrl(photo) }} style={s.thumbnailImage} resizeMode="contain"/></Pressable>)}
           </ScrollView>}

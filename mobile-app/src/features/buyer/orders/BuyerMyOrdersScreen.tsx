@@ -62,33 +62,7 @@ const dateLabel = (value?: string | null) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? 'Not scheduled' : date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 };
-const progressFor = (status: string) => ({
-  PO_CREATED: 10, PENDING_ACCEPTANCE: 10, ACCEPTED: 20, SAMPLE_PENDING: 30,
-  SAMPLE_APPROVED: 45, PRODUCTION_STARTED: 65, IN_PRODUCTION: 65,
-  QC_PENDING: 80, QC: 80, READY_TO_DISPATCH: 90, DISPATCHED: 95,
-  DELIVERED: 100, COMPLETED: 100, CANCELLED: 0,
-}[status] ?? 10);
-const milestoneFor = (order: Order) => {
-  const active = order.milestones?.find(m => m.status === 'IN_PROGRESS');
-  if (active?.title) return active.title;
-  const status = order.status;
-  if (status === 'COMPLETED') return 'Order Fulfilled & Payment Released';
-  if (status === 'DELIVERED') return 'Delivered at Buyer Warehouse';
-  if (status === 'DISPATCHED') return 'In Transit (Tracking Active)';
-  if (status === 'READY_TO_DISPATCH') return 'Packed & Ready for Carrier';
-  if (status === 'QC_PENDING' || status === 'QC') return 'Quality Inspection (AQL 2.5)';
-  if (status === 'PRODUCTION_STARTED' || status === 'IN_PRODUCTION') return 'Bulk Production Lines Active';
-  if (status === 'SAMPLE_APPROVED') return 'Pre-Production Sample Approved';
-  if (status === 'SAMPLE_PENDING') return 'PP Sample in Review';
-  if (status === 'ACCEPTED') return 'Order Accepted by Factory';
-  if (status === 'CANCELLED') return 'Order Cancelled';
-  return 'Purchase Order Generated';
-};
 const statusLabel = (status: string) => status.replaceAll('_', ' ');
-const statusColor = (status: string) => status === 'COMPLETED' || status === 'DELIVERED'
-  ? { bg: '#F1E6FF', fg: '#5B13B8' }
-  : status === 'CANCELLED' ? { bg: '#FEECEC', fg: '#B42318' }
-    : { bg: '#F1E6FF', fg: '#5B13B8' };
 
 type OrderFilterKey =
   | 'ALL'
@@ -475,23 +449,31 @@ export default function BuyerMyOrdersScreen() {
               ) : null}
             </View>
           ) : visibleOrders.map(order => {
-            const progress = progressFor(order.status);
-            const currentMilestone = milestoneFor(order);
-            const color = statusColor(order.status);
-            const itemText = order.items?.length
-              ? order.items.map(item => `${Number(item.quantity || 0).toLocaleString('en-IN')} pcs ${item.name}`).join(', ')
-              : 'Garment Production Order';
-            const buyerName = order.buyer?.name || 'Your Organization';
+            const productName = order.items?.length
+              ? order.items.map(item => item.name).filter(Boolean).join(', ')
+              : order.quotation?.rfq?.title || 'Garment Production Order';
+            const totalQuantity = (order.items || []).reduce((total, item) => total + Number(item.quantity || 0), 0);
             const canReview = ['DELIVERED', 'COMPLETED'].includes(order.status) && !reviewedOrderIds.includes(order.id);
             const paymentSummary = paymentSummaries[order.id];
             const paymentPlan = paymentSummary?.paymentPlan;
             const paymentMilestones = [...(paymentPlan?.milestones || [])].sort((a, b) => a.sequence - b.sequence);
-            const paymentPaid = paymentMilestones.filter(item => ['PAID', 'RELEASED'].includes(item.status)).reduce((sum, item) => sum + Number(item.amount || 0), 0);
-            const paymentTotal = Number(paymentPlan?.totalAmount || order.totalAmount || 0);
+            const orderSample = (samplesByOrder[order.id] || []).find(sample => Number(sample.parsedMeta?.samplePrice || 0) > 0);
+            const samplePaid = orderSample ? ['PAID', 'COMPLETED'].includes(String(orderSample.parsedMeta?.samplePaymentStatus || orderSample.status).toUpperCase()) : false;
+            const samplePaymentEligible = !['PO_CREATED', 'PENDING_ACCEPTANCE', 'CANCELLED'].includes(order.status);
+            const sampleApprovalCompleted = !orderSample || ['SAMPLE_APPROVED', 'PRODUCTION_STARTED', 'IN_PRODUCTION', 'QC_PENDING', 'QC', 'READY_TO_DISPATCH', 'DISPATCHED', 'DELIVERED', 'COMPLETED'].includes(order.status);
+            const sampleAmount = Number(orderSample?.parsedMeta?.samplePrice || 0);
+            const samplePaymentRequested = Boolean(orderSample && sampleAmount > 0 && samplePaymentEligible && !samplePaid);
+            const activePaymentMilestones = paymentMilestones.filter(item => {
+              const status = String(item.status).toUpperCase();
+              const paymentRequested = ['DUE', 'APPROVED', 'FAILED', 'PAYMENT_PENDING'].includes(status);
+              const productionReady = !/production|advance/i.test(item.title) || sampleApprovalCompleted;
+              return paymentRequested && productionReady;
+            });
+            const hasActivePaymentRequests = samplePaymentRequested || activePaymentMilestones.length > 0;
+            const pendingPaymentCount = Number(samplePaymentRequested) + activePaymentMilestones.length;
+            const paymentFullySettled = paymentMilestones.length > 0 && paymentMilestones.every(item => ['PAID', 'RELEASED', 'COMPLETED'].includes(String(item.status).toUpperCase())) && (!orderSample || samplePaid);
+            const showPaymentHistory = order.status === 'COMPLETED' || paymentFullySettled;
             const orderRefunds = (paymentSummary?.paymentTransactions || []).flatMap(transaction => (transaction.refunds || []).map(refund => ({ ...refund, transaction, currency: transaction.currency }))).filter(refund => refundFilter === 'ALL' || (refundFilter === 'COMPLETED' ? ['PROCESSED', 'COMPLETED'].includes(refund.status) : refund.status === refundFilter));
-            const paymentPercent = paymentTotal > 0 ? Math.min(100, Math.round(paymentPaid / paymentTotal * 100)) : 0;
-            const paidCount = paymentMilestones.filter(item => ['PAID', 'RELEASED'].includes(item.status)).length;
-            const pendingPaymentCount = paymentMilestones.filter(item => item.status === 'DUE').length;
             const orderPendingSampleCount = (samplesByOrder[order.id] || []).filter(sample => String((sample as any).status).toUpperCase() === 'DISPATCHED').length;
             return (
               <View key={order.id} style={styles.orderCard}>
@@ -501,45 +483,63 @@ export default function BuyerMyOrdersScreen() {
                 <View style={styles.orderProductRow}>
                   {order.quotation?.rfq?.sampleImageUrl ? <Image source={{ uri: resolveOrderImageUrl(order.quotation.rfq.sampleImageUrl) }} style={styles.orderProductImage} resizeMode="contain" /> : <View style={styles.orderProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={34} color="#A78ACD" /></View>}
                   <View style={styles.orderProductInfo}>
-                <View style={styles.orderMeta}>
-                  <Text style={styles.poNumber}>{order.poNumber}</Text>
-                  <View style={[styles.statusPill, { backgroundColor: color.bg }]}><Text style={[styles.statusText, { color: color.fg }]}>{statusLabel(order.status)}</Text></View>
-                </View>
-                <Text style={styles.orderTitle}>{itemText}</Text>
-                <Text style={styles.buyerLine}>Buyer: <Text style={styles.buyerName}>{buyerName}</Text></Text>
+                    <Text style={styles.orderTitle}>{productName}</Text>
+                    <Text style={styles.orderQuantity}>Total: {totalQuantity.toLocaleString('en-IN')} pcs</Text>
+                    <Text style={styles.amount}>Cost: {money(order.totalAmount, order.currency)}</Text>
+                    <Text style={styles.targetDate}>Target: {dateLabel(order.expectedDate)}</Text>
                   </View>
                 </View>
-                <View style={styles.amountRow}>
-                  <Text style={styles.amount}>{money(order.totalAmount, order.currency)}</Text>
-                  <Text style={styles.targetDate}>Target: {dateLabel(order.expectedDate)}</Text>
-                </View>
-                <View style={styles.progressPanel}>
-                  <View style={styles.progressTextRow}>
-                    <Text style={styles.currentMilestone}>{currentMilestone}</Text>
-                    <Text style={styles.progressPercent}>{progress}%{'\n'}{progress === 100 ? 'Completed' : order.status === 'CANCELLED' ? 'Cancelled' : 'In Progress'}</Text>
-                  </View>
-                  <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${progress}%` }]} /></View>
-                {!!paymentMilestones.length && (
-                    <View style={styles.paymentProgressPanel}>
-                      <View style={styles.paymentProgressHeader}>
-                        <Text style={styles.paymentProgressTitle}>Payment Milestones</Text>
-                        <Text style={styles.paymentProgressCount}>{paidCount} of {paymentMilestones.length} paid</Text>
-                      </View>
-                      <View style={styles.paymentSegments}>
-                        {paymentMilestones.map(item => <View key={item.id} style={[styles.paymentSegment, ['PAID', 'RELEASED'].includes(item.status) && styles.paymentSegmentPaid]} />)}
-                      </View>
-                      <View style={styles.paymentProgressFooter}>
-                        <View><Text style={styles.paymentCaption}>Verified payment</Text><Text style={styles.paymentValue}>{money(paymentPaid, paymentPlan?.currency || order.currency)}</Text></View>
-                        <View style={{ alignItems: 'flex-end' }}><Text style={styles.paymentCaption}>Payment progress</Text><Text style={styles.paymentValue}>{paymentPercent}%</Text></View>
-                      </View>
-                      <Pressable style={styles.paymentDetailsButton} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payments', orderId: order.id } } as any)}>
-                        <MaterialCommunityIcons name="wallet-outline" size={18} color={PURPLE} />
-                        <Text style={styles.paymentDetailsText}>View {paymentMilestones.length} payment milestones</Text>
-                        <MaterialCommunityIcons name="chevron-right" size={20} color={PURPLE} />
+                {hasActivePaymentRequests ? (
+                  <View style={styles.paymentProgressPanel}>
+                    <View style={styles.paymentProgressHeader}>
+                      <Text style={styles.paymentProgressTitle}>Payment Milestones</Text>
+                      <Pressable onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payment-history', orderId: order.id } } as any)}>
+                        <Text style={styles.paymentDetailsText}>Payment History</Text>
                       </Pressable>
                     </View>
-                  )}
-                </View>
+                    {samplePaymentRequested && orderSample && (
+                      <Pressable
+                        style={styles.sampleMilestoneRow}
+                        onPress={() => router.push({ pathname: '/buyer/to-pay', params: { orderId: order.id, paymentType: 'SAMPLE' } } as any)}
+                        accessibilityRole="button"
+                        accessibilityLabel="Open sample payment in To Pay"
+                      >
+                        <View style={styles.sampleMilestoneNumber}><Text style={styles.sampleMilestoneNumberText}>1</Text></View>
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <Text style={styles.sampleMilestoneTitle}>Sample Payment</Text>
+                          <Text style={styles.sampleMilestoneSubtitle}>For sample production & approval</Text>
+                        </View>
+                        <View style={styles.sampleMilestonePill}><Text style={styles.sampleMilestonePillText}>Due</Text></View>
+                        <Text style={styles.sampleMilestoneAmount}>{money(orderSample.parsedMeta?.samplePrice, order.currency)}</Text>
+                        <MaterialCommunityIcons name="chevron-right" size={20} color={PURPLE}/>
+                      </Pressable>
+                    )}
+                    {activePaymentMilestones.map((item, index) => {
+                      const status = String(item.status).toUpperCase();
+                      const isPending = status === 'PAYMENT_PENDING';
+                      const isFailed = status === 'FAILED';
+                      const paymentType = /production|advance/i.test(item.title) ? 'PRODUCTION' : 'FINAL';
+                      return (
+                        <Pressable
+                          key={item.id}
+                          style={styles.sampleMilestoneRow}
+                          onPress={() => router.push({ pathname: '/buyer/to-pay', params: { orderId: order.id, paymentType } } as any)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Open ${item.title} in To Pay`}
+                        >
+                          <View style={styles.sampleMilestoneNumber}><Text style={styles.sampleMilestoneNumberText}>{index + (samplePaymentRequested ? 2 : 1)}</Text></View>
+                          <View style={{ flex: 1, gap: 2 }}>
+                            <Text style={styles.sampleMilestoneTitle}>{item.title}</Text>
+                            <Text style={styles.sampleMilestoneSubtitle}>{/production|advance/i.test(item.title) ? 'After sample approval' : 'Final order balance'}</Text>
+                          </View>
+                          <View style={[styles.sampleMilestonePill, (isPending || isFailed) && styles.sampleMilestonePendingPill]}><Text style={[styles.sampleMilestonePillText, (isPending || isFailed) && styles.sampleMilestonePendingText]}>{isPending ? 'Processing' : isFailed ? 'Retry' : 'Due'}</Text></View>
+                          <Text style={styles.sampleMilestoneAmount}>{money(item.amount, paymentPlan?.currency || order.currency)}</Text>
+                          <MaterialCommunityIcons name="chevron-right" size={20} color={PURPLE}/>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ) : null}
                 {updatingOrderId === order.id ? (
                   <View style={styles.inlineStatus}><ActivityIndicator color={PURPLE} /><Text style={styles.inlineStatusText}>Updating order...</Text></View>
                 ) : order.status === 'PO_CREATED' || order.status === 'PENDING_ACCEPTANCE' ? (
@@ -565,15 +565,6 @@ export default function BuyerMyOrdersScreen() {
                 ) : order.status === 'DELIVERED' ? (
                   <Pressable style={styles.buyerActionButton} onPress={() => updateOrderStatus(order, 'COMPLETED')}><MaterialCommunityIcons name="cash-check" size={19} color="#fff" /><Text style={styles.buyerActionText}>Release Payment & Complete</Text></Pressable>
                 ) : null}
-                {orderFilter === 'TO_PAY' && pendingPaymentCount > 0 && <Pressable style={styles.payNowAction} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payments', orderId: order.id } } as any)}><MaterialCommunityIcons name="credit-card-check-outline" size={19} color="#FFFFFF"/><Text style={styles.payNowActionText}>Pay Now · {pendingPaymentCount} Due</Text></Pressable>}
-                {(samplesByOrder[order.id] || []).filter(sample => Number(sample.parsedMeta?.samplePrice || 0) > 0).slice(0, 1).map(sample => {
-                  const samplePaid = sample.parsedMeta?.samplePaymentStatus === 'PAID';
-                  return <Pressable key={sample.id} style={[styles.samplePaymentButton, samplePaid && styles.samplePaymentPaidButton]} onPress={() => setSamplePaymentOpen({ order, sample })}>
-                    <MaterialCommunityIcons name={samplePaid ? 'check-circle' : 'hanger'} size={19} color={samplePaid ? '#087653' : '#fff'} />
-                    <Text style={[styles.samplePaymentButtonText, samplePaid && styles.samplePaymentPaidText]}>{samplePaid ? 'Sample Paid · View Details' : 'Pay Sample Amount'}</Text>
-                    <Text style={[styles.samplePaymentAmount, samplePaid && styles.samplePaymentPaidText]}>{money(sample.parsedMeta?.samplePrice, order.currency)}</Text>
-                  </Pressable>;
-                })}
                 {orderFilter === 'REFUND' && <View style={styles.refundList}>{orderRefunds.map(refund => <View key={refund.id} style={styles.refundRow}><View style={{ flex: 1, gap: 3 }}><Text style={styles.refundTitle}>{money(refund.amount, refund.currency)} · {refund.status.replaceAll('_', ' ')}</Text><Text style={styles.refundReason}>{refund.reason || 'Refund request submitted'}</Text><Text style={styles.refundReason}>{dateLabel(refund.createdAt)}</Text></View><MaterialCommunityIcons name={['PROCESSED','COMPLETED'].includes(refund.status) ? 'check-circle' : refund.status === 'FAILED' || refund.status === 'REJECTED' ? 'alert-circle' : 'clock-outline'} size={22} color={['PROCESSED','COMPLETED'].includes(refund.status) ? '#087653' : '#9A5B00'} /></View>)}{refundFilter === 'ALL' && (paymentSummary?.paymentTransactions || []).filter(transaction => transaction.status === 'PAID' && !(transaction.refunds || []).some(refund => ['REQUESTED','PROCESSING','PROCESSED'].includes(refund.status))).map(transaction => <View key={transaction.id} style={styles.refundRow}><View style={{ flex: 1, gap: 3 }}><Text style={styles.refundTitle}>Eligible payment · {money(transaction.amount, transaction.currency)}</Text><Text style={styles.refundReason}>Paid transaction · {dateLabel(transaction.capturedAt || transaction.createdAt)}</Text></View><Pressable onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payments', orderId: order.id } } as any)}><Text style={styles.refundAction}>Request</Text></Pressable></View>)}<Pressable style={styles.paymentDetailsButton} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payment-history', orderId: order.id } } as any)}><MaterialCommunityIcons name="receipt-text-outline" size={18} color={PURPLE}/><Text style={styles.paymentDetailsText}>View payment & refund history</Text><MaterialCommunityIcons name="chevron-right" size={20} color={PURPLE}/></Pressable></View>}
                 <View style={styles.cardDivider} />
                 {canReview && (
@@ -588,13 +579,13 @@ export default function BuyerMyOrdersScreen() {
                     <MaterialCommunityIcons name="factory" size={27} color="#17202D" />
                     <Text style={styles.actionLabel}>Order Details</Text>
                   </Pressable>
-                  <Pressable style={styles.actionItem} onPress={() => navigate('samples')}>
+                  <Pressable style={styles.actionItem} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'samples', orderId: order.id } } as any)}>
                     <View style={styles.sampleActionIconWrap}><MaterialCommunityIcons name="hanger" size={27} color="#17202D" />{orderPendingSampleCount > 0 && <View style={styles.sampleActionBadge}><Text style={styles.sampleActionBadgeText}>{orderPendingSampleCount > 99 ? "99+" : orderPendingSampleCount}</Text></View>}</View>
                     <Text style={styles.actionLabel}>View Samples</Text>
                   </Pressable>
-                  <Pressable style={styles.actionItem} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payments', orderId: order.id } } as any)}>
-                    <View style={{ position: 'relative' }}><MaterialCommunityIcons name="wallet-outline" size={27} color="#17202D" />{pendingPaymentCount > 0 && <View style={{ position: 'absolute', top: -9, right: -12, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#E53935', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#FFFFFF' }}><Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }}>{pendingPaymentCount > 99 ? '99+' : pendingPaymentCount}</Text></View>}</View>
-                    <Text style={styles.actionLabel}>Secure Payment</Text>
+                  <Pressable style={styles.actionItem} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payment-history', orderId: order.id } } as any)}>
+                    <MaterialCommunityIcons name="receipt-text-outline" size={27} color="#17202D" />
+                    <Text style={styles.actionLabel}>Payment History</Text>
                   </Pressable>
                 </View>
               </View>
@@ -832,20 +823,14 @@ const styles = StyleSheet.create({
   refundReason: { fontSize: 11, lineHeight: 15, color: ui.muted },
   refundAction: { fontSize: 12, fontWeight: '800', color: PURPLE, paddingHorizontal: 10, paddingVertical: 7 },
   orderCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: '#E4E6EB', padding: 16, gap: 0, elevation: 0, shadowColor: '#1D2433', shadowOpacity: 0, shadowRadius: 7, shadowOffset: { width: 0, height: 2 }, marginTop: 0, marginBottom: 2 },
-  orderProductRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 2 },
-  orderProductImage: { width: 94, height: 112, borderRadius: 12, backgroundColor: '#F4F1F8' },
-  orderProductPlaceholder: { width: 94, height: 112, borderRadius: 12, backgroundColor: '#F4F1F8', alignItems: 'center', justifyContent: 'center' },
-  orderProductInfo: { flex: 1, minWidth: 0 },
-  orderMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 7 },
-  poNumber: { fontSize: 12, fontWeight: '700', color: '#5314B8' },
-  statusPill: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 18 },
-  statusText: { fontSize: 12, fontWeight: '700' },
-  orderTitle: { fontSize: 17, fontWeight: '700', color: ui.ink, lineHeight: 22 },
-  buyerLine: { fontSize: 14, color: ui.muted, marginTop: 8 },
-  buyerName: { fontWeight: '700', color: ui.ink },
-  amountRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginTop: 21, marginBottom: 17 },
-  amount: { fontSize: 24, fontWeight: '700', color: '#5314B8' },
-  targetDate: { fontSize: 13, color: ui.muted, textAlign: 'right', flexShrink: 0 },
+  orderProductRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
+  orderProductImage: { width: 96, height: 112, borderRadius: 12, backgroundColor: '#F4F1F8' },
+  orderProductPlaceholder: { width: 96, height: 112, borderRadius: 12, backgroundColor: '#F4F1F8', alignItems: 'center', justifyContent: 'center' },
+  orderProductInfo: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 6 },
+  orderTitle: { fontSize: 16, fontWeight: '800', color: ui.ink, lineHeight: 21 },
+  orderQuantity: { fontSize: 13, color: ui.muted, fontWeight: '600' },
+  amount: { fontSize: 16, fontWeight: '800', color: '#5314B8' },
+  targetDate: { fontSize: 12, color: ui.muted, flexShrink: 0 },
   progressPanel: { backgroundColor: '#F5F0FC', borderRadius: 16, padding: 14, marginBottom: 14 },
   progressTextRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginBottom: 9 },
   currentMilestone: { fontSize: 13, fontWeight: '700', color: '#5314B8', lineHeight: 20, flex: 1 },
@@ -863,6 +848,18 @@ const styles = StyleSheet.create({
   paymentCaption: { fontSize: 11, color: '#6D6679' },
   paymentValue: { fontSize: 14, fontWeight: '700', color: '#5314B8', marginTop: 2 },
   paymentDetailsButton: { minHeight: 40, borderWidth: 1, borderColor: '#D9C7F5', borderRadius: 10, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#FFFFFF' },
+  sampleMilestoneRow: { minHeight: 62, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9DDFB', borderRadius: 10, paddingHorizontal: 9, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 9 },
+  sampleMilestoneNumber: { width: 25, height: 25, borderRadius: 13, backgroundColor: '#E53935', alignItems: 'center', justifyContent: 'center' },
+  sampleMilestoneNumberText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
+  sampleMilestoneTitle: { color: '#172033', fontSize: 12.5, fontWeight: '800' },
+  sampleMilestoneSubtitle: { color: '#667085', fontSize: 10.5 },
+  sampleMilestonePill: { backgroundColor: '#F3E8FF', borderRadius: 20, paddingHorizontal: 8, paddingVertical: 4 },
+  sampleMilestonePaidPill: { backgroundColor: '#DCFCE7' },
+  sampleMilestonePendingPill: { backgroundColor: '#EEF2F7' },
+  sampleMilestonePendingText: { color: '#475467' },
+  sampleMilestonePillText: { color: '#7E22CE', fontSize: 10, fontWeight: '800' },
+  sampleMilestonePaidText: { color: '#15803D' },
+  sampleMilestoneAmount: { color: '#172033', fontSize: 12, fontWeight: '800' },
   paymentDetailsText: { flex: 1, fontSize: 12, fontWeight: '700', color: '#5314B8' },
   inlineStatus: { minHeight: 42, backgroundColor: '#F5F0FC', borderWidth: 1, borderColor: '#E7DDF8', borderRadius: 12, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
   inlineStatusText: { flex: 1, fontSize: 12, fontWeight: '700', color: '#5314B8', lineHeight: 16 },

@@ -1459,7 +1459,19 @@ export async function getPurchaseOrderDetails(req: Request, res: Response, next:
 
 export async function createPurchaseOrder(req: Request, res: Response, next: NextFunction) {
   try {
-    const input = z.object({ quotationId: z.string(), expectedDate: z.coerce.date().optional() }).parse(req.body);
+    const input = z.object({
+      quotationId: z.string(),
+      expectedDate: z.coerce.date().optional(),
+      deliveryAddress: z.object({
+        recipientName: z.string().trim().min(2).max(160),
+        phone: z.string().trim().min(7).max(30),
+        addressLine: z.string().trim().min(3).max(2000),
+        city: z.string().trim().min(2).max(120),
+        state: z.string().trim().min(2).max(120),
+        postalCode: z.string().trim().min(3).max(20),
+        country: z.string().trim().min(2).max(100),
+      }).optional(),
+    }).parse(req.body);
     const quote = await prisma.quotation.findUnique({
       where: { id: input.quotationId },
       include: {
@@ -1505,6 +1517,17 @@ export async function createPurchaseOrder(req: Request, res: Response, next: Nex
           totalAmount: quote.totalAmount,
           currency: quote.currency,
           expectedDate: input.expectedDate,
+          deliveryAddressStatus: input.deliveryAddress ? "CONFIRMED" : "NOT_REQUESTED",
+          ...(input.deliveryAddress ? {
+            deliveryRecipientName: input.deliveryAddress.recipientName,
+            deliveryPhone: input.deliveryAddress.phone,
+            deliveryAddressLine: input.deliveryAddress.addressLine,
+            deliveryCity: input.deliveryAddress.city,
+            deliveryState: input.deliveryAddress.state,
+            deliveryPostalCode: input.deliveryAddress.postalCode,
+            deliveryCountry: input.deliveryAddress.country,
+            deliveryAddressSubmittedAt: new Date(),
+          } : {}),
           items: {
             create: quote.items.map(i => ({
               name: i.description,

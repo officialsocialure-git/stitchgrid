@@ -209,15 +209,26 @@ export default function BuyerProfileScreen() {
   useRealtimeRefresh(() => loadProfileData(true), ['*']);
 
   const orderCounts = useMemo(() => {
-    const duePaymentOrderIds = new Set(paymentOrders.filter(o => (o.paymentPlan?.milestones || []).some(m => m.status === 'DUE')).map(o => o.id));
+    const duePaymentOrderIds = new Set<string>();
     orders.forEach(order => {
-      const hasUnpaidSample = (order.samples || []).some(sample => {
+      const sampleRecords = (order.samples || []).map(sample => {
         try {
           const meta = JSON.parse(sample.notes || '{}');
-          return Number(meta.samplePrice || 0) > 0 && !['PAID', 'COMPLETED'].includes(String(meta.samplePaymentStatus || sample.status || '').toUpperCase());
-        } catch { return false; }
-      });
-      if (hasUnpaidSample) duePaymentOrderIds.add(order.id);
+          return {
+            amount: Number(meta.samplePrice || 0),
+            status: String(meta.samplePaymentStatus || sample.status || '').toUpperCase(),
+          };
+        } catch {
+          return { amount: 0, status: String(sample.status || '').toUpperCase() };
+        }
+      }).filter(sample => sample.amount > 0);
+      const unpaidSample = sampleRecords.find(sample => !['PAID', 'COMPLETED'].includes(sample.status));
+      const sampleEligible = !['PO_CREATED', 'PENDING_ACCEPTANCE', 'CANCELLED'].includes(order.status);
+      const sampleApproved = ['SAMPLE_APPROVED', 'PRODUCTION_STARTED', 'IN_PRODUCTION', 'QC_PENDING', 'QC', 'READY_TO_DISPATCH', 'DISPATCHED', 'DELIVERED', 'COMPLETED'].includes(order.status);
+      const paymentOrder = paymentOrders.find(payment => payment.id === order.id);
+      const hasDueMilestone = (paymentOrder?.paymentPlan?.milestones || []).some(milestone => milestone.status === 'DUE');
+      if (unpaidSample && sampleEligible) duePaymentOrderIds.add(order.id);
+      else if (!unpaidSample && hasDueMilestone && (!sampleRecords.length || sampleApproved)) duePaymentOrderIds.add(order.id);
     });
     const toPay = duePaymentOrderIds.size;
     const toShip = orders.filter(o => PRE_SHIP_STATUS_SET.has(o.status)).length;

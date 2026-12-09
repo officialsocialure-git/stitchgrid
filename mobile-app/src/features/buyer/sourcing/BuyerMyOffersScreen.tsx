@@ -14,6 +14,7 @@ import * as SecureStore from 'expo-secure-store';
 import { apiGet, apiPost, API_BASE_URL } from '@/services/api';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
+import { getSelectedAddress } from '@/services/marketplace/addressService';
 
 const PURPLE = ui.accent;
 
@@ -216,10 +217,22 @@ export default function BuyerMyOffersScreen() {
           onPress: async () => {
             try {
               setBusy(true);
+              const selectedAddress = await getSelectedAddress();
               const po = await apiPost<{ id: string; poNumber?: string }>('/purchase-orders', {
                 quotationId: selectedQuote.id,
                 ...(selectedQuote.rfqTargetDate ? { expectedDate: selectedQuote.rfqTargetDate } :
                   activeRfq.targetDate ? { expectedDate: activeRfq.targetDate } : {}),
+                ...(selectedAddress ? {
+                  deliveryAddress: {
+                    recipientName: selectedAddress.fullName,
+                    phone: selectedAddress.phone,
+                    addressLine: [selectedAddress.addressLine, selectedAddress.locality, selectedAddress.district].filter(Boolean).join(', '),
+                    city: selectedAddress.city,
+                    state: selectedAddress.state,
+                    postalCode: selectedAddress.pincode,
+                    country: 'India',
+                  },
+                } : {}),
               });
               Alert.alert('Purchase Order issued', `PO ${po?.poNumber || 'created'} has been issued and sent to the supplier.`, [
                 { text: 'View My Orders', onPress: () => router.replace({ pathname: '/buyer/[section]', params: { section: 'orders' } } as any) },

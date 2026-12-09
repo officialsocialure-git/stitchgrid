@@ -261,10 +261,18 @@ export default function BuyerSamplesScreen() {
 
   useEffect(() => {
     const targetOrderId = Array.isArray(routeOrderId) ? routeOrderId[0] : routeOrderId;
-    if (!isSupplier || !targetOrderId) return;
-    const targetSample = samples.find(sample => sample.purchaseOrderId === targetOrderId);
+    if (!targetOrderId) return;
+
+    // Suppliers can open their order's sample workspace; buyers jump straight
+    // into the sample only after the supplier has submitted it for review.
+    const orderSamples = samples
+      .filter(sample => sample.purchaseOrderId === targetOrderId)
+      .filter(sample => isSupplier || String(sample.status).toUpperCase() === 'DISPATCHED')
+      .sort((a, b) => new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime());
+    const targetSample = orderSamples[0];
+
     if (targetSample && selected?.id !== targetSample.id) openDetails(targetSample);
-  }, [routeOrderId, samples, isSupplier]);
+  }, [routeOrderId, samples, isSupplier, selected?.id]);
 
   const performSampleAction = async (sample: Sample, status: string, extra: Record<string, unknown> = {}) => {
     try {
