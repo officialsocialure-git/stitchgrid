@@ -117,6 +117,8 @@ export type BuyerOrderRecord = {
   deliveryState?: string | null;
   deliveryPostalCode?: string | null;
   deliveryCountry?: string | null;
+  deliveryLatitude?: number | null;
+  deliveryLongitude?: number | null;
 };
 
 export type RefundDisplayEntry = {

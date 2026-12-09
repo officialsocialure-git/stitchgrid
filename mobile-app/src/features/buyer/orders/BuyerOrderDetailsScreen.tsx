@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
-  Alert,
   Image,
   Pressable,
   RefreshControl,
@@ -15,7 +14,6 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DetailSkeleton } from '@/components/Skeleton';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
-import { apiRequest } from '@/services/api';
 import {
   fetchSingleBuyerOrder,
   formatOrderDate,
@@ -107,7 +105,6 @@ export default function BuyerOrderDetailsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
-  const [updatingStatus, setUpdatingStatus] = useState(false);
 
   const load = useCallback(async (quiet = false) => {
     if (!orderId) return;
@@ -146,37 +143,6 @@ export default function BuyerOrderDetailsScreen() {
     } catch {
       // Dismissed share sheet cleanly
     }
-  };
-
-  const confirmDelivery = () => {
-    if (!order || updatingStatus) return;
-    Alert.alert(
-      'Confirm delivery received?',
-      'Mark this purchase order as delivered once all cartons pass your warehouse receipt check.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Confirm Delivery',
-          onPress: async () => {
-            setUpdatingStatus(true);
-            try {
-              await apiRequest(`/purchase-orders/${order.id}/status`, {
-                method: 'PATCH',
-                body: { status: 'DELIVERED', note: 'Buyer confirmed delivery received' },
-              });
-              await load(true);
-            } catch (e) {
-              Alert.alert(
-                'Unable to update status',
-                e instanceof Error ? e.message : 'Please try again.',
-              );
-            } finally {
-              setUpdatingStatus(false);
-            }
-          },
-        },
-      ],
-    );
   };
 
   const photoUri = resolveOrderImageUrl(order?.quotation?.rfq?.sampleImageUrl);
@@ -449,17 +415,7 @@ export default function BuyerOrderDetailsScreen() {
             ) : null}
           </View>
 
-          {order.status === 'DISPATCHED' ? (
-            <Pressable
-              onPress={confirmDelivery}
-              disabled={updatingStatus}
-              style={[styles.solidFullBtn, { marginBottom: 16 }]}
-            >
-              <Text style={styles.solidFullText}>
-                {updatingStatus ? 'Updating...' : 'Confirm Delivery'}
-              </Text>
-            </Pressable>
-          ) : ['DELIVERED', 'COMPLETED'].includes(order.status) && !order.buyerReviewSubmitted ? (
+          {['DELIVERED', 'COMPLETED'].includes(order.status) && !order.buyerReviewSubmitted ? (
             <Pressable
               onPress={() => router.push('/buyer/to-review' as any)}
               style={[styles.solidFullBtn, { marginBottom: 16 }]}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -49,6 +49,9 @@ export default function BuyerAddAddressScreen() {
   const [submitError, setSubmitError] = useState('');
   const [loading, setLoading] = useState(Boolean(editId));
   const [saving, setSaving] = useState(false);
+  const [pinLookupBusy, setPinLookupBusy] = useState(false);
+  const [pinLookupMessage, setPinLookupMessage] = useState('');
+  const pinLookupRequest = useRef(0);
 
   useEffect(() => {
     if (!editId) return;
@@ -91,8 +94,57 @@ export default function BuyerAddAddressScreen() {
     if (submitError) setSubmitError('');
   };
 
+  const handlePincodeChange = async (value: string) => {
+    const pincode = value.replace(/\D/g, '').slice(0, 6);
+    setField('pincode', pincode);
+    setPinLookupMessage('');
+    const requestId = ++pinLookupRequest.current;
+
+    if (pincode.length !== 6) {
+      setPinLookupBusy(false);
+      setForm(prev => ({ ...prev, locality: '', city: '', district: '', state: '' }));
+      return;
+    }
+
+    setPinLookupBusy(true);
+    try {
+      const response = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
+      if (!response.ok) throw new Error('PIN lookup failed');
+      const payload = await response.json();
+      if (requestId !== pinLookupRequest.current) return;
+      const result = Array.isArray(payload) ? payload[0] : null;
+      const offices = Array.isArray(result?.PostOffice) ? result.PostOffice : [];
+      if (result?.Status !== 'Success' || offices.length === 0) {
+        setPinLookupMessage('PIN code not found. Please enter location details manually.');
+        return;
+      }
+      const office = offices[0];
+      setForm(prev => ({
+        ...prev,
+        pincode,
+        locality: office.Name || prev.locality,
+        city: office.Block && office.Block !== 'NA' ? office.Block : (office.District || prev.city),
+        district: office.District || prev.district,
+        state: office.State || prev.state,
+      }));
+      setPinLookupMessage(offices.length > 1
+        ? `Location filled from ${office.Name}. Please verify locality and city.`
+        : 'Locality, city, district and state filled. Please verify before saving.');
+    } catch {
+      if (requestId === pinLookupRequest.current) {
+        setPinLookupMessage('Could not fetch PIN details. Please enter location manually.');
+      }
+    } finally {
+      if (requestId === pinLookupRequest.current) setPinLookupBusy(false);
+    }
+  };
+
   const handleSave = async () => {
     if (saving) return;
+    if (pinLookupBusy) {
+      setSubmitError('Please wait for PIN code lookup to finish.');
+      return;
+    }
     const validation = validateAddressForm(form);
     if (Object.keys(validation).length > 0) {
       setErrors(validation);
@@ -147,7 +199,7 @@ export default function BuyerAddAddressScreen() {
         >
           <TextInput
             value={value}
-            onChangeText={text => setField(key, text as any)}
+            onChangeText={text => key === 'pincode' ? void handlePincodeChange(text) : setField(key, text as any)}
             placeholder={options?.placeholder || label}
             placeholderTextColor="#9CA3AF"
             keyboardType={options?.keyboardType || 'default'}
@@ -158,6 +210,8 @@ export default function BuyerAddAddressScreen() {
           />
         </View>
         {fieldError ? <Text style={styles.fieldErrorText}>{fieldError}</Text> : null}
+        {key === 'pincode' && pinLookupBusy ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 6 }}><ActivityIndicator size="small" color={CHECKOUT_PURPLE} /><Text style={styles.loadingText}>Finding locality, city, district and state...</Text></View> : null}
+        {key === 'pincode' && pinLookupMessage ? <Text style={{ color: '#6B7280', fontSize: 11, marginTop: 6 }}>{pinLookupMessage}</Text> : null}
       </View>
     );
   };

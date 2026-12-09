@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
+  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -9,6 +10,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { apiRequest } from '@/services/api';
 import { ListSkeleton } from '@/components/Skeleton';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import {
@@ -68,6 +70,7 @@ export default function BuyerToReceiveScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
 
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
@@ -82,6 +85,35 @@ export default function BuyerToReceiveScreen() {
       setRefreshing(false);
     }
   }, []);
+
+  const confirmDeliveryReceived = (order: BuyerOrderRecord) => {
+    if (updatingOrderId) return;
+    Alert.alert(
+      'Confirm delivery received?',
+      'Please confirm only after you have physically received and checked all cartons for this order.',
+      [
+        { text: 'Not Yet', style: 'cancel' },
+        {
+          text: 'Yes, Confirm Received',
+          onPress: async () => {
+            try {
+              setUpdatingOrderId(order.id);
+              await apiRequest(`/purchase-orders/${order.id}/status`, {
+                method: 'PATCH',
+                body: { status: 'DELIVERED', note: 'Buyer confirmed delivery received from To Receive.' },
+              });
+              await load(true);
+              Alert.alert('Delivery confirmed', 'Your order has moved to To Review.');
+            } catch (e) {
+              Alert.alert('Unable to confirm delivery', e instanceof Error ? e.message : 'Please try again.');
+            } finally {
+              setUpdatingOrderId(null);
+            }
+          },
+        },
+      ],
+    );
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -212,15 +244,15 @@ export default function BuyerToReceiveScreen() {
 
                 <View style={styles.actionsRow}>
                   <Pressable
-                    onPress={() =>
-                      router.push({
-                        pathname: '/buyer/[section]',
-                        params: { section: 'tracking', orderId: order.id },
-                      } as any)
-                    }
-                    style={styles.solidBtn}
+                    onPress={() => confirmDeliveryReceived(order)}
+                    disabled={updatingOrderId === order.id}
+                    style={[styles.solidBtn, updatingOrderId === order.id && { opacity: 0.65 }]}
                   >
-                    <Text style={styles.solidBtnText}>Track Shipment</Text>
+                    {updatingOrderId === order.id ? (
+                      <Text style={styles.solidBtnText}>Confirming...</Text>
+                    ) : (
+                      <Text style={styles.solidBtnText}>Confirm Delivery Received</Text>
+                    )}
                   </Pressable>
                   <Pressable
                     onPress={() => router.push(`/buyer/order/${order.id}` as any)}
@@ -271,7 +303,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  solidBtnText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
+  solidBtnText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF', textAlign: 'center', paddingHorizontal: 4, lineHeight: 15 },
   outlineBtn: {
     flex: 1,
     height: 40,

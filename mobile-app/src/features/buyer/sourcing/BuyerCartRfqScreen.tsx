@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useState} from "react";
-import {ActivityIndicator,Alert,DeviceEventEmitter,Image,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
+import {ActivityIndicator,Alert,DeviceEventEmitter,Image,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {useLocalSearchParams,useRouter} from "expo-router";
 import { getSelectedAddress, formatFullAddress } from "@/services/marketplace/addressService";
 import {MaterialCommunityIcons} from "@expo/vector-icons";
@@ -12,12 +12,18 @@ type Product={id:string;name:string;itemType:string;businessCategory?:string|nul
 type Row={id:string;quantity:number;catalogItem:Product;variantSelections?:{category:string;unit:string;lines:{variantKey:string;attributes:Record<string,string>;quantity:number}[]}|null};
 type Group={id:string;name:string;items:Row[]};
 const img=(v?:string|null)=>!v?"":v.startsWith("http")?v:API_BASE_URL.replace("/api","")+(v.startsWith("/")?"":"/")+v;
+const dateKey=(value:Date)=>`${value.getFullYear()}-${String(value.getMonth()+1).padStart(2,"0")}-${String(value.getDate()).padStart(2,"0")}`;
+const monthLabel=(value:Date)=>value.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
 export default function BuyerCartRfqScreen(){
  const router=useRouter(),insets=useSafeAreaInsets();
  const routeParams=useLocalSearchParams<{deliveryLocation?:string;paymentPreference?:string;recipientName?:string;recipientPhone?:string}>();
  const [org,setOrg]=useState(""),[items,setItems]=useState<Row[]>([]),[loading,setLoading]=useState(true),[step,setStep]=useState<"DETAILS"|"REVIEW">("DETAILS");
  const [location,setLocation]=useState(typeof routeParams.deliveryLocation==="string"?routeParams.deliveryLocation:""),[date,setDate]=useState(""),[target,setTarget]=useState(""),[instructions,setInstructions]=useState(typeof routeParams.paymentPreference==="string"&&routeParams.paymentPreference?`Preferred payment mode: ${routeParams.paymentPreference}${routeParams.recipientName?` · Contact: ${routeParams.recipientName}`:""}${routeParams.recipientPhone?` (${routeParams.recipientPhone})`:""}`:""),[specs,setSpecs]=useState<Record<string,string>>({});
  const [submitting,setSubmitting]=useState(false),[success,setSuccess]=useState<{groupId:string;rfqCount:number}|null>(null);
+ const [calendarVisible,setCalendarVisible]=useState(false),[calendarMonth,setCalendarMonth]=useState(()=>new Date());
+ const todayKey=dateKey(new Date());
+ const calendarDays=useMemo(()=>{const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth(),firstDay=new Date(year,month,1).getDay(),daysInMonth=new Date(year,month+1,0).getDate();return [...Array(firstDay).fill(null),...Array.from({length:daysInMonth},(_,index)=>new Date(year,month,index+1))];},[calendarMonth]);
+ const openCalendar=()=>{const selected=date?new Date(`${date}T12:00:00`):new Date();setCalendarMonth(new Date(selected.getFullYear(),selected.getMonth(),1));setCalendarVisible(true);};
  const load=useCallback(async()=>{setLoading(true);try{const raw=await SecureStore.getItemAsync("sg_membership"),member=raw?JSON.parse(raw):null,id=member?.organizationId||member?.organization?.id;if(!id)throw new Error("Buyer organization membership was not found. Please sign in again.");setOrg(id);const [data,savedAddr]=await Promise.all([apiGet<{items:Row[]}>("/cart?organizationId="+encodeURIComponent(id)),getSelectedAddress().catch(()=>null)]);setItems(Array.isArray(data?.items)?data.items:[]);if(!routeParams.deliveryLocation&&savedAddr){setLocation(old=>old||formatFullAddress(savedAddr));}}catch(e){Alert.alert("Unable to load cart",e instanceof Error?e.message:"Please try again.");router.back();}finally{setLoading(false);}},[routeParams.deliveryLocation,router]);
  useEffect(()=>{void load();},[load]);
  const groups=useMemo(()=>{const map=new Map<string,Group>();items.forEach(row=>{const supplier=row.catalogItem.supplierProfile.organization,g=map.get(supplier.id)||{id:supplier.id,name:supplier.name,items:[]};g.items.push(row);map.set(supplier.id,g);});return Array.from(map.values());},[items]);
@@ -33,7 +39,12 @@ export default function BuyerCartRfqScreen(){
    {step==="DETAILS"?<>
     <Text style={s.heading}>RFQ Details (Common)</Text><Text style={s.subheading}>These details will be shared with all selected suppliers.</Text>
     <Text style={s.label}>DELIVERY LOCATION *</Text><TextInput value={location} onChangeText={setLocation} placeholder="e.g. Noida, Uttar Pradesh" style={s.input}/>
-    <Text style={s.label}>REQUIRED DELIVERY DATE</Text><TextInput value={date} onChangeText={setDate} placeholder="YYYY-MM-DD (optional)" style={s.input}/>
+    <Text style={s.label}>REQUIRED DELIVERY DATE</Text>
+    <Pressable style={[s.datePickerButton,calendarVisible&&s.datePickerButtonActive]} onPress={openCalendar}>
+     <MaterialCommunityIcons name="calendar-month-outline" size={21} color={ui.accent}/>
+     <Text style={[s.datePickerText,!date&&s.datePickerPlaceholder]}>{date?new Date(`${date}T12:00:00`).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"Select delivery date (optional)"}</Text>
+     {date?<Pressable hitSlop={8} onPress={event=>{event.stopPropagation();setDate("");}}><MaterialCommunityIcons name="close-circle" size={19} color="#9299A6"/></Pressable>:<MaterialCommunityIcons name="chevron-down" size={22} color="#687284"/>}
+    </Pressable>
     <Text style={s.label}>TARGET PRICE (OPTIONAL)</Text><TextInput value={target} onChangeText={setTarget} placeholder="₹ per piece" keyboardType="decimal-pad" style={s.input}/>
     <Text style={s.label}>COMMON INSTRUCTIONS</Text><TextInput value={instructions} onChangeText={setInstructions} placeholder="Delivery, packing, quality or payment requirements..." multiline textAlignVertical="top" style={[s.input,s.textArea]}/>
     <Text style={s.heading}>Product-specific Requirements</Text><Text style={s.subheading}>Only the assigned supplier will receive these details.</Text>
@@ -46,12 +57,32 @@ export default function BuyerCartRfqScreen(){
     <View style={s.info}><MaterialCommunityIcons name="shield-check-outline" size={19} color={ui.accent}/><Text style={s.infoText}>Each supplier receives only their assigned products and specifications. Selected cart items are removed after successful submission.</Text></View>
    </>}
   </ScrollView>
+  <Modal visible={calendarVisible} transparent animationType="fade" onRequestClose={()=>setCalendarVisible(false)}>
+   <View style={s.calendarOverlay}>
+    <Pressable style={StyleSheet.absoluteFill} onPress={()=>setCalendarVisible(false)}/>
+    <View style={s.calendarCard}>
+     <View style={s.calendarHeader}>
+      <Pressable style={s.calendarNav} onPress={()=>setCalendarMonth(current=>new Date(current.getFullYear(),current.getMonth()-1,1))}><MaterialCommunityIcons name="chevron-left" size={25} color="#171B2A"/></Pressable>
+      <Text style={s.calendarMonth}>{monthLabel(calendarMonth)}</Text>
+      <Pressable style={s.calendarNav} onPress={()=>setCalendarMonth(current=>new Date(current.getFullYear(),current.getMonth()+1,1))}><MaterialCommunityIcons name="chevron-right" size={25} color="#171B2A"/></Pressable>
+     </View>
+     <View style={s.calendarGrid}>
+      {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day=><Text key={day} style={s.calendarWeekday}>{day}</Text>)}
+      {calendarDays.map((day,index)=>day?<Pressable key={dateKey(day)} disabled={dateKey(day)<todayKey} style={[s.calendarDay,dateKey(day)<todayKey&&s.calendarDayDisabled,date===dateKey(day)&&s.calendarDaySelected]} onPress={()=>{setDate(dateKey(day));setCalendarVisible(false);}}><Text style={[s.calendarDayText,dateKey(day)<todayKey&&s.calendarDayTextDisabled,date===dateKey(day)&&s.calendarDayTextSelected]}>{day.getDate()}</Text></Pressable>:<View key={`empty-${index}`} style={s.calendarDay}/>)}
+     </View>
+     <View style={s.calendarActions}>
+      <Pressable onPress={()=>{setDate("");setCalendarVisible(false);}}><Text style={s.calendarClear}>Clear date</Text></Pressable>
+      <Pressable onPress={()=>setCalendarVisible(false)}><Text style={s.calendarDone}>Close</Text></Pressable>
+     </View>
+    </View>
+   </View>
+  </Modal>
   <View style={[s.footer,{paddingBottom:Math.max(insets.bottom,8)+7}]}>{step==="DETAILS"?<Pressable style={s.primary} onPress={()=>setStep("REVIEW")}><Text style={s.primaryText}>Continue to Review</Text><MaterialCommunityIcons name="arrow-right" size={20} color="#fff"/></Pressable>:<><Pressable style={[s.primary,submitting&&{opacity:.7}]} disabled={submitting} onPress={()=>void submit()}>{submitting?<ActivityIndicator color="#fff"/>:<><Text style={s.primaryText}>Submit {groups.length} RFQ(s)</Text><MaterialCommunityIcons name="send" size={18} color="#fff"/></>}</Pressable><Pressable style={s.backLink} onPress={()=>setStep("DETAILS")} disabled={submitting}><Text style={s.backLinkText}>Back to Details</Text></Pressable></>}</View>
  </View>;
 }
 const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:"#fff"},header:{height:66,flexDirection:"row",alignItems:"center",paddingHorizontal:18,gap:13},headerTitle:{flex:1,fontSize:19,fontWeight:"900",color:"#171B2A"},step:{fontSize:12,color:"#7A8290",fontWeight:"800"},progress:{height:4,flexDirection:"row",gap:4,paddingHorizontal:18},progressPart:{flex:1,backgroundColor:"#E9E7EF",borderRadius:5},progressActive:{backgroundColor:ui.accent},
- content:{padding:18,paddingBottom:24,gap:10},heading:{fontSize:19,fontWeight:"900",color:"#171B2A",marginTop:5},subheading:{fontSize:13,color:"#727B8B",lineHeight:19,marginBottom:5},label:{fontSize:11,fontWeight:"900",color:"#667085",marginTop:8},input:{minHeight:46,borderWidth:1,borderColor:"#E1E3EA",borderRadius:11,paddingHorizontal:13,paddingVertical:11,fontSize:14,color:"#202536"},textArea:{height:94},productSpec:{minHeight:65,marginTop:9},
+ content:{padding:18,paddingBottom:24,gap:10},datePickerButton:{minHeight:46,borderWidth:1,borderColor:"#E1E3EA",borderRadius:11,paddingHorizontal:13,flexDirection:"row",alignItems:"center",gap:11},datePickerButtonActive:{borderColor:"#CDB8FF",backgroundColor:"#FCFAFF"},datePickerText:{flex:1,fontSize:14,color:"#202536"},datePickerPlaceholder:{color:"#9299A6"},calendarOverlay:{flex:1,backgroundColor:"rgba(17,24,39,0.32)",justifyContent:"center",padding:22},calendarCard:{backgroundColor:"#fff",borderRadius:20,padding:16,elevation:12,shadowColor:"#000",shadowOpacity:0.16,shadowRadius:18,shadowOffset:{width:0,height:8}},calendarHeader:{height:42,flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:10},calendarNav:{width:38,height:38,alignItems:"center",justifyContent:"center",borderRadius:19,backgroundColor:"#F6F3FC"},calendarMonth:{fontSize:16,fontWeight:"900",color:"#171B2A"},calendarGrid:{flexDirection:"row",flexWrap:"wrap"},calendarWeekday:{width:"14.2857%",height:34,textAlign:"center",textAlignVertical:"center",fontSize:11,fontWeight:"800",color:"#737C8C"},calendarDay:{width:"14.2857%",height:42,alignItems:"center",justifyContent:"center"},calendarDayDisabled:{opacity:0.28},calendarDaySelected:{backgroundColor:ui.accent,borderRadius:22},calendarDayText:{fontSize:14,fontWeight:"600",color:"#202536"},calendarDayTextDisabled:{color:"#AEB4BE"},calendarDayTextSelected:{color:"#fff",fontWeight:"900"},calendarActions:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",paddingTop:12,marginTop:8,borderTopWidth:1,borderTopColor:"#F0EFF3"},calendarClear:{fontSize:13,fontWeight:"800",color:"#7A8290"},calendarDone:{fontSize:13,fontWeight:"900",color:ui.accent},heading:{fontSize:19,fontWeight:"900",color:"#171B2A",marginTop:5},subheading:{fontSize:13,color:"#727B8B",lineHeight:19,marginBottom:5},label:{fontSize:11,fontWeight:"900",color:"#667085",marginTop:8},input:{minHeight:46,borderWidth:1,borderColor:"#E1E3EA",borderRadius:11,paddingHorizontal:13,paddingVertical:11,fontSize:14,color:"#202536"},textArea:{height:94},productSpec:{minHeight:65,marginTop:9},
  productCard:{padding:12,borderWidth:1,borderColor:"#E8E6EF",borderRadius:13},productLine:{flexDirection:"row",alignItems:"center",gap:10},thumb:{width:52,height:52,borderRadius:9,backgroundColor:"#F2F2F4",overflow:"hidden",alignItems:"center",justifyContent:"center"},thumbImage:{width:"100%",height:"100%",resizeMode:"contain"},productName:{fontSize:14,fontWeight:"900",color:"#171B2A"},mutedSmall:{fontSize:11,color:"#788191"},
  info:{flexDirection:"row",gap:9,alignItems:"flex-start",padding:12,borderRadius:12,backgroundColor:"#F4EDFF",marginTop:5},infoText:{flex:1,fontSize:12,lineHeight:18,color:"#514666"},reviewCard:{padding:13,borderRadius:14,borderWidth:1,borderColor:"#E7E5ED",gap:9},reviewHeader:{flexDirection:"row",alignItems:"center",gap:9},storeIcon:{width:39,height:39,borderRadius:10,backgroundColor:"#F2EAFE",alignItems:"center",justifyContent:"center"},supplier:{fontSize:14,fontWeight:"900",color:"#171B2A"},reviewProduct:{paddingTop:8,borderTopWidth:1,borderTopColor:"#F0EFF3",flexDirection:"row",flexWrap:"wrap",justifyContent:"space-between",gap:5},reviewQty:{fontSize:12,fontWeight:"800",color:ui.accent},reviewSpec:{width:"100%",fontSize:11,color:"#687284"},reviewLine:{fontSize:12,color:"#4F5969"},
  footer:{paddingHorizontal:16,paddingTop:10,borderTopWidth:1,borderTopColor:"#F0EFF3",gap:8},primary:{height:53,borderRadius:12,backgroundColor:ui.accent,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:10},primaryText:{fontSize:15,fontWeight:"900",color:"#fff"},backLink:{alignItems:"center",padding:8},backLinkText:{fontSize:13,fontWeight:"800",color:ui.accent},center:{flex:1,alignItems:"center",justifyContent:"center",gap:10},muted:{fontSize:13,color:"#77808D"},title:{fontSize:19,fontWeight:"900",color:"#171B2A"},link:{fontSize:14,color:ui.accent,fontWeight:"800"},

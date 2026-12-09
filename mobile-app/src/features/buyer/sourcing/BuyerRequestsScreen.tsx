@@ -26,7 +26,7 @@ const HERO_APPAREL_IMG = require('../../../../assets/requests-hero-apparel.png')
 type Rfq = {
   id: string; title: string; status: string; targetQuantity: number;
   targetDate?: string | null; createdAt?: string; garmentType?: string;
-  fabricSpec?: string; description?: string; targetPrice?: number; sampleImageUrl?: string | null;
+  fabricSpec?: string; description?: string; targetPrice?: number; sampleImageUrl?: string | null; isPublic?: boolean;
   items?: { id?: string; name?: string; quantity?: number; unit?: string; description?: string }[];
   quotations?: { id: string; status: string; totalAmount?: number; supplier?: { name?: string } }[];
 };
@@ -353,15 +353,22 @@ export default function BuyerRequestsScreen() {
                         <Text style={styles.detailsText}>View Details</Text>
                       </Pressable>
                     </View>
-                  ) : (
+                  ) : rfq.isPublic ? (
                     <View style={styles.actionsRow}>
                       <Pressable style={styles.compareOutlinedButton} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'offers', rfqId: rfq.id, tab: 'COMPARE' } } as any)}>
-                        <MaterialCommunityIcons name="compare-horizontal" size={15} color={PURPLE} />
-                        <Text style={styles.compareOutlinedText}>Compare Quotes</Text>
+                        <MaterialCommunityIcons name="compare-horizontal" size={14} color={PURPLE} />
+                        <Text style={styles.compareOutlinedText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>Compare Quotes</Text>
                       </Pressable>
                       <Pressable style={styles.viewQuotesSolidButton} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'offers', rfqId: rfq.id, tab: 'ALL' } } as any)}>
-                        <MaterialCommunityIcons name="eye-outline" size={15} color="#FFFFFF" />
-                        <Text style={styles.viewQuotesSolidText}>View Quotes ({count})</Text>
+                        <MaterialCommunityIcons name="eye-outline" size={14} color="#FFFFFF" />
+                        <Text style={styles.viewQuotesSolidText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>View Quotes ({count})</Text>
+                      </Pressable>
+                    </View>
+                  ) : (
+                    <View style={styles.singleActionRow}>
+                      <Pressable style={styles.viewQuotesSolidButton} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'offers', rfqId: rfq.id, tab: 'ALL' } } as any)}>
+                        <MaterialCommunityIcons name="eye-outline" size={14} color="#FFFFFF" />
+                        <Text style={styles.viewQuotesSolidText} numberOfLines={1}>View Quotes ({count})</Text>
                       </Pressable>
                     </View>
                   )}
@@ -508,11 +515,11 @@ const styles = StyleSheet.create({
   createdBlock:{alignItems:'flex-end'},
   quoteCount:{fontSize:17,fontWeight:'800',color:PURPLE,marginTop:2},
   linkText:{fontSize:13,fontWeight: '700',color:PURPLE,marginTop:3},
-  actionsRow:{flexDirection:'row',gap:7,marginTop:4},
+  actionsRow:{flexDirection:'row',alignItems:'center',gap:7,marginTop:4},
   compareOutlinedButton:{flex:1,minWidth:0,minHeight:35,borderRadius:999,borderWidth:1.3,borderColor:'#6317E8',backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,paddingHorizontal:5},
-  compareOutlinedText:{fontSize:10.5,fontWeight:'700',color:PURPLE},
-  viewQuotesSolidButton:{flex:1,minWidth:0,minHeight:35,borderRadius:999,backgroundColor:'#5B0EE8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,paddingHorizontal:5,shadowColor:'#4C09D0',shadowOpacity:0.2,shadowRadius:6,shadowOffset:{width:0,height:2},elevation:2},
-  viewQuotesSolidText:{fontSize:10.5,fontWeight:'700',color:ui.surface},
+  compareOutlinedText:{fontSize:9.5,fontWeight:'700',color:PURPLE,flexShrink:1},
+  viewQuotesSolidButton:{width:112,flexGrow:0,flexShrink:0,minHeight:35,borderRadius:999,backgroundColor:'#5B0EE8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,paddingHorizontal:7,shadowColor:'#4C09D0',shadowOpacity:0.2,shadowRadius:6,shadowOffset:{width:0,height:2},elevation:2},
+  viewQuotesSolidText:{fontSize:9.5,fontWeight:'700',color:ui.surface,flexShrink:1},
   compareButton:{flex:1,minHeight:42,borderRadius:999,backgroundColor:'#5B0EE8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:10,elevation:2},
   compareText:{fontSize:12.5,fontWeight:'700',color:ui.surface},
   detailsButton:{flex:1,minHeight:40,borderRadius:999,borderWidth:1.3,borderColor:'#6317E8',backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:10},

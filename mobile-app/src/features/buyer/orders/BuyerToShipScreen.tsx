@@ -1,14 +1,20 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
+  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as Location from 'expo-location';
+import { apiRequest } from '@/services/api';
 import { ListSkeleton } from '@/components/Skeleton';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import {
@@ -85,6 +91,12 @@ export default function BuyerToShipScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [addressOrder, setAddressOrder] = useState<BuyerOrderRecord | null>(null);
+  const [addressForm, setAddressForm] = useState({ recipientName: '', phone: '', addressLine: '', city: '', state: '', postalCode: '', country: 'India' });
+  const [addressCoordinates, setAddressCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [addressBusy, setAddressBusy] = useState(false);
+  const [pinLookupBusy, setPinLookupBusy] = useState(false);
+  const pinLookupRef = useRef(0);
 
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
@@ -106,6 +118,89 @@ export default function BuyerToShipScreen() {
     }, [load, orders.length]),
   );
   useRealtimeRefresh(() => load(true), ['*']);
+
+  const openAddressEditor = (order: BuyerOrderRecord) => {
+    setAddressForm({
+      recipientName: order.deliveryRecipientName || '',
+      phone: order.deliveryPhone || '',
+      addressLine: order.deliveryAddressLine || '',
+      city: order.deliveryCity || '',
+      state: order.deliveryState || '',
+      postalCode: order.deliveryPostalCode || '',
+      country: order.deliveryCountry || 'India',
+    });
+    setAddressCoordinates(order.deliveryLatitude != null && order.deliveryLongitude != null
+      ? { latitude: order.deliveryLatitude, longitude: order.deliveryLongitude } : null);
+    setAddressOrder(order);
+  };
+
+  const handlePinChange = async (value: string) => {
+    const postalCode = value.replace(/\D/g, '').slice(0, 6);
+    setAddressForm(current => ({ ...current, postalCode, ...(postalCode.length < 6 ? { city: '', state: '', country: 'India' } : {}) }));
+    if (postalCode.length !== 6) {
+      pinLookupRef.current += 1;
+      setPinLookupBusy(false);
+      return;
+    }
+    const lookupId = ++pinLookupRef.current;
+    setPinLookupBusy(true);
+    try {
+      const response = await fetch(`https://api.postalpincode.in/pincode/${postalCode}`);
+      if (!response.ok) throw new Error('PIN lookup unavailable');
+      const payload = await response.json();
+      const result = Array.isArray(payload) ? payload[0] : null;
+      const office = result?.Status === 'Success' && Array.isArray(result.PostOffice) ? result.PostOffice[0] : null;
+      if (lookupId !== pinLookupRef.current) return;
+      if (!office) {
+        Alert.alert('PIN code not found', 'Please check the 6-digit PIN code or enter City, State and Country manually.');
+        return;
+      }
+      setAddressForm(current => ({ ...current, postalCode, city: String(office.District || office.Block || ''), state: String(office.State || ''), country: String(office.Country || 'India') }));
+    } catch {
+      if (lookupId === pinLookupRef.current) Alert.alert('Unable to verify PIN code', 'Please check your internet connection and enter City, State and Country manually.');
+    } finally {
+      if (lookupId === pinLookupRef.current) setPinLookupBusy(false);
+    }
+  };
+
+  const captureAddressLocation = async () => {
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert('Location permission needed', 'Allow location access to attach an optional map pin. You can still save the postal address without it.');
+        return;
+      }
+      const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      setAddressCoordinates({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+    } catch (e) {
+      Alert.alert('Unable to get location', e instanceof Error ? e.message : 'Please try again.');
+    }
+  };
+
+  const submitAddress = async () => {
+    if (!addressOrder) return;
+    if (pinLookupBusy) { Alert.alert('Please wait', 'PIN code location lookup is still in progress.'); return; }
+    if (!/^\d{6}$/.test(addressForm.postalCode)) { Alert.alert('Invalid PIN code', 'Please enter a valid 6-digit PIN code.'); return; }
+    if (!Object.values(addressForm).every(value => value.trim().length > 0)) { Alert.alert('Missing details', 'Please complete all required delivery address fields.'); return; }
+    try {
+      setAddressBusy(true);
+      await apiRequest(`/purchase-orders/${addressOrder.id}/delivery-address`, {
+        method: 'PUT',
+        body: { ...addressForm, ...(addressCoordinates || {}) },
+      });
+      const wasUpdate = addressOrder.deliveryAddressStatus === 'CONFIRMED';
+      setAddressOrder(null);
+      await load(true);
+      Alert.alert(
+        wasUpdate ? 'Delivery address updated' : 'Delivery address saved',
+        wasUpdate ? 'Your supplier has been notified about the updated address.' : 'Your supplier can now view this delivery address and will be notified.',
+      );
+    } catch (e) {
+      Alert.alert('Unable to save delivery address', e instanceof Error ? e.message : 'Please try again.');
+    } finally {
+      setAddressBusy(false);
+    }
+  };
 
   const counts = useMemo(() => {
     let confirmed = 0;
@@ -217,48 +312,19 @@ export default function BuyerToShipScreen() {
 
                 {!ready ? <OrderHorizontalStepper steps={steps} /> : null}
 
+                <View style={styles.addressNotice}>
+                  <MaterialCommunityIcons name={order.deliveryAddressStatus === 'CONFIRMED' ? 'map-marker-check' : 'map-marker-alert-outline'} size={17} color={order.deliveryAddressStatus === 'CONFIRMED' ? '#087653' : '#A66A00'} />
+                  <Text style={[styles.addressNoticeText, { color: order.deliveryAddressStatus === 'CONFIRMED' ? '#087653' : '#8A5700' }]}>
+                    {order.deliveryAddressStatus === 'CONFIRMED' ? 'Delivery address saved · Supplier will be notified of changes' : order.deliveryAddressStatus === 'REQUESTED' ? 'Supplier requested the delivery address' : 'Add a delivery address before dispatch'}
+                  </Text>
+                </View>
                 <View style={styles.actionsRow}>
-                  {ready ? (
-                    <>
-                      <Pressable
-                        onPress={() => router.push(`/buyer/order/${order.id}` as any)}
-                        style={styles.outlineBtn}
-                      >
-                        <Text style={styles.outlineBtnText}>View Details</Text>
-                      </Pressable>
-                      <Pressable
-                        onPress={() =>
-                          router.push({
-                            pathname: '/buyer/[section]',
-                            params: { section: 'tracking', orderId: order.id },
-                          } as any)
-                        }
-                        style={styles.solidBtn}
-                      >
-                        <Text style={styles.solidBtnText}>Track Shipment</Text>
-                      </Pressable>
-                    </>
-                  ) : (
-                    <>
-                      <Pressable
-                        onPress={() =>
-                          router.push({
-                            pathname: '/buyer/[section]',
-                            params: { section: 'tracking', orderId: order.id },
-                          } as any)
-                        }
-                        style={styles.solidBtn}
-                      >
-                        <Text style={styles.solidBtnText}>Track Progress</Text>
-                      </Pressable>
-                      <Pressable
-                        onPress={() => router.push(`/buyer/order/${order.id}` as any)}
-                        style={styles.outlineBtn}
-                      >
-                        <Text style={styles.outlineBtnText}>View Details</Text>
-                      </Pressable>
-                    </>
-                  )}
+                  <Pressable onPress={() => openAddressEditor(order)} style={styles.solidBtn}>
+                    <Text style={styles.solidBtnText}>{order.deliveryAddressStatus === 'CONFIRMED' ? 'Edit Address' : 'Add Address'}</Text>
+                  </Pressable>
+                  <Pressable onPress={() => router.push(`/buyer/order/${order.id}` as any)} style={styles.outlineBtn}>
+                    <Text style={styles.outlineBtnText}>View Details</Text>
+                  </Pressable>
                 </View>
               </View>
             );
@@ -267,6 +333,55 @@ export default function BuyerToShipScreen() {
       )}
 
       <OrdersBottomNavigation />
+
+      <Modal visible={!!addressOrder} transparent animationType="slide" onRequestClose={() => setAddressOrder(null)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.addressSheet}>
+            <View style={styles.sheetHandle} />
+            <View style={styles.sheetHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.sheetTitle}>{addressOrder?.deliveryAddressStatus === 'CONFIRMED' ? 'Edit Delivery Address' : 'Add Delivery Address'}</Text>
+                <Text style={styles.sheetSubtitle}>{addressOrder?.poNumber}</Text>
+              </View>
+              <Pressable onPress={() => setAddressOrder(null)}><MaterialCommunityIcons name="close" size={24} color="#737B87" /></Pressable>
+            </View>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              {([
+                ['recipientName', 'Receiver Name', 'Enter receiver name'],
+                ['phone', 'Mobile Number', 'Enter contact number'],
+                ['addressLine', 'Full Address', 'House / building, street, area'],
+                ['postalCode', 'PIN Code', 'Enter 6-digit PIN code'],
+                ['city', 'City', 'Auto-filled from PIN code'],
+                ['state', 'State', 'Auto-filled from PIN code'],
+                ['country', 'Country', 'Auto-filled from PIN code'],
+              ] as const).map(([key, label, placeholder]) => (
+                <View key={key} style={styles.addressField}>
+                  <Text style={styles.addressFieldLabel}>{label} *</Text>
+                  <TextInput
+                    value={addressForm[key]}
+                    onChangeText={key === 'postalCode' ? value => void handlePinChange(value) : value => setAddressForm(current => ({ ...current, [key]: value }))}
+                    placeholder={placeholder}
+                    placeholderTextColor="#9299A3"
+                    keyboardType={key === 'postalCode' || key === 'phone' ? 'number-pad' : 'default'}
+                    maxLength={key === 'postalCode' ? 6 : key === 'phone' ? 16 : undefined}
+                    style={styles.addressInput}
+                  />
+                  {key === 'postalCode' && pinLookupBusy ? <View style={styles.pinLookupRow}><ActivityIndicator size="small" color={ORDERS_PURPLE} /><Text style={styles.pinLookupText}>Finding city and state...</Text></View> : null}
+                </View>
+              ))}
+              <Pressable onPress={() => void captureAddressLocation()} style={styles.locationButton}>
+                <MaterialCommunityIcons name="map-marker-plus-outline" size={19} color={ORDERS_PURPLE} />
+                <Text style={styles.locationButtonText}>{addressCoordinates ? 'Location pin added' : 'Add Location Pin (Optional)'}</Text>
+                {addressCoordinates ? <MaterialCommunityIcons name="check-circle" size={18} color="#087653" /> : null}
+              </Pressable>
+              <Text style={styles.addressHelper}>Your supplier will be notified whenever you save an updated address. Address editing is locked after dispatch.</Text>
+              <Pressable disabled={addressBusy || pinLookupBusy} style={[styles.saveAddressButton, (addressBusy || pinLookupBusy) && { opacity: 0.6 }]} onPress={() => void submitAddress()}>
+                {addressBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.saveAddressButtonText}>Save Delivery Address</Text>}
+              </Pressable>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -293,6 +408,8 @@ const styles = StyleSheet.create({
   supplierText: { fontSize: 12.5, color: '#4B5563', fontWeight: '500', marginTop: 1 },
   statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   statusPillText: { fontSize: 11, fontWeight: '700' },
+  addressNotice: { minHeight: 34, borderRadius: 9, backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  addressNoticeText: { flex: 1, fontSize: 11.5, fontWeight: '700' },
   actionsRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
   solidBtn: {
     flex: 1,
@@ -332,4 +449,20 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   primaryBtnText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '700' },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.42)', justifyContent: 'flex-end' },
+  addressSheet: { maxHeight: '88%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 10, paddingBottom: 24 },
+  sheetHandle: { width: 42, height: 4, borderRadius: 3, backgroundColor: '#D7DCE4', alignSelf: 'center', marginBottom: 14 },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
+  sheetTitle: { fontSize: 18, fontWeight: '800', color: '#111827' },
+  sheetSubtitle: { fontSize: 12, color: '#6B7280', marginTop: 3 },
+  addressField: { marginBottom: 11, gap: 5 },
+  addressFieldLabel: { color: '#202938', fontSize: 12, fontWeight: '700' },
+  addressInput: { minHeight: 46, borderWidth: 1, borderColor: '#DDE1E8', borderRadius: 11, paddingHorizontal: 12, color: '#111827', backgroundColor: '#FFFFFF' },
+  pinLookupRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  pinLookupText: { color: '#6B7280', fontSize: 11 },
+  locationButton: { minHeight: 44, borderWidth: 1, borderColor: '#D8C8F5', borderRadius: 11, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  locationButtonText: { color: ORDERS_PURPLE, fontSize: 12, fontWeight: '700', flex: 1 },
+  addressHelper: { color: '#6B7280', fontSize: 11, lineHeight: 16, marginBottom: 12 },
+  saveAddressButton: { minHeight: 48, borderRadius: 12, backgroundColor: ORDERS_PURPLE, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  saveAddressButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
 });

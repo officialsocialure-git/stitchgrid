@@ -1414,7 +1414,12 @@ export async function listPurchaseOrders(req: Request, res: Response, next: Next
         quotation: { include: { rfq: { select: { id: true, title: true, sampleImageUrl: true } } } },
         milestones: { orderBy: { dueDate: "asc" } },
         samples: true,
-        qcReports: { orderBy: { submittedAt: "desc" } }
+        qcReports: { orderBy: { submittedAt: "desc" } },
+        events: {
+          where: { eventType: { in: ["DELIVERY_ADDRESS_CONFIRMED", "DELIVERY_ADDRESS_UPDATED"] } },
+          orderBy: { createdAt: "desc" },
+          take: 5
+        }
       },
       orderBy: { createdAt: "desc" }
     });
@@ -1711,15 +1716,49 @@ export async function submitDeliveryAddress(req: Request, res: Response, next: N
       where: { userId: req.auth!.userId, organizationId: order.buyerOrgId, role: "BUYER", isActive: true }
     });
     if (!buyer) throw new AppError(403, "Only the buyer organization can submit the delivery address");
-    if (order.status !== "READY_TO_DISPATCH") throw new AppError(409, "Delivery address can only be submitted when the order is ready to dispatch.");
-    if (order.deliveryAddressStatus !== "REQUESTED" && order.deliveryAddressStatus !== "CONFIRMED") {
-      throw new AppError(409, "The supplier has not requested the delivery address yet.");
+    if (order.dispatchDate || ["DISPATCHED", "DELIVERED", "COMPLETED", "CANCELLED"].includes(order.status)) {
+      throw new AppError(409, "Delivery address is locked after the supplier dispatches the order.");
     }
-    if (order.dispatchDate) throw new AppError(409, "Delivery address is locked after dispatch.");
+
+    const hasExistingAddress = order.deliveryAddressStatus === "CONFIRMED" && Boolean(order.deliveryAddressSubmittedAt);
+    const previousAddress = hasExistingAddress ? {
+      recipientName: order.deliveryRecipientName,
+      phone: order.deliveryPhone,
+      addressLine: order.deliveryAddressLine,
+      city: order.deliveryCity,
+      state: order.deliveryState,
+      postalCode: order.deliveryPostalCode,
+      country: order.deliveryCountry,
+      latitude: order.deliveryLatitude,
+      longitude: order.deliveryLongitude
+    } : null;
+    const nextAddress = {
+      recipientName: input.recipientName,
+      phone: input.phone,
+      addressLine: input.addressLine,
+      city: input.city,
+      state: input.state,
+      postalCode: input.postalCode,
+      country: input.country,
+      latitude: input.latitude ?? null,
+      longitude: input.longitude ?? null
+    };
+    const addressUnchanged = Boolean(previousAddress) && JSON.stringify(previousAddress) === JSON.stringify(nextAddress);
+    if (addressUnchanged) return sendOk(res, order);
+
+    const eventType = hasExistingAddress ? "DELIVERY_ADDRESS_UPDATED" : "DELIVERY_ADDRESS_CONFIRMED";
+    const notificationTitle = hasExistingAddress ? "Buyer delivery address updated" : "Buyer delivery address received";
+    const notificationBody = hasExistingAddress
+      ? `Buyer has updated the delivery address for PO #${order.poNumber}. Review the latest address in the Delivery Address & Dispatch section before dispatch.`
+      : `Buyer has submitted the delivery address for PO #${order.poNumber}. Review the address and proceed with dispatch.`;
 
     const updated = await prisma.$transaction(async tx => {
-      const result = await tx.purchaseOrder.update({
-        where: { id: order.id },
+      const guarded = await tx.purchaseOrder.updateMany({
+        where: {
+          id: order.id,
+          dispatchDate: null,
+          status: { notIn: ["DISPATCHED", "DELIVERED", "COMPLETED", "CANCELLED"] }
+        },
         data: {
           deliveryAddressStatus: "CONFIRMED",
           deliveryRecipientName: input.recipientName,
@@ -1734,8 +1773,21 @@ export async function submitDeliveryAddress(req: Request, res: Response, next: N
           deliveryAddressSubmittedAt: new Date()
         }
       });
+      if (guarded.count !== 1) throw new AppError(409, "This order has already been dispatched. The delivery address can no longer be changed.");
+      const result = await tx.purchaseOrder.findUniqueOrThrow({ where: { id: order.id } });
+      const previousLabel = previousAddress
+        ? `${previousAddress.recipientName}, ${previousAddress.phone}, ${previousAddress.addressLine}, ${previousAddress.city}, ${previousAddress.state} ${previousAddress.postalCode}, ${previousAddress.country}`
+        : "No delivery address was previously submitted";
+      const nextLabel = `${input.recipientName}, ${input.phone}, ${input.addressLine}, ${input.city}, ${input.state} ${input.postalCode}, ${input.country}`;
       await tx.orderEvent.create({
-        data: { purchaseOrderId: order.id, eventType: "DELIVERY_ADDRESS_CONFIRMED", note: "Buyer submitted and confirmed the delivery address.", actorUserId: req.auth!.userId }
+        data: {
+          purchaseOrderId: order.id,
+          eventType,
+          note: hasExistingAddress
+            ? `Buyer updated delivery address. Previous address: ${previousLabel}. Latest address: ${nextLabel}.`
+            : `Buyer submitted delivery address: ${nextLabel}.`,
+          actorUserId: req.auth!.userId
+        }
       });
       const suppliers = await tx.organizationMember.findMany({
         where: { organizationId: order.supplierOrgId, role: "SUPPLIER", isActive: true }, select: { userId: true }
@@ -1744,18 +1796,19 @@ export async function submitDeliveryAddress(req: Request, res: Response, next: N
         await tx.notification.createMany({
           data: suppliers.map(member => ({
             userId: member.userId,
-            title: "Buyer delivery address received",
-            body: `Buyer has submitted the delivery address for PO #${order.poNumber}. Review the address and proceed with dispatch.`
+            title: notificationTitle,
+            body: notificationBody
           }))
         });
       }
-      suppliers.forEach(member => emitToUser(member.userId, "notification:new", { orderId: order.id, title: "Buyer delivery address received" }));
+      suppliers.forEach(member => emitToUser(member.userId, "notification:new", { orderId: order.id, title: notificationTitle, eventType }));
       return result;
     });
-    await audit("DELIVERY_ADDRESS_CONFIRMED", "PurchaseOrder", order.id, req.auth!.userId, order.buyerOrgId);
-    emitToOrg(order.buyerOrgId, "order:updated", { orderId: order.id, deliveryAddressStatus: "CONFIRMED" });
-    emitToOrg(order.supplierOrgId, "order:updated", { orderId: order.id, deliveryAddressStatus: "CONFIRMED" });
-    emitToRole("ADMIN", "order:updated", { orderId: order.id, deliveryAddressStatus: "CONFIRMED" });
+    await audit(eventType, "PurchaseOrder", order.id, req.auth!.userId, order.buyerOrgId);
+    const updatePayload = { orderId: order.id, deliveryAddressStatus: "CONFIRMED", deliveryAddressSubmittedAt: updated.deliveryAddressSubmittedAt, eventType };
+    emitToOrg(order.buyerOrgId, "order:updated", updatePayload);
+    emitToOrg(order.supplierOrgId, "order:updated", updatePayload);
+    emitToRole("ADMIN", "order:updated", updatePayload);
     return sendOk(res, updated);
   } catch (e) { next(e); }
 }
@@ -1843,6 +1896,9 @@ export async function updateOrderStatus(req: Request, res: Response, next: NextF
     if (supplier && input.status === "DISPATCHED" && order.deliveryAddressStatus !== "CONFIRMED") {
       throw new AppError(409, "Buyer delivery address is required before dispatch. Request the address from the buyer first.");
     }
+    if (buyer && input.status === "DELIVERED" && order.status !== "DISPATCHED") {
+      throw new AppError(409, "Delivery can only be confirmed after the supplier has dispatched this order.");
+    }
 
     const updated = await prisma.$transaction(async tx => {
       const updateData: any = { status: input.status };
@@ -1854,10 +1910,17 @@ export async function updateOrderStatus(req: Request, res: Response, next: NextF
       let result: any;
       if (supplier && input.status === "DISPATCHED") {
         const guarded = await tx.purchaseOrder.updateMany({
-          where: { id: order.id, status: "READY_TO_DISPATCH", deliveryAddressStatus: "CONFIRMED" },
+          where: { id: order.id, status: "READY_TO_DISPATCH", deliveryAddressStatus: "CONFIRMED", updatedAt: order.updatedAt },
           data: updateData
         });
         if (guarded.count !== 1) throw new AppError(409, "The buyer delivery address must be confirmed before dispatch.");
+        result = await tx.purchaseOrder.findUniqueOrThrow({ where: { id: order.id } });
+      } else if (buyer && input.status === "DELIVERED") {
+        const guarded = await tx.purchaseOrder.updateMany({
+          where: { id: order.id, status: "DISPATCHED", updatedAt: order.updatedAt },
+          data: updateData
+        });
+        if (guarded.count !== 1) throw new AppError(409, "This order is no longer awaiting delivery confirmation.");
         result = await tx.purchaseOrder.findUniqueOrThrow({ where: { id: order.id } });
       } else {
         result = await tx.purchaseOrder.update({ where: { id: order.id }, data: updateData });

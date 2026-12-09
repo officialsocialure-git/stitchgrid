@@ -34,6 +34,7 @@ type PurchaseOrder = {
   deliveryRecipientName?: string | null; deliveryPhone?: string | null; deliveryAddressLine?: string | null;
   deliveryCity?: string | null; deliveryState?: string | null; deliveryPostalCode?: string | null; deliveryCountry?: string | null;
   deliveryLatitude?: number | null; deliveryLongitude?: number | null;
+  events?: { id: string; eventType: string; note?: string | null; createdAt: string }[];
 };
 type Membership = { organizationId?: string; organization?: { id?: string }; role?: string };
 
@@ -347,7 +348,7 @@ export default function SupplierMyOrdersScreen() {
               {order.status === 'ACCEPTED' && !sampleOrderIds.has(order.id) ? <View style={styles.inlineNotice}><MaterialCommunityIcons name="clock-outline" size={18} color="#A66A00" /><Text style={styles.inlineNoticeText}>Awaiting Buyer sample request. You can set the sample price once the request is created.</Text></View> : null}
               {order.status === 'QC_PENDING' || order.status === 'QC' ? <View style={styles.inlineNotice}><MaterialCommunityIcons name="clock-check-outline" size={18} color="#A66A00" /><Text style={styles.inlineNoticeText}>QC report submitted · Awaiting Buyer approval</Text></View> : null}
               {order.status === 'READY_TO_DISPATCH' && order.deliveryAddressStatus === 'REQUESTED' ? <View style={styles.inlineNotice}><MaterialCommunityIcons name="map-marker" size={18} color="#A66A00" /><Text style={styles.inlineNoticeText}>Delivery address requested · Waiting for buyer</Text></View> : null}
-              {order.status === 'READY_TO_DISPATCH' && order.deliveryAddressStatus === 'CONFIRMED' ? <View style={[styles.inlineNotice, { backgroundColor: '#E9F8F0', borderColor: '#B7EED4' }]}><MaterialCommunityIcons name="map-marker-check" size={18} color="#087653" /><Text style={[styles.inlineNoticeText, { color: '#087653' }]}>Buyer delivery address received · Ready to dispatch</Text></View> : null}
+              {order.status === 'READY_TO_DISPATCH' && order.deliveryAddressStatus === 'CONFIRMED' ? (order.events?.[0]?.eventType === 'DELIVERY_ADDRESS_UPDATED' ? <View style={[styles.inlineNotice, { backgroundColor: '#FFF7E8', borderColor: '#F4D79B' }]}><MaterialCommunityIcons name="map-marker-alert" size={18} color="#A66A00" /><Text style={[styles.inlineNoticeText, { color: '#8A5700' }]}>Buyer updated delivery address · Review latest address</Text></View> : <View style={[styles.inlineNotice, { backgroundColor: '#E9F8F0', borderColor: '#B7EED4' }]}><MaterialCommunityIcons name="map-marker-check" size={18} color="#087653" /><Text style={[styles.inlineNoticeText, { color: '#087653' }]}>Buyer delivery address received · Ready to dispatch</Text></View>) : null}
               {updatingId === order.id ? <View style={styles.updatingRow}><ActivityIndicator color={PURPLE} /><Text style={styles.updatingText}>Updating order...</Text></View>
               : action ? <View style={styles.supplierActionRow}>
                   <Text style={styles.supplierActionLabel}>Supplier Action:</Text>
@@ -406,9 +407,10 @@ export default function SupplierMyOrdersScreen() {
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeader}><Text style={styles.sheetTitle}>Delivery Address & Dispatch</Text><Pressable onPress={() => setDispatchOrder(null)}><MaterialCommunityIcons name="close" size={23} color="#596273" /></Pressable></View>
             {dispatchOrder?.deliveryAddressStatus === 'CONFIRMED' ? <View style={{ backgroundColor: '#E9F8F0', borderRadius: 12, padding: 13, marginBottom: 12, gap: 5 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><MaterialCommunityIcons name="map-marker-check" size={19} color="#087653" /><Text style={{ color: '#087653', fontWeight: '800' }}>Buyer Delivery Address Received</Text></View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><MaterialCommunityIcons name={dispatchOrder.events?.[0]?.eventType === 'DELIVERY_ADDRESS_UPDATED' ? 'map-marker-alert' : 'map-marker-check'} size={19} color={dispatchOrder.events?.[0]?.eventType === 'DELIVERY_ADDRESS_UPDATED' ? '#A66A00' : '#087653'} /><Text style={{ color: dispatchOrder.events?.[0]?.eventType === 'DELIVERY_ADDRESS_UPDATED' ? '#8A5700' : '#087653', fontWeight: '800' }}>{dispatchOrder.events?.[0]?.eventType === 'DELIVERY_ADDRESS_UPDATED' ? 'Buyer Delivery Address Updated' : 'Buyer Delivery Address Received'}</Text></View>
               <Text style={{ color: ui.ink, fontWeight: '700' }}>{dispatchOrder.deliveryRecipientName} · {dispatchOrder.deliveryPhone}</Text>
               <Text style={{ color: ui.ink }}>{dispatchOrder.deliveryAddressLine}, {dispatchOrder.deliveryCity}, {dispatchOrder.deliveryState} {dispatchOrder.deliveryPostalCode}, {dispatchOrder.deliveryCountry}</Text>
+              {dispatchOrder.events?.[0]?.eventType === 'DELIVERY_ADDRESS_UPDATED' && dispatchOrder.events[0].createdAt ? <Text style={{ color: '#8A5700', fontSize: 11, fontWeight: '700' }}>Updated on {dateLabel(dispatchOrder.events[0].createdAt)}</Text> : null}
               {dispatchOrder.deliveryLatitude != null && dispatchOrder.deliveryLongitude != null ? <Pressable onPress={() => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${dispatchOrder.deliveryLatitude},${dispatchOrder.deliveryLongitude}`)}><Text style={{ color: PURPLE, fontWeight: '700' }}>View location coordinates</Text></Pressable> : null}
             </View> : <View style={{ backgroundColor: '#FFF7E8', borderColor: '#F4D79B', borderWidth: 1, borderRadius: 12, padding: 13, marginBottom: 12, gap: 6 }}>
               <Text style={{ color: '#8A5700', fontWeight: '800' }}>Buyer delivery address is required</Text>
