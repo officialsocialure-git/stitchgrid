@@ -1,7 +1,7 @@
 import { ui } from '@/theme/ui';
 import { DetailSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
@@ -12,7 +12,7 @@ import * as SecureStore from 'expo-secure-store';
 
 type ProductLink = { imageUrl: string; productId: string };
 type CatalogProduct = { id: string; name: string; imageUrl?: string | null; moderationStatus: string; isActive: boolean; businessCategory?: string | null; itemType?: string };
-type Collection = { id: string; name?: string; description?: string | null; imageUrl: string; images?: string[] | null; productLinks?: ProductLink[] | null; isActive: boolean; status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN'; moderationNote?: string | null };
+type Collection = { id: string; name?: string; description?: string | null; imageUrl: string; images?: string[] | null; imageNames?: string[] | null; productLinks?: ProductLink[] | null; isActive: boolean; status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'HIDDEN'; moderationNote?: string | null };
 type Upload = { url: string; filename: string };
 const purple = ui.accent;
 const mediaUrl = (url?: string | null) => !url ? '' : url.startsWith('http') || url.startsWith('data:') ? url : `${API_BASE_URL.replace('/api', '')}${url.startsWith('/') ? '' : '/'}${url}`;
@@ -21,6 +21,7 @@ export default function SupplierTrendyCollectionScreen() {
   const router = useRouter();
   const [item, setItem] = useState<Collection | null>(null);
   const [photos, setPhotos] = useState<string[]>([]);
+  const [imageNames, setImageNames] = useState<string[]>([]);
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [productLinks, setProductLinks] = useState<ProductLink[]>([]);
   const [productPickerIndex, setProductPickerIndex] = useState<number | null>(null);
@@ -39,6 +40,7 @@ export default function SupplierTrendyCollectionScreen() {
       const images = data?.images?.length ? data.images.slice(0, 3) : data?.imageUrl ? [data.imageUrl] : [];
       setItem(data);
       setPhotos(images);
+      setImageNames(images.map((_, index) => String(data?.imageNames?.[index] || `Collection ${index + 1}`)));
       setProductLinks(Array.isArray(data?.productLinks) ? data!.productLinks!.filter(link => images.includes(link.imageUrl)) : []);
       setIsActive(!!data?.isActive);
       if (membershipRaw) {
@@ -79,6 +81,7 @@ export default function SupplierTrendyCollectionScreen() {
       return;
     }
     setPhotos(current => [...current, ...selected].slice(0, 3));
+    setImageNames(current => [...current, ...selected.map(() => '')].slice(0, 3));
     if (result.assets.length > remaining) {
       Alert.alert('Maximum 3 images', `Only ${remaining} more image(s) can be added.`);
     }
@@ -90,6 +93,7 @@ export default function SupplierTrendyCollectionScreen() {
       { text: 'Remove', style: 'destructive', onPress: () => {
         const removedPhoto = photos[index];
         setPhotos(current => current.filter((_, photoIndex) => photoIndex !== index));
+        setImageNames(current => current.filter((_, photoIndex) => photoIndex !== index));
         setProductLinks(current => current.filter(link => link.imageUrl !== removedPhoto));
       }},
     ]);
@@ -107,6 +111,10 @@ export default function SupplierTrendyCollectionScreen() {
         Alert.alert('Collection removed', 'Your Trendy Collection has been removed and will no longer appear to buyers.');
       } catch (e) { Alert.alert('Unable to remove collection', e instanceof Error ? e.message : 'Please try again.'); }
       finally { setSaving(false); }
+      return;
+    }
+    if (imageNames.length !== photos.length || imageNames.some(name => name.trim().length < 3 || name.trim().length > 25)) {
+      Alert.alert('Add a name for every image', 'Each image needs a name between 3 and 25 characters.');
       return;
     }
     const missingLinks = photos.filter(photo => !productLinks.some(link => link.imageUrl === photo && link.productId));
@@ -129,11 +137,12 @@ export default function SupplierTrendyCollectionScreen() {
       }
       const saved = await apiRequest<Collection>('/trendy-collections/mine', {
         method: 'PUT',
-        body: { imageUrl: images[0], images, productLinks: images.map((image, index) => ({ imageUrl: image, productId: productLinks.find(link => link.imageUrl === photos[index])!.productId })), isActive },
+        body: { imageUrl: images[0], images, imageNames: imageNames.map(name => name.trim()), productLinks: images.map((image, index) => ({ imageUrl: image, productId: productLinks.find(link => link.imageUrl === photos[index])!.productId })), isActive },
         timeoutMs: 180000,
       });
       setItem(saved);
       setPhotos(saved.images?.length ? saved.images.slice(0, 3) : [saved.imageUrl]);
+      setImageNames((saved.images?.length ? saved.images.slice(0, 3) : [saved.imageUrl]).map((_, index) => String(saved.imageNames?.[index] || '')));
       setProductLinks(Array.isArray(saved.productLinks) ? saved.productLinks : []);
       setIsActive(!!saved.isActive);
       Alert.alert('Collection submitted', saved.status === 'PENDING'
@@ -149,9 +158,10 @@ export default function SupplierTrendyCollectionScreen() {
     try {
       const persistedImages = item.images?.length ? item.images.slice(0, 3) : [item.imageUrl];
       const persistedLinks = persistedImages.map((image, index) => ({ imageUrl: image, productId: productLinks.find(link => link.imageUrl === photos[index])?.productId || item.productLinks?.find(link => link.imageUrl === image)?.productId || '' })).filter(link => link.productId);
+      if (imageNames.length !== persistedImages.length || imageNames.some(name => name.trim().length < 3 || name.trim().length > 25)) { Alert.alert('Add image names first', 'Every image needs a name between 3 and 25 characters.'); return; }
       if (persistedLinks.length !== persistedImages.length) { Alert.alert('Link products first', 'Link an approved product to every collection image before publishing.'); return; }
       const saved = await apiRequest<Collection>('/trendy-collections/mine', {
-        method: 'PUT', body: { imageUrl: persistedImages[0], images: persistedImages, productLinks: persistedLinks, isActive: value },
+        method: 'PUT', body: { imageUrl: persistedImages[0], images: persistedImages, imageNames: persistedImages.map((_, index) => imageNames[index].trim()), productLinks: persistedLinks, isActive: value },
       });
       setItem(saved); setIsActive(saved.isActive);
     } catch (e) { Alert.alert('Unable to update status', e instanceof Error ? e.message : 'Please try again.'); }
@@ -177,6 +187,15 @@ export default function SupplierTrendyCollectionScreen() {
                 <MaterialCommunityIcons name="close" size={15} color="#fff"/>
               </Pressable>
               {index === 0 && <View style={s.coverBadge}><MaterialCommunityIcons name="crown" size={10} color="#fff"/><Text style={s.coverBadgeText}>Front · Cover</Text></View>}
+              <TextInput
+                value={imageNames[index] || ''}
+                onChangeText={value => setImageNames(current => current.map((name, nameIndex) => nameIndex === index ? value : name))}
+                placeholder="Image name (3–25 chars)"
+                placeholderTextColor="#77717F"
+                maxLength={25}
+                editable={!saving}
+                style={s.imageNameInput}
+              />
               <Pressable style={s.replacePhoto} onPress={() => void choosePhotos('replace',index)} disabled={saving}>
                 <MaterialCommunityIcons name="refresh" size={13} color="#fff"/><Text style={s.changeText}>Replace</Text>
               </Pressable>
@@ -231,5 +250,5 @@ const s=StyleSheet.create({
  removePhoto:{position:'absolute',top:6,right:6,width:25,height:25,borderRadius:13,backgroundColor:'rgba(190,24,93,0.95)',alignItems:'center',justifyContent:'center',zIndex:2},
  modalBackdrop:{flex:1,backgroundColor:'rgba(16,24,40,0.45)',justifyContent:'flex-end'},productPicker:{backgroundColor:'#fff',borderTopLeftRadius:22,borderTopRightRadius:22,padding:18,paddingBottom:28},pickerHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},pickerTitle:{fontSize:17,fontWeight:'900',color:'#202B3C'},pickerHint:{fontSize:12,color:'#7D8796',marginTop:5,marginBottom:12},productOption:{minHeight:66,borderBottomWidth:1,borderBottomColor:'#F0EEF4',flexDirection:'row',alignItems:'center',gap:12,paddingVertical:9},productOptionImage:{width:48,height:48,borderRadius:8,backgroundColor:'#F3F1F7'},productOptionName:{fontSize:13,fontWeight:'800',color:'#263044'},productOptionMeta:{fontSize:11,color:'#8A8496',marginTop:3},pickerEmpty:{padding:18,textAlign:'center',fontSize:12,color:'#7D8796'},
  center:{flex:1,alignItems:'center',justifyContent:'center',gap:9},intro:{backgroundColor:'#F3EEFF',borderRadius:13,padding:13,flexDirection:'row',alignItems:'center',gap:11},introIcon:{width:42,height:42,borderRadius:12,backgroundColor:'#fff',alignItems:'center',justifyContent:'center'},title:{fontSize:15,fontWeight:'900',color:'#202B3C'},muted:{fontSize:11,color:'#7D8796',lineHeight:17},mutedSmall:{fontSize:10,color:'#7D8796',lineHeight:15,marginTop:3},
- card:{backgroundColor:'#fff',borderRadius:14,borderWidth:1,borderColor:'#E7E7EF',padding:13,gap:10},cardHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},cardTitle:{fontSize:14,fontWeight:'900',color:'#253044'},optional:{fontSize:10,color:'#8992A0'},imageSizeNotice:{fontSize:11,fontWeight:'800',color:'#E32636',marginTop:-5,marginBottom:1},gallery:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'flex-start'},thumbWrap:{width:'48%',aspectRatio:4/5,borderRadius:10,overflow:'hidden',backgroundColor:'#F0ECF7',borderWidth:1,borderColor:'#E5E0EF',position:'relative'},coverThumb:{borderWidth:2,borderColor:purple},thumb:{width:'100%',height:'100%'},number:{position:'absolute',top:6,left:6,width:22,height:22,borderRadius:12,backgroundColor:'rgba(0,0,0,0.68)',alignItems:'center',justifyContent:'center'},numberText:{fontSize:11,color:'#fff',fontWeight:'900'},coverBadge:{position:'absolute',top:6,left:32,backgroundColor:purple,borderRadius:10,paddingHorizontal:6,paddingVertical:4,flexDirection:'row',alignItems:'center',gap:3},coverBadgeText:{fontSize:8,fontWeight:'900',color:'#fff'},replacePhoto:{position:'absolute',bottom:6,left:6,right:6,minHeight:29,borderRadius:7,backgroundColor:'rgba(24,20,35,0.86)',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},changeText:{fontSize:10,fontWeight:'800',color:'#fff'},addPhoto:{width:'48%',aspectRatio:4/5,borderRadius:10,borderWidth:1.5,borderStyle:'dashed',borderColor:purple,backgroundColor:'#FAF8FF',alignItems:'center',justifyContent:'center',padding:5,gap:5},addPhotoText:{fontSize:11,fontWeight:'900',color:purple,textAlign:'center'},addPhotoHint:{fontSize:9,color:'#8992A0',textAlign:'center'},hint:{fontSize:10,color:'#8992A0'},statusBox:{backgroundColor:'#FAF9FC',borderRadius:10,padding:11,flexDirection:'row',alignItems:'center',borderWidth:1,borderColor:'#EEEAF5'},statusTitle:{fontSize:12,fontWeight:'800',color:'#263044'},statusValue:{fontSize:11,fontWeight:'800',marginTop:3},moderationNote:{fontSize:10,color:'#7D8796',marginTop:4},activeRow:{flexDirection:'row',alignItems:'center',paddingVertical:7,borderTopWidth:1,borderTopColor:'#F0EEF4'},save:{height:45,backgroundColor:purple,borderRadius:10,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,marginTop:2},saveText:{fontSize:12,fontWeight:'900',color:'#fff'},footnote:{fontSize:10,color:'#8992A0',lineHeight:15,textAlign:'center',paddingHorizontal:8},error:{backgroundColor:'#FEF3F2',padding:12,borderRadius:9},errorText:{fontSize:11,color:'#B42318'},retry:{fontSize:11,color:purple,fontWeight:'900',marginTop:5}
+ card:{backgroundColor:'#fff',borderRadius:14,borderWidth:1,borderColor:'#E7E7EF',padding:13,gap:10},cardHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},cardTitle:{fontSize:14,fontWeight:'900',color:'#253044'},optional:{fontSize:10,color:'#8992A0'},imageSizeNotice:{fontSize:11,fontWeight:'800',color:'#E32636',marginTop:-5,marginBottom:1},gallery:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'flex-start'},thumbWrap:{width:'48%',aspectRatio:4/5,borderRadius:10,overflow:'hidden',backgroundColor:'#F0ECF7',borderWidth:1,borderColor:'#E5E0EF',position:'relative'},coverThumb:{borderWidth:2,borderColor:purple},thumb:{width:'100%',height:'100%'},number:{position:'absolute',top:6,left:6,width:22,height:22,borderRadius:12,backgroundColor:'rgba(0,0,0,0.68)',alignItems:'center',justifyContent:'center'},numberText:{fontSize:11,color:'#fff',fontWeight:'900'},coverBadge:{position:'absolute',top:6,left:32,backgroundColor:purple,borderRadius:10,paddingHorizontal:6,paddingVertical:4,flexDirection:'row',alignItems:'center',gap:3},coverBadgeText:{fontSize:8,fontWeight:'900',color:'#fff'},imageNameInput:{position:'absolute',left:6,right:6,bottom:76,height:30,borderRadius:7,backgroundColor:'rgba(255,255,255,0.96)',paddingHorizontal:8,paddingVertical:0,fontSize:10,fontWeight:'700',color:'#202B3C',borderWidth:1,borderColor:'#E7E2EF'},replacePhoto:{position:'absolute',bottom:6,left:6,right:6,minHeight:29,borderRadius:7,backgroundColor:'rgba(24,20,35,0.86)',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},changeText:{fontSize:10,fontWeight:'800',color:'#fff'},addPhoto:{width:'48%',aspectRatio:4/5,borderRadius:10,borderWidth:1.5,borderStyle:'dashed',borderColor:purple,backgroundColor:'#FAF8FF',alignItems:'center',justifyContent:'center',padding:5,gap:5},addPhotoText:{fontSize:11,fontWeight:'900',color:purple,textAlign:'center'},addPhotoHint:{fontSize:9,color:'#8992A0',textAlign:'center'},hint:{fontSize:10,color:'#8992A0'},statusBox:{backgroundColor:'#FAF9FC',borderRadius:10,padding:11,flexDirection:'row',alignItems:'center',borderWidth:1,borderColor:'#EEEAF5'},statusTitle:{fontSize:12,fontWeight:'800',color:'#263044'},statusValue:{fontSize:11,fontWeight:'800',marginTop:3},moderationNote:{fontSize:10,color:'#7D8796',marginTop:4},activeRow:{flexDirection:'row',alignItems:'center',paddingVertical:7,borderTopWidth:1,borderTopColor:'#F0EEF4'},save:{height:45,backgroundColor:purple,borderRadius:10,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:8,marginTop:2},saveText:{fontSize:12,fontWeight:'900',color:'#fff'},footnote:{fontSize:10,color:'#8992A0',lineHeight:15,textAlign:'center',paddingHorizontal:8},error:{backgroundColor:'#FEF3F2',padding:12,borderRadius:9},errorText:{fontSize:11,color:'#B42318'},retry:{fontSize:11,color:purple,fontWeight:'900',marginTop:5}
 });

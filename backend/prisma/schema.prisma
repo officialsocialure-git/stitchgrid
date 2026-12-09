@@ -170,6 +170,7 @@ model TrendyCollection {
   description    String?                @db.VarChar(500)
   imageUrl       String                 @db.VarChar(2000)
   images         Json?
+  imageNames     Json?
   productLinks   Json?
   isActive       Boolean                @default(false)
   status         TrendyCollectionStatus @default(PENDING)
@@ -467,18 +468,18 @@ enum CatalogOfferDiscountType {
 }
 
 model CatalogItemOffer {
-  id             String                    @id @default(cuid())
-  catalogItemId  String                    @unique
-  discountType   CatalogOfferDiscountType  @default(PERCENTAGE)
-  discountValue Decimal                   @db.Decimal(10, 2)
-  startsAt       DateTime
-  endsAt         DateTime
-  minQuantity    Int?
-  message        String?                   @db.VarChar(180)
-  isActive       Boolean                   @default(true)
-  createdAt      DateTime                  @default(now())
-  updatedAt      DateTime                  @updatedAt
-  catalogItem    CatalogItem               @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
+  id            String                   @id @default(cuid())
+  catalogItemId String                   @unique
+  discountType  CatalogOfferDiscountType @default(PERCENTAGE)
+  discountValue Decimal                  @db.Decimal(10, 2)
+  startsAt      DateTime
+  endsAt        DateTime
+  minQuantity   Int?
+  message       String?                  @db.VarChar(180)
+  isActive      Boolean                  @default(true)
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+  catalogItem   CatalogItem              @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
 
   @@index([isActive, startsAt, endsAt])
 }
@@ -538,15 +539,15 @@ model SupplierCertification {
 }
 
 model CartItem {
-  id            String       @id @default(cuid())
-  buyerOrgId    String
-  catalogItemId String
-  quantity      Int          @default(1)
+  id                String       @id @default(cuid())
+  buyerOrgId        String
+  catalogItemId     String
+  quantity          Int          @default(1)
   variantSelections Json?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-  buyer         Organization @relation(fields: [buyerOrgId], references: [id], onDelete: Cascade)
-  catalogItem   CatalogItem  @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  buyer             Organization @relation(fields: [buyerOrgId], references: [id], onDelete: Cascade)
+  catalogItem       CatalogItem  @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
 
   @@unique([buyerOrgId, catalogItemId])
   @@index([buyerOrgId, updatedAt])

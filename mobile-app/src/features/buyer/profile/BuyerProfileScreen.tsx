@@ -10,6 +10,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -20,7 +21,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import { ListSkeleton } from '@/components/Skeleton';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
-import { apiGet, API_BASE_URL } from '@/services/api';
+import { apiGet, apiRequest, API_BASE_URL } from '@/services/api';
 import { clearSession } from '@/services/auth/sessionService';
 import { getWishlistIds } from '@/services/wishlist/wishlistService';
 import { PRE_SHIP_STATUS_SET } from '@/features/buyer/orders/orderService';
@@ -38,8 +39,10 @@ type OrgProfile = {
   id: string;
   name: string;
   legalName?: string | null;
+  taxId?: string | null;
   city?: string | null;
   country?: string | null;
+  address?: string | null;
   verificationStatus?: 'APPROVED' | 'PENDING' | 'REJECTED' | string;
   businessMedia?: BusinessMediaItem[];
 };
@@ -80,12 +83,12 @@ const SHORTCUT_ITEMS: {
   icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
   route: string;
 }[] = [
+  { key: 'rfqs', label: 'RFQs', icon: 'file-document-multiple-outline', route: '/buyer/post-rfq' },
   { key: 'requests', label: 'My Requests', icon: 'file-document-outline', route: '/buyer/requests' },
   { key: 'offers', label: 'My Offers', icon: 'swap-horizontal', route: '/buyer/offers' },
-  { key: 'tracking', label: 'Tracking', icon: 'map-marker-outline', route: '/buyer/tracking' },
   { key: 'samples', label: 'Samples', icon: 'hanger', route: '/buyer/samples' },
-  { key: 'addresses', label: 'Addresses', icon: 'home-outline', route: '/buyer/delivery-address' },
   { key: 'favorites', label: 'Favorites', icon: 'heart-outline', route: '/buyer/wishlist' },
+  { key: 'notifications', label: 'Notifications', icon: 'bell-outline', route: '/buyer/notifications' },
 ];
 
 const TERMS_SECTIONS = [
@@ -136,6 +139,10 @@ export default function BuyerProfileScreen() {
   const [orders, setOrders] = useState<PurchaseOrderSummary[]>([]);
   const [paymentOrders, setPaymentOrders] = useState<PaymentOrderSummary[]>([]);
   const [wishlistCount, setWishlistCount] = useState(0);
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [editingOrganizationField, setEditingOrganizationField] = useState<keyof Pick<OrgProfile, 'name' | 'legalName' | 'taxId' | 'city' | 'country' | 'address'> | null>(null);
+  const [organizationFieldDraft, setOrganizationFieldDraft] = useState('');
+  const [savingOrganizationField, setSavingOrganizationField] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -155,12 +162,13 @@ export default function BuyerProfileScreen() {
         throw new Error('Buyer organization session not found. Please sign in again.');
       }
 
-      const [orgData, galleryData, ordersData, payDash, wishlistIds] = await Promise.all([
+      const [orgData, galleryData, ordersData, payDash, wishlistIds, notificationsData] = await Promise.all([
         apiGet<OrgProfile>(`/organization-profile?organizationId=${encodeURIComponent(orgId)}`),
         apiGet<BusinessMediaItem[]>(`/business-gallery?organizationId=${encodeURIComponent(orgId)}`).catch(() => []),
         apiGet<PurchaseOrderSummary[]>('/purchase-orders').catch(() => []),
         apiGet<{ orders?: PaymentOrderSummary[] }>('/payments/dashboard').catch(() => ({ orders: [] })),
         getWishlistIds(false).catch(() => []),
+        apiGet<{ id: string; readAt?: string | null }[]>('/notifications').catch(() => []),
       ]);
 
       setProfile(orgData);
@@ -179,6 +187,7 @@ export default function BuyerProfileScreen() {
       );
       setPaymentOrders(buyerPayOrders);
       setWishlistCount(Array.isArray(wishlistIds) ? wishlistIds.length : 0);
+      setUnreadNotificationCount(Array.isArray(notificationsData) ? notificationsData.filter(item => !item.readAt).length : 0);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to load buyer profile.');
     } finally {
@@ -276,6 +285,39 @@ export default function BuyerProfileScreen() {
       pathname: '/buyer/[section]',
       params: { section: 'organization-settings' },
     } as any);
+  };
+
+  const saveOrganizationField = async () => {
+    if (!profile?.id || !editingOrganizationField) return;
+    const field = editingOrganizationField;
+    const nextValue = organizationFieldDraft.trim();
+    if (field === 'name' && nextValue.length < 2) {
+      Alert.alert('Check company name', 'Company name must contain at least 2 characters.');
+      return;
+    }
+    setSavingOrganizationField(true);
+    try {
+      const updated = await apiRequest<OrgProfile>('/organization-profile', {
+        method: 'PUT',
+        body: {
+          organizationId: profile.id,
+          name: field === 'name' ? nextValue : profile.name,
+          legalName: field === 'legalName' ? nextValue : profile.legalName || '',
+          taxId: field === 'taxId' ? nextValue : profile.taxId || '',
+          city: field === 'city' ? nextValue : profile.city || '',
+          country: field === 'country' ? nextValue : profile.country || '',
+          address: field === 'address' ? nextValue : profile.address || '',
+        },
+      });
+      setProfile(previous => previous ? { ...previous, ...updated } : updated);
+      setFallbackOrgName(updated.name || nextValue);
+      setEditingOrganizationField(null);
+      Alert.alert('Saved', 'Organization details updated successfully.');
+    } catch (saveError) {
+      Alert.alert('Save failed', saveError instanceof Error ? saveError.message : 'Unable to update organization details.');
+    } finally {
+      setSavingOrganizationField(false);
+    }
   };
 
   const openOrdersFilter = (
@@ -443,14 +485,6 @@ export default function BuyerProfileScreen() {
           <View style={styles.sectionCard}>
             <View style={styles.ordersHeaderRow}>
               <Text style={styles.sectionHeading}>My Orders</Text>
-              <Pressable
-                onPress={() => openOrdersFilter('ALL')}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel="View all orders"
-              >
-                <Text style={styles.viewAllLink}>View all</Text>
-              </Pressable>
             </View>
 
             <View style={styles.ordersActionRow}>
@@ -485,11 +519,13 @@ export default function BuyerProfileScreen() {
             <View style={styles.shortcutsGrid}>
               {SHORTCUT_ITEMS.map(item => {
                 const countBadge =
-                  item.key === 'favorites' && wishlistCount > 0 ? wishlistCount : 0;
+                  item.key === 'favorites' ? wishlistCount : item.key === 'notifications' ? unreadNotificationCount : 0;
                 return (
                   <Pressable
                     key={item.key}
-                    onPress={() => router.push(item.route as any)}
+                    onPress={() => item.key === 'notifications'
+                      ? router.push({ pathname: '/buyer/[section]', params: { section: 'notifications' } } as any)
+                      : router.push(item.route as any)}
                     style={({ pressed }) => [
                       styles.shortcutTile,
                       pressed && styles.pressedCard,
@@ -537,6 +573,62 @@ export default function BuyerProfileScreen() {
               <Text style={styles.verificationSub}>{verificationState.subtitle}</Text>
             </View>
           </Pressable>
+
+          {/* Organization Profile & Compliance — plain rows, matching the profile's typography */}
+          <View style={styles.organizationDetailsSection}>
+            <Text style={styles.organizationDetailsHeading}>Organization Profile & Compliance</Text>
+            <Text style={styles.organizationDetailsSubtitle}>Manage your enterprise details, verification and locations.</Text>
+            <Pressable onPress={openOrganizationSettings} style={styles.organizationVerificationRow} accessibilityRole="button">
+              <MaterialCommunityIcons name="shield-check-outline" size={21} color={verificationState.iconColor} />
+              <View style={styles.organizationDetailsCopy}>
+                <Text style={styles.organizationDetailsLabel}>Verification Status</Text>
+                <Text style={styles.organizationDetailsValue}>{verificationState.pillLabel}</Text>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={19} color="#9298A5" />
+            </Pressable>
+            {([
+              { field: 'name', label: 'Organization / Company Name', value: profile?.name || fallbackOrgName || '', icon: 'domain', placeholder: 'Enter company name' },
+              { field: 'legalName', label: 'Legal Name', value: profile?.legalName || '', icon: 'card-account-details-outline', placeholder: 'Registered legal name (optional)' },
+              { field: 'taxId', label: 'GSTIN / Tax Identification', value: profile?.taxId || '', icon: 'file-document-outline', placeholder: 'e.g. 29AAAAA0000A1Z5' },
+              { field: 'city', label: 'Primary Operating City', value: profile?.city || '', icon: 'map-marker-outline', placeholder: 'e.g. Mumbai, Tirupur, Noida' },
+              { field: 'country', label: 'Country', value: profile?.country || '', icon: 'earth', placeholder: 'Enter country' },
+              { field: 'address', label: 'Registered Address / Factory Location', value: profile?.address || '', icon: 'factory', placeholder: 'Enter registered or factory address' },
+            ] as const).map(item => (
+              <View key={item.field} style={styles.organizationDetailsRow}>
+                <MaterialCommunityIcons name={item.icon as any} size={21} color={PURPLE} />
+                <View style={styles.organizationDetailsCopy}>
+                  <Text style={styles.organizationDetailsLabel}>{item.label}</Text>
+                  {editingOrganizationField === item.field ? (
+                    <>
+                      <TextInput
+                        value={organizationFieldDraft}
+                        onChangeText={setOrganizationFieldDraft}
+                        placeholder={item.placeholder}
+                        placeholderTextColor="#9298A5"
+                        multiline={item.field === 'address'}
+                        style={styles.organizationDetailsInput}
+                        editable={!savingOrganizationField}
+                        autoFocus
+                      />
+                      <View style={styles.organizationEditActions}>
+                        <Pressable onPress={() => setEditingOrganizationField(null)} disabled={savingOrganizationField} hitSlop={8}>
+                          <Text style={styles.organizationCancelText}>Cancel</Text>
+                        </Pressable>
+                        <Pressable onPress={() => void saveOrganizationField()} disabled={savingOrganizationField} style={styles.organizationSaveAction}>
+                          {savingOrganizationField ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.organizationSaveText}>Save</Text>}
+                        </Pressable>
+                      </View>
+                    </>
+                  ) : (
+                    <Pressable onPress={() => { setEditingOrganizationField(item.field); setOrganizationFieldDraft(item.value); }} accessibilityRole="button" accessibilityLabel={`Edit ${item.label}`}>
+                      <Text numberOfLines={2} style={[styles.organizationDetailsValue, !item.value && styles.organizationDetailsEmpty]}>{item.value || item.placeholder}</Text>
+                    </Pressable>
+                  )}
+                </View>
+                {editingOrganizationField !== item.field && <Pressable onPress={() => { setEditingOrganizationField(item.field); setOrganizationFieldDraft(item.value); }} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Edit ${item.label}`}><MaterialCommunityIcons name="chevron-right" size={19} color="#9298A5" /></Pressable>}
+              </View>
+            ))}
+          </View>
 
           {/* F. Support and Legal Section */}
           <View style={styles.legalCard}>
@@ -954,6 +1046,97 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     lineHeight: 16,
     color: '#4B5563',
+  },
+  organizationDetailsSection: {
+    paddingHorizontal: 2,
+    paddingTop: 2,
+    paddingBottom: 4,
+  },
+  organizationDetailsHeading: {
+    fontSize: 14,
+    lineHeight: 19,
+    fontWeight: '700',
+    color: '#202033',
+  },
+  organizationDetailsSubtitle: {
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: '#737B89',
+    marginTop: 2,
+    marginBottom: 5,
+  },
+  organizationVerificationRow: {
+    minHeight: 54,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+    paddingVertical: 7,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#E9EAF0',
+  },
+  organizationDetailsRow: {
+    minHeight: 58,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+    paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#E9EAF0',
+  },
+  organizationDetailsCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  organizationDetailsLabel: {
+    fontSize: 12.5,
+    lineHeight: 17,
+    fontWeight: '700',
+    color: '#202033',
+  },
+  organizationDetailsValue: {
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: '#737B89',
+  },
+  organizationDetailsEmpty: {
+    color: '#9298A5',
+  },
+  organizationDetailsInput: {
+    minHeight: 38,
+    borderBottomWidth: 1,
+    borderBottomColor: '#D8D0E8',
+    paddingVertical: 5,
+    paddingHorizontal: 0,
+    fontSize: 12,
+    lineHeight: 17,
+    color: '#202033',
+  },
+  organizationEditActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 16,
+    marginTop: 8,
+  },
+  organizationCancelText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#737B89',
+  },
+  organizationSaveAction: {
+    minWidth: 58,
+    minHeight: 30,
+    borderRadius: 7,
+    backgroundColor: PURPLE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  organizationSaveText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   legalCard: {
     backgroundColor: '#FFFFFF',

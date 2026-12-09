@@ -34,6 +34,7 @@ export async function upsertMyTrendyCollection(req: Request, res: Response, next
     const input = z.object({
       imageUrl: z.string().url().max(2000),
       images: z.array(z.string().url().max(2000)).min(1).max(3).optional(),
+      imageNames: z.array(z.string().trim().min(3).max(25)).min(1).max(3),
       productLinks: z.array(z.object({
         imageUrl: z.string().url().max(2000),
         productId: z.string().min(1).max(100),
@@ -49,6 +50,9 @@ export async function upsertMyTrendyCollection(req: Request, res: Response, next
     if (!organization) throw new AppError(404, "Supplier organization not found");
     if (!supplierProfile) throw new AppError(400, "Create your supplier profile and products before linking a Trendy Collection.");
     const nextImages = input.images?.length ? input.images : [input.imageUrl];
+    if (input.imageNames.length !== nextImages.length) {
+      throw new AppError(400, "Add a name between 3 and 25 characters for every collection image.");
+    }
     if (input.productLinks.length !== nextImages.length ||
         input.productLinks.some((link, index) => link.imageUrl !== nextImages[index]) ||
         new Set(input.productLinks.map(link => link.productId)).size !== input.productLinks.length) {
@@ -72,15 +76,17 @@ export async function upsertMyTrendyCollection(req: Request, res: Response, next
     const contentChanged = !existing ||
       existing.imageUrl !== input.imageUrl ||
       JSON.stringify(existingImages) !== JSON.stringify(nextImages) ||
+      JSON.stringify(existing?.imageNames ?? []) !== JSON.stringify(input.imageNames) ||
       JSON.stringify(existingLinks) !== JSON.stringify(input.productLinks);
     const item = await prisma.trendyCollection.upsert({
       where: { organizationId },
-      create: { organizationId, name: organization.name, description: null, imageUrl: input.imageUrl, images: nextImages, productLinks: input.productLinks, isActive: false, status: "PENDING" },
+      create: { organizationId, name: organization.name, description: null, imageUrl: input.imageUrl, images: nextImages, imageNames: input.imageNames, productLinks: input.productLinks, isActive: false, status: "PENDING" },
       update: {
         name: organization.name,
         description: null,
         imageUrl: input.imageUrl,
         images: nextImages,
+        imageNames: input.imageNames,
         productLinks: input.productLinks,
         status: contentChanged ? "PENDING" : (existing?.status ?? "PENDING"),
         isActive: !contentChanged && existing?.status === "APPROVED" ? (input.isActive ?? existing.isActive) : false,
@@ -131,7 +137,7 @@ export async function listPublicTrendyCollections(req: Request, res: Response, n
           collectionId: collection.id,
           productId: link.productId!,
           imageUrl: link.imageUrl!,
-          name: collection.name,
+          name: (Array.isArray(collection.imageNames) ? collection.imageNames as string[] : [])[index] || collection.name,
           description: collection.description,
           organization: {
             id: collection.organization.id,

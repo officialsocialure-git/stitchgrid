@@ -9,6 +9,7 @@ type Collection = {
   name?: string;
   imageUrl: string;
   images?: string[] | null;
+  imageNames?: string[] | null;
   status: "PENDING" | "APPROVED" | "REJECTED" | "HIDDEN";
   isActive: boolean;
   moderationNote?: string | null;
@@ -148,7 +149,7 @@ export default function AdminTrendyCollectionsPage() {
                 aria-label={`View collection image ${index + 1} from ${item.organization.name}`}
               >
                 <img src={src} alt={`${item.organization.name} Trending Collection ${index + 1}`} className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
-                <span className="absolute bottom-2 left-2 rounded-full bg-slate-950/70 px-2 py-1 text-[10px] font-bold text-white">Image {index + 1}{index === 0 ? " · Cover" : ""}</span>
+                <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-slate-950/70 px-2 py-1 text-[10px] font-bold text-white">{item.imageNames?.[index] || `Image ${index + 1}`}{index === 0 ? " · Cover" : ""}</span>
               </button>
             ))}
           </div>

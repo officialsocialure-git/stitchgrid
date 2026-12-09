@@ -864,9 +864,6 @@ export default function BuyerDashboard() {
                   const cardImg = collection.imageUrl.startsWith('http')
                     ? collection.imageUrl
                     : `${API_BASE_URL.replace('/api', '')}${collection.imageUrl.startsWith('/') ? '' : '/'}${collection.imageUrl}`;
-                  const supplierLogo = suppliers.find(supplier => supplier.organizationId === collection.organization.id)?.logoUrl;
-                  const logoUri = supplierLogo || '';
-
                   return (
                     <Pressable
                       key={collection.id}
@@ -881,18 +878,18 @@ export default function BuyerDashboard() {
                       onPress={() => router.push({ pathname: '/buyer/product/[productId]', params: { productId: collection.productId } } as any)}
                     >
                       <Image source={{ uri: cardImg }} style={styles.trendyImage} resizeMode="cover" />
+                      <LinearGradient
+                        pointerEvents="none"
+                        colors={['transparent', 'rgba(15, 12, 24, 0.62)']}
+                        locations={[0.42, 1]}
+                        style={styles.trendyNameGradient}
+                      />
                       {isHighlighted && (
                         <View style={styles.trendyCrownBadge}>
                           <MaterialCommunityIcons name="crown" size={13} color="#FFFFFF" />
                         </View>
                       )}
-                      <View style={styles.trendyLogoBadge}>
-                        {logoUri ? (
-                          <Image source={{ uri: logoUri }} style={styles.trendyLogoImg} resizeMode="cover" />
-                        ) : (
-                          <MaterialCommunityIcons name="factory" size={13} color={PURPLE} />
-                        )}
-                      </View>
+                      <Text numberOfLines={2} style={styles.trendyCollectionName}>{collection.name || collection.organization.name}</Text>
                     </Pressable>
                   );
                 })}
@@ -1370,6 +1367,8 @@ const styles = StyleSheet.create({
   trendyCard:{borderRadius:16,backgroundColor:'#F3F1F8',borderWidth:1,borderColor:'#EAE6F2',overflow:'hidden',position:'relative'},
   trendyCardActive:{borderWidth:2,borderColor:'#7C3AED',shadowColor:'#6D28D9',shadowOpacity:.22,shadowRadius:8,shadowOffset:{width:0,height:3},elevation:4},
   trendyImage:{width:'100%',height:'100%',backgroundColor:'#F3F1F8'},
+  trendyNameGradient:{position:'absolute',left:0,right:0,bottom:0,height:'58%'},
+  trendyCollectionName:{position:'absolute',left:9,right:9,bottom:8,fontSize:11,fontWeight:'800',lineHeight:14,color:'#FFFFFF',textShadowColor:'rgba(0,0,0,0.45)',textShadowOffset:{width:0,height:1},textShadowRadius:3},
   trendyCrownBadge:{position:'absolute',top:8,right:8,width:24,height:24,borderRadius:12,backgroundColor:'#F59E0B',alignItems:'center',justifyContent:'center',shadowColor:'#000000',shadowOpacity:.18,shadowRadius:4,shadowOffset:{width:0,height:1},elevation:2},
   trendyLogoBadge:{position:'absolute',left:7,bottom:7,width:27,height:27,borderRadius:14,backgroundColor:'rgba(255,255,255,0.96)',borderWidth:1,borderColor:'#EEE8FA',alignItems:'center',justifyContent:'center',overflow:'hidden',shadowColor:'#1E1B4B',shadowOpacity:.12,shadowRadius:4,shadowOffset:{width:0,height:1},elevation:2},
   trendyLogoImg:{width:'100%',height:'100%'},

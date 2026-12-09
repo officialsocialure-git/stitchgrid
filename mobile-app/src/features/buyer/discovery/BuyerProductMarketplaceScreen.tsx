@@ -1482,11 +1482,7 @@ export default function BuyerProductMarketplaceScreen({
                 params: { productId: collection.productId, ...(guestMode ? { guest: '1' } : {}) },
               } as any)
             }
-            onPressViewAll={() =>
-              router.push(
-                (guestMode ? '/buyer/trendy-collections?guest=1' : '/buyer/trendy-collections') as any,
-              )
-            }
+            onPressViewAll={() => router.push((guestMode ? '/buyer/trendy-collections?guest=1' : '/buyer/trendy-collections') as any)}
             onRetry={() => void loadTrendingCollections()}
           />
         ) : null}

@@ -240,7 +240,7 @@ const AutoScrollCreatorRow = memo(function AutoScrollCreatorRow({
         ]}
       >
         {trackItems.map((creator, idx) => {
-          const displayName = creator.organization?.name || creator.name || 'Creator';
+          const displayName = creator.name?.trim() || 'Collection';
           const photoUri = resolveImageUrl(creator.imageUrl);
           return (
             <Pressable
@@ -264,7 +264,14 @@ const AutoScrollCreatorRow = memo(function AutoScrollCreatorRow({
                   resizeMode="cover"
                 />
               ) : null}
-
+              <View pointerEvents="none" style={styles.cardScrim} />
+              <View style={styles.cardOverlayContent}>
+                <Text numberOfLines={2} style={styles.creatorName}>{displayName}</Text>
+                <View style={styles.viewLinkRow}>
+                  <Text style={styles.viewText}>View</Text>
+                  <MaterialCommunityIcons name="arrow-right" size={12} color="#FFFFFF" />
+                </View>
+              </View>
             </Pressable>
           );
         })}
