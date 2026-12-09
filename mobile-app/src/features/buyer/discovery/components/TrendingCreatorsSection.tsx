@@ -240,7 +240,7 @@ const AutoScrollCreatorRow = memo(function AutoScrollCreatorRow({
         ]}
       >
         {trackItems.map((creator, idx) => {
-          const displayName = creator.name?.trim() || 'Collection';
+          const displayName = creator.name?.trim() ? creator.name.trim().toUpperCase() : 'COLLECTION';
           const photoUri = resolveImageUrl(creator.imageUrl);
           return (
             <Pressable
@@ -264,11 +264,10 @@ const AutoScrollCreatorRow = memo(function AutoScrollCreatorRow({
                   resizeMode="cover"
                 />
               ) : null}
-              <View pointerEvents="none" style={styles.cardScrim} />
               <View style={styles.cardOverlayContent}>
                 <Text numberOfLines={2} style={styles.creatorName}>{displayName}</Text>
                 <View style={styles.viewLinkRow}>
-                  <Text style={styles.viewText}>View</Text>
+                  <Text style={styles.viewText}>View Detail</Text>
                   <MaterialCommunityIcons name="arrow-right" size={12} color="#FFFFFF" />
                 </View>
               </View>
@@ -467,37 +466,41 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  cardScrim: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-  },
   cardOverlayContent: {
-    width: '64%',
-    paddingLeft: 10,
-    paddingRight: 4,
+    position: 'absolute',
+    left: 7,
+    top: 0,
+    bottom: 0,
+    width: '49%',
     justifyContent: 'center',
-    gap: 4,
+    alignItems: 'flex-start',
+    paddingLeft: 5,
+    paddingRight: 2,
+    gap: 5,
   },
   creatorName: {
     color: '#FFFFFF',
-    fontSize: 11.5,
-    lineHeight: 14.5,
-    fontWeight: '700',
-    textShadowColor: 'rgba(0, 0, 0, 0.35)',
+    fontSize: 14,
+    lineHeight: 16,
+    fontWeight: '900',
+    letterSpacing: 0.1,
+    textShadowColor: 'rgba(0, 0, 0, 0.45)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   viewLinkRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 3,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
   },
   viewText: {
     color: '#FFFFFF',
-    fontSize: 10.5,
+    fontSize: 8.5,
     fontWeight: '600',
   },
   skeletonWrap: {

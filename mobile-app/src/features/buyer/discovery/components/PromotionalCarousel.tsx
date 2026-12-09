@@ -144,10 +144,6 @@ const SlideCommercialVideo = memo(function SlideCommercialVideo({
               {banner.subtitle}
             </Text>
           )}
-          <View style={ctaTone === 'emerald' ? styles.ctaPillEmerald : styles.ctaPillPrimary}>
-            <Text style={styles.ctaTextLight}>{banner.ctaLabel}</Text>
-            <MaterialCommunityIcons name="arrow-right" size={14} color="#FFFFFF" />
-          </View>
         </View>
       </View>
     </Pressable>
@@ -237,19 +233,6 @@ const SlideProductShowcase = memo(function SlideProductShowcase({
           resizeMode="cover"
         />
 
-        <LinearGradient
-          colors={[
-            'rgba(244, 239, 252, 0.96)',
-            'rgba(244, 239, 252, 0.88)',
-            'rgba(244, 239, 252, 0.14)',
-          ]}
-          locations={[0, 0.46, 1]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={styles.absoluteFillMedia}
-          pointerEvents="none"
-        />
-
         <View style={styles.showcaseTextCol}>
           <Text numberOfLines={2} style={styles.heroTitleDark}>
             {banner.title}
@@ -259,10 +242,6 @@ const SlideProductShowcase = memo(function SlideProductShowcase({
               {banner.subtitle}
             </Text>
           )}
-          <View style={styles.ctaPillPrimary}>
-            <Text style={styles.ctaTextLight}>{banner.ctaLabel}</Text>
-            <MaterialCommunityIcons name="arrow-right" size={14} color="#FFFFFF" />
-          </View>
         </View>
       </View>
     </Pressable>
@@ -329,10 +308,6 @@ const SlideCollectionShowcase = memo(function SlideCollectionShowcase({
               {banner.subtitle}
             </Text>
           )}
-          <View style={styles.ctaPillPrimary}>
-            <Text style={styles.ctaTextLight}>{banner.ctaLabel}</Text>
-            <MaterialCommunityIcons name="arrow-right" size={14} color="#FFFFFF" />
-          </View>
         </View>
 
         <View style={styles.collectionViewport}>
@@ -434,10 +409,6 @@ const SlideTrendingStable = memo(function SlideTrendingStable({
               {banner.subtitle}
             </Text>
           )}
-          <View style={styles.ctaPillPrimary}>
-            <Text style={styles.ctaTextLight}>{banner.ctaLabel}</Text>
-            <MaterialCommunityIcons name="arrow-right" size={14} color="#FFFFFF" />
-          </View>
         </View>
       </LinearGradient>
     </Pressable>
@@ -480,10 +451,6 @@ const SlideRemoteGeneric = memo(function SlideRemoteGeneric({
               {banner.subtitle}
             </Text>
           )}
-          <View style={styles.ctaPillPrimary}>
-            <Text style={styles.ctaTextLight}>{banner.ctaLabel}</Text>
-            <MaterialCommunityIcons name="arrow-right" size={14} color="#FFFFFF" />
-          </View>
         </View>
       </View>
     </Pressable>
