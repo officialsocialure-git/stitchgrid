@@ -1,0 +1,69 @@
+# ==============================================================================
+# EAS Build Ignore Rules (Repository Root: Stitchguard/.easignore)
+# Note: When .easignore exists at the Git root, EAS CLI uses it instead of
+# .gitignore files when creating the build archive.
+# ==============================================================================
+
+# Exclude Git history/objects (~138 MiB) from the upload tarball
+.git
+
+# Exclude unrelated monorepo projects and root tooling/scripts
+/backend/
+/frontend/
+/.github/
+/render.yaml
+/START_EXPO_GO_TESTING.bat
+/START_EXPO_GO_TESTING.ps1
+/powershell.cmd
+/35)
+/{
+/c.Field))
+/i.businessCategory
+/console.log*
+
+# Exclude dependencies
+node_modules/
+**/node_modules/
+
+# Exclude build outputs, caches, and local backups
+/mobile-app/dist/
+/mobile-app/build/
+/mobile-app/web-build/
+/mobile-app/.expo/
+/mobile-app/.expo-shared/
+/mobile-app/.safety-backup/
+/mobile-app/coverage/
+/mobile-app/android/
+/mobile-app/ios/
+*.tsbuildinfo
+
+# Exclude local secrets, env files, logs, and local OS/editor files
+/mobile-app/.env
+/mobile-app/.env.*
+!/mobile-app/.env.example
+/mobile-app/GoogleService-Info.plist
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+pnpm-debug.*
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Exclude local native binaries / keystores (EAS manages signing credentials)
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+*.mobileprovision
+*.p8
+*.p12
+*.cer
+*.provisionprofile
+
+# Explicitly ensure Android Firebase Google Services config is included
+!/mobile-app/google-services.json

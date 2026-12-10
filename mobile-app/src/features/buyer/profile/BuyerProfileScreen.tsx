@@ -68,6 +68,15 @@ type PaymentOrderSummary = {
   }[];
 };
 
+type BuyerNotificationRow = {
+  id: string;
+  title?: string;
+  body?: string;
+  type?: string;
+  category?: string;
+  readAt?: string | null;
+};
+
 type InfoModalType = 'help' | 'terms' | 'privacy' | null;
 
 function resolveMediaUri(uri?: string | null): string {
@@ -140,6 +149,7 @@ export default function BuyerProfileScreen() {
   const [paymentOrders, setPaymentOrders] = useState<PaymentOrderSummary[]>([]);
   const [wishlistCount, setWishlistCount] = useState(0);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [notificationRows, setNotificationRows] = useState<BuyerNotificationRow[]>([]);
   const [editingOrganizationField, setEditingOrganizationField] = useState<keyof Pick<OrgProfile, 'name' | 'legalName' | 'taxId' | 'city' | 'country' | 'address'> | null>(null);
   const [organizationFieldDraft, setOrganizationFieldDraft] = useState('');
   const [savingOrganizationField, setSavingOrganizationField] = useState(false);
@@ -168,7 +178,7 @@ export default function BuyerProfileScreen() {
         apiGet<PurchaseOrderSummary[]>('/purchase-orders').catch(() => []),
         apiGet<{ orders?: PaymentOrderSummary[] }>('/payments/dashboard').catch(() => ({ orders: [] })),
         getWishlistIds(false).catch(() => []),
-        apiGet<{ id: string; readAt?: string | null }[]>('/notifications').catch(() => []),
+        apiGet<BuyerNotificationRow[]>('/notifications').catch(() => []),
       ]);
 
       setProfile(orgData);
@@ -187,7 +197,9 @@ export default function BuyerProfileScreen() {
       );
       setPaymentOrders(buyerPayOrders);
       setWishlistCount(Array.isArray(wishlistIds) ? wishlistIds.length : 0);
-      setUnreadNotificationCount(Array.isArray(notificationsData) ? notificationsData.filter(item => !item.readAt).length : 0);
+      const notificationList = Array.isArray(notificationsData) ? notificationsData : [];
+      setNotificationRows(notificationList);
+      setUnreadNotificationCount(notificationList.filter(item => !item.readAt).length);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to load buyer profile.');
     } finally {
@@ -237,6 +249,20 @@ export default function BuyerProfileScreen() {
     const refund = paymentOrders.filter(o => (o.paymentTransactions || []).some(tx => (tx.refunds || []).length > 0)).length;
     return { toPay, toShip, toReceive, toReview, refund };
   }, [orders, paymentOrders]);
+
+  const shortcutNotificationCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      rfqs: 0, requests: 0, offers: 0, samples: 0,
+    };
+    notificationRows.filter(item => !item.readAt).forEach(item => {
+      const text = `${item.type || ''} ${item.category || ''} ${item.title || ''} ${item.body || ''}`.toLowerCase();
+      if (/sample/.test(text)) counts.samples += 1;
+      else if (/quotation|quote|offer/.test(text)) counts.offers += 1;
+      else if (/rfq created|new rfq|rfq invitation|rfq request/.test(text)) counts.rfqs += 1;
+      else if (/request|rfq/.test(text)) counts.requests += 1;
+    });
+    return counts;
+  }, [notificationRows]);
 
   const verificationState = useMemo(() => {
     const status = String(profile?.verificationStatus || 'PENDING').toUpperCase();
@@ -530,7 +556,11 @@ export default function BuyerProfileScreen() {
             <View style={styles.shortcutsGrid}>
               {SHORTCUT_ITEMS.map(item => {
                 const countBadge =
-                  item.key === 'favorites' ? wishlistCount : item.key === 'notifications' ? unreadNotificationCount : 0;
+                  item.key === 'favorites'
+                    ? wishlistCount
+                    : item.key === 'notifications'
+                      ? unreadNotificationCount
+                      : shortcutNotificationCounts[item.key] || 0;
                 return (
                   <Pressable
                     key={item.key}

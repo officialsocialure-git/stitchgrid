@@ -19,7 +19,7 @@ import {
   formatOrderDate,
   formatOrderMoney,
   getDuePaymentStage,
-  resolveOrderImageUrl,
+  getOrderProductImageUrl,
   type BuyerOrderRecord,
 } from '@/features/buyer/orders/orderService';
 import {
@@ -145,7 +145,7 @@ export default function BuyerOrderDetailsScreen() {
     }
   };
 
-  const photoUri = resolveOrderImageUrl(order?.quotation?.rfq?.sampleImageUrl);
+  const photoUri = getOrderProductImageUrl(order);
 
   return (
     <View style={styles.screen}>

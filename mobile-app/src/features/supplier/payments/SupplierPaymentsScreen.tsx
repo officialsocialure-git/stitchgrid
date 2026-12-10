@@ -70,7 +70,7 @@ export default function SupplierPaymentsScreen() {
   const params = useLocalSearchParams<{ orderId?: string; section?: string }>();
   const requestedOrderId = typeof params.orderId === 'string' ? params.orderId : '';
   const [orders, setOrders] = useState<PaymentOrder[]>([]);
-  const [setup, setSetup] = useState<Setup>({});
+  const [, setSetup] = useState<Setup>({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -313,25 +313,11 @@ export default function SupplierPaymentsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}>
         <View style={s.heading}>
           <Text style={s.title}>Payments & Earnings</Text>
-          <Text style={s.subtitle}>Track simulated buyer payment results and milestone progress for your purchase orders.</Text>
         </View>
         <View style={s.earningsCard}>
           <View style={s.earningsCell}><Text style={s.earningsLabel}>Buyer Payments Marked Successful (TEST)</Text><Text style={s.earningsValue}>{received}</Text></View>
           <View style={s.earningsDivider} />
           <View style={s.earningsCell}><Text style={s.earningsLabel}>Unpaid Order Balance</Text><Text style={s.earningsValue}>{pending}</Text></View>
-        </View>
-        <View style={s.notice}>
-          <MaterialCommunityIcons name="shield-check-outline" size={20} color={PURPLE} />
-          <Text style={s.noticeText}>TEST PAYMENT MODE: buyer payments shown here are simulated only. No real money is collected, and supplier payouts are not active. A successful test updates your order progress.</Text>
-        </View>
-        <View style={s.setupCard}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text style={s.sectionTitle}>Supplier payouts are paused</Text>
-            <Text style={s.muted}>This test version tracks buyer payment milestones only. Bank settlement setup will be enabled when a payout provider is selected.</Text>
-            {!!setup.bankName && <Text style={s.muted}>{setup.bankName} · •••• {setup.bankAccountLast4 || '—'}</Text>}
-            {!!setup.rejectionReason && <Text style={s.rejection}>{setup.rejectionReason}</Text>}
-          </View>
-          <Text style={s.muted}>Not required for testing</Text>
         </View>
         <View style={s.tabs}>
           <Pressable style={[s.tab, tab === 'status' && s.tabActive]} onPress={() => setTab('status')}><Text style={[s.tabText, tab === 'status' && s.tabTextActive]}>Payment Status</Text></Pressable>

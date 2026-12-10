@@ -101,7 +101,25 @@ export type BuyerOrderRecord = {
   };
   items?: OrderItemLine[];
   quotation?: {
-    rfq?: { id: string; title?: string; sampleImageUrl?: string | null } | null;
+    rfq?: {
+      id: string;
+      title?: string;
+      sampleImageUrl?: string | null;
+      items?: Array<{
+        catalogItem?: {
+          imageUrl?: string | null;
+          images?: Array<{ imageUrl: string }>;
+        } | null;
+      }>;
+    } | null;
+    items?: Array<{
+      rfqItem?: {
+        catalogItem?: {
+          imageUrl?: string | null;
+          images?: Array<{ imageUrl: string }>;
+        } | null;
+      } | null;
+    }>;
   } | null;
   milestones?: OrderMilestone[];
   samples?: OrderSampleItem[];
@@ -138,6 +156,18 @@ export function resolveOrderImageUrl(uri?: string | null): string {
   if (uri.startsWith('http://') || uri.startsWith('https://')) return uri;
   const host = API_BASE_URL.replace(/\/api\/?$/, '');
   return `${host}${uri.startsWith('/') ? '' : '/'}${uri}`;
+}
+
+export function getOrderProductImageUrl(order?: BuyerOrderRecord | null): string {
+  const rfqProductImages = order?.quotation?.rfq?.items?.map(item =>
+    item.catalogItem?.imageUrl || item.catalogItem?.images?.[0]?.imageUrl
+  ) || [];
+  const quotationProductImages = order?.quotation?.items?.map(item =>
+    item.rfqItem?.catalogItem?.imageUrl || item.rfqItem?.catalogItem?.images?.[0]?.imageUrl
+  ) || [];
+  const image = [...rfqProductImages, ...quotationProductImages].find(Boolean)
+    || order?.quotation?.rfq?.sampleImageUrl;
+  return resolveOrderImageUrl(image);
 }
 
 export function formatOrderMoney(value: number | string | null | undefined, currency = 'INR'): string {
@@ -396,6 +426,6 @@ export function getPrimaryOrderSummary(order: BuyerOrderRecord) {
       : items.length > 1
         ? `${items[0].name} +${items.length - 1} more`
         : order.quotation?.rfq?.title || 'Production Order';
-  const imageUri = resolveOrderImageUrl(order.quotation?.rfq?.sampleImageUrl);
+  const imageUri = getOrderProductImageUrl(order);
   return { title, totalQty, imageUri };
 }

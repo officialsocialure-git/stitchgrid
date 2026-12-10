@@ -14,7 +14,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { apiGet, apiPost, apiRequest } from '@/services/api';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
-import { resolveOrderImageUrl } from '@/features/buyer/orders/orderService';
+import { getOrderProductImageUrl } from '@/features/buyer/orders/orderService';
 
 const PURPLE = ui.accent;
 const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
@@ -422,6 +422,7 @@ export default function BuyerMyOrdersScreen() {
             const productName = order.items?.length
               ? order.items.map(item => item.name).filter(Boolean).join(', ')
               : order.quotation?.rfq?.title || 'Garment Production Order';
+            const productImageUrl = getOrderProductImageUrl(order);
             const totalQuantity = (order.items || []).reduce((total, item) => total + Number(item.quantity || 0), 0);
             const canReview = ['DELIVERED', 'COMPLETED'].includes(order.status) && !reviewedOrderIds.includes(order.id);
             const paymentSummary = paymentSummaries[order.id];
@@ -451,7 +452,7 @@ export default function BuyerMyOrdersScreen() {
                 {orderFilter === 'TO_SHIP' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="map-marker-check-outline" size={17} color="#087653"/><Text style={styles.sectionNoticeText}>Delivery address confirmed. This order is ready for supplier dispatch.</Text></View>}
                 {orderFilter === 'TO_RECEIVE' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="truck-fast-outline" size={17} color={PURPLE}/><Text style={styles.sectionNoticeText}>Shipment dispatched{order.trackingNumber ? ` · Tracking: ${order.trackingNumber}` : ''}{order.dispatchDate ? ` · ${dateLabel(order.dispatchDate)}` : ''}. Confirm receipt only after goods arrive.</Text></View>}
                 <View style={styles.orderProductRow}>
-                  {order.quotation?.rfq?.sampleImageUrl ? <Image source={{ uri: resolveOrderImageUrl(order.quotation.rfq.sampleImageUrl) }} style={styles.orderProductImage} resizeMode="contain" /> : <View style={styles.orderProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={34} color="#A78ACD" /></View>}
+                  {productImageUrl ? <Image source={{ uri: productImageUrl }} style={styles.orderProductImage} resizeMode="contain" /> : <View style={styles.orderProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={34} color="#A78ACD" /></View>}
                   <View style={styles.orderProductInfo}>
                     <Text style={styles.orderTitle}>{productName}</Text>
                     <Text style={styles.orderQuantity}>Total: {totalQuantity.toLocaleString('en-IN')} pcs</Text>

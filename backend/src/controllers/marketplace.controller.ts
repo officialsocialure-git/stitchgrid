@@ -1411,7 +1411,35 @@ export async function listPurchaseOrders(req: Request, res: Response, next: Next
         buyer: { select: { id: true, name: true, city: true } },
         supplier: { select: { id: true, name: true, city: true } },
         items: true,
-        quotation: { include: { rfq: { select: { id: true, title: true, sampleImageUrl: true } } } },
+        quotation: {
+          include: {
+            rfq: {
+              select: {
+                id: true,
+                title: true,
+                sampleImageUrl: true,
+                items: {
+                  include: {
+                    catalogItem: {
+                      include: { images: { orderBy: { sortOrder: "asc" } } }
+                    }
+                  }
+                }
+              }
+            },
+            items: {
+              include: {
+                rfqItem: {
+                  include: {
+                    catalogItem: {
+                      include: { images: { orderBy: { sortOrder: "asc" } } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         milestones: { orderBy: { dueDate: "asc" } },
         samples: true,
         qcReports: { orderBy: { submittedAt: "desc" } },
@@ -1443,6 +1471,24 @@ export async function getPurchaseOrderDetails(req: Request, res: Response, next:
         buyer: true,
         supplier: true,
         items: true,
+        quotation: {
+          include: {
+            rfq: {
+              select: {
+                id: true,
+                title: true,
+                sampleImageUrl: true,
+                items: {
+                  include: {
+                    catalogItem: {
+                      include: { images: { orderBy: { sortOrder: "asc" } } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         milestones: { orderBy: { dueDate: "asc" } },
         samples: true,
         qcReports: { orderBy: { submittedAt: "desc" } },

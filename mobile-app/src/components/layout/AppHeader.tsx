@@ -352,12 +352,40 @@ export function AppHeader({
         style={[
           styles.headerContainer,
           {
-            paddingTop: Math.max(insets.top, 8) + (role === 'BUYER' ? 16 : 0),
-            minHeight: Math.max(insets.top, 8) + 56 + (role === 'BUYER' ? 16 : 0),
+            paddingTop: Math.max(insets.top, 8) + (role === 'SUPPLIER' ? 6 : role === 'BUYER' ? 16 : 0),
+            minHeight: Math.max(insets.top, 8) + (role === 'SUPPLIER' ? 54 : 56) + (role === 'BUYER' ? 16 : 0),
+            paddingBottom: role === 'SUPPLIER' ? 10 : 6,
           },
         ]}
       >
-        {(buyerHomeHeader || role === 'BUYER') && role === 'BUYER' ? (
+        {role === 'SUPPLIER' ? (
+          <View style={styles.supplierHomeHeaderRow}>
+            <View style={styles.supplierBrandBlock}>
+              <Text style={styles.supplierBrandText} accessibilityRole="header">
+                <Text style={styles.supplierBrandDark}>STITCH</Text>
+                <Text style={styles.supplierBrandPurple}>GRID</Text>
+              </Text>
+            </View>
+            <View style={styles.supplierHomeActions}>
+              <Pressable
+                onPress={handleNotificationPress}
+                hitSlop={8}
+                style={({ pressed }) => [styles.chromeIconButton, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel={displayUnread > 0 ? `Notifications, ${displayUnread} unread` : 'Notifications'}
+              >
+                <MaterialCommunityIcons name="bell-outline" size={25} color={ui.accent} />
+                {displayUnread > 0 && (
+                  <View style={styles.supplierBadge}>
+                    <Text style={styles.supplierBadgeText}>
+                      {displayUnread > 99 ? '99+' : displayUnread}
+                    </Text>
+                  </View>
+                )}
+              </Pressable>
+            </View>
+          </View>
+        ) : (buyerHomeHeader || role === 'BUYER') && role === 'BUYER' ? (
           <View style={styles.buyerHomeHeaderRow}>
             <View style={styles.buyerBrandBlock}>
               <Text style={styles.buyerBrandText}>
@@ -616,6 +644,65 @@ const styles = StyleSheet.create({
         elevation: 0,
       },
     }),
+  },
+  supplierHomeHeaderRow: {
+    flex: 1,
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  supplierBrandBlock: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+  },
+  supplierBrandText: {
+    fontSize: 21,
+    fontWeight: '900',
+    letterSpacing: 0.4,
+  },
+  supplierBrandDark: {
+    color: '#111827',
+  },
+  supplierBrandPurple: {
+    color: ui.accent,
+  },
+  supplierBadge: {
+    position: 'absolute',
+    top: 1,
+    right: 0,
+    minWidth: 19,
+    height: 19,
+    borderRadius: 10,
+    backgroundColor: ui.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+  },
+  supplierBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  supplierBackButton: {
+    width: 36,
+    height: 44,
+    marginRight: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  supplierHeaderSpacer: {
+    flex: 1,
+  },
+  supplierHomeActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
   },
   buyerHomeHeaderRow: {
     flex: 1,

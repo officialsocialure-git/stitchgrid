@@ -167,3 +167,4 @@ android/.gradle/
 *.provisionprofile
 GoogleService-Info.plist
 google-services.json
+!mobile-app/google-services.json

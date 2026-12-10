@@ -18,6 +18,7 @@ import SupplierBusinessCategoriesScreen from '@/features/supplier/profile/Suppli
 import SupplierCategoryManagementScreen from '@/features/supplier/profile/SupplierCategoryManagementScreen';
 import SupplierTrendyCollectionScreen from '@/features/supplier/catalog/SupplierTrendyCollectionScreen';
 import SupplierReelsScreen from '@/features/supplier/catalog/SupplierReelsScreen';
+import SupplierViralTrendsScreen from '@/features/supplier/catalog/SupplierViralTrendsScreen';
 import SupplierBusinessGalleryScreen from '@/features/supplier/profile/SupplierBusinessGalleryScreen';
 import SupplierProductsPortfolioScreen from '@/features/supplier/catalog/SupplierProductsPortfolioScreen';
 import SupplierFabricProductsPortfolioScreen from '@/features/supplier/catalog/SupplierFabricProductsPortfolioScreen';
@@ -49,6 +50,7 @@ export default function SupplierSectionScreen() {
   if (section === 'supplier-category-management') return <SupplierCategoryManagementScreen />;
   if (section === 'trendy-collection') return <SupplierTrendyCollectionScreen />;
   if (section === 'supplier-reels') return <SupplierReelsScreen />;
+  if (section === 'viral-trends') return <SupplierViralTrendsScreen />;
   if (section === 'business-gallery') return <SupplierBusinessGalleryScreen />;
   if (section === 'catalog') return <SupplierProductsPortfolioScreen />;
   if (section === 'fabric-catalog') return <SupplierFabricProductsPortfolioScreen />;

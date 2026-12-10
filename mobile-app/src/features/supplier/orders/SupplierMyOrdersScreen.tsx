@@ -7,7 +7,7 @@ import {
   StyleSheet, Text, TextInput, View, Alert, Linking,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import { apiGet, apiRequest, API_BASE_URL } from '@/services/api';
@@ -29,7 +29,26 @@ type PurchaseOrder = {
   supplier?: { id: string; name: string; city?: string | null };
   items?: OrderItem[]; milestones?: Milestone[]; samples?: { id: string; status: string }[];
   paymentPlan?: { milestones: PaymentMilestone[] } | null;
-  quotation?: { rfq?: { sampleImageUrl?: string | null } | null } | null;
+  paymentTransactions?: { id: string; refunds?: { id: string; status: string }[] }[];
+  quotation?: {
+    rfq?: {
+      sampleImageUrl?: string | null;
+      items?: Array<{
+        catalogItem?: {
+          imageUrl?: string | null;
+          images?: Array<{ imageUrl: string }>;
+        } | null;
+      }>;
+    } | null;
+    items?: Array<{
+      rfqItem?: {
+        catalogItem?: {
+          imageUrl?: string | null;
+          images?: Array<{ imageUrl: string }>;
+        } | null;
+      } | null;
+    }>;
+  } | null;
   deliveryAddressStatus?: string;
   deliveryRecipientName?: string | null; deliveryPhone?: string | null; deliveryAddressLine?: string | null;
   deliveryCity?: string | null; deliveryState?: string | null; deliveryPostalCode?: string | null; deliveryCountry?: string | null;
@@ -40,6 +59,8 @@ type Membership = { organizationId?: string; organization?: { id?: string }; rol
 
 const FILTERS = [
   { label: 'All Orders', value: 'ALL' },
+  { label: 'New Orders', value: 'NEW' },
+  { label: 'In Production (All Stages)', value: 'IN_PRODUCTION_PIPELINE' },
   { label: 'Pending Acceptance', value: 'PENDING_ACCEPTANCE' },
   { label: 'Accepted', value: 'ACCEPTED' },
   { label: 'Sample Pending', value: 'SAMPLE_PENDING' },
@@ -50,6 +71,7 @@ const FILTERS = [
   { label: 'Dispatched', value: 'DISPATCHED' },
   { label: 'Delivered', value: 'DELIVERED' },
   { label: 'Completed', value: 'COMPLETED' },
+  { label: 'Returns & Cancellations', value: 'RETURNS' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ];
 
@@ -96,13 +118,21 @@ const statusColors = (status: string) => status === 'COMPLETED' || status === 'D
 
 export default function SupplierMyOrdersScreen() {
   const router = useRouter();
+  const { filter: routeFilter } = useLocalSearchParams<{ filter?: string }>();
   const insets = useSafeAreaInsets();
   const [orders, setOrders] = useState<PurchaseOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('ALL');
+  const [filter, setFilter] = useState(
+    typeof routeFilter === 'string' && routeFilter.trim() ? routeFilter.trim().toUpperCase() : 'ALL',
+  );
+  useEffect(() => {
+    if (typeof routeFilter === 'string' && routeFilter.trim()) {
+      setFilter(routeFilter.trim().toUpperCase());
+    }
+  }, [routeFilter]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -135,6 +165,7 @@ export default function SupplierMyOrdersScreen() {
       const supplierOrders = rows.filter(order => order.supplierOrgId === organizationId).map(order => ({
         ...order,
         paymentPlan: paymentByOrder.get(order.id)?.paymentPlan || null,
+        paymentTransactions: paymentByOrder.get(order.id)?.paymentTransactions || [],
       }));
       setOrders(supplierOrders);
       setDispatchOrder(current => current ? (supplierOrders.find(order => order.id === current.id) || current) : null);
@@ -171,6 +202,9 @@ export default function SupplierMyOrdersScreen() {
       const matchesSearch = !query || [order.poNumber, itemNames, order.buyer?.name || '']
         .some(value => value.toLowerCase().includes(query));
       const matchesFilter = filter === 'ALL' || order.status === filter ||
+        (filter === 'NEW' && ['PO_CREATED', 'PENDING_ACCEPTANCE'].includes(order.status)) ||
+        (filter === 'IN_PRODUCTION_PIPELINE' && ['ACCEPTED', 'SAMPLE_PENDING', 'SAMPLE_APPROVED', 'PRODUCTION_STARTED', 'IN_PRODUCTION', 'QC_PENDING', 'QC'].includes(order.status)) ||
+        (filter === 'RETURNS' && (order.status === 'CANCELLED' || (order.paymentTransactions || []).some(tx => (tx.refunds || []).length > 0))) ||
         (filter === 'IN_PRODUCTION' && order.status === 'PRODUCTION_STARTED') ||
         (filter === 'QC_PENDING' && order.status === 'QC');
       return matchesSearch && matchesFilter;
@@ -291,80 +325,60 @@ export default function SupplierMyOrdersScreen() {
             <TextInput value={search} onChangeText={setSearch} placeholder="Search by PO ID, product or buyer..." placeholderTextColor={ui.muted} style={styles.searchInput} returnKeyType="search" />
             {!!search && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#9299A3" /></Pressable>}
           </View>
-          <Pressable style={styles.filterButton} onPress={() => setFilterOpen(true)}>
+          <Pressable style={styles.filterButton} onPress={() => setFilterOpen(true)} accessibilityRole="button" accessibilityLabel="Filter purchase orders">
             <MaterialCommunityIcons name="filter-variant" size={23} color="#4E5967" />
-            <Text style={styles.filterText}>Filter</Text>
-            <MaterialCommunityIcons name="chevron-down" size={22} color="#4E5967" />
           </Pressable>
         </View>
+        {filter !== 'ALL' && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#F4EFFC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 10 }}>
+            <Text style={{ color: '#5B13EC', fontSize: 12.5, fontWeight: '700' }}>
+              Filter: {FILTERS.find(item => item.value === filter)?.label || filter}
+            </Text>
+            <Pressable onPress={() => setFilter('ALL')} hitSlop={8}>
+              <Text style={{ color: '#5B13EC', fontSize: 12.5, fontWeight: '800' }}>Show all</Text>
+            </Pressable>
+          </View>
+        )}
         </>}
         ListEmptyComponent=        {loading ? <ListSkeleton count={3} variant="stacked" />
         : error ? <View style={styles.stateCard}><MaterialCommunityIcons name="cloud-alert-outline" size={32} color="#8B929C" /><Text style={styles.stateTitle}>Couldn't load orders</Text><Text style={styles.stateText}>{error}</Text><Pressable style={styles.retryButton} onPress={() => void loadOrders()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
         : <View style={styles.stateCard}><MaterialCommunityIcons name="archive-outline" size={36} color="#A0A6B0" /><Text style={styles.stateTitle}>{orders.length ? 'No matching orders' : 'No purchase orders found'}</Text><Text style={styles.stateText}>{orders.length ? 'Try another search term or status filter.' : 'Purchase orders created when a buyer accepts your quotation will appear here.'}</Text>{(search || filter !== 'ALL') && <Pressable style={styles.retryButton} onPress={() => { setSearch(''); setFilter('ALL'); }}><Text style={styles.retryText}>Clear Search & Filter</Text></Pressable>}</View>}
         renderItem={({ item: order }) => {
-          const progress = progressFor(order.status);
-          const color = statusColors(order.status);
-          const itemText = order.items?.length
-            ? order.items.map(item => `${Number(item.quantity || 0).toLocaleString('en-IN')} pcs ${item.name}`).join(', ')
+          const productName = order.items?.length
+            ? order.items.map(item => item.name).filter(Boolean).join(', ')
             : 'Garment Production Order';
-          const action = supplierAction(order);
+          const totalQuantity = (order.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+          const orderedProductImage = order.quotation?.rfq?.items?.map(rfqItem =>
+            rfqItem.catalogItem?.imageUrl || rfqItem.catalogItem?.images?.[0]?.imageUrl
+          ).find(Boolean)
+            || order.quotation?.items?.map(quoteItem =>
+              quoteItem.rfqItem?.catalogItem?.imageUrl || quoteItem.rfqItem?.catalogItem?.images?.[0]?.imageUrl
+            ).find(Boolean)
+            || order.quotation?.rfq?.sampleImageUrl
+            || '';
           return (
             <View key={order.id} style={styles.orderCard}>
               <View style={styles.productOverview}>
-                {imageUrl(order.quotation?.rfq?.sampleImageUrl) ? <Image source={{ uri: imageUrl(order.quotation?.rfq?.sampleImageUrl) }} style={styles.productImage} resizeMode="contain" /> : <View style={styles.productImagePlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={42} color="#A78ACD" /></View>}
+                {imageUrl(orderedProductImage) ? <Image source={{ uri: imageUrl(orderedProductImage) }} style={styles.productImage} resizeMode="contain" /> : <View style={styles.productImagePlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={42} color="#A78ACD" /></View>}
                 <View style={styles.productDetails}>
-              <View style={styles.metaRow}>
-                <Text style={styles.poNumber}>{order.poNumber}</Text>
-                <View style={[styles.statusPill, { backgroundColor: color.bg }]}><Text style={[styles.statusText, { color: color.fg }]}>{readableStatus(order.status)}</Text></View>
-              </View>
-              <Text style={styles.orderTitle}>{itemText}</Text>
-              <Text style={styles.buyerLine}>Buyer: <Text style={styles.buyerName}>{order.buyer?.name || 'Buyer'}</Text></Text>
-              <View style={styles.amountRow}>
-                <Text style={styles.amount}>{money(order.totalAmount, order.currency)}</Text>
-                <View style={styles.targetDateRow}><MaterialCommunityIcons name="calendar-month-outline" size={18} color="#68727F" /><Text style={styles.targetDate}>Target: {dateLabel(order.expectedDate)}</Text></View>
-              </View>
+                  <Text style={styles.orderTitle}>{productName}</Text>
+                  <Text style={styles.orderMeta}>Total: {totalQuantity.toLocaleString('en-IN')} pcs</Text>
+                  <Text style={styles.orderCost}>Cost: {money(order.totalAmount, order.currency)}</Text>
+                  <Text style={styles.orderTarget}>Target: {dateLabel(order.expectedDate)}</Text>
                 </View>
               </View>
-              <View style={styles.progressPanel}>
-                <View style={styles.progressTextRow}>
-                  <Text style={styles.currentMilestone}>{milestoneFor(order)}</Text>
-                  <Text style={styles.progressPercent}>{progress}%{'\n'}{progress === 100 ? 'Completed' : order.status === 'CANCELLED' ? 'Cancelled' : 'In Progress'}</Text>
-                </View>
-                <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${progress}%` }]} /></View>
-              </View>
-              {!!order.paymentPlan?.milestones?.length && (() => {
-                const paymentMilestones = [...order.paymentPlan.milestones].sort((a, b) => a.sequence - b.sequence);
-                const paidCount = paymentMilestones.filter(item => ['PAID', 'RELEASED'].includes(item.status)).length;
-                const paymentPercent = Math.round((paidCount / paymentMilestones.length) * 100);
-                return <View style={{ backgroundColor: '#F7F2FF', borderRadius: 12, padding: 12, marginBottom: 12, gap: 8 }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ color: '#5314B8', fontSize: 12, fontWeight: '800' }}>Payment Milestones</Text>
-                    <Text style={{ color: '#5314B8', fontSize: 12, fontWeight: '800' }}>{paidCount} of {paymentMilestones.length} paid</Text>
-                  </View>
-                  <View style={{ height: 7, backgroundColor: '#E2D7F5', borderRadius: 8, overflow: 'hidden' }}><View style={{ height: '100%', width: `${paymentPercent}%`, backgroundColor: PURPLE, borderRadius: 8 }} /></View>
-                  <Pressable onPress={() => navigate('payments', order.id)} style={{ alignSelf: 'flex-start', paddingVertical: 5 }}><Text style={{ color: PURPLE, fontSize: 12, fontWeight: '800' }}>View Payment Status & Submit Proof</Text></Pressable>
-                </View>;
-              })()}
               {order.status === 'ACCEPTED' && !sampleOrderIds.has(order.id) ? <View style={styles.inlineNotice}><MaterialCommunityIcons name="clock-outline" size={18} color="#A66A00" /><Text style={styles.inlineNoticeText}>Awaiting Buyer sample request. You can set the sample price once the request is created.</Text></View> : null}
               {order.status === 'QC_PENDING' || order.status === 'QC' ? <View style={styles.inlineNotice}><MaterialCommunityIcons name="clock-check-outline" size={18} color="#A66A00" /><Text style={styles.inlineNoticeText}>QC report submitted · Awaiting Buyer approval</Text></View> : null}
               {order.status === 'READY_TO_DISPATCH' && order.deliveryAddressStatus === 'REQUESTED' ? <View style={styles.inlineNotice}><MaterialCommunityIcons name="map-marker" size={18} color="#A66A00" /><Text style={styles.inlineNoticeText}>Delivery address requested · Waiting for buyer</Text></View> : null}
               {order.status === 'READY_TO_DISPATCH' && order.deliveryAddressStatus === 'CONFIRMED' ? (order.events?.[0]?.eventType === 'DELIVERY_ADDRESS_UPDATED' ? <View style={[styles.inlineNotice, { backgroundColor: '#FFF7E8', borderColor: '#F4D79B' }]}><MaterialCommunityIcons name="map-marker-alert" size={18} color="#A66A00" /><Text style={[styles.inlineNoticeText, { color: '#8A5700' }]}>Buyer updated delivery address · Review latest address</Text></View> : <View style={[styles.inlineNotice, { backgroundColor: '#E9F8F0', borderColor: '#B7EED4' }]}><MaterialCommunityIcons name="map-marker-check" size={18} color="#087653" /><Text style={[styles.inlineNoticeText, { color: '#087653' }]}>Buyer delivery address received · Ready to dispatch</Text></View>) : null}
-              {updatingId === order.id ? <View style={styles.updatingRow}><ActivityIndicator color={PURPLE} /><Text style={styles.updatingText}>Updating order...</Text></View>
-              : action ? <View style={styles.supplierActionRow}>
-                  <Text style={styles.supplierActionLabel}>Supplier Action:</Text>
-                  <Pressable style={[styles.acceptButton, { backgroundColor: action.color }]} onPress={() => action.status === 'PRODUCTION_STARTED' || action.status === 'PAYMENT_VIEW' ? navigate('payments', order.id) : updateStatus(order, action.status)}>
-                    <MaterialCommunityIcons name={action.icon as any} size={21} color="#FFFFFF" />
-                    <Text style={styles.acceptButtonText}>{action.label}</Text>
-                  </Pressable>
-                </View>
-              : order.status === 'COMPLETED' ? <View style={styles.completedNotice}><MaterialCommunityIcons name="check-circle" size={18} color="#087653" /><Text style={styles.completedText}>Order completed successfully</Text></View>
+              {order.status === 'COMPLETED' ? <View style={styles.completedNotice}><MaterialCommunityIcons name="check-circle" size={18} color="#087653" /><Text style={styles.completedText}>Order completed successfully</Text></View>
               : order.status === 'CANCELLED' ? <View style={styles.cancelledNotice}><MaterialCommunityIcons name="alert-circle-outline" size={18} color="#B42318" /><Text style={styles.cancelledText}>This purchase order was cancelled</Text></View>
               : null}
               <View style={styles.cardDivider} />
               <View style={styles.actionsRow}>
-                <Pressable style={styles.actionItemActive} onPress={() => navigate('tracking', order.id)}>
-                  <MaterialCommunityIcons name="factory" size={27} color="#17202D" />
-                  <Text style={styles.actionLabel}>Track Milestones</Text>
+                <Pressable style={styles.actionItemActive} onPress={() => navigate('payments', order.id)}>
+                  <MaterialCommunityIcons name="wallet-outline" size={27} color="#17202D" />
+                  <Text style={styles.actionLabel}>Set First Payment</Text>
                 </Pressable>
                 <Pressable style={styles.actionItem} onPress={() => navigate('samples', order.id)}>
                   <MaterialCommunityIcons name="hanger" size={27} color="#17202D" />
@@ -449,14 +463,14 @@ const styles = StyleSheet.create({
   heroCopy: { maxWidth: '62%', zIndex: 1, gap: 2 },
   heroSubtitle: { color: '#4B5563', fontSize: 13, lineHeight: 18.5, fontWeight: '500' },
   searchRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
-  searchBox: { flex: 1, minWidth: 0, height: 57, backgroundColor: ui.surface, borderRadius: 12, borderWidth: 1, borderColor: '#E0E3E9', paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 9, elevation: 0 },
+  searchBox: { flex: 1, minWidth: 0, height: 48, backgroundColor: ui.surface, borderRadius: 12, borderWidth: 1, borderColor: '#E0E3E9', paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 9, elevation: 0 },
   searchInput: { flex: 1, minWidth: 0, fontSize: 14, color: ui.ink, paddingVertical: 0 },
-  filterButton: { width: 132, height: 57, backgroundColor: ui.surface, borderRadius: 12, borderWidth: 1, borderColor: '#E0E3E9', paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', elevation: 0 },
+  filterButton: { width: 48, height: 48, backgroundColor: ui.surface, borderRadius: 12, borderWidth: 1, borderColor: '#E0E3E9', alignItems: 'center', justifyContent: 'center', elevation: 0 },
   filterText: { fontSize: 15, fontWeight: '700', color: ui.ink },
   orderCard: { backgroundColor: ui.surface, borderRadius: 18, borderWidth: 1, borderColor: '#ECEAF3', padding: 13, marginBottom: 13, elevation: 1, shadowColor: '#3B1A6D', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
-  productOverview: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 13 },
-  productImage: { width: 112, height: 142, borderRadius: 14, backgroundColor: '#F1EFF6' },
-  productImagePlaceholder: { width: 112, height: 142, borderRadius: 14, backgroundColor: '#F1EFF6', alignItems: 'center', justifyContent: 'center' },
+  productOverview: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 13, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#ECEEF2' },
+  productImage: { width: 90, height: 98, borderRadius: 10, backgroundColor: '#F1EFF6' },
+  productImagePlaceholder: { width: 90, height: 98, borderRadius: 10, backgroundColor: '#F1EFF6', alignItems: 'center', justifyContent: 'center' },
   productDetails: { flex: 1, minWidth: 0, justifyContent: 'center' },
   targetDateRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
   metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 5 },
@@ -464,6 +478,9 @@ const styles = StyleSheet.create({
   statusPill: { borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
   statusText: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
   orderTitle: { fontSize: 17, lineHeight: 22, fontWeight: '800', color: '#142033', marginBottom: 5 },
+  orderMeta: { color: '#68727F', fontSize: 12, lineHeight: 17, marginBottom: 3 },
+  orderCost: { color: '#5314B8', fontSize: 14, lineHeight: 19, fontWeight: '800', marginBottom: 2 },
+  orderTarget: { color: '#69717D', fontSize: 11, lineHeight: 16, fontWeight: '500' },
   buyerLine: { color: '#6C7480', fontSize: 13, marginBottom: 7 },
   buyerName: { color: ui.ink, fontWeight: '700' },
   amountRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
@@ -519,3 +536,4 @@ const styles = StyleSheet.create({
   filterOptionText: { color: '#47505D', fontSize: 14, fontWeight: '600' },
   filterOptionActive: { color: PURPLE, fontWeight: '700' },
 });
+  548
