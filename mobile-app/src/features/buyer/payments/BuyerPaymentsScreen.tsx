@@ -332,8 +332,11 @@ export default function BuyerPaymentsScreen() {
                       <View style={styles.milestoneHeader}>
                         <View style={styles.sequence}><Text style={styles.sequenceText}>{milestone.sequence || index + 1}</Text></View>
                         <View style={{ flex: 1 }}>
-                          <Text style={styles.milestoneTitle}>{milestone.title}</Text>
+                          <Text style={styles.milestoneTitle}>{milestone.title === 'Production Payment' ? 'First Payment' : milestone.title}</Text>
                           <Text style={styles.milestoneAmount}>{Number(milestone.percentage)}% · {money(milestone.amount, order.currency)}</Text>
+                          {milestone.title === 'Production Payment' && ['DUE', 'APPROVED', 'FAILED', 'PAYMENT_PENDING'].includes(milestone.status) && (
+                            <Text style={styles.helperText}>First payment amount requested by the supplier. Please review and complete this payment.</Text>
+                          )}
                         </View>
                         <View style={[styles.badge, { backgroundColor: visual.bg }]}><Text style={[styles.badgeText, { color: visual.fg }]}>{visual.label}</Text></View>
                       </View>

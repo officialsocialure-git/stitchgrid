@@ -361,7 +361,16 @@ export default function SupplierBusinessProfileScreen() {
     }, [load]),
   );
 
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), [
+    'order:created',
+    'order:updated',
+    'payment:updated',
+    'notification:new',
+    'catalog:updated',
+    'catalog-item:created',
+    'catalog-item:updated',
+    'catalog-item:deleted',
+  ]);
 
   const completion = useMemo(
     () => getSupplierProfileCompletion(profile, catalog.length),

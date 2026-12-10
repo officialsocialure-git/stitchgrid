@@ -149,14 +149,14 @@ export default function SupplierPaymentsScreen() {
   const saveProductionAmount = async (order: PaymentOrder) => {
     const amountValue = Number(productionAmountDrafts[order.id]);
     if (!Number.isFinite(amountValue) || amountValue <= 0 || amountValue >= Number(order.totalAmount)) {
-      Alert.alert('Check production amount', 'Enter an amount greater than zero and less than the total order value. The balance will be due after QC and dispatch.');
+      Alert.alert('Check first payment amount', 'Enter an amount greater than zero and less than the total order value. The remaining balance will be the Final Payment.');
       return;
     }
     try {
       setSaving(true);
       await apiPost(`/payments/orders/${order.id}/production-amount`, { amount: amountValue });
       await load(true);
-      Alert.alert('Production amount submitted', 'The buyer has been notified. The remaining balance will become due after production, QC and dispatch.');
+      Alert.alert('First payment request submitted', 'The buyer has been notified and can now see and pay the First Payment. The remaining balance is the Final Payment.');
     } catch (e) {
       Alert.alert('Unable to set production amount', e instanceof Error ? e.message : 'Please try again.');
     } finally {
@@ -306,11 +306,109 @@ export default function SupplierPaymentsScreen() {
     );
   };
 
+  const renderFirstPaymentSetup = (order: PaymentOrder) => {
+    const milestones = [...(order.paymentPlan?.milestones || [])].sort((a, b) => a.sequence - b.sequence);
+    const productionMilestone = milestones.find(item => item.title === 'Production Payment');
+    const existingAmount = Number(productionMilestone?.amount || 0);
+    const orderTotal = Number(order.paymentPlan?.totalAmount ?? order.totalAmount ?? 0);
+    const draftAmount = Number(productionAmountDrafts[order.id] || 0);
+    const validDraft = Number.isFinite(draftAmount) && draftAmount > 0 && draftAmount < orderTotal;
+    const remaining = existingAmount > 0 ? Math.max(0, orderTotal - existingAmount) : validDraft ? Math.max(0, orderTotal - draftAmount) : 0;
+    const canSetFirstPayment = ['SAMPLE_APPROVED', 'PRODUCTION_STARTED', 'IN_PRODUCTION'].includes(order.status) && existingAmount <= 0;
+
+    return (
+      <View style={s.focusCard}>
+        <View style={s.orderTop}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={s.po}>{order.poNumber}</Text>
+            <Text style={s.product}>{order.items?.length ? order.items.map(item => item.name).join(', ') : 'Garment Production Order'}</Text>
+            <Text style={s.buyer}>Buyer: {order.buyer?.name || 'Buyer'}</Text>
+            <Text style={s.buyer}>Order value: {amount(orderTotal, order.currency)}</Text>
+          </View>
+          <View style={[s.badge, { backgroundColor: statusVisual(order.status).bg }]}><Text style={[s.badgeText, { color: statusVisual(order.status).fg }]}>{order.status.replaceAll('_', ' ')}</Text></View>
+        </View>
+
+        {existingAmount > 0 ? (
+          <View style={s.firstPaymentNotice}>
+            <MaterialCommunityIcons name="check-circle" size={23} color="#087653" />
+            <View style={{ flex: 1, gap: 5 }}>
+              <Text style={s.sectionTitle}>First payment request sent</Text>
+              <Text style={s.muted}>First Production Payment: {amount(existingAmount, order.currency)}</Text>
+              <Text style={s.muted}>Final Payment remaining: {amount(remaining, order.currency)}</Text>
+              <Text style={s.muted}>The buyer has been notified. You can track the payment status in Payments & Earnings.</Text>
+            </View>
+          </View>
+        ) : canSetFirstPayment ? (
+          <>
+            <View style={s.firstPaymentNotice}>
+              <MaterialCommunityIcons name="information-outline" size={22} color={PURPLE} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={s.sectionTitle}>First Payment (Production Advance)</Text>
+                <Text style={s.muted}>Decide how much advance you need to start bulk production. The buyer will see this amount in their payment screen and receive a notification.</Text>
+              </View>
+            </View>
+            <View style={s.firstPaymentSummary}>
+              <View style={{ flex: 1 }}><Text style={s.summaryLabel}>Order Value</Text><Text style={s.summaryValue}>{amount(orderTotal, order.currency)}</Text></View>
+              <View style={{ flex: 1 }}><Text style={s.summaryLabel}>First Payment</Text><Text style={s.summaryValue}>{validDraft ? amount(draftAmount, order.currency) : '—'}</Text></View>
+              <View style={{ flex: 1 }}><Text style={s.summaryLabel}>Remaining (Final)</Text><Text style={s.summaryValue}>{validDraft ? amount(remaining, order.currency) : '—'}</Text></View>
+            </View>
+            <View style={s.firstPaymentForm}>
+              <Text style={s.sectionTitle}>Enter First Payment Amount</Text>
+              <TextInput
+                value={productionAmountDrafts[order.id] || ''}
+                onChangeText={value => setProductionAmountDrafts(current => ({ ...current, [order.id]: value.replace(/[^0-9.]/g, '') }))}
+                keyboardType="decimal-pad"
+                style={s.input}
+                placeholder="Enter amount (₹)"
+                placeholderTextColor={ui.muted}
+              />
+              <View style={s.quickAmounts}>
+                {[10, 20, 30, 50].map(percent => {
+                  const suggested = Math.round(orderTotal * percent) / 100;
+                  return <Pressable key={percent} style={s.quickAmount} onPress={() => setProductionAmountDrafts(current => ({ ...current, [order.id]: String(suggested) }))}>
+                    <Text style={s.quickAmountText}>{percent}% ({amount(suggested, order.currency)})</Text>
+                  </Pressable>;
+                })}
+              </View>
+              <Text style={s.muted}>Choose any amount greater than ₹0 and less than the total order value. The remaining balance will be the Final Payment.</Text>
+              <Pressable style={[s.primaryButton, (saving || !validDraft) && { opacity: 0.55 }]} disabled={saving || !validDraft} onPress={() => void saveProductionAmount(order)}>
+                {saving ? <ActivityIndicator color="#fff" /> : <MaterialCommunityIcons name="send" size={18} color="#fff" />}
+                <Text style={s.primaryButtonText}>{saving ? 'Sending...' : 'Request First Payment'}</Text>
+              </Pressable>
+            </View>
+          </>
+        ) : (
+          <View style={s.firstPaymentNotice}>
+            <MaterialCommunityIcons name="lock-clock-outline" size={23} color="#9A5B00" />
+            <View style={{ flex: 1, gap: 5 }}>
+              <Text style={s.sectionTitle}>First payment is not available yet</Text>
+              <Text style={s.muted}>The buyer must approve the sample first. Once the order status changes to Sample Approved, you can decide the Production Advance amount here.</Text>
+              <Text style={s.muted}>Current order status: {order.status.replaceAll('_', ' ')}</Text>
+            </View>
+          </View>
+        )}
+      </View>
+    );
+  };
+
   return (
     <View style={s.screen}>
-      <AppHeader role="SUPPLIER" activeSection="orders" isBack title="Payments & Earnings" showLogo onBack={() => router.back()} />
+      <AppHeader role="SUPPLIER" activeSection="orders" isBack title={requestedOrderId ? 'Set First Payment' : 'Payments & Earnings'} showLogo onBack={() => router.back()} />
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}>
+        {requestedOrderId ? (
+          <>
+            <View style={s.heading}>
+              <Text style={s.title}>Set First Payment</Text>
+              <Text style={s.subtitle}>Set the first production payment for this purchase order. The remaining amount becomes the final payment.</Text>
+            </View>
+            {loading ? <ListSkeleton count={1} variant="stacked" />
+              : error ? <View style={s.state}><MaterialCommunityIcons name="cloud-alert-outline" size={28} color={ui.muted} /><Text style={s.stateTitle}>Couldn't load this order</Text><Text style={s.muted}>{error}</Text><Pressable style={s.outlineButton} onPress={() => void load()}><Text style={s.outlineButtonText}>Try Again</Text></Pressable></View>
+              : visibleOrders[0] ? renderFirstPaymentSetup(visibleOrders[0])
+              : <View style={s.state}><MaterialCommunityIcons name="archive-outline" size={30} color={ui.muted} /><Text style={s.stateTitle}>Order not found</Text><Text style={s.muted}>This purchase order is not available in your supplier account.</Text></View>}
+          </>
+        ) : (
+          <>
         <View style={s.heading}>
           <Text style={s.title}>Payments & Earnings</Text>
         </View>
@@ -336,6 +434,8 @@ export default function SupplierPaymentsScreen() {
               <View style={s.historyLine}><Text style={s.muted}>Transaction ID</Text><Text style={s.historyValue}>{transaction.razorpayPaymentId || transaction.id}</Text></View>
             </View>;
           }) : <View style={s.state}><MaterialCommunityIcons name="receipt-text-outline" size={32} color={ui.muted} /><Text style={s.stateTitle}>No transactions yet</Text><Text style={s.muted}>Verified and attempted transactions for your purchase orders will appear here.</Text></View>)}
+          </>
+        )}
       </ScrollView>
       <AppBottomNav role="SUPPLIER" activeSection="orders" onNavigate={navigate} />
 
@@ -386,7 +486,7 @@ const s = StyleSheet.create({
   setupCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 15, borderRadius: 15, backgroundColor: ui.surface, borderWidth: 1, borderColor: ui.border },
   sectionTitle: { color: ui.ink, fontSize: 15, fontWeight: '800' }, muted: { color: ui.muted, fontSize: 12, lineHeight: 18 }, outlineButton: { minHeight: 40, paddingHorizontal: 13, borderRadius: 10, borderWidth: 1, borderColor: '#D9C8F4', alignItems: 'center', justifyContent: 'center' }, outlineButtonText: { color: PURPLE, fontSize: 12, fontWeight: '800' },
   tabs: { flexDirection: 'row', backgroundColor: ui.surface, borderRadius: 24, padding: 4, borderWidth: 1, borderColor: ui.border }, tab: { flex: 1, minHeight: 43, alignItems: 'center', justifyContent: 'center', borderRadius: 22 }, tabActive: { backgroundColor: PURPLE }, tabText: { fontSize: 12, fontWeight: '700', color: ui.ink }, tabTextActive: { color: '#fff' },
-  orderCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: ui.border, padding: 14, gap: 12 }, orderTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 }, po: { color: PURPLE, fontSize: 14, fontWeight: '800' }, product: { color: ui.ink, fontSize: 15, lineHeight: 21, fontWeight: '800', marginTop: 4 }, buyer: { color: ui.muted, fontSize: 12, marginTop: 4 },
+  orderCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: ui.border, padding: 14, gap: 12 }, focusCard: { backgroundColor: ui.surface, borderRadius: 18, borderWidth: 1, borderColor: ui.border, padding: 15, gap: 15 }, orderTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 }, po: { color: PURPLE, fontSize: 14, fontWeight: '800' }, product: { color: ui.ink, fontSize: 15, lineHeight: 21, fontWeight: '800', marginTop: 4 }, buyer: { color: ui.muted, fontSize: 12, marginTop: 4 }, firstPaymentNotice: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 13, borderRadius: 13, backgroundColor: '#F2ECFF', borderWidth: 1, borderColor: '#E4D8FA' }, firstPaymentSummary: { flexDirection: 'row', gap: 7, padding: 12, borderRadius: 13, borderWidth: 1, borderColor: ui.border }, firstPaymentForm: { gap: 11, padding: 13, borderRadius: 14, borderWidth: 1, borderColor: ui.border }, quickAmounts: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 }, quickAmount: { minHeight: 37, paddingHorizontal: 10, borderRadius: 20, backgroundColor: '#F1E8FF', alignItems: 'center', justifyContent: 'center' }, quickAmountText: { color: '#40108C', fontSize: 11, fontWeight: '800' },
   badge: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 20 }, badgeText: { fontSize: 10, fontWeight: '800' },
   summaryRow: { flexDirection: 'row', gap: 8, paddingVertical: 11, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#EEF0F4' }, summaryCell: { flex: 1, gap: 4 }, summaryLabel: { color: ui.muted, fontSize: 10 }, summaryValue: { color: ui.ink, fontSize: 12, fontWeight: '800' },
   progressHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, progressCount: { color: PURPLE, fontSize: 12, fontWeight: '800' },

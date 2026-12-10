@@ -4,7 +4,8 @@ import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
 import morgan from "morgan";
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import { createHash } from "node:crypto";
 import { env } from "./config/env";
 import healthRoutes from "./routes/health.routes";
 import authRoutes from "./routes/auth.routes";
@@ -74,6 +75,19 @@ if (env.NODE_ENV === "production") {
       limit: 1000,
       standardHeaders: "draft-7",
       legacyHeaders: false,
+      // Mobile users can share a public IP (carrier NAT / office Wi-Fi).
+      // Isolate authenticated API usage by a one-way hash of the access token.
+      // Keep IP-based limiting for anonymous requests.
+      keyGenerator: (req) => {
+        const authorization = req.get("authorization") || "";
+        const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
+        if (token) return `user-token:${createHash("sha256").update(token).digest("hex")}`;
+        return `ip:${ipKeyGenerator(req.ip || req.socket.remoteAddress || "unknown")}`;
+      },
+      handler: (_req, res) => res.status(429).json({
+        success: false,
+        error: { message: "Too many requests. Please wait a moment and try again." },
+      }),
       skip: (req) => req.method === "OPTIONS",
     })
   );

@@ -528,7 +528,7 @@ export default function SupplierInProductionScreen() {
                         style={({ pressed }) => [s.outlineBtn, pressed && { opacity: 0.78 }]}
                       >
                         <MaterialCommunityIcons name="wallet-outline" size={16} color={SUPPLIER_PURPLE} />
-                        <Text style={s.outlineBtnText}>Set Supplier Payment</Text>
+                        <Text style={s.outlineBtnText}>Set First Payment</Text>
                       </Pressable>
                     </View>
                   </View>
