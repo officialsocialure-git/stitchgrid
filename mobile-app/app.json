@@ -24,12 +24,14 @@
       ],
       "expo-font",
       "expo-web-browser",
-      "expo-video"
+      "expo-video",
+      "@react-native-google-signin/google-signin"
     ],
     "experiments": {
       "typedRoutes": true
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/stitchgrid-app-icon.png",
         "backgroundColor": "#FFFFFF"
@@ -45,6 +47,7 @@
       ]
     },
     "ios": {
+      "googleServicesFile": "./GoogleService-Info.plist",
       "bundleIdentifier": "com.stitchgrid.mobileapp"
     },
     "extra": {

@@ -1,7 +1,7 @@
 import { ui } from '@/theme/ui';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import * as SecureStore from 'expo-secure-store';
-import {ActivityIndicator,Alert,Image,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {ActivityIndicator,Alert,Image,KeyboardAvoidingView,LayoutAnimation,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,UIManager,View} from 'react-native';
 import type {ScrollViewInstance} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -14,6 +14,7 @@ import {useKeyboardVisible} from '@/hooks/useKeyboardVisible';
 import {clearSession} from '@/services/auth/sessionService';
 
 const PURPLE = ui.accent;
+if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 type OrgProfile={id:string;name:string;legalName?:string|null;businessType?:string|null;taxId?:string|null;city?:string|null;country?:string|null;address?:string|null;serviceableRegions?:string|null;verificationStatus:string;businessMedia?:{id?:string;mediaType:string;url:string;fileName?:string|null}[];supplierProfile?:{description?:string|null;yearsInBusiness?:number|null;productionCapacity?:number|null;categories?:{id:string;category:string}[]}|null};
 export default function OrganizationSettingsScreen(){
  const router=useRouter();
@@ -89,9 +90,12 @@ export default function OrganizationSettingsScreen(){
    <View style={s.buyerFieldRow}>
     <MaterialCommunityIcons name={icon as any} size={28} color={PURPLE}/>
     <View style={s.buyerFieldCopy}><Text style={s.buyerFieldLabel}>{label}</Text><Text numberOfLines={expandedField===field?2:1} style={[s.buyerFieldValue,!value&&s.buyerFieldPlaceholder]}>{value||placeholder}</Text></View>
-    <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${label}`} hitSlop={12} onPress={()=>setExpandedField(current=>current===field?null:field)} style={s.buyerExpandButton}><MaterialCommunityIcons name={expandedField===field?'chevron-up':'chevron-right'} size={27} color="#697386"/></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${label}`} hitSlop={12} onPress={()=>{
+     LayoutAnimation.configureNext({duration:220,update:{type:LayoutAnimation.Types.easeInEaseOut},create:{type:LayoutAnimation.Types.easeInEaseOut,property:LayoutAnimation.Properties.opacity},delete:{type:LayoutAnimation.Types.easeInEaseOut,property:LayoutAnimation.Properties.opacity}});
+     setExpandedField(current=>current===field?null:field);
+    }} style={s.buyerExpandButton}><MaterialCommunityIcons name={expandedField===field?'chevron-up':'chevron-right'} size={27} color="#697386"/></Pressable>
    </View>
-   {expandedField===field&&<View style={s.buyerInputWrap}><TextInput autoFocus value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor="#8A91A0" multiline={multiline} textAlignVertical={multiline?'top':'center'} style={[s.buyerFieldInput,multiline&&s.buyerMultilineInput]}/><Pressable onPress={()=>setExpandedField(null)} style={s.buyerFieldDone}><Text style={s.buyerFieldDoneText}>Done</Text></Pressable></View>}
+   {expandedField===field&&<View style={s.buyerInputWrap}><TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor="#8A91A0" multiline={multiline} textAlignVertical={multiline?'top':'center'} style={[s.buyerFieldInput,multiline&&s.buyerMultilineInput]}/><Pressable onPress={()=>{LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);setExpandedField(null);}} style={s.buyerFieldDone}><Text style={s.buyerFieldDoneText}>Done</Text></Pressable></View>}
   </View>
  );
  const Field=({label,value,onChange,placeholder,editable=true}:{label:string;value:string;onChange:(v:string)=>void;placeholder:string;editable?:boolean})=><View style={s.field}><Text style={s.label}>{label}</Text><TextInput accessibilityLabel={label} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={ui.muted} editable={editable} style={[s.input,!editable&&s.readOnly]}/></View>;

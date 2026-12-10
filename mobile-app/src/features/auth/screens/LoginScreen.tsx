@@ -19,7 +19,10 @@ import {
 import { MaterialCommunityIcons, FontAwesome } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from '@/constants/env';
 import {
+  googleLogin,
   getRememberedIdentifier,
   getRememberMePreference,
   login,
@@ -90,7 +93,46 @@ export default function LoginScreen() {
   };
 
   const handleGoogleLogin = async () => {
-    setError('Google Login testing will be enabled in the development build. For now, please use email and password to test the app in Expo Go.');
+    setError('');
+    if (!GOOGLE_WEB_CLIENT_ID) {
+      setError('Google Sign-In is not configured. Please add EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID to the mobile app environment.');
+      return;
+    }
+
+    setGoogleLoading(true);
+    try {
+      GoogleSignin.configure({
+        webClientId: GOOGLE_WEB_CLIENT_ID,
+        ...(GOOGLE_IOS_CLIENT_ID ? { iosClientId: GOOGLE_IOS_CLIENT_ID } : {}),
+      });
+      if (Platform.OS === 'android') {
+        await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      }
+
+      const response = await GoogleSignin.signIn();
+      if (response.type === 'cancelled') return;
+      const credential = response.data.idToken;
+      if (!credential) {
+        throw new Error('Google did not return an ID token. Check the OAuth client configuration.');
+      }
+
+      const result = await googleLogin(credential);
+      if (result.requiresOnboarding || !result.activeMembership) {
+        router.replace('/google-onboarding');
+        return;
+      }
+
+      const admin = result.memberships?.find((item) => item.role === 'ADMIN');
+      const membership = admin || result.activeMembership;
+      if (membership?.role === 'BUYER') router.replace('/buyer/products' as any);
+      else if (membership?.role === 'SUPPLIER') router.replace('/workspace?role=SUPPLIER');
+      else if (membership?.role === 'ADMIN') router.replace('/workspace?role=ADMIN');
+      else router.replace('/workspace?role=UNKNOWN');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Google sign-in failed. Please try again.');
+    } finally {
+      setGoogleLoading(false);
+    }
   };
 
   const handleForgotPassword = async () => {
