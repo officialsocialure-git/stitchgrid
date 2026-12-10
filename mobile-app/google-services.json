@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "80140512080",
+    "project_id": "stitchgrid-514008",
+    "storage_bucket": "stitchgrid-514008.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:80140512080:android:c16765669d5597784e1a55",
+        "android_client_info": {
+          "package_name": "com.stitchgrid.mobileapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "80140512080-gin8hck0nno1an5ji5fntifoi43n1co4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.stitchgrid.mobileapp",
+            "certificate_hash": "c7a0e7f1d16fd18bc93fd335d6da0abc7b5c8f47"
+          }
+        },
+        {
+          "client_id": "80140512080-4pt12rrtpbtp75enrsbhup0td4uq9ljs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBRXsJoC0okZMz9DdHDwm9z6KiiAfruuh8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "80140512080-4pt12rrtpbtp75enrsbhup0td4uq9ljs.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
