@@ -19,7 +19,7 @@ import {
 import { MaterialCommunityIcons, FontAwesome } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import Constants from 'expo-constants';
 import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from '@/constants/env';
 import {
   googleLogin,
@@ -94,6 +94,10 @@ export default function LoginScreen() {
 
   const handleGoogleLogin = async () => {
     setError('');
+    if (Constants.appOwnership === 'expo') {
+      setError('Google Login is available in the STITCHGRID Development Build, not Expo Go. You can continue testing the rest of the app in Expo Go.');
+      return;
+    }
     if (!GOOGLE_WEB_CLIENT_ID) {
       setError('Google Sign-In is not configured. Please add EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID to the mobile app environment.');
       return;
@@ -101,6 +105,9 @@ export default function LoginScreen() {
 
     setGoogleLoading(true);
     try {
+      // Load the native Google Sign-In module only in a native development/production build.
+      // Expo Go does not include this native module in its binary.
+      const { GoogleSignin } = require('@react-native-google-signin/google-signin');
       GoogleSignin.configure({
         webClientId: GOOGLE_WEB_CLIENT_ID,
         ...(GOOGLE_IOS_CLIENT_ID ? { iosClientId: GOOGLE_IOS_CLIENT_ID } : {}),

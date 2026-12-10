@@ -34,7 +34,6 @@ coverage/
 *.p12
 *.cer
 GoogleService-Info.plist
-google-services.json
 
 # Debug logs
 *.log
