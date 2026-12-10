@@ -136,6 +136,7 @@ export default function BuyerSamplesScreen() {
 
   const [samplePriceDraft, setSamplePriceDraft] = useState('');
   const promptedSamplePaymentIds = useRef<Set<string>>(new Set());
+  const autoOpenedRouteSampleKey = useRef('');
   const isSupplier = membership?.role === 'SUPPLIER';
   const unreadCount = notifications.filter(item => !item.readAt).length;
 
@@ -182,13 +183,12 @@ export default function BuyerSamplesScreen() {
 
   useEffect(() => {
     let active = true;
-    const timer = setInterval(() => { if (active) void loadData(true); }, 60000);
     SecureStore.getItemAsync('sg_membership').then(raw => {
       if (active && raw) setMembership(JSON.parse(raw) as Membership);
     }).catch(() => { }).finally(() => {
       if (active) void loadData();
     });
-    return () => { active = false; clearInterval(timer); };
+    return () => { active = false; };
   }, [loadData]);
 
   const visibleSamples = useMemo(() => {
@@ -270,20 +270,30 @@ export default function BuyerSamplesScreen() {
       .filter(sample => isSupplier || String(sample.status).toUpperCase() === 'DISPATCHED')
       .sort((a, b) => new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime());
     const targetSample = orderSamples[0];
+    const autoOpenKey = targetSample ? `${targetOrderId}:${targetSample.id}` : '';
 
-    if (targetSample && selected?.id !== targetSample.id) openDetails(targetSample);
-  }, [routeOrderId, samples, isSupplier, selected?.id]);
+    // Deep-link into the latest sample only once. Closing the sheet or
+    // refreshing sample data must not reopen it automatically.
+    if (targetSample && autoOpenedRouteSampleKey.current !== autoOpenKey) {
+      autoOpenedRouteSampleKey.current = autoOpenKey;
+      openDetails(targetSample);
+    }
+  }, [routeOrderId, samples, isSupplier]);
 
   const performSampleAction = async (sample: Sample, status: string, extra: Record<string, unknown> = {}) => {
     try {
       setSubmitting(true);
       await apiPatch(`/samples/${sample.id}`, { status, ...extra });
+      // Close immediately after the successful submit. A later list refresh
+      // must never keep the sheet open if a background GET fails or is limited.
+      if (status === 'DISPATCHED') setSelected(null);
       await loadData(true);
-      const refreshed = await apiGet<Sample[]>('/samples');
-      const updated = refreshed.find(item => item.id === sample.id);
-      setSamples(refreshed);
-      if (updated) setSelected(updated);
-      else setSelected(null);
+      if (status !== 'DISPATCHED') {
+        const refreshed = await apiGet<Sample[]>('/samples');
+        const updated = refreshed.find(item => item.id === sample.id);
+        setSamples(refreshed);
+        setSelected(updated || null);
+      }
       setFeedbackAction(null);
       setFeedback('');
       Alert.alert('Updated', status === 'APPROVED' ? 'Sample approved successfully.' : status === 'REVISION_REQUIRED' ? 'Revision request sent to supplier.' : 'Sample status updated.');
@@ -455,7 +465,12 @@ export default function BuyerSamplesScreen() {
     }
   };
 
-  useRealtimeRefresh(loadData, ['*']);
+  useRealtimeRefresh(loadData, [
+    'sample:created',
+    'sample:updated',
+    'payment:updated',
+    'notification:new',
+  ]);
 
   const navigate = (section: string) => {
     setDrawerOpen(false);

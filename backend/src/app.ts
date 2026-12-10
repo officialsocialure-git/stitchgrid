@@ -75,9 +75,8 @@ if (env.NODE_ENV === "production") {
       limit: 1000,
       standardHeaders: "draft-7",
       legacyHeaders: false,
-      // Mobile users can share a public IP (carrier NAT / office Wi-Fi).
-      // Isolate authenticated API usage by a one-way hash of the access token.
-      // Keep IP-based limiting for anonymous requests.
+      // Anonymous requests are IP-limited. Authenticated requests are skipped
+      // here and counted in the separate per-token limiter below.
       keyGenerator: (req) => {
         const authorization = req.get("authorization") || "";
         const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
@@ -88,7 +87,25 @@ if (env.NODE_ENV === "production") {
         success: false,
         error: { message: "Too many requests. Please wait a moment and try again." },
       }),
-      skip: (req) => req.method === "OPTIONS",
+      skip: (req) => req.method === "OPTIONS" || /^Bearer\s+\S+/i.test(req.get("authorization") || ""),
+    })
+  );
+  app.use(
+    "/api",
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 5000,
+      standardHeaders: "draft-7",
+      legacyHeaders: false,
+      keyGenerator: (req) => {
+        const token = (req.get("authorization") || "").match(/^Bearer\s+(.+)$/i)?.[1] || "missing-token";
+        return `user-token:${createHash("sha256").update(token).digest("hex")}`;
+      },
+      handler: (_req, res) => res.status(429).json({
+        success: false,
+        error: { message: "Authenticated API request limit reached. Please wait and try again.", code: "AUTHENTICATED_API_RATE_LIMIT" },
+      }),
+      skip: (req) => req.method === "OPTIONS" || !/^Bearer\s+\S+/i.test(req.get("authorization") || ""),
     })
   );
   app.use(
