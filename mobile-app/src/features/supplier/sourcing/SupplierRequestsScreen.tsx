@@ -4,7 +4,7 @@ import { SourcingTabs } from '@/components/navigation/SourcingTabs';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Alert, Image, ImageBackground, Modal, Pressable, RefreshControl, ScrollView,
+  ActivityIndicator, FlatList, Alert, Dimensions, Image, ImageBackground, Modal, Pressable, RefreshControl, ScrollView,
   StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -18,7 +18,6 @@ import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 const PURPLE = ui.accent;
 const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
 const REQUESTS_HERO_IMG = require('../../../../assets/requests-quote-hero.jpg');
-type Tab = 'ALL' | 'NEW' | 'VIEWED' | 'QUOTE_SENT';
 type Rfq = {
   id: string; title?: string; description?: string; garmentType?: string; fabricSpec?: string;
   targetQuantity?: number; targetDate?: string; targetPrice?: number; status?: string; sampleImageUrl?: string | null;
@@ -40,6 +39,35 @@ const statusColor = (s: string) => s === 'Quote Sent'
   : s === 'Viewed' ? { bg: '#EAF4FF', fg: '#2464A5' }
   : { bg: '#F2EAFF', fg: PURPLE };
 
+type ProductDetailItem = NonNullable<Rfq['items']>[number];
+const parseProductDetails = (item: ProductDetailItem, rfq: Rfq) => {
+  const raw = [item.specifications, item.description].filter(Boolean).join('\n');
+  let parsed: any = {};
+  const jsonStart = raw.indexOf('{');
+  const jsonEnd = raw.lastIndexOf('}');
+  if (jsonStart >= 0 && jsonEnd > jsonStart) {
+    try { parsed = JSON.parse(raw.slice(jsonStart, jsonEnd + 1)); } catch { parsed = {}; }
+  }
+  const line = parsed?.lines?.[0] || parsed?.items?.[0] || {};
+  const attributes = { ...(line?.variantKey || {}), ...(line?.attributes || {}) };
+  const textValue = (label: string) => raw.match(new RegExp(`(?:^|\\n)\\s*${label}\\s*:\\s*([^\\r\\n]+)`, 'i'))?.[1]?.trim() || '';
+  const jsonTextValue = (key: string) => raw.match(new RegExp(`[\"']${key}[\"']\\s*:\\s*[\"']([^\"']+)[\"']`, 'i'))?.[1]?.trim() || '';
+  const purchaseType = String(attributes.purchaseType || line.purchaseType || parsed.purchaseType || parsed.purchase_type || textValue('Purchase Type') || jsonTextValue('purchaseType') || '').trim();
+  const colour = String(attributes.color || attributes.colour || line.color || line.colour || parsed.selectedColour || parsed.selectedColor || parsed.color || textValue('Selected Colour') || jsonTextValue('color') || jsonTextValue('colour') || '').trim();
+  const quantity = Number(line.quantity ?? item.quantity ?? rfq.targetQuantity ?? 0);
+  const unit = /meter/i.test(purchaseType) ? 'meter' : /yard/i.test(purchaseType) ? 'yard' : /kg/i.test(purchaseType) ? 'kg' : item.unit || line.unit || parsed.unit || 'pcs';
+  const categoryText = textValue('Category') || String(parsed.category || parsed.fabricCategory || parsed.productCategory || '');
+  // Some RFQ records store the specification labels with literal \\n separators.
+  // Keep only the category value before the next serialized field (e.g. Colours).
+  const category = categoryText.split(/\\n|\r?\n/i)[0].trim();
+  return {
+    category,
+    colour,
+    purchaseType,
+    quantity: quantity > 0 ? `${quantity.toLocaleString('en-IN')} ${unit}` : '',
+  };
+};
+
 export default function SupplierRequestsScreen() {
   const router = useRouter();
   const { quoteRfqId } = useLocalSearchParams<{ quoteRfqId?: string }>();
@@ -50,12 +78,20 @@ export default function SupplierRequestsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<Tab>('ALL');
   const [search, setSearch] = useState('');
   const [filterOpen, setFilterOpen] = useState(false);
-  const [category, setCategory] = useState('ALL');
-  const [location, setLocation] = useState('ALL');
-  const [filterStatus, setFilterStatus] = useState('ALL');
+  const filterButtonRef = useRef<View>(null);
+  const [filterPosition, setFilterPosition] = useState({ top: 140, left: 80 });
+  const toggleFilter = () => {
+    if (filterOpen) { setFilterOpen(false); return; }
+    filterButtonRef.current?.measureInWindow((x, y, width, height) => {
+      setFilterPosition({ top: y + height + 6, left: Math.max(12, Math.min(x + width - 270, Dimensions.get('window').width - 282)) });
+      setFilterOpen(true);
+    });
+  };
+  const [category, setCategory] = useState<string[]>([]);
+  const [location, setLocation] = useState<string[]>([]);
+  const [filterStatus, setFilterStatus] = useState<string[]>([]);
   const [viewed, setViewed] = useState<string[]>([]);
   const [selected, setSelected] = useState<Rfq | null>(null);
   const [detailTab, setDetailTab] = useState<'REQUIREMENTS' | 'BUYER_INFO'>('REQUIREMENTS');
@@ -64,7 +100,6 @@ export default function SupplierRequestsScreen() {
   const [linePrices, setLinePrices] = useState<Record<string, string>>({});
   const [delivery, setDelivery] = useState('21');
   const [sampleCost, setSampleCost] = useState('0');
-  const [terms, setTerms] = useState('50% Advance, 50% on QC Pass');
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -113,26 +148,18 @@ export default function SupplierRequestsScreen() {
   const fabric = (r: Rfq) => r.fabricSpec || r.items?.[0]?.description || 'Not specified';
   const city = (r: Rfq) => [r.buyer?.city, r.buyer?.country === 'IN' || !r.buyer?.country ? 'UP' : r.buyer?.country].filter(Boolean).join(', ') || 'Not specified';
 
-  const counts = useMemo(() => ({
-    ALL: rfqs.filter(r => r.status === 'OPEN').length,
-    NEW: rfqs.filter(r => r.status === 'OPEN' && getStatus(r) === 'New').length,
-    VIEWED: rfqs.filter(r => r.status === 'OPEN' && getStatus(r) === 'Viewed').length,
-    QUOTE_SENT: rfqs.filter(r => r.status === 'OPEN' && getStatus(r) === 'Quote Sent').length,
-  }), [rfqs, getStatus]);
-
   const categories = useMemo(() => Array.from(new Set(rfqs.map(garment).filter(Boolean))), [rfqs]);
   const locations = useMemo(() => Array.from(new Set(rfqs.map(city).filter(Boolean))), [rfqs]);
   const visible = useMemo(() => rfqs.filter(r => {
     if (r.status !== 'OPEN') return false;
     const s = getStatus(r);
-    if (tab !== 'ALL' && s !== (tab === 'QUOTE_SENT' ? 'Quote Sent' : tab === 'NEW' ? 'New' : 'Viewed')) return false;
     const q = search.trim().toLowerCase();
     if (q && ![code(r.id), r.id, r.title, garment(r), fabric(r), city(r), r.buyer?.name].some(v => String(v || '').toLowerCase().includes(q))) return false;
-    if (category !== 'ALL' && garment(r) !== category) return false;
-    if (location !== 'ALL' && city(r) !== location) return false;
-    if (filterStatus !== 'ALL' && s !== filterStatus) return false;
+    if (category.length > 0 && !category.includes(garment(r))) return false;
+    if (location.length > 0 && !location.includes(city(r))) return false;
+    if (filterStatus.length > 0 && !filterStatus.includes(s)) return false;
     return true;
-  }), [rfqs, tab, search, category, location, filterStatus, getStatus]);
+  }), [rfqs, search, category, location, filterStatus, getStatus]);
 
   const openDetails = async (rfq: Rfq) => {
     setSelected(rfq); setDetailTab('REQUIREMENTS'); setEditing(false);
@@ -148,7 +175,6 @@ export default function SupplierRequestsScreen() {
     setLinePrices(Object.fromEntries((rfq.items || []).map((item, index) => [item.id || 'line-' + index, String(existing?.items?.find(q => q.rfqItemId === item.id)?.unitPrice ?? existing?.items?.[index]?.unitPrice ?? rfq.targetPrice ?? 180)])));
     setDelivery(String(existing?.leadTimeDays || 21));
     setSampleCost(String(existing?.sampleCost || 0));
-    setTerms(existing?.terms || '50% Advance, 50% on QC Pass');
     setNote('');
   };
 
@@ -181,7 +207,7 @@ export default function SupplierRequestsScreen() {
       const payload = {
         rfqId: selected.id, supplierOrgId: orgId, totalAmount,
         currency: 'INR', leadTimeDays: days, sampleCost: sample, sampleLeadDays: 7,
-        moq: Math.max(...quoteItems.map(line => line.quantity)), terms: note.trim() ? `${terms}\n${note.trim()}` : terms,
+        moq: Math.max(...quoteItems.map(line => line.quantity)), terms: note.trim(),
         items: quoteItems,
       };
       if (existing) {
@@ -196,11 +222,6 @@ export default function SupplierRequestsScreen() {
     } finally { setSaving(false); }
   };
 
-  const tabItems: { key: Tab; label: string }[] = [
-    { key: 'ALL', label: 'All Requests' }, { key: 'NEW', label: 'New' },
-    { key: 'VIEWED', label: 'Viewed' }, { key: 'QUOTE_SENT', label: 'Quote Sent' },
-  ];
-
   return (
     <View style={styles.screen}>
       <AppHeader
@@ -214,7 +235,7 @@ export default function SupplierRequestsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
-        ListHeaderComponent={<View>
+        ListHeaderComponent={<View style={styles.listHeaderWrap}>
         <ImageBackground source={REQUESTS_HERO_IMG} style={styles.heroBanner} imageStyle={styles.heroBannerBg} resizeMode="cover">
           <View style={styles.heroBannerInner}>
             <View style={styles.heroBannerCopy}>
@@ -224,33 +245,18 @@ export default function SupplierRequestsScreen() {
           </View>
         </ImageBackground>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScroll} contentContainerStyle={styles.tabs}>
-          {tabItems.map(item => (
-            <Pressable key={item.key} onPress={() => setTab(item.key)} style={[styles.tab, tab === item.key && styles.tabActive]}>
-              <Text style={[styles.tabText, tab === item.key && styles.tabTextActive]}>{item.label} ({counts[item.key]})</Text>
+        <View style={styles.filterAnchor}>
+          <View style={styles.searchRow}>
+            <View style={styles.searchBox}>
+              <MaterialCommunityIcons name="magnify" size={20} color="#6B7280" />
+              <TextInput value={search} onChangeText={setSearch} placeholder="Search by RFQ ID or product..." placeholderTextColor="#7A8190" style={styles.searchInput} />
+              {search.length > 0 && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#9AA1AA" /></Pressable>}
+            </View>
+            <Pressable ref={filterButtonRef} accessibilityRole="button" accessibilityLabel="Filter buyer requests" accessibilityState={{ expanded: filterOpen }} style={[styles.filterButton, filterOpen && styles.filterButtonActive]} onPress={toggleFilter}>
+              <MaterialCommunityIcons name="tune-variant" size={20} color={filterOpen ? '#FFFFFF' : '#374151'} />
             </Pressable>
-          ))}
-        </ScrollView>
-
-        <View style={styles.searchRow}>
-          <View style={styles.searchBox}>
-            <MaterialCommunityIcons name="magnify" size={20} color="#6B7280" />
-            <TextInput value={search} onChangeText={setSearch} placeholder="Search by RFQ ID or product..." placeholderTextColor="#7A8190" style={styles.searchInput} />
-            {search.length > 0 && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#9AA1AA" /></Pressable>}
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Filter buyer requests" accessibilityState={{ expanded: filterOpen }} style={[styles.filterButton, filterOpen && styles.filterButtonActive]} onPress={() => setFilterOpen(v => !v)}>
-            <MaterialCommunityIcons name="tune-variant" size={20} color={filterOpen ? '#FFFFFF' : '#374151'} />
-          </Pressable>
         </View>
-        {filterOpen && <View style={styles.filterPanel}>
-          <Text style={styles.filterLabel}>Category</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>{['ALL', ...categories].map(v => <Pressable key={v} onPress={() => setCategory(v)} style={[styles.chip, category === v && styles.chipActive]}><Text style={[styles.chipText, category === v && styles.chipTextActive]}>{v === 'ALL' ? 'All' : v}</Text></Pressable>)}</ScrollView>
-          <Text style={styles.filterLabel}>Delivery Location</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>{['ALL', ...locations].map(v => <Pressable key={v} onPress={() => setLocation(v)} style={[styles.chip, location === v && styles.chipActive]}><Text style={[styles.chipText, location === v && styles.chipTextActive]}>{v === 'ALL' ? 'All' : v}</Text></Pressable>)}</ScrollView>
-          <Text style={styles.filterLabel}>Status</Text>
-          <View style={styles.chipRow}>{['ALL','New','Viewed','Quote Sent'].map(v => <Pressable key={v} onPress={() => setFilterStatus(v)} style={[styles.chip, filterStatus === v && styles.chipActive]}><Text style={[styles.chipText, filterStatus === v && styles.chipTextActive]}>{v === 'ALL' ? 'All' : v}</Text></Pressable>)}</View>
-          <Pressable onPress={() => { setCategory('ALL'); setLocation('ALL'); setFilterStatus('ALL'); setSearch(''); }}><Text style={styles.clearFilters}>Clear all filters</Text></Pressable>
-        </View>}
         </View>}
         ListEmptyComponent={loading ? <ListSkeleton count={3} variant="stacked" />
           : error ? <View style={styles.state}><MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#9099A5" /><Text style={styles.stateTitle}>Couldn't load buyer requests</Text><Text style={styles.stateText}>{error}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
@@ -321,6 +327,32 @@ export default function SupplierRequestsScreen() {
       />
 
             <AppBottomNav role="SUPPLIER" activeSection="requests" onNavigate={(section) => section === 'home' ? router.replace('/workspace?role=SUPPLIER' as any) : router.push({ pathname: '/supplier/[section]', params: { section } } as any)} />
+
+      <Modal transparent visible={filterOpen} animationType="none" statusBarTranslucent onRequestClose={() => setFilterOpen(false)}>
+        <View style={styles.filterModalRoot}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setFilterOpen(false)} />
+          <View style={[styles.filterPanelFloating, { top: filterPosition.top, left: filterPosition.left }]}>
+            <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={styles.filterPanelScroll}>
+              <Text style={styles.filterLabel}>Category</Text>
+              {categories.map(v => <Pressable key={v} style={styles.filterCheckRow} onPress={() => setCategory(current => current.includes(v) ? current.filter(x => x !== v) : [...current, v])}>
+                <MaterialCommunityIcons name={category.includes(v) ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={category.includes(v) ? PURPLE : '#87919D'} />
+                <Text style={[styles.filterCheckText, category.includes(v) && styles.filterCheckTextActive]}>{v}</Text>
+              </Pressable>)}
+              <Text style={styles.filterLabel}>Delivery Location</Text>
+              {locations.map(v => <Pressable key={v} style={styles.filterCheckRow} onPress={() => setLocation(current => current.includes(v) ? current.filter(x => x !== v) : [...current, v])}>
+                <MaterialCommunityIcons name={location.includes(v) ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={location.includes(v) ? PURPLE : '#87919D'} />
+                <Text style={[styles.filterCheckText, location.includes(v) && styles.filterCheckTextActive]}>{v}</Text>
+              </Pressable>)}
+              <Text style={styles.filterLabel}>Status</Text>
+              {['New', 'Viewed', 'Quote Sent'].map(v => <Pressable key={v} style={styles.filterCheckRow} onPress={() => setFilterStatus(current => current.includes(v) ? current.filter(x => x !== v) : [...current, v])}>
+                <MaterialCommunityIcons name={filterStatus.includes(v) ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={filterStatus.includes(v) ? PURPLE : '#87919D'} />
+                <Text style={[styles.filterCheckText, filterStatus.includes(v) && styles.filterCheckTextActive]}>{v}</Text>
+              </Pressable>)}
+              <Pressable onPress={() => { setCategory([]); setLocation([]); setFilterStatus([]); setSearch(''); }}><Text style={styles.clearFilters}>Clear all filters</Text></Pressable>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
 
       <Modal visible={!!selected} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => { setSelected(null); setEditing(false); }}>
         {selected && (() => {
@@ -402,12 +434,29 @@ export default function SupplierRequestsScreen() {
                 {editing ? (
                   <View style={styles.quoteCard}>
                     <Text style={styles.quoteTitle}>{detailQuote ? 'Revise Your Quote' : 'Send Your Quote'}</Text>
-                    {selected.items?.length ? selected.items.map((line, index) => <View key={line.id || index} style={{ marginBottom: 10 }}><Text style={styles.fieldLabel}>{line.name || 'Product'} · {Number(line.quantity || 0).toLocaleString('en-IN')} pcs (₹ / pc) *</Text><TextInput value={linePrices[line.id || 'line-' + index] ?? price} onChangeText={value => setLinePrices(current => ({ ...current, [line.id || 'line-' + index]: value }))} keyboardType="decimal-pad" style={styles.fieldInput} placeholder="Enter unit price" /><Text style={styles.metricLabel}>{line.specifications || line.description || 'Product specifications'}</Text></View>) : <><Text style={styles.fieldLabel}>Price per Piece (₹) *</Text><TextInput value={price} onChangeText={setPrice} keyboardType="decimal-pad" style={styles.fieldInput} placeholder="Enter price" /></>}
+                    {selected.items?.length ? selected.items.map((line, index) => {
+                      const details = parseProductDetails(line, selected);
+                      const unit = details.quantity.split(' ').slice(1).join(' ') || line.unit || 'pcs';
+                      return (
+                        <View key={line.id || index} style={{ marginBottom: 10 }}>
+                          <Text style={styles.fieldLabel}>{line.name || 'Product'} · {details.quantity || `${Number(line.quantity || 0).toLocaleString('en-IN')} ${unit}`} (₹ / {unit}) *</Text>
+                          <TextInput value={linePrices[line.id || 'line-' + index] ?? price} onChangeText={value => setLinePrices(current => ({ ...current, [line.id || 'line-' + index]: value }))} keyboardType="decimal-pad" style={styles.fieldInput} placeholder="Enter unit price" />
+                          <View style={styles.productDetailsCard}>
+                            <View style={styles.productDetailsHeader}>
+                              <MaterialCommunityIcons name="cube-outline" size={18} color={PURPLE} />
+                              <Text style={styles.productDetailsTitle}>Product Details</Text>
+                            </View>
+                            {details.category ? <View style={styles.productDetailRow}><Text style={styles.productDetailLabel}>Category</Text><Text style={styles.productDetailValue}>{details.category}</Text></View> : null}
+                            {details.colour ? <View style={styles.productDetailRow}><Text style={styles.productDetailLabel}>Selected Colour</Text><Text style={styles.productDetailValue}>{details.colour}</Text></View> : null}
+                            {details.purchaseType ? <View style={styles.productDetailRow}><Text style={styles.productDetailLabel}>Purchase Type</Text><Text style={styles.productDetailValue}>{details.purchaseType}</Text></View> : null}
+                            {details.quantity ? <View style={[styles.productDetailRow, styles.productDetailRowLast]}><Text style={styles.productDetailLabel}>Quantity</Text><Text style={styles.productDetailValue}>{details.quantity}</Text></View> : null}
+                          </View>
+                        </View>
+                      );
+                    }) : <><Text style={styles.fieldLabel}>Price per Unit (₹ / {selected.items?.[0]?.unit || 'pc'}) *</Text><TextInput value={price} onChangeText={setPrice} keyboardType="decimal-pad" style={styles.fieldInput} placeholder="Enter price" /></>}
                     <Text style={styles.fieldLabel}>Total Quotation Amount (₹)</Text><View style={styles.totalBox}><Text style={styles.totalText}>{money(selected.items?.length ? selected.items.reduce((sum, line, index) => sum + Number(line.quantity || 0) * Number(linePrices[line.id || 'line-' + index] || price || 0), 0) : Number(price || 0) * Math.max(1, Number(selected.targetQuantity || 1)))}</Text></View>
                     <Text style={styles.fieldLabel}>Delivery Time</Text><View style={styles.choiceRow}>{['15', '21', '30', '45'].map(v => <Pressable key={v} onPress={() => setDelivery(v)} style={[styles.choice, delivery === v && styles.choiceActive]}><Text style={[styles.choiceText, delivery === v && styles.choiceTextActive]}>{v} Days</Text></Pressable>)}</View>
                     <Text style={styles.fieldLabel}>Sample Cost (₹)</Text><TextInput value={sampleCost} onChangeText={setSampleCost} keyboardType="decimal-pad" style={styles.fieldInput} placeholder="0" />
-                    <Text style={styles.fieldLabel}>Payment Terms</Text>
-                    {['50% Advance, 50% on QC Pass', '30% Advance, 70% before Dispatch', '100% Secure Payment on PO', 'Net 30 Days'].map(v => <Pressable key={v} onPress={() => setTerms(v)} style={[styles.termChoice, terms === v && styles.choiceActive]}><MaterialCommunityIcons name={terms === v ? 'radiobox-marked' : 'radiobox-blank'} size={18} color={terms === v ? PURPLE : '#87919D'} /><Text style={[styles.choiceText, terms === v && styles.choiceTextActive]}>{v}</Text></Pressable>)}
                     <Text style={styles.fieldLabel}>Note (Optional)</Text><TextInput value={note} onChangeText={setNote} multiline style={[styles.fieldInput, { minHeight: 76, textAlignVertical: 'top' }]} placeholder="Additional details for buyer..." />
                     <Pressable style={[styles.submitButton, saving && { opacity: 0.6 }]} onPress={() => void submitQuote()} disabled={saving}>{saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{detailQuote ? 'Update & Submit Quote' : 'Submit Quote'}</Text>}</Pressable>
                     <Pressable onPress={() => setEditing(false)} style={styles.cancelButton}><Text style={styles.cancelText}>Back to RFQ Details</Text></Pressable>
@@ -464,12 +513,18 @@ export default function SupplierRequestsScreen() {
                           <Text style={styles.specValue}>{value}</Text>
                         </View>
                       ))}
-                      {selected.items?.length ? selected.items.map((line, index) => (
-                        <View key={line.id || index} style={styles.lineItemBox}>
-                          <Text style={styles.lineItemTitle}>{line.name || 'Item'} · {Number(line.quantity || 0).toLocaleString('en-IN')} {line.unit || 'pcs'}</Text>
-                          <Text style={styles.lineItemSpec}>{line.specifications || line.description || 'Standard buyer specifications'}</Text>
-                        </View>
-                      )) : null}
+                      {selected.items?.length ? selected.items.map((line, index) => {
+                        const details = parseProductDetails(line, selected);
+                        return (
+                          <View key={line.id || index} style={styles.lineItemBox}>
+                            <Text style={styles.lineItemTitle}>{line.name || 'Item'} · {details.quantity || `${Number(line.quantity || 0).toLocaleString('en-IN')} ${line.unit || 'pcs'}`}</Text>
+                            {details.category ? <View style={styles.productDetailRow}><Text style={styles.productDetailLabel}>Category</Text><Text style={styles.productDetailValue}>{details.category}</Text></View> : null}
+                            {details.colour ? <View style={styles.productDetailRow}><Text style={styles.productDetailLabel}>Selected Colour</Text><Text style={styles.productDetailValue}>{details.colour}</Text></View> : null}
+                            {details.purchaseType ? <View style={styles.productDetailRow}><Text style={styles.productDetailLabel}>Purchase Type</Text><Text style={styles.productDetailValue}>{details.purchaseType}</Text></View> : null}
+                            {details.quantity ? <View style={[styles.productDetailRow, styles.productDetailRowLast]}><Text style={styles.productDetailLabel}>Quantity</Text><Text style={styles.productDetailValue}>{details.quantity}</Text></View> : null}
+                          </View>
+                        );
+                      }) : null}
                     </View>
 
                     <View style={styles.detailSectionCard}>
@@ -530,13 +585,21 @@ const styles = StyleSheet.create({
   tabActive:{backgroundColor:'#EFE7FF',borderColor:'#D5C2FA'},
   tabText:{fontSize:12.5,fontWeight:'600',color:'#1F2937'},
   tabTextActive:{color:PURPLE,fontWeight:'700'},
+  listHeaderWrap:{zIndex:30,elevation:8,overflow:'visible'},
+  filterAnchor:{position:'relative',zIndex:40,elevation:10,overflow:'visible'},
   searchRow:{flexDirection:'row',gap:9,marginBottom:12},
-  searchBox:{height:44,flex:1,backgroundColor:ui.surface,borderWidth:1,borderColor:'#E3E5EC',borderRadius:999,paddingHorizontal:14,flexDirection:'row',alignItems:'center',gap:8},
+  searchBox:{height:44,flex:1,backgroundColor:ui.surface,borderWidth:1,borderColor:'#E3E5EC',borderRadius:6,paddingHorizontal:14,flexDirection:'row',alignItems:'center',gap:8},
   searchInput:{flex:1,fontSize:13,color:'#141824'},
-  filterButton:{width:46,height:44,borderRadius:14,backgroundColor:ui.surface,borderWidth:1,borderColor:'#E3E5EC',alignItems:'center',justifyContent:'center'},
+  filterButton:{width:46,height:44,borderRadius:6,backgroundColor:ui.surface,borderWidth:1,borderColor:'#E3E5EC',alignItems:'center',justifyContent:'center'},
   filterButtonActive:{backgroundColor:PURPLE,borderColor:PURPLE},
   filterPanel:{backgroundColor:ui.surface,borderWidth:1,borderColor:ui.border,borderRadius:16,padding:13,gap:9,marginBottom:12},
+  filterModalRoot:{flex:1},
+  filterPanelFloating:{position:'absolute',width:270,maxWidth:'88%',backgroundColor:ui.surface,borderWidth:1,borderColor:'#E3D9F5',borderRadius:12,padding:12,shadowColor:'#1F1235',shadowOpacity:0.18,shadowRadius:12,shadowOffset:{width:0,height:6},elevation:18,zIndex:100},
+  filterPanelScroll:{maxHeight:360},
   filterLabel:{fontSize:13,fontWeight:'700',color:'#5D6877',marginTop:4},
+  filterCheckRow:{minHeight:36,flexDirection:'row',alignItems:'center',gap:9,paddingVertical:5,paddingHorizontal:2},
+  filterCheckText:{fontSize:13,color:'#4B5563'},
+  filterCheckTextActive:{color:PURPLE,fontWeight:'700'},
   chipRow:{flexDirection:'row',flexWrap:'wrap',gap:7},
   chip:{paddingHorizontal:11,paddingVertical:8,borderRadius:20,backgroundColor:'#F3F4F6'},
   chipActive:{backgroundColor:ui.accentSoft},
@@ -549,27 +612,27 @@ const styles = StyleSheet.create({
   rfqImagePlaceholder:{width:106,height:124,borderRadius:12,backgroundColor:'#F2F3F7',alignItems:'center',justifyContent:'center',flexShrink:0},
   rfqBody:{flex:1,minWidth:0,justifyContent:'space-between',gap:4},
   cardTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6},
-  rfqCode:{fontSize:13,fontWeight:'800',color:PURPLE,flexShrink:1},
+  rfqCode:{fontSize:14,fontWeight:'800',color:PURPLE,flexShrink:1},
   statusPillWrap:{borderRadius:999,paddingHorizontal:11,paddingVertical:4,flexShrink:0},
   statusPill:{overflow:'hidden',borderRadius:999,paddingHorizontal:10,paddingVertical:4,fontSize:11.5,fontWeight:'700'},
-  statusPillText:{fontSize:11.5,fontWeight:'700'},
-  rfqTitle:{fontSize:16,fontWeight:'800',color:'#141824'},
+  statusPillText:{fontSize:12,fontWeight:'700'},
+  rfqTitle:{fontSize:17,fontWeight:'800',color:'#141824'},
   quoteSummaryRow:{flexDirection:'row',alignItems:'center',gap:6,flexWrap:'nowrap'},
-  quoteSummaryText:{fontSize:11.5,color:'#4B5563',flexShrink:1},
+  quoteSummaryText:{fontSize:12.5,color:'#4B5563',flexShrink:1},
   quoteSummaryStrong:{fontWeight:'700',color:PURPLE},
-  fabricLine:{fontSize:11.5,color:'#6B7280'},
+  fabricLine:{fontSize:12.5,color:'#6B7280'},
   metaRow:{flexDirection:'row',alignItems:'center',flexWrap:'nowrap',gap:5,paddingVertical:2},
   metaItem:{flexDirection:'row',alignItems:'center',gap:3,flexShrink:1,minWidth:0},
   metaDivider:{width:1,height:11,backgroundColor:'#E5E7EB'},
-  metaText:{fontSize:11,color:'#4B5563',flexShrink:1},
+  metaText:{fontSize:12,color:'#4B5563',flexShrink:1},
   metaStrong:{fontWeight:'700',color:'#141824'},
   cardFooter:{flexDirection:'row',alignItems:'center',gap:8,marginTop:5},
   cardFooterEnd:{justifyContent:'flex-end'},
-  sendButton:{flex:1,minHeight:36,backgroundColor:'#5B0EE8',borderRadius:999,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,paddingHorizontal:8},
-  sendText:{fontSize:12,fontWeight:'700',color:'#FFFFFF'},
-  detailsButton:{flex:1,minHeight:36,borderWidth:1.2,borderColor:'#6317E8',backgroundColor:'#FFFFFF',borderRadius:999,alignItems:'center',justifyContent:'center',paddingHorizontal:10},
+  sendButton:{flex:1,minHeight:36,backgroundColor:'#5B0EE8',borderRadius:5,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,paddingHorizontal:8},
+  sendText:{fontSize:13,fontWeight:'700',color:'#FFFFFF'},
+  detailsButton:{flex:1,minHeight:36,borderWidth:1.2,borderColor:'#6317E8',backgroundColor:'#FFFFFF',borderRadius:5,alignItems:'center',justifyContent:'center',paddingHorizontal:10},
   detailsButtonRight:{flex:0,minWidth:114,paddingHorizontal:16},
-  detailsText:{fontSize:12,fontWeight:'700',color:PURPLE},
+  detailsText:{fontSize:13,fontWeight:'700',color:PURPLE},
     state:{minHeight:230,alignItems:'center',justifyContent:'center',padding:25,gap:10},stateText:{fontSize:13,color:'#737D8B',textAlign:'center',lineHeight:20},stateTitle:{fontSize:17,fontWeight: '700',color:ui.ink},retry:{paddingHorizontal:22,paddingVertical:11,backgroundColor:PURPLE,borderRadius:12,marginTop:5},retryText:{color:ui.surface,fontWeight: '700'},
   drawer:{position:'absolute',zIndex:10,top:80,bottom:0,left:0,width:'68%',backgroundColor:ui.surface,padding:16,elevation: 0},drawerItem:{paddingVertical:15,paddingHorizontal:14,borderRadius:14},drawerActive:{backgroundColor:PURPLE},drawerText:{fontSize:16,fontWeight:'700',color:'#586372'},
   modalScreen:{flex:1,backgroundColor:'#F7F7FA'},
@@ -616,6 +679,7 @@ const styles = StyleSheet.create({
   detailStickyOutlineText:{fontSize:13,fontWeight:'700',color:PURPLE},
   detailStickyPrimary:{flex:1,minHeight:42,borderRadius:999,backgroundColor:'#5B0EE8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6},
   detailStickyPrimaryText:{fontSize:13,fontWeight:'700',color:'#FFFFFF'},
+  productDetailsCard:{marginTop:10,padding:12,borderRadius:13,backgroundColor:'#F7F2FF',borderWidth:1,borderColor:'#E5D6FF'},productDetailsHeader:{flexDirection:'row',alignItems:'center',gap:7,marginBottom:7},productDetailsTitle:{fontSize:13.5,fontWeight:'800',color:PURPLE},productDetailRow:{minHeight:28,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingVertical:4,borderBottomWidth:1,borderBottomColor:'#E9DFFC'},productDetailRowLast:{borderBottomWidth:0},productDetailLabel:{flex:1,fontSize:12.5,color:'#4B5563'},productDetailValue:{flex:1.2,fontSize:12.5,fontWeight:'800',color:'#141824'},
   quoteCard:{borderWidth:1,borderColor:'#E3D8F8',borderRadius:18,padding:16,marginTop:2,marginBottom:20,backgroundColor:'#FFFFFF'},quoteTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:17},quoteTitle:{fontSize:18,fontWeight: '700',color:ui.ink},quoteSent:{fontSize:13,color:'#16845A',fontWeight: '700',marginTop:5},revise:{flexDirection:'row',alignItems:'center',gap:4},reviseText:{fontSize:14,fontWeight: '700',color:PURPLE},quoteGrid:{flexDirection:'row',flexWrap:'wrap',gap:10,marginBottom:15},quoteMetric:{width:'48%',minHeight:90,backgroundColor:ui.surface,borderWidth:1,borderColor:ui.border,borderRadius:15,padding:13,justifyContent:'center'},metricLabel:{fontSize: 13,color:'#7A8592'},metricValue:{fontSize:19,fontWeight: '700',color:ui.ink,marginTop:6},termsText:{fontSize:14,color:'#303846',marginTop:6,lineHeight:21},
   fieldLabel:{fontSize:13,fontWeight: '700',color:'#394352',marginTop:14,marginBottom:7},fieldInput:{minHeight:49,borderWidth:1,borderColor:'#DDE1E7',borderRadius:12,paddingHorizontal:13,fontSize:15,color:ui.ink,backgroundColor:ui.surface},totalBox:{minHeight:48,backgroundColor:'#F4F1FA',borderRadius:13,justifyContent:'center',paddingHorizontal:13},totalText:{fontSize:16,fontWeight: '700',color:PURPLE},choiceRow:{flexDirection:'row',gap:8},choice:{flex:1,borderWidth:1,borderColor:'#E0E3E8',borderRadius:12,paddingVertical:12,alignItems:'center'},choiceActive:{borderColor:PURPLE,backgroundColor:'#F4EEFF'},choiceText:{fontSize: 13,color:'#536071'},choiceTextActive:{color:PURPLE,fontWeight: '700'},termChoice:{flexDirection:'row',alignItems:'center',gap:9,padding:11,borderWidth:1,borderColor:ui.border,borderRadius:12,marginBottom:7},submitButton:{minHeight:51,backgroundColor:PURPLE,borderRadius:14,alignItems:'center',justifyContent:'center',marginTop:18},submitText:{fontSize:15,fontWeight: '700',color:ui.surface},cancelButton:{alignItems:'center',padding:13},cancelText:{color:'#6C7786',fontWeight: '700'},
 });

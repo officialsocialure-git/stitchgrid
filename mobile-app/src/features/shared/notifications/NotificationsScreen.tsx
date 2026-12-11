@@ -87,7 +87,9 @@ export default function BuyerNotificationsScreen() {
         await apiPatch(`/notifications/${item.id}/read`, {});
         setItems(current => current.map(value => value.id === item.id ? { ...value, readAt: new Date().toISOString() } : value));
       }
-      if (/sample/i.test(item.title)) {
+      if (role === 'SUPPLIER' && /sample approved/i.test(item.title)) {
+        router.replace('/supplier/in-production' as any);
+      } else if (/sample/i.test(item.title)) {
         router.replace({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'samples' } } as any);
       } else if (/order|milestone|production/i.test(item.title)) {
         router.replace({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'orders' } } as any);
@@ -155,15 +157,19 @@ export default function BuyerNotificationsScreen() {
           : error ? <View style={styles.state}><Text style={styles.error}>{error}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
           : <View style={styles.state}><MaterialCommunityIcons name="bell-sleep-outline" size={36} color={ui.muted} /><Text style={styles.emptyTitle}>You're all caught up</Text><Text style={styles.muted}>New updates will appear here.</Text></View>
         }
-        renderItem={({ item }) => <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}. ${item.body}`} onPress={() => void openNotification(item)} style={[styles.card, !item.readAt && styles.unread]}>
+        renderItem={({ item }) => {
+          const showProductionAction = role === 'SUPPLIER' && /sample approved/i.test(item.title);
+          return <View style={[styles.card, !item.readAt && styles.unread]}>
           <View style={styles.icon}><MaterialCommunityIcons name="bell-outline" size={22} color={PURPLE} /></View>
           <View style={{ flex: 1 }}>
             <View style={styles.row}><Text style={styles.title}>{item.title}</Text>{!item.readAt && <View style={styles.dot} />}</View>
             <Text style={styles.body}>{item.body}</Text>
             <Text style={styles.date}>{dateLabel(item.createdAt)}</Text>
+            {showProductionAction && <Pressable accessibilityRole="button" accessibilityLabel="Continue to Production" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="factory" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>Continue to Production</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
           </View>
-          <MaterialCommunityIcons name="chevron-right" size={21} color={ui.muted} />
-        </Pressable>}
+          {!showProductionAction && <MaterialCommunityIcons name="chevron-right" size={21} color={ui.muted} />}
+        </View>;
+        }}
       />
     </View>
   );
@@ -185,6 +191,8 @@ const styles = StyleSheet.create({
   clearButton:{flexDirection:'row',alignItems:'center',gap:6,paddingVertical:9,paddingHorizontal:12,borderRadius:10,backgroundColor:'#FFF1F0'},
   clearText:{fontSize:12,fontWeight:'700',color:'#B42318'},
   card:{backgroundColor:ui.surface,borderWidth:1,borderColor:'#E5E8EE',borderRadius:16,padding:14,flexDirection:'row',alignItems:'flex-start',gap:11},
+  productionAction:{marginTop:11,minHeight:40,paddingHorizontal:12,borderRadius:7,backgroundColor:ui.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},
+  productionActionText:{fontSize:13,fontWeight:'700',color:'#FFFFFF'},
   unread:{backgroundColor:'#F8F5FF',borderColor:'#DCCFF7'},
   icon:{width:40,height:40,borderRadius:13,backgroundColor:ui.accentSoft,alignItems:'center',justifyContent:'center'},
   row:{flexDirection:'row',alignItems:'center',gap:8},

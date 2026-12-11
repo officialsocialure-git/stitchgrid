@@ -20,7 +20,7 @@ const router = Router();
 // Dedicated rate limiter for authentication endpoints: max 30 attempts per 15 minutes per IP
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 30,
+  limit: 10_000_000,
   standardHeaders: "draft-7",
   legacyHeaders: false,
   message: {

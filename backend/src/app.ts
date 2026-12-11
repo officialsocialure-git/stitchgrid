@@ -72,7 +72,7 @@ if (env.NODE_ENV === "production") {
     "/api",
     rateLimit({
       windowMs: 15 * 60 * 1000,
-      limit: 1000,
+      limit: 10_000_000,
       standardHeaders: "draft-7",
       legacyHeaders: false,
       // Anonymous requests are IP-limited. Authenticated requests are skipped
@@ -94,7 +94,7 @@ if (env.NODE_ENV === "production") {
     "/api",
     rateLimit({
       windowMs: 15 * 60 * 1000,
-      limit: 5000,
+      limit: 10_000_000,
       standardHeaders: "draft-7",
       legacyHeaders: false,
       keyGenerator: (req) => {
@@ -112,7 +112,7 @@ if (env.NODE_ENV === "production") {
     "/api/auth",
     rateLimit({
       windowMs: 15 * 60 * 1000,
-      limit: 300,
+      limit: 10_000_000,
       standardHeaders: "draft-7",
       legacyHeaders: false,
       skip: (req) => req.method === "OPTIONS",

@@ -156,7 +156,7 @@ export default function SupplierPaymentsScreen() {
       setSaving(true);
       await apiPost(`/payments/orders/${order.id}/production-amount`, { amount: amountValue });
       await load(true);
-      Alert.alert('First payment request submitted', 'The buyer has been notified and can now see and pay the First Payment. The remaining balance is the Final Payment.');
+      Alert.alert('First payment request sent', 'The buyer has been notified. You will return to In Production to track the payment.', [{ text: 'OK', onPress: () => router.back() }]);
     } catch (e) {
       Alert.alert('Unable to set production amount', e instanceof Error ? e.message : 'Please try again.');
     } finally {

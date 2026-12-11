@@ -336,6 +336,12 @@ export async function updateSample(req: Request, res: Response, next: NextFuncti
         url: z.string().min(1).max(2000),
         label: z.string().max(100).default("Sample Photo")
       })).max(30).optional(),
+      specifications: z.object({
+        fabric: z.string().trim().max(160).optional(),
+        color: z.string().trim().max(120).optional(),
+        sizes: z.string().trim().max(120).optional(),
+        finish: z.string().trim().max(160).optional(),
+      }).optional(),
       files: z.array(fileSchema).max(30).optional(),
       supplierNote: z.string().max(5000).optional(),
       samplePrice: z.coerce.number().positive().max(9999999).optional(),
@@ -366,8 +372,8 @@ export async function updateSample(req: Request, res: Response, next: NextFuncti
         throw new AppError(403, "Only buyer can approve, reject or request revisions on a sample");
       }
     }
-    if ((input.photos !== undefined || input.files !== undefined || input.supplierNote !== undefined || input.samplePrice !== undefined) && !supplier) {
-      throw new AppError(403, "Only supplier can upload sample attachments, set sample price or update the supplier note");
+    if ((input.photos !== undefined || input.files !== undefined || input.supplierNote !== undefined || input.samplePrice !== undefined || input.specifications !== undefined) && !supplier) {
+      throw new AppError(403, "Only supplier can upload sample attachments, add sample specifications, set sample price or update the supplier note");
     }
     if (input.samplePrice !== undefined && sample.status === "APPROVED") throw new AppError(409, "Sample price cannot be changed after buyer approval.");
     if (input.samplePrice !== undefined && !["ACCEPTED", "SAMPLE_PENDING"].includes(sample.purchaseOrder.status)) throw new AppError(409, "Supplier can set the sample price after accepting the purchase order.");
@@ -401,6 +407,7 @@ export async function updateSample(req: Request, res: Response, next: NextFuncti
       ...existingMeta,
       description: input.notes !== undefined ? input.notes : existingMeta.description,
       photos: input.photos !== undefined ? input.photos : (existingMeta.photos || []),
+      specifications: input.specifications !== undefined ? { ...(existingMeta.specifications || {}), ...input.specifications } : (existingMeta.specifications || {}),
       files: input.files !== undefined ? input.files : (existingMeta.files || []),
       supplierNote: input.supplierNote !== undefined ? input.supplierNote : (existingMeta.supplierNote || ""),
       samplePrice: input.samplePrice !== undefined ? input.samplePrice : existingMeta.samplePrice,
@@ -411,7 +418,7 @@ export async function updateSample(req: Request, res: Response, next: NextFuncti
       history: [
         ...(Array.isArray(existingMeta.history) ? existingMeta.history : []),
         {
-          action: statusChanged ? `Sample status changed to ${newStatus}` : (input.feedback ? "Buyer feedback added" : input.supplierNote ? "Supplier note updated" : input.photos || input.files ? "Sample attachments updated" : "Sample details updated"),
+          action: statusChanged ? `Sample status changed to ${newStatus}` : (input.feedback ? "Buyer feedback added" : input.supplierNote ? "Supplier note updated" : input.specifications ? "Sample specifications updated" : input.photos || input.files ? "Sample attachments updated" : "Sample details updated"),
           status: newStatus,
           note: input.feedback || input.supplierNote || input.notes || "",
           createdAt: now,
@@ -451,7 +458,7 @@ export async function updateSample(req: Request, res: Response, next: NextFuncti
       }
     }).catch(() => {});
 
-    const shouldNotifyPartner = statusChanged || input.supplierNote !== undefined || input.samplePrice !== undefined || input.photos !== undefined || input.files !== undefined;
+    const shouldNotifyPartner = statusChanged || input.supplierNote !== undefined || input.samplePrice !== undefined || input.photos !== undefined || input.files !== undefined || input.specifications !== undefined;
     if (shouldNotifyPartner) {
       const recipientRole = supplier ? "BUYER" : "SUPPLIER";
       const recipientOrgId = supplier ? sample.purchaseOrder.buyerOrgId : sample.purchaseOrder.supplierOrgId;
@@ -471,7 +478,9 @@ export async function updateSample(req: Request, res: Response, next: NextFuncti
           : statusChanged
             ? `Supplier updated the sample for order ${sample.purchaseOrder.poNumber}: ${newStatus.replaceAll("_", " ").toLowerCase()}.`
             : `Supplier added sample photos or notes for order ${sample.purchaseOrder.poNumber}.`)
-        : `Buyer updated the sample for order ${sample.purchaseOrder.poNumber}: ${newStatus.replaceAll("_", " ").toLowerCase()}.${input.feedback ? ` Buyer feedback: ${input.feedback}` : ""}`;
+        : (newStatus === "APPROVED"
+          ? `Your sample has been approved for order ${sample.purchaseOrder.poNumber}. Continue to Production to review the next steps and first payment.`
+          : `Buyer updated the sample for order ${sample.purchaseOrder.poNumber}: ${newStatus.replaceAll("_", " ").toLowerCase()}.${input.feedback ? ` Buyer feedback: ${input.feedback}` : ""}`);
       if (recipientIds.length) {
         await prisma.notification.createMany({ data: recipientIds.map(userId => ({ userId, title, body })) });
         recipientIds.forEach(userId => emitToUser(userId, "notification:new", { title, orderId: sample.purchaseOrderId, sampleId: sample.id }));

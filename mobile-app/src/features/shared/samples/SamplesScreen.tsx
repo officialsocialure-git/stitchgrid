@@ -103,13 +103,15 @@ export default function BuyerSamplesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [sampleTypeFilter, setSampleTypeFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState<string[]>([]);
+  const [sampleTypeFilter, setSampleTypeFilter] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
   const [filterOpen, setFilterOpen] = useState(false);
+  const filterButtonRef = useRef<View>(null);
+  const [filterPosition, setFilterPosition] = useState({ top: 150, left: 80 });
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [draftStatus, setDraftStatus] = useState('All');
-  const [draftType, setDraftType] = useState('All');
+  const [draftStatus, setDraftStatus] = useState<string[]>([]);
+  const [draftType, setDraftType] = useState<string[]>([]);
   const [draftSort, setDraftSort] = useState<'newest' | 'oldest'>('newest');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -131,6 +133,7 @@ export default function BuyerSamplesScreen() {
   const [feedback, setFeedback] = useState('');
   const [feedbackAction, setFeedbackAction] = useState<'REJECTED' | 'REVISION_REQUIRED' | null>(null);
   const [supplierNoteDraft, setSupplierNoteDraft] = useState('');
+  const [sampleSpecsDraft, setSampleSpecsDraft] = useState({ fabric: '', color: '', sizes: '', finish: '' });
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -200,11 +203,8 @@ export default function BuyerSamplesScreen() {
         const name = sample.sampleName || sample.purchaseOrder?.items?.[0]?.name || 'Apparel Sample';
         const matchesSearch = !query || [name, partner || '', po, sample.sampleType || '', sample.quantity || '', sample.parsedMeta?.specifications?.fabric || ''].some(value => String(value).toLowerCase().includes(query));
         if (!matchesSearch) return false;
-        if (sampleTypeFilter !== 'All' && !(sample.sampleType || '').toLowerCase().includes(sampleTypeFilter.toLowerCase())) return false;
-        if (statusFilter !== 'All') {
-          const label = statusLabel(sample.status, !!isSupplier);
-          if (label !== statusFilter) return false;
-        }
+        if (sampleTypeFilter.length > 0 && !sampleTypeFilter.some(type => (sample.sampleType || '').toLowerCase().includes(type.toLowerCase()))) return false;
+        if (statusFilter.length > 0 && !statusFilter.includes(statusLabel(sample.status, !!isSupplier))) return false;
         return true;
       })
       .sort((a, b) => sortBy === 'newest'
@@ -256,6 +256,7 @@ export default function BuyerSamplesScreen() {
     setFeedback('');
     setFeedbackAction(null);
     setSupplierNoteDraft(sample.supplierNote || '');
+    setSampleSpecsDraft({ fabric: sample.parsedMeta?.specifications?.fabric || '', color: sample.parsedMeta?.specifications?.color || '', sizes: sample.parsedMeta?.specifications?.sizes || '', finish: sample.parsedMeta?.specifications?.finish || '' });
     setSamplePriceDraft(String(sample.parsedMeta?.samplePrice ?? ''));
   };
 
@@ -429,7 +430,7 @@ export default function BuyerSamplesScreen() {
     if (!selected) return;
     try {
       setSubmitting(true);
-      await apiPatch(`/samples/${selected.id}`, { photos: localPhotos });
+      await apiPatch(`/samples/${selected.id}`, { photos: localPhotos, specifications: sampleSpecsDraft });
       const refreshed = await apiGet<Sample[]>('/samples');
       setSamples(refreshed);
       setSelected(refreshed.find(item => item.id === selected.id) || null);
@@ -449,6 +450,7 @@ export default function BuyerSamplesScreen() {
     }
     await performSampleAction(selected, 'DISPATCHED', {
       photos: localPhotos,
+      specifications: sampleSpecsDraft,
       supplierNote: 'Sample photos submitted to buyer for review.',
     });
   };
@@ -553,8 +555,11 @@ export default function BuyerSamplesScreen() {
             <TextInput value={search} onChangeText={setSearch} placeholder={isSupplier ? 'Search by sample, buyer or order...' : 'Search by sample name, supplier...'} placeholderTextColor="#7A8190" style={styles.searchInput} />
             {search.length > 0 && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#9AA1AA" /></Pressable>}
           </View>
-          <Pressable style={styles.filterButton} onPress={() => {
-            setDraftStatus(statusFilter); setDraftType(sampleTypeFilter); setDraftSort(sortBy); setFilterOpen(true);
+          <Pressable ref={filterButtonRef} style={styles.filterButton} onPress={() => {
+            filterButtonRef.current?.measureInWindow((x, y, width, height) => {
+              setFilterPosition({ top: y + height + 6, left: Math.max(12, Math.min(x + width - 280, Dimensions.get('window').width - 292)) });
+              setDraftStatus(statusFilter); setDraftType(sampleTypeFilter); setDraftSort(sortBy); setFilterOpen(true);
+            });
           }}>
             <MaterialCommunityIcons name="tune-variant" size={20} color="#3B4252" />
           </Pressable>
@@ -574,8 +579,8 @@ export default function BuyerSamplesScreen() {
           <View style={styles.stateCard}>
             <MaterialCommunityIcons name="hanger" size={34} color="#A0A6B0" />
             <Text style={styles.stateTitle}>No samples found</Text>
-            <Text style={styles.stateText}>{search || statusFilter !== 'All' || sampleTypeFilter !== 'All' ? 'Try changing your search or filters.' : isSupplier ? 'Sample requests from buyers will appear here.' : 'Request a sample from one of your active purchase orders.'}</Text>
-            {(search || statusFilter !== 'All' || sampleTypeFilter !== 'All') && <Pressable style={styles.retryButton} onPress={() => { setSearch(''); setStatusFilter('All'); setSampleTypeFilter('All'); }}><Text style={styles.retryText}>Clear Filters</Text></Pressable>}
+            <Text style={styles.stateText}>{search || statusFilter.length > 0 || sampleTypeFilter.length > 0 ? 'Try changing your search or filters.' : isSupplier ? 'Sample requests from buyers will appear here.' : 'Request a sample from one of your active purchase orders.'}</Text>
+            {(search || statusFilter.length > 0 || sampleTypeFilter.length > 0) && <Pressable style={styles.retryButton} onPress={() => { setSearch(''); setStatusFilter([]); setSampleTypeFilter([]); }}><Text style={styles.retryText}>Clear Filters</Text></Pressable>}
           </View>
         ) : visibleSamples.map(sample => {
           const colors = statusColors(sample.status);
@@ -630,10 +635,12 @@ export default function BuyerSamplesScreen() {
               </View>
               {hasMultiActions && (
                 <View style={styles.cardActionRow}>
-                  <Pressable style={styles.cardViewButton} onPress={() => openDetails(sample)}>
-                    <MaterialCommunityIcons name="eye-outline" size={14} color={PURPLE} />
-                    <Text numberOfLines={1} adjustsFontSizeToFit style={styles.cardViewButtonText}>View Details</Text>
-                  </Pressable>
+                  {!isSupplier && (
+                    <Pressable style={styles.cardViewButton} onPress={() => openDetails(sample)}>
+                      <MaterialCommunityIcons name="eye-outline" size={14} color={PURPLE} />
+                      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.cardViewButtonText}>View Details</Text>
+                    </Pressable>
+                  )}
                   {!isSupplier && sample.status === 'DISPATCHED' && (
                     <Pressable style={styles.cardApproveButton} onPress={() => performSampleAction(sample, 'APPROVED', { feedback: 'Sample approved by buyer.' })} disabled={submitting}>
                       <MaterialCommunityIcons name="check" size={14} color="#FFFFFF" />
@@ -647,7 +654,7 @@ export default function BuyerSamplesScreen() {
                     </Pressable>
                   )}
                   {isSupplier && (sample.status === 'REQUESTED' || sample.status === 'IN_PROGRESS' || sample.status === 'REVISION_REQUIRED') && (
-                    <Pressable style={styles.cardApproveButton} onPress={() => {
+                    <Pressable style={[styles.cardApproveButton, styles.supplierMarkReadyButton]} onPress={() => {
                       if (!(sample.photos || []).length) {
                         openDetails(sample);
                         setDetailsTab('Sample Photos');
@@ -671,28 +678,45 @@ export default function BuyerSamplesScreen() {
 
 
 
-      <Modal visible={filterOpen} transparent animationType="fade" onRequestClose={() => setFilterOpen(false)}>
-        <Pressable style={styles.modalBackdrop} onPress={() => setFilterOpen(false)}>
-          <Pressable style={styles.sheet} onPress={() => { }}>
-            <View style={styles.sheetHeader}><Text style={styles.sheetTitle}>Filter Samples</Text><Pressable onPress={() => setFilterOpen(false)}><MaterialCommunityIcons name="close" size={24} color="#68727F" /></Pressable></View>
-            <Text style={styles.sectionLabel}>FILTER BY STATUS</Text>
-            <View style={styles.chipWrap}>
-              {(isSupplier ? SUPPLIER_TABS : BUYER_TABS).map(tab => <Pressable key={tab} onPress={() => setDraftStatus(tab)} style={[styles.choiceChip, draftStatus === tab && styles.choiceChipActive]}><Text style={[styles.choiceText, draftStatus === tab && styles.choiceTextActive]}>{tab}</Text></Pressable>)}
+      <Modal visible={filterOpen} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setFilterOpen(false)}>
+        <View style={styles.filterOverlay}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setFilterOpen(false)} />
+          <View style={[styles.filterPopup, { top: filterPosition.top, left: filterPosition.left, maxHeight: Math.max(260, Dimensions.get('window').height - filterPosition.top - bottomHeight - insets.bottom - 16) }]}>
+            <View style={styles.filterPopupHeader}>
+              <Text style={styles.sheetTitle}>Filter Samples</Text>
+              <Pressable onPress={() => setFilterOpen(false)} hitSlop={8}><MaterialCommunityIcons name="close" size={21} color="#68727F" /></Pressable>
             </View>
-            <Text style={styles.sectionLabel}>SAMPLE TYPE</Text>
-            <View style={styles.chipWrap}>
-              {['All', ...SAMPLE_TYPES].map(type => <Pressable key={type} onPress={() => setDraftType(type)} style={[styles.choiceChip, draftType === type && styles.choiceChipActive]}><Text style={[styles.choiceText, draftType === type && styles.choiceTextActive]}>{type}</Text></Pressable>)}
+            <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={styles.filterPopupScroll}>
+              <Text style={styles.sectionLabel}>FILTER BY STATUS</Text>
+              <Pressable style={styles.filterCheckRow} onPress={() => setDraftStatus([])}>
+                <MaterialCommunityIcons name={draftStatus.length === 0 ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={draftStatus.length === 0 ? PURPLE : '#87919D'} />
+                <Text style={[styles.filterCheckText, draftStatus.length === 0 && styles.filterCheckTextActive]}>All</Text>
+              </Pressable>
+              {(isSupplier ? SUPPLIER_TABS : BUYER_TABS).filter(tab => tab !== 'All').map(tab => <Pressable key={tab} style={styles.filterCheckRow} onPress={() => setDraftStatus(current => current.includes(tab) ? current.filter(value => value !== tab) : [...current, tab])}>
+                <MaterialCommunityIcons name={draftStatus.includes(tab) ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={draftStatus.includes(tab) ? PURPLE : '#87919D'} />
+                <Text style={[styles.filterCheckText, draftStatus.includes(tab) && styles.filterCheckTextActive]}>{tab}</Text>
+              </Pressable>)}
+              <Text style={styles.sectionLabel}>SAMPLE TYPE</Text>
+              <Pressable style={styles.filterCheckRow} onPress={() => setDraftType([])}>
+                <MaterialCommunityIcons name={draftType.length === 0 ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={draftType.length === 0 ? PURPLE : '#87919D'} />
+                <Text style={[styles.filterCheckText, draftType.length === 0 && styles.filterCheckTextActive]}>All</Text>
+              </Pressable>
+              {SAMPLE_TYPES.map(type => <Pressable key={type} style={styles.filterCheckRow} onPress={() => setDraftType(current => current.includes(type) ? current.filter(value => value !== type) : [...current, type])}>
+                <MaterialCommunityIcons name={draftType.includes(type) ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={draftType.includes(type) ? PURPLE : '#87919D'} />
+                <Text style={[styles.filterCheckText, draftType.includes(type) && styles.filterCheckTextActive]}>{type}</Text>
+              </Pressable>)}
+              <Text style={styles.sectionLabel}>SORT BY</Text>
+              {[{ label: 'Newest First', value: 'newest' }, { label: 'Oldest First', value: 'oldest' }].map(item => <Pressable key={item.value} style={styles.filterCheckRow} onPress={() => setDraftSort(item.value as 'newest' | 'oldest')}>
+                <MaterialCommunityIcons name={draftSort === item.value ? 'radiobox-marked' : 'radiobox-blank'} size={20} color={draftSort === item.value ? PURPLE : '#87919D'} />
+                <Text style={[styles.filterCheckText, draftSort === item.value && styles.filterCheckTextActive]}>{item.label}</Text>
+              </Pressable>)}
+            </ScrollView>
+            <View style={styles.filterPopupActions}>
+              <Pressable style={styles.secondaryButton} onPress={() => { setDraftStatus([]); setDraftType([]); setDraftSort('newest'); }}><Text style={styles.secondaryButtonText}>Reset</Text></Pressable>
+              <Pressable style={styles.approveButton} onPress={() => { setStatusFilter(draftStatus); setSampleTypeFilter(draftType); setSortBy(draftSort); setFilterOpen(false); }}><Text style={styles.approveButtonText}>Apply</Text></Pressable>
             </View>
-            <Text style={styles.sectionLabel}>SORT BY</Text>
-            <View style={styles.chipWrap}>
-              {[{ label: 'Newest First', value: 'newest' }, { label: 'Oldest First', value: 'oldest' }].map(item => <Pressable key={item.value} onPress={() => setDraftSort(item.value as 'newest' | 'oldest')} style={[styles.choiceChip, draftSort === item.value && styles.choiceChipActive]}><Text style={[styles.choiceText, draftSort === item.value && styles.choiceTextActive]}>{item.label}</Text></Pressable>)}
-            </View>
-            <View style={styles.sheetActions}>
-              <Pressable style={styles.secondaryButton} onPress={() => { setDraftStatus('All'); setDraftType('All'); setDraftSort('newest'); }}><Text style={styles.secondaryButtonText}>Reset</Text></Pressable>
-              <Pressable style={styles.approveButton} onPress={() => { setStatusFilter(draftStatus); setSampleTypeFilter(draftType); setSortBy(draftSort); setFilterOpen(false); }}><Text style={styles.approveButtonText}>Apply Filters</Text></Pressable>
-            </View>
-          </Pressable>
-        </Pressable>
+          </View>
+        </View>
       </Modal>
 
       <Modal visible={notificationsOpen} transparent animationType="fade" onRequestClose={() => setNotificationsOpen(false)}>
@@ -804,6 +828,14 @@ export default function BuyerSamplesScreen() {
                       <Text style={styles.uploadHelp}>Select images from your device</Text>
                     </Pressable>
                     {localPhotos.length ? <View style={styles.photoGrid}>{localPhotos.map((photo, index) => <Pressable key={photo.url + index} accessibilityRole="button" accessibilityLabel={`Show sample photo ${index + 1} of ${localPhotos.length}${photo.label ? `, ${photo.label}` : ''}`} accessibilityState={{ selected: activePhotoIndex === index }} onPress={() => setActivePhotoIndex(index)}><Image accessible={false} source={{ uri: absoluteUrl(photo.url) }} style={[styles.photoThumb, activePhotoIndex === index && styles.photoThumbActive]} /></Pressable>)}</View> : <Text style={styles.emptyUpload}>No photos uploaded yet. Select files above to preview front, back, fabric and close-up angles.</Text>}
+                    <View style={{ gap: 9, marginTop: 18 }}>
+                      <Text style={styles.sectionLabel}>SAMPLE SPECIFICATIONS (OPTIONAL)</Text>
+                      <Text style={styles.uploadHelp}>Add the actual sample details so the buyer can review them.</Text>
+                      <TextInput value={sampleSpecsDraft.fabric} onChangeText={value => setSampleSpecsDraft(current => ({ ...current, fabric: value }))} placeholder="Fabric (e.g. 100% cotton)" style={styles.formInput} />
+                      <TextInput value={sampleSpecsDraft.color} onChangeText={value => setSampleSpecsDraft(current => ({ ...current, color: value }))} placeholder="Color (e.g. Navy Blue)" style={styles.formInput} />
+                      <TextInput value={sampleSpecsDraft.sizes} onChangeText={value => setSampleSpecsDraft(current => ({ ...current, sizes: value }))} placeholder="Sizes (e.g. S, M, L, XL)" style={styles.formInput} />
+                      <TextInput value={sampleSpecsDraft.finish} onChangeText={value => setSampleSpecsDraft(current => ({ ...current, finish: value }))} placeholder="Finish (e.g. Bio-washed)" style={styles.formInput} />
+                    </View>
                     <View style={styles.samplePhotoActions}>
                       <Pressable style={[styles.secondaryButton, { flex: 1 }]} onPress={saveSampleDraft} disabled={submitting || uploading}><Text style={styles.secondaryButtonText}>{submitting ? 'Saving...' : 'Save as Draft'}</Text></Pressable>
                       <Pressable style={styles.approveButton} onPress={submitSampleToBuyer} disabled={submitting || uploading}><Text style={styles.approveButtonText}>{submitting ? 'Submitting...' : 'Submit to Buyer'}</Text></Pressable>
@@ -829,10 +861,10 @@ export default function BuyerSamplesScreen() {
                 <View style={styles.tabPanel}>
                   <Text style={styles.sectionLabel}>SAMPLE INFORMATION</Text>
                   <View style={styles.detailInfoRow}><Text style={styles.muted}>Product</Text><Text style={styles.strong}>{productName(selected)}</Text></View>
-                  <View style={styles.detailInfoRow}><Text style={styles.muted}>Fabric</Text><Text style={styles.strong}>{selected.parsedMeta?.specifications?.fabric || 'Not provided'}</Text></View>
-                  <View style={styles.detailInfoRow}><Text style={styles.muted}>Color</Text><Text style={styles.strong}>{selected.parsedMeta?.specifications?.color || 'Not provided'}</Text></View>
-                  <View style={styles.detailInfoRow}><Text style={styles.muted}>Sizes</Text><Text style={styles.strong}>{selected.parsedMeta?.specifications?.sizes || 'Not provided'}</Text></View>
-                  <View style={styles.detailInfoRow}><Text style={styles.muted}>Finish</Text><Text style={styles.strong}>{selected.parsedMeta?.specifications?.finish || 'Not provided'}</Text></View>
+                  {!!selected.parsedMeta?.specifications?.fabric && <View style={styles.detailInfoRow}><Text style={styles.muted}>Fabric</Text><Text style={styles.strong}>{selected.parsedMeta.specifications.fabric}</Text></View>}
+                  {!!selected.parsedMeta?.specifications?.color && <View style={styles.detailInfoRow}><Text style={styles.muted}>Color</Text><Text style={styles.strong}>{selected.parsedMeta.specifications.color}</Text></View>}
+                  {!!selected.parsedMeta?.specifications?.sizes && <View style={styles.detailInfoRow}><Text style={styles.muted}>Sizes</Text><Text style={styles.strong}>{selected.parsedMeta.specifications.sizes}</Text></View>}
+                  {!!selected.parsedMeta?.specifications?.finish && <View style={styles.detailInfoRow}><Text style={styles.muted}>Finish</Text><Text style={styles.strong}>{selected.parsedMeta.specifications.finish}</Text></View>}
                   <View style={styles.detailInfoRow}><Text style={styles.muted}>Quantity</Text><Text style={styles.strong}>{selected.quantity || '5 pcs'}</Text></View>
                   <View style={styles.detailInfoRow}><Text style={styles.muted}>Order ID</Text><Text style={styles.strong}>{selected.purchaseOrder?.poNumber || orderNumber(selected)}</Text></View>
                   <View style={styles.detailInfoRow}><Text style={styles.muted}>Sample Type</Text><Text style={styles.strong}>{selected.sampleType || 'Final Sample'}</Text></View>
@@ -946,9 +978,9 @@ const styles = StyleSheet.create({
   primaryButton: { height: 50, backgroundColor: PURPLE, borderRadius: 999, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
   primaryButtonText: { fontSize: 15, fontWeight: '700', color: ui.surface },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  searchBox: { flex: 1, minWidth: 0, height: 46, borderRadius: 23, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E3DDF0', paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8, shadowColor: '#2E1A5B', shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  searchBox: { flex: 1, minWidth: 0, height: 46, borderRadius: 7, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E3DDF0', paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8, shadowColor: '#2E1A5B', shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
   searchInput: { flex: 1, minWidth: 0, fontSize: 13, color: '#1F2430', paddingVertical: 8 },
-  filterButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E3DDF0', alignItems: 'center', justifyContent: 'center', shadowColor: '#2E1A5B', shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  filterButton: { width: 46, height: 46, borderRadius: 7, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E3DDF0', alignItems: 'center', justifyContent: 'center', shadowColor: '#2E1A5B', shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
   dropdownRow: { flexDirection: 'row', gap: 9 },
   dropdown: { flex: 1, minHeight: 40, borderRadius: 20, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E3DDF0', paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5 },
   dropdownText: { flex: 1, fontSize: 12.5, color: '#2B3242', fontWeight: '600' },
@@ -977,13 +1009,14 @@ const styles = StyleSheet.create({
   compactInfoCell: { width: '47%', minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 },
   compactInfoText: { flex: 1, minWidth: 0, fontSize: 11.5, lineHeight: 16, color: '#4B5563' },
   singleCardActionRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 6 },
-  singleViewButton: { minHeight: 34, borderRadius: 999, borderWidth: 1.2, borderColor: '#6317E8', backgroundColor: ui.surface, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 5 },
+  singleViewButton: { width: '42%', minHeight: 32, borderRadius: 6, borderWidth: 1.2, borderColor: '#6317E8', backgroundColor: ui.surface, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 5 },
   cardActionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, width: '100%' },
-  cardViewButton: { flex: 1, minWidth: 0, minHeight: 36, borderRadius: 999, borderWidth: 1.2, borderColor: '#6317E8', backgroundColor: ui.surface, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
+  cardViewButton: { flex: 1, minWidth: 0, minHeight: 36, borderRadius: 6, borderWidth: 1.2, borderColor: '#6317E8', backgroundColor: ui.surface, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
   cardViewButtonText: { color: PURPLE, fontSize: 11, fontWeight: '700' },
-  cardApproveButton: { flex: 1, minWidth: 0, minHeight: 36, borderRadius: 999, backgroundColor: '#5B0EE8', paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
+  cardApproveButton: { flex: 1, minWidth: 0, minHeight: 36, borderRadius: 6, backgroundColor: '#5B0EE8', paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
+  supplierMarkReadyButton: { flex: 0, width: '42%', minHeight: 32, marginLeft: 'auto', paddingHorizontal: 4 },
   cardApproveButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-  cardChangesButton: { flex: 1.15, minWidth: 0, minHeight: 36, borderRadius: 999, borderWidth: 1.2, borderColor: '#6317E8', backgroundColor: ui.surface, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
+  cardChangesButton: { flex: 1.15, minWidth: 0, minHeight: 36, borderRadius: 6, borderWidth: 1.2, borderColor: '#6317E8', backgroundColor: ui.surface, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
   cardChangesButtonText: { color: PURPLE, fontSize: 11, fontWeight: '700' },
   sampleIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#F2EAFE', alignItems: 'center', justifyContent: 'center' },
   metaLine: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -996,14 +1029,14 @@ const styles = StyleSheet.create({
   muted: { color: '#98A2AF' },
   strong: { fontWeight: '700', color: '#202A37' },
   cardFooter: { flexDirection: 'row', alignItems: 'center' },
-  statusBadge: { alignSelf: 'flex-start', borderRadius: 22, borderWidth: 1, paddingHorizontal: 13, paddingVertical: 8 },
+  statusBadge: { alignSelf: 'flex-start', borderRadius: 7, borderWidth: 1, paddingHorizontal: 13, paddingVertical: 8 },
   statusBadgeText: { fontSize: 13, fontWeight: '700' },
   actionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
-  secondaryButton: { minHeight: 48, borderRadius: 15, borderWidth: 1, borderColor: '#DDE1E7', backgroundColor: ui.surface, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7 },
+  secondaryButton: { minHeight: 48, borderRadius: 7, borderWidth: 1, borderColor: '#DDE1E7', backgroundColor: ui.surface, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7 },
   secondaryButtonText: { fontSize: 14, fontWeight: '700', color: '#354151' },
-  approveButton: { minHeight: 48, borderRadius: 15, backgroundColor: PURPLE, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7 },
+  approveButton: { minHeight: 48, borderRadius: 7, backgroundColor: PURPLE, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7 },
   approveButtonText: { fontSize: 14, fontWeight: '700', color: ui.surface },
-  changesButton: { alignSelf: 'flex-start', minHeight: 47, borderRadius: 15, borderWidth: 1, borderColor: '#DDE1E7', paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
+  changesButton: { alignSelf: 'flex-start', minHeight: 47, borderRadius: 7, borderWidth: 1, borderColor: '#DDE1E7', paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
   stateCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: ui.border, padding: 24, alignItems: 'center', gap: 10, marginTop: 8 },
   stateTitle: { fontSize: 16, fontWeight: '700', color: ui.ink, textAlign: 'center' },
   stateText: { fontSize: 13, color: '#737B87', textAlign: 'center', lineHeight: 19 },
@@ -1021,10 +1054,18 @@ const styles = StyleSheet.create({
   drawerItemActive: { backgroundColor: PURPLE },
   drawerText: { fontSize: 15, fontWeight: '600', color: '#4B515B' },
   drawerTextActive: { color: ui.surface, fontWeight: '700' },
+  filterOverlay: { flex: 1 },
+  filterPopup: { position: 'absolute', width: 280, maxWidth: '88%', maxHeight: '72%', backgroundColor: ui.surface, borderRadius: 14, borderWidth: 1, borderColor: '#E3D9F5', padding: 13, shadowColor: '#1F1235', shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 22 },
+  filterPopupHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
+  filterPopupScroll: { flex: 1, flexShrink: 1, minHeight: 0 },
+  filterCheckRow: { minHeight: 34, flexDirection: 'row', alignItems: 'center', gap: 9, paddingVertical: 4, paddingHorizontal: 2 },
+  filterCheckText: { fontSize: 13, color: '#4B5563' },
+  filterCheckTextActive: { color: PURPLE, fontWeight: '700' },
+  filterPopupActions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 10 },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(13,18,30,.48)', justifyContent: 'center', padding: 14 },
   sheet: { maxHeight: '90%', backgroundColor: ui.surface, borderRadius: 20, padding: 18 },
   formSheet: { maxHeight: '92%', backgroundColor: ui.surface, borderTopLeftRadius: 25, borderTopRightRadius: 25, padding: 20, marginTop: 'auto' },
-  detailsSheet: { height: '94%', backgroundColor: ui.surface, borderTopLeftRadius: 25, borderTopRightRadius: 25, padding: 18, marginTop: 'auto' },
+  detailsSheet: { height: '94%', backgroundColor: ui.surface, borderRadius: 10, padding: 18, marginTop: 'auto' },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
   detailBackButton: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sheetTitle: { fontSize: 20, fontWeight: '700', color: ui.ink },
@@ -1051,7 +1092,7 @@ const styles = StyleSheet.create({
   orderOptionSub: { fontSize: 12, color: '#738091', marginTop: 3 },
   formInput: { minHeight: 47, borderWidth: 1, borderColor: ui.border, borderRadius: 13, paddingHorizontal: 13, fontSize: 14, color: '#26313F', backgroundColor: ui.surface },
   notesInput: { minHeight: 100, paddingTop: 12, textAlignVertical: 'top' },
-  photoHero: { height: 210, borderRadius: 19, overflow: 'hidden', backgroundColor: ui.ink, marginBottom: 17 },
+  photoHero: { height: 210, borderRadius: 9, overflow: 'hidden', backgroundColor: ui.ink, marginBottom: 17 },
   imageViewer: { flex: 1, backgroundColor: '#090A0F', justifyContent: 'center' },
   imageViewerHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, paddingTop: 48, paddingHorizontal: 18, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(0,0,0,.35)' },
   viewerIconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,.16)' },
@@ -1071,29 +1112,29 @@ const styles = StyleSheet.create({
   detailMeta: { gap: 13, marginTop: 18, marginBottom: 19 },
   detailMetaText: { fontSize: 14, color: '#657181' },
   detailTabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, borderBottomWidth: 1, borderBottomColor: '#EEF0F3', paddingBottom: 12 },
-  detailTab: { borderRadius: 22, backgroundColor: '#F0F2F6', paddingHorizontal: 13, paddingVertical: 10 },
+  detailTab: { width: '31.5%', minHeight: 38, borderRadius: 7, backgroundColor: '#F0F2F6', paddingHorizontal: 5, paddingVertical: 9, alignItems: 'center', justifyContent: 'center' },
   detailTabActive: { backgroundColor: PURPLE },
-  detailTabText: { fontSize: 13, fontWeight: '700', color: '#596575' },
+  detailTabText: { fontSize: 12, fontWeight: '700', color: '#596575', textAlign: 'center' },
   detailTabTextActive: { color: ui.surface },
   tabPanel: { paddingTop: 12, paddingBottom: 16 },
   detailInfoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#EEF0F3' },
   photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-  photoThumb: { width: 94, height: 94, borderRadius: 12, backgroundColor: '#EEF0F3' },
+  photoThumb: { width: 94, height: 94, borderRadius: 7, backgroundColor: '#EEF0F3' },
   photoThumbActive: { borderWidth: 3, borderColor: PURPLE },
   photoPrev: { position: 'absolute', left: 8, top: '45%', width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(0,0,0,.5)', alignItems: 'center', justifyContent: 'center' },
   photoNext: { position: 'absolute', right: 8, top: '45%', width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(0,0,0,.5)', alignItems: 'center', justifyContent: 'center' },
   photoCounter: { position: 'absolute', left: 12, right: 12, bottom: 10, borderRadius: 10, backgroundColor: 'rgba(0,0,0,.62)', paddingVertical: 6, paddingHorizontal: 10, alignItems: 'center' },
   photoCounterText: { color: ui.surface, fontSize: 13, fontWeight: '700' },
   uploadHelp: { fontSize: 13, color: ui.muted, lineHeight: 20, marginBottom: 12 },
-  uploadDropzone: { minHeight: 190, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#DCCDF8', borderRadius: 18, alignItems: 'center', justifyContent: 'center', padding: 18, gap: 9, backgroundColor: '#FCFBFF' },
+  uploadDropzone: { minHeight: 190, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#DCCDF8', borderRadius: 7, alignItems: 'center', justifyContent: 'center', padding: 18, gap: 9, backgroundColor: '#FCFBFF' },
   uploadTitle: { fontSize: 15, fontWeight: '700', color: '#273244' },
-  emptyUpload: { marginTop: 14, padding: 16, borderRadius: 14, backgroundColor: ui.canvas, color: ui.muted, fontSize: 13, lineHeight: 20, textAlign: 'center' },
+  emptyUpload: { marginTop: 14, padding: 16, borderRadius: 7, backgroundColor: ui.canvas, color: ui.muted, fontSize: 13, lineHeight: 20, textAlign: 'center' },
   samplePhotoActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
-  notePanel: { padding: 14, borderRadius: 13, backgroundColor: ui.canvas, fontSize: 13, color: '#4B5665', lineHeight: 20 },
-  feedbackPanel: { padding: 14, borderRadius: 13, backgroundColor: '#FFF3F2', marginTop: 12 },
+  notePanel: { padding: 14, borderRadius: 7, backgroundColor: ui.canvas, fontSize: 13, color: '#4B5665', lineHeight: 20 },
+  feedbackPanel: { padding: 14, borderRadius: 7, backgroundColor: '#FFF3F2', marginTop: 12 },
   feedbackHeading: { fontSize: 12, fontWeight: '700', color: '#A82B25', marginBottom: 6 },
   feedbackText: { fontSize: 13, color: '#7C2924', lineHeight: 19 },
-  fileRow: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 13, borderWidth: 1, borderColor: '#E7E9EF', borderRadius: 13, marginBottom: 8 },
+  fileRow: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 13, borderWidth: 1, borderColor: '#E7E9EF', borderRadius: 7, marginBottom: 8 },
   fileName: { fontSize: 13, fontWeight: '700', color: '#273244' },
   fileSize: { fontSize: 12, color: '#7D8794', marginTop: 4 },
   emptyText: { fontSize: 13, color: ui.muted, paddingVertical: 16 },

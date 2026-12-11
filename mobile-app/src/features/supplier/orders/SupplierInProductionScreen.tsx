@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Modal,
   Platform,
   Pressable,
   RefreshControl,
@@ -31,7 +32,6 @@ import {
 } from '@/features/supplier/orders/supplierOrderService';
 import {
   SUPPLIER_GREEN,
-  SUPPLIER_LIGHT_PURPLE,
   SUPPLIER_PURPLE,
   SupplierFilterPills,
   SupplierOrdersBottomNav,
@@ -59,6 +59,7 @@ export default function SupplierInProductionScreen() {
   const [error, setError] = useState('');
   const [tab, setTab] = useState<InProdTab>('ALL');
   const [qcOrder, setQcOrder] = useState<SupplierOrderRecord | null>(null);
+  const [firstPaymentOrder, setFirstPaymentOrder] = useState<SupplierOrderRecord | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const hasLoadedRef = useRef(false);
 
@@ -123,7 +124,6 @@ export default function SupplierInProductionScreen() {
   };
 
   const renderPrimaryBottomLeftAction = (order: SupplierOrderRecord) => {
-    const busy = updatingId === order.id;
     if (SUPPLIER_ACTIVE_PROD_STATUSES.has(order.status)) {
       return (
         <Pressable
@@ -164,10 +164,20 @@ export default function SupplierInProductionScreen() {
           </Pressable>
         );
       }
+
+      const hasProductionAmount = Number(prodMilestone?.amount || 0) > 0;
+      const productionPaid =
+        hasProductionAmount &&
+        ['PAID', 'RELEASED'].includes(String(prodMilestone?.status || '').toUpperCase());
+      const busy = updatingId === order.id;
+
       return (
         <Pressable
           disabled={busy}
-          onPress={() => void startBulkProduction(order)}
+          onPress={() => {
+            if (!hasProductionAmount) setFirstPaymentOrder(order);
+            else if (productionPaid) void startBulkProduction(order);
+          }}
           style={({ pressed }) => [s.solidBtn, busy && { opacity: 0.7 }, pressed && { opacity: 0.85 }]}
         >
           {busy ? (
@@ -518,18 +528,22 @@ export default function SupplierInProductionScreen() {
                     <View style={s.actionsRow}>
                       {renderPrimaryBottomLeftAction(order)}
 
-                      <Pressable
-                        onPress={() =>
-                          router.push({
-                            pathname: '/supplier/[section]',
-                            params: { section: 'payments', orderId: order.id },
-                          } as any)
-                        }
-                        style={({ pressed }) => [s.outlineBtn, pressed && { opacity: 0.78 }]}
-                      >
-                        <MaterialCommunityIcons name="wallet-outline" size={16} color={SUPPLIER_PURPLE} />
-                        <Text style={s.outlineBtnText}>Set First Payment</Text>
-                      </Pressable>
+                      {!Number(
+                        (order.paymentPlan?.milestones || []).find(m => /production|advance/i.test(m.title))?.amount || 0,
+                      ) && (
+                        <Pressable
+                          onPress={() =>
+                            router.push({
+                              pathname: '/supplier/[section]',
+                              params: { section: 'payments', orderId: order.id },
+                            } as any)
+                          }
+                          style={({ pressed }) => [s.outlineBtn, pressed && { opacity: 0.78 }]}
+                        >
+                          <MaterialCommunityIcons name="wallet-outline" size={16} color={SUPPLIER_PURPLE} />
+                          <Text style={s.outlineBtnText}>Set First Payment</Text>
+                        </Pressable>
+                      )}
                     </View>
                   </View>
                 </View>
@@ -540,6 +554,67 @@ export default function SupplierInProductionScreen() {
       )}
 
       <SupplierOrdersBottomNav />
+
+      <Modal
+        visible={!!firstPaymentOrder}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setFirstPaymentOrder(null)}
+      >
+        <View style={s.paymentModalBackdrop}>
+          <View style={s.paymentModalCard}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              onPress={() => setFirstPaymentOrder(null)}
+              style={s.paymentModalClose}
+              hitSlop={8}
+            >
+              <MaterialCommunityIcons name="close" size={22} color="#596273" />
+            </Pressable>
+
+            <View style={s.paymentModalIcon}>
+              <MaterialCommunityIcons name="wallet-outline" size={42} color={SUPPLIER_PURPLE} />
+              <View style={s.paymentModalRupee}>
+                <MaterialCommunityIcons name="currency-inr" size={17} color={SUPPLIER_PURPLE} />
+              </View>
+            </View>
+
+            <Text style={s.paymentModalTitle}>First Payment Required</Text>
+            <Text style={s.paymentModalDescription}>
+              To start bulk production, the buyer needs to complete the first production payment.
+            </Text>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                const orderId = firstPaymentOrder?.id;
+                setFirstPaymentOrder(null);
+                if (orderId) {
+                  router.push({
+                    pathname: '/supplier/[section]',
+                    params: { section: 'payments', orderId },
+                  } as any);
+                }
+              }}
+              style={({ pressed }) => [s.paymentModalPrimary, pressed && { opacity: 0.86 }]}
+            >
+              <MaterialCommunityIcons name="credit-card-outline" size={19} color="#FFFFFF" />
+              <Text style={s.paymentModalPrimaryText}>Go to First Payment</Text>
+              <MaterialCommunityIcons name="arrow-right" size={19} color="#FFFFFF" />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setFirstPaymentOrder(null)}
+              style={({ pressed }) => [s.paymentModalCancel, pressed && { opacity: 0.75 }]}
+            >
+              <Text style={s.paymentModalCancelText}>Cancel</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
 
       <SupplierQcSubmitModal
         visible={!!qcOrder}
@@ -699,6 +774,104 @@ const s = StyleSheet.create({
   },
   amberBtnText: { fontSize: 11.5, fontWeight: '700', color: '#92400E', flexShrink: 1 },
 
+  paymentModalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(17, 24, 39, 0.62)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 22,
+  },
+  paymentModalCard: {
+    width: '100%',
+    maxWidth: 460,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    paddingHorizontal: 20,
+    paddingTop: 28,
+    paddingBottom: 18,
+    alignItems: 'center',
+  },
+  paymentModalClose: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#F1F2F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
+  },
+  paymentModalIcon: {
+    width: 92,
+    height: 92,
+    borderRadius: 46,
+    backgroundColor: '#F2EAFE',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 18,
+    marginBottom: 18,
+  },
+  paymentModalRupee: {
+    position: 'absolute',
+    right: 5,
+    bottom: 4,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#D8C7FC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  paymentModalTitle: {
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '800',
+    color: '#111827',
+    textAlign: 'center',
+  },
+  paymentModalDescription: {
+    marginTop: 12,
+    marginBottom: 24,
+    fontSize: 15,
+    lineHeight: 22,
+    color: '#596273',
+    textAlign: 'center',
+  },
+  paymentModalPrimary: {
+    width: '100%',
+    minHeight: 54,
+    borderRadius: 9,
+    backgroundColor: SUPPLIER_PURPLE,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+    paddingHorizontal: 12,
+  },
+  paymentModalPrimaryText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  paymentModalCancel: {
+    width: '100%',
+    minHeight: 48,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: '#C8C4D8',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+  },
+  paymentModalCancelText: {
+    color: '#596273',
+    fontSize: 15,
+    fontWeight: '700',
+  },
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 10 },
   stateTitle: { fontSize: 16, fontWeight: '800', color: '#111827' },
   stateSub: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
