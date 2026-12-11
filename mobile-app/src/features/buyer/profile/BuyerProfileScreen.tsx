@@ -150,6 +150,7 @@ export default function BuyerProfileScreen() {
   const [wishlistCount, setWishlistCount] = useState(0);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   const [notificationRows, setNotificationRows] = useState<BuyerNotificationRow[]>([]);
+  const [seenBadgeItems, setSeenBadgeItems] = useState<Record<string, string[]>>({});
   const [editingOrganizationField, setEditingOrganizationField] = useState<keyof Pick<OrgProfile, 'name' | 'legalName' | 'taxId' | 'city' | 'country' | 'address'> | null>(null);
   const [organizationFieldDraft, setOrganizationFieldDraft] = useState('');
   const [savingOrganizationField, setSavingOrganizationField] = useState(false);
@@ -171,6 +172,10 @@ export default function BuyerProfileScreen() {
       if (!orgId) {
         throw new Error('Buyer organization session not found. Please sign in again.');
       }
+      const seenRaw = await SecureStore.getItemAsync(`sg_buyer_badges_seen_${orgId}`);
+      const parsedSeen = seenRaw ? JSON.parse(seenRaw) : {};
+      setSeenBadgeItems(parsedSeen && typeof parsedSeen === 'object' ? parsedSeen : {});
+
 
       const [orgData, galleryData, ordersData, payDash, wishlistIds, notificationsData] = await Promise.all([
         apiGet<OrgProfile>(`/organization-profile?organizationId=${encodeURIComponent(orgId)}`),
@@ -242,13 +247,13 @@ export default function BuyerProfileScreen() {
       if (unpaidSample && sampleEligible) duePaymentOrderIds.add(order.id);
       else if (!unpaidSample && hasDueMilestone && (!sampleRecords.length || sampleApproved)) duePaymentOrderIds.add(order.id);
     });
-    const toPay = duePaymentOrderIds.size;
-    const toShip = orders.filter(o => PRE_SHIP_STATUS_SET.has(o.status)).length;
-    const toReceive = orders.filter(o => o.status === 'DISPATCHED').length;
-    const toReview = orders.filter(o => ['DELIVERED', 'COMPLETED'].includes(o.status) && !o.buyerReviewSubmitted).length;
-    const refund = paymentOrders.filter(o => (o.paymentTransactions || []).some(tx => (tx.refunds || []).length > 0)).length;
+    const toPay = Array.from(duePaymentOrderIds).filter(id => !(seenBadgeItems.TO_PAY || []).includes(id)).length;
+    const toShip = orders.filter(o => PRE_SHIP_STATUS_SET.has(o.status) && !(seenBadgeItems.TO_SHIP || []).includes(o.id)).length;
+    const toReceive = orders.filter(o => o.status === 'DISPATCHED' && !(seenBadgeItems.TO_RECEIVE || []).includes(o.id)).length;
+    const toReview = orders.filter(o => ['DELIVERED', 'COMPLETED'].includes(o.status) && !o.buyerReviewSubmitted && !(seenBadgeItems.TO_REVIEW || []).includes(o.id)).length;
+    const refund = paymentOrders.filter(o => (o.paymentTransactions || []).some(tx => (tx.refunds || []).length > 0) && !(seenBadgeItems.REFUND || []).includes(o.id)).length;
     return { toPay, toShip, toReceive, toReview, refund };
-  }, [orders, paymentOrders]);
+  }, [orders, paymentOrders, seenBadgeItems]);
 
   const shortcutNotificationCounts = useMemo(() => {
     const counts: Record<string, number> = {
@@ -256,13 +261,14 @@ export default function BuyerProfileScreen() {
     };
     notificationRows.filter(item => !item.readAt).forEach(item => {
       const text = `${item.type || ''} ${item.category || ''} ${item.title || ''} ${item.body || ''}`.toLowerCase();
-      if (/sample/.test(text)) counts.samples += 1;
-      else if (/quotation|quote|offer/.test(text)) counts.offers += 1;
-      else if (/rfq created|new rfq|rfq invitation|rfq request/.test(text)) counts.rfqs += 1;
-      else if (/request|rfq/.test(text)) counts.requests += 1;
+      const isSeen = (key: string) => (seenBadgeItems[key] || []).includes(item.id);
+      if (/sample/.test(text) && !isSeen('samples')) counts.samples += 1;
+      else if (/quotation|quote|offer/.test(text) && !isSeen('offers')) counts.offers += 1;
+      else if (/rfq created|new rfq|rfq invitation|rfq request/.test(text) && !isSeen('rfqs')) counts.rfqs += 1;
+      else if (/request|rfq/.test(text) && !isSeen('requests')) counts.requests += 1;
     });
     return counts;
-  }, [notificationRows]);
+  }, [notificationRows, seenBadgeItems]);
 
   const verificationState = useMemo(() => {
     const status = String(profile?.verificationStatus || 'PENDING').toUpperCase();
@@ -298,6 +304,24 @@ export default function BuyerProfileScreen() {
       subtitle: "We'll notify you as soon as your business account is verified.",
     };
   }, [profile?.verificationStatus]);
+
+  const markBadgeItemsSeen = async (key: string, ids: string[]) => {
+    if (!ids.length) return;
+    try {
+      const raw = await SecureStore.getItemAsync('sg_membership');
+      const member = raw ? JSON.parse(raw) : null;
+      const orgId = String(member?.organizationId || member?.organization?.id || '');
+      if (!orgId) return;
+      const storageKey = `sg_buyer_badges_seen_${orgId}`;
+      const stored = await SecureStore.getItemAsync(storageKey);
+      const current = stored ? JSON.parse(stored) : {};
+      const next = { ...(current && typeof current === 'object' ? current : {}), [key]: Array.from(new Set([...(current?.[key] || []), ...ids])) };
+      await SecureStore.setItemAsync(storageKey, JSON.stringify(next));
+      setSeenBadgeItems(next);
+    } catch {
+      // Badge dismissal is best-effort; source records remain unchanged.
+    }
+  };
 
   const confirmLogout = () => {
     Alert.alert('Log out', 'Are you sure you want to log out from STITCHGRID?', [
@@ -528,7 +552,7 @@ export default function BuyerProfileScreen() {
               {orderActions.map(item => (
                 <Pressable
                   key={item.key}
-                  onPress={() => openOrdersFilter(item.key)}
+                  onPress={() => { void markBadgeItemsSeen(item.key, orders.filter(order => item.key === 'TO_PAY' ? true : item.key === 'TO_SHIP' ? PRE_SHIP_STATUS_SET.has(order.status) : item.key === 'TO_RECEIVE' ? order.status === 'DISPATCHED' : item.key === 'TO_REVIEW' ? ['DELIVERED', 'COMPLETED'].includes(order.status) && !order.buyerReviewSubmitted : item.key === 'REFUND' ? (paymentOrders.find(payment => payment.id === order.id)?.paymentTransactions || []).some(tx => (tx.refunds || []).length > 0) : false).map(order => order.id)); openOrdersFilter(item.key); }}
                   style={({ pressed }) => [styles.orderActionItem, pressed && styles.pressedCard]}
                   accessibilityRole="button"
                   accessibilityLabel={item.label}
@@ -564,9 +588,7 @@ export default function BuyerProfileScreen() {
                 return (
                   <Pressable
                     key={item.key}
-                    onPress={() => item.key === 'notifications'
-                      ? router.push({ pathname: '/buyer/[section]', params: { section: 'notifications' } } as any)
-                      : router.push(item.route as any)}
+                    onPress={() => { const key = item.key; if (key !== 'favorites' && key !== 'notifications') { const matches = notificationRows.filter(row => { const value = `${row.type || ''} ${row.category || ''} ${row.title || ''} ${row.body || ''}`.toLowerCase(); return key === 'samples' ? /sample/.test(value) : key === 'offers' ? /quotation|quote|offer/.test(value) : key === 'rfqs' ? /rfq created|new rfq|rfq invitation|rfq request/.test(value) : key === 'requests' ? /request|rfq/.test(value) : false; }).map(row => row.id); void markBadgeItemsSeen(key, matches); } if (key === 'notifications') router.push({ pathname: '/buyer/[section]', params: { section: 'notifications' } } as any); else router.push(item.route as any); }}
                     style={({ pressed }) => [
                       styles.shortcutTile,
                       pressed && styles.pressedCard,

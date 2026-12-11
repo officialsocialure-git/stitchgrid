@@ -197,6 +197,16 @@ export function AppHeader({
     return () => clearInterval(timer);
   }, [propUnread, guestMode]);
 
+  useEffect(() => {
+    if (guestMode || propUnread !== undefined) return;
+    const subscription = DeviceEventEmitter.addListener('stitchgrid:notifications-updated', () => {
+      apiGet<any[]>('/notifications')
+        .then(data => { if (Array.isArray(data)) setDetectedUnread(data.filter(item => !item.readAt).length); })
+        .catch(() => {});
+    });
+    return () => subscription.remove();
+  }, [propUnread, guestMode]);
+
   // Buyer sample badge counts only samples submitted by suppliers and awaiting buyer review.
   useEffect(() => {
     if (guestMode || role !== 'BUYER') {

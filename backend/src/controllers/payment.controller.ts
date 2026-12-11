@@ -193,7 +193,9 @@ export async function createMockSamplePayment(req: Request, res: Response, next:
       await audit("MOCK_SAMPLE_PAYMENT_" + input.outcome, "PaymentTransaction", updated.id, req.auth!.userId, sample.purchaseOrder.buyerOrgId, { mode: "MOCK_TEST", sampleId: sample.id });
       const suppliers = await prisma.organizationMember.findMany({ where: { organizationId: sample.purchaseOrder.supplierOrgId, role: "SUPPLIER", isActive: true }, select: { userId: true } });
       const title = status === "PAID" ? "Sample payment received" : status === "FAILED" ? "Sample payment failed" : "Sample payment pending";
-      const body = `Buyer sample payment for PO #${sample.purchaseOrder.poNumber} (${sample.purchaseOrder.currency} ${samplePrice.toFixed(2)}) is ${status.toLowerCase()}. This is a simulated payment; no money was collected.`;
+      const body = status === "PAID"
+        ? `Buyer sample payment for PO #${sample.purchaseOrder.poNumber} (${sample.purchaseOrder.currency} ${samplePrice.toFixed(2)}) is successful. Sample preparation and dispatch can now proceed. Order ID: ${sample.purchaseOrderId}. This is a simulated payment; no money was collected.`
+        : `Buyer sample payment for PO #${sample.purchaseOrder.poNumber} (${sample.purchaseOrder.currency} ${samplePrice.toFixed(2)}) is ${status.toLowerCase()}. This is a simulated payment; no money was collected.`;
       if (suppliers.length) await prisma.notification.createMany({ data: suppliers.map(member => ({ userId: member.userId, title, body })) });
       suppliers.forEach(member => emitToUser(member.userId, "notification:new", { orderId: sample.purchaseOrderId, sampleId: sample.id, title }));
       const buyerTitle = status === "PAID" ? "Sample payment successful" : status === "FAILED" ? "Sample payment failed" : "Sample payment pending";
@@ -215,7 +217,9 @@ export async function createMockSamplePayment(req: Request, res: Response, next:
     await audit("MOCK_SAMPLE_PAYMENT_" + input.outcome, "PaymentTransaction", payment.id, req.auth!.userId, sample.purchaseOrder.buyerOrgId, { mode: "MOCK_TEST", sampleId: sample.id });
     const suppliers = await prisma.organizationMember.findMany({ where: { organizationId: sample.purchaseOrder.supplierOrgId, role: "SUPPLIER", isActive: true }, select: { userId: true } });
     const title = status === "PAID" ? "Sample payment received" : status === "FAILED" ? "Sample payment failed" : "Sample payment pending";
-    const body = `Buyer sample payment for PO #${sample.purchaseOrder.poNumber} (${sample.purchaseOrder.currency} ${samplePrice.toFixed(2)}) is ${status.toLowerCase()}. This is a simulated payment; no money was collected.`;
+    const body = status === "PAID"
+      ? `Buyer sample payment for PO #${sample.purchaseOrder.poNumber} (${sample.purchaseOrder.currency} ${samplePrice.toFixed(2)}) is successful. Sample preparation and dispatch can now proceed. Order ID: ${sample.purchaseOrderId}. This is a simulated payment; no money was collected.`
+      : `Buyer sample payment for PO #${sample.purchaseOrder.poNumber} (${sample.purchaseOrder.currency} ${samplePrice.toFixed(2)}) is ${status.toLowerCase()}. This is a simulated payment; no money was collected.`;
     if (suppliers.length) await prisma.notification.createMany({ data: suppliers.map(member => ({ userId: member.userId, title, body })) });
     suppliers.forEach(member => emitToUser(member.userId, "notification:new", { orderId: sample.purchaseOrderId, sampleId: sample.id, title }));
     const buyerTitle = status === "PAID" ? "Sample payment successful" : status === "FAILED" ? "Sample payment failed" : "Sample payment pending";
@@ -269,6 +273,15 @@ export async function createMockMilestonePayment(req: Request, res: Response, ne
         const notificationTitle = status === "PAID" ? "Test payment received" : status === "FAILED" ? "Test payment failed" : "Test payment pending";
         const notificationBody = "Buyer test payment for " + milestone.title + " on PO #" + order.poNumber + " is " + status.toLowerCase() + ". No real money was collected.";
         if (members.length) await tx.notification.createMany({ data: members.map(member => ({ userId: member.userId, title: notificationTitle, body: notificationBody })) });
+        if (status === "PAID" && milestone.title === "Production Payment") {
+          await tx.notification.createMany({
+            data: members.map(member => ({
+              userId: member.userId,
+              title: "Quality inspection action available",
+              body: `PO #${order.poNumber} is in production. Use Submit for Quality Inspection when production is ready for QC.`
+            }))
+          });
+        }
         const buyerMembers = await tx.organizationMember.findMany({ where: { organizationId: order.buyerOrgId, role: "BUYER", isActive: true }, select: { userId: true } });
         if (buyerMembers.length) await tx.notification.createMany({ data: buyerMembers.map(member => ({ userId: member.userId, title: "Your " + notificationTitle.toLowerCase(), body: notificationBody })) });
         return payment;

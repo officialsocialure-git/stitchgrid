@@ -2038,6 +2038,26 @@ export async function updateOrderStatus(req: Request, res: Response, next: NextF
         emitToOrg(order.supplierOrgId, "payment:updated", { orderId: order.id, milestoneId: finalPayment.id, status: "DUE", stage: "FINAL" });
       }
     }
+    if (
+      ["PRODUCTION_STARTED", "IN_PRODUCTION"].includes(input.status) &&
+      !["PRODUCTION_STARTED", "IN_PRODUCTION"].includes(order.status)
+    ) {
+      const supplierMembers = await prisma.organizationMember.findMany({
+        where: { organizationId: order.supplierOrgId, role: "SUPPLIER", isActive: true },
+        select: { userId: true }
+      });
+      if (supplierMembers.length) {
+        await prisma.notification.createMany({
+          data: supplierMembers.map(member => ({
+            userId: member.userId,
+            title: "Quality inspection action available",
+            body: `PO #${order.poNumber} is in production. Use Submit for Quality Inspection when production is ready for QC.`
+          }))
+        });
+        supplierMembers.forEach(member => emitToUser(member.userId, "notification:new", { orderId: order.id, title: "Quality inspection action available" }));
+      }
+    }
+
     if (input.status !== "ACCEPTED") {
       const recipientOrgId = supplier ? order.buyerOrgId : order.supplierOrgId;
       const recipientRole = supplier ? "BUYER" : "SUPPLIER";

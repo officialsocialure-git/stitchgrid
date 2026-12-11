@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ListSkeleton } from '@/components/Skeleton';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import SupplierQcSubmitModal from '@/features/supplier/orders/SupplierQcSubmitModal';
@@ -52,6 +52,8 @@ function stagePillMeta(status: string) {
 
 export default function SupplierInProductionScreen() {
   const router = useRouter();
+  const { qcPoNumber } = useLocalSearchParams<{ qcPoNumber?: string }>();
+  const autoOpenedQcPoRef = useRef<string | null>(null);
   const [orders, setOrders] = useState<SupplierOrderRecord[]>([]);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -86,6 +88,14 @@ export default function SupplierInProductionScreen() {
   );
 
   useRealtimeRefresh(() => load(true), ['*']);
+
+  useEffect(() => {
+    if (!qcPoNumber || autoOpenedQcPoRef.current === qcPoNumber) return;
+    const target = orders.find(order => order.poNumber === qcPoNumber);
+    if (!target) return;
+    autoOpenedQcPoRef.current = qcPoNumber;
+    setQcOrder(target);
+  }, [orders, qcPoNumber]);
 
   const counts = useMemo(
     () => ({

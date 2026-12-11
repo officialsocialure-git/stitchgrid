@@ -294,6 +294,7 @@ export default function SupplierBusinessProfileScreen() {
   const [paymentOrders, setPaymentOrders] = useState<SupplierPaymentOrderSummary[]>([]);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [notificationRows, setNotificationRows] = useState<NotificationRow[]>([]);
+  const [seenBadgeItems, setSeenBadgeItems] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -322,6 +323,9 @@ export default function SupplierBusinessProfileScreen() {
         throw new Error('This profile is available to supplier accounts only.');
       }
       setFallbackOrgName(String(membership?.organization?.name || ''));
+      const seenRaw = await SecureStore.getItemAsync(`sg_supplier_badges_seen_${id}`);
+      const parsedSeen = seenRaw ? JSON.parse(seenRaw) : {};
+      setSeenBadgeItems(parsedSeen && typeof parsedSeen === 'object' ? parsedSeen : {});
 
       const [org, items, ordersData, paymentData, notificationsData] = await Promise.all([
         apiGet<SupplierProfile>(`/organization-profile?organizationId=${encodeURIComponent(id)}`),
@@ -379,7 +383,7 @@ export default function SupplierBusinessProfileScreen() {
 
   const orderCounts = useMemo(() => {
     const newOrders = orders.filter(o =>
-      ['PO_CREATED', 'PENDING_ACCEPTANCE'].includes(o.status),
+      ['PO_CREATED', 'PENDING_ACCEPTANCE'].includes(o.status) && !(seenBadgeItems.new || []).includes(o.id),
     ).length;
     const inProduction = orders.filter(o =>
       [
@@ -390,11 +394,11 @@ export default function SupplierBusinessProfileScreen() {
         'IN_PRODUCTION',
         'QC_PENDING',
         'QC',
-      ].includes(o.status),
+      ].includes(o.status) && !(seenBadgeItems['in-production'] || []).includes(o.id),
     ).length;
-    const toShip = orders.filter(o => o.status === 'READY_TO_DISPATCH').length;
+    const toShip = orders.filter(o => o.status === 'READY_TO_DISPATCH' && !(seenBadgeItems['to-ship'] || []).includes(o.id)).length;
     const shipped = orders.filter(o =>
-      ['DISPATCHED', 'DELIVERED', 'COMPLETED'].includes(o.status),
+      ['DISPATCHED', 'DELIVERED', 'COMPLETED'].includes(o.status) && !(seenBadgeItems.shipped || []).includes(o.id),
     ).length;
 
     const refundOrderIds = new Set(
@@ -413,29 +417,48 @@ export default function SupplierBusinessProfileScreen() {
       shipped,
       returns: refundOrderIds.size,
     };
-  }, [orders, paymentOrders]);
+  }, [orders, paymentOrders, seenBadgeItems]);
 
   const workspaceNotificationCounts = useMemo(() => {
     const counts: Record<string, number> = {
       requests: 0, offers: 0, payments: 0, samples: 0, chats: 0,
       settings: 0, photos: 0, reels: 0, certification: 0, trendy: 0, viral: 0,
     };
+    const seen = (key: string, id: string) => (seenBadgeItems[key] || []).includes(id);
     notificationRows.filter(item => !item.readAt).forEach(item => {
       const text = `${item.type || ''} ${item.category || ''} ${item.title || ''} ${item.body || ''}`.toLowerCase();
-      if (/rfq|buyer request|request/.test(text)) counts.requests += 1;
-      else if (/quotation|quote|offer/.test(text)) counts.offers += 1;
-      else if (/payment|milestone|payout|refund|transaction/.test(text)) counts.payments += 1;
-      else if (/sample/.test(text)) counts.samples += 1;
-      else if (/chat|message/.test(text)) counts.chats += 1;
-      else if (/factory|organization settings|business settings|verification/.test(text)) counts.settings += 1;
-      else if (/photo|gallery|media|image/.test(text)) counts.photos += 1;
-      else if (/reel|video/.test(text)) counts.reels += 1;
-      else if (/certification|certificate/.test(text)) counts.certification += 1;
-      else if (/trendy collection|featured collection/.test(text)) counts.trendy += 1;
-      else if (/viral trend|trend/.test(text)) counts.viral += 1;
+      if (/rfq|buyer request|request/.test(text) && !seen('requests', item.id)) counts.requests += 1;
+      else if (/quotation|quote|offer/.test(text) && !seen('offers', item.id)) counts.offers += 1;
+      else if (/payment|milestone|payout|refund|transaction/.test(text) && !seen('payments', item.id)) counts.payments += 1;
+      else if (/sample/.test(text) && !seen('samples', item.id)) counts.samples += 1;
+      else if (/chat|message/.test(text) && !seen('chats', item.id)) counts.chats += 1;
+      else if (/factory|organization settings|business settings|verification/.test(text) && !seen('settings', item.id)) counts.settings += 1;
+      else if (/photo|gallery|media|image/.test(text) && !seen('photos', item.id)) counts.photos += 1;
+      else if (/reel|video/.test(text) && !seen('reels', item.id)) counts.reels += 1;
+      else if (/certification|certificate/.test(text) && !seen('certification', item.id)) counts.certification += 1;
+      else if (/trendy collection|featured collection/.test(text) && !seen('trendy', item.id)) counts.trendy += 1;
+      else if (/viral trend|trend/.test(text) && !seen('viral', item.id)) counts.viral += 1;
     });
     return counts;
-  }, [notificationRows]);
+  }, [notificationRows, seenBadgeItems]);
+
+  const markBadgeItemsSeen = async (key: string, ids: string[]) => {
+    if (!ids.length) return;
+    try {
+      const raw = await SecureStore.getItemAsync('sg_membership');
+      const membership = raw ? JSON.parse(raw) : null;
+      const orgId = String(membership?.organizationId || membership?.organization?.id || '');
+      if (!orgId) return;
+      const storageKey = `sg_supplier_badges_seen_${orgId}`;
+      const stored = await SecureStore.getItemAsync(storageKey);
+      const current = stored ? JSON.parse(stored) : {};
+      const next = { ...(current && typeof current === 'object' ? current : {}), [key]: Array.from(new Set([...(current?.[key] || []), ...ids])) };
+      await SecureStore.setItemAsync(storageKey, JSON.stringify(next));
+      setSeenBadgeItems(next);
+    } catch {
+      // Badge dismissal is best-effort; underlying records remain untouched.
+    }
+  };
 
   const navigate = (section: string, extraParams?: Record<string, string>) => {
     if (section === 'business-profile') return;
@@ -693,7 +716,7 @@ export default function SupplierBusinessProfileScreen() {
               {orderShortcutItems.map(item => (
                 <Pressable
                   key={item.key}
-                  onPress={() => router.push(item.route as any)}
+                  onPress={() => { void markBadgeItemsSeen(item.key, orders.filter(order => item.key === 'new' ? ['PO_CREATED', 'PENDING_ACCEPTANCE'].includes(order.status) : item.key === 'in-production' ? ['ACCEPTED', 'SAMPLE_PENDING', 'SAMPLE_APPROVED', 'PRODUCTION_STARTED', 'IN_PRODUCTION', 'QC_PENDING', 'QC'].includes(order.status) : item.key === 'to-ship' ? order.status === 'READY_TO_DISPATCH' : item.key === 'shipped' ? ['DISPATCHED', 'DELIVERED', 'COMPLETED'].includes(order.status) : item.key === 'returns' ? order.status === 'CANCELLED' : false).map(order => order.id)); router.push(item.route as any); }}
                   style={({ pressed }) => [s.orderActionCol, pressed && s.pressedCard]}
                   accessibilityRole="button"
                   accessibilityLabel={item.label.replace('\n', ' ')}
@@ -721,7 +744,7 @@ export default function SupplierBusinessProfileScreen() {
               {WORKSPACE_SHORTCUTS.map(item => (
                 <Pressable
                   key={item.key}
-                  onPress={() => navigate(item.section)}
+                  onPress={() => { void markBadgeItemsSeen(item.key, notificationRows.filter(row => { const value = `${row.type || ''} ${row.category || ''} ${row.title || ''} ${row.body || ''}`.toLowerCase(); return item.key === 'requests' ? /rfq|buyer request|request/.test(value) : item.key === 'offers' ? /quotation|quote|offer/.test(value) : item.key === 'payments' ? /payment|milestone|payout|refund|transaction/.test(value) : item.key === 'samples' ? /sample/.test(value) : item.key === 'chats' ? /chat|message/.test(value) : item.key === 'settings' ? /factory|organization settings|business settings|verification/.test(value) : item.key === 'photos' ? /photo|gallery|media|image/.test(value) : item.key === 'reels' ? /reel|video/.test(value) : item.key === 'certification' ? /certification|certificate/.test(value) : item.key === 'trendy' ? /trendy collection|featured collection/.test(value) : item.key === 'viral' ? /viral trend|trend/.test(value) : false; }).map(row => row.id)); navigate(item.section); }}
                   style={({ pressed }) => [s.workspaceTile, pressed && s.pressedCard]}
                   accessibilityRole="button"
                   accessibilityLabel={item.label.replace('\n', ' ')}

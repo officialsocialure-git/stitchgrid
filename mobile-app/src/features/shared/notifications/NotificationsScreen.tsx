@@ -1,7 +1,7 @@
 import { ui } from '@/theme/ui';
 import { ListSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, DeviceEventEmitter, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -59,6 +59,7 @@ export default function BuyerNotificationsScreen() {
           await apiPatch('/notifications/read-all', {});
           const readAt = new Date().toISOString();
           setItems(current => current.map(item => ({ ...item, readAt: item.readAt || readAt })));
+          DeviceEventEmitter.emit('stitchgrid:notifications-updated');
         } catch (e) {
           Alert.alert('Unable to update', e instanceof Error ? e.message : 'Please try again.');
         }
@@ -74,6 +75,7 @@ export default function BuyerNotificationsScreen() {
         try {
           await apiRequest('/notifications', { method: 'DELETE' });
           setItems([]);
+          DeviceEventEmitter.emit('stitchgrid:notifications-updated');
         } catch (e) {
           Alert.alert('Unable to delete', e instanceof Error ? e.message : 'Please try again.');
         }
@@ -86,15 +88,35 @@ export default function BuyerNotificationsScreen() {
       if (!item.readAt) {
         await apiPatch(`/notifications/${item.id}/read`, {});
         setItems(current => current.map(value => value.id === item.id ? { ...value, readAt: new Date().toISOString() } : value));
+        DeviceEventEmitter.emit('stitchgrid:notifications-updated');
       }
-      if (role === 'SUPPLIER' && /sample approved/i.test(item.title)) {
-        router.replace('/supplier/in-production' as any);
+      const title = String(item.title || '').toLowerCase();
+      const body = String(item.body || '');
+      const poNumber = body.match(/PO\s*#?\s*([A-Za-z0-9-]+)/i)?.[1];
+      const orderId = body.match(/Order ID:\\s*([^\\s.]+)/i)?.[1];
+      const baseParams = { ...(poNumber ? { poNumber } : {}), ...(orderId ? { orderId } : {}) };
+      if (role === 'SUPPLIER' && /quality inspection action available|qc report ready|qc approved|qc recheck/.test(title)) {
+        const orderId = item.body.match(/Order ID:\s*([^\s.]+)/i)?.[1];
+        router.push({ pathname: '/supplier/in-production', params: { qcPoNumber: poNumber || '' } } as any);
+      } else if (role === 'SUPPLIER' && /sample payment received/i.test(title)) {
+        const poNumber = item.body.match(/PO #([^\s.]+)/i)?.[1];
+        router.push({ pathname: '/supplier/[section]', params: { section: 'samples', ...baseParams } } as any);
+      } else if (role === 'SUPPLIER' && /sample approved/i.test(title)) {
+        router.push({ pathname: '/supplier/in-production', params: { qcPoNumber: poNumber || '' } } as any);
       } else if (/sample/i.test(item.title)) {
-        router.replace({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'samples' } } as any);
-      } else if (/order|milestone|production/i.test(item.title)) {
-        router.replace({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'orders' } } as any);
+        router.push({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'samples', ...baseParams } } as any);
+      } else if (/payment|refund/i.test(title)) {
+        router.push({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'payments', ...baseParams } } as any);
+      } else if (/qc report|quality inspection|dispatch|shipment|delivery address/i.test(title)) {
+        router.push({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'tracking', ...baseParams } } as any);
+      } else if (/quotation|offer/i.test(title)) {
+        router.push({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'offers', ...baseParams } } as any);
+      } else if (/rfq|request/i.test(title)) {
+        router.push({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'requests', ...baseParams } } as any);
+      } else if (/order|milestone|production/i.test(title)) {
+        router.push({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'orders', ...baseParams } } as any);
       } else {
-        Alert.alert(item.title || 'Notification', item.body || 'No additional details available.');
+        router.push({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'orders', ...baseParams } } as any);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to mark notification as read.');
@@ -158,17 +180,21 @@ export default function BuyerNotificationsScreen() {
           : <View style={styles.state}><MaterialCommunityIcons name="bell-sleep-outline" size={36} color={ui.muted} /><Text style={styles.emptyTitle}>You're all caught up</Text><Text style={styles.muted}>New updates will appear here.</Text></View>
         }
         renderItem={({ item }) => {
+          const showQcAction = role === 'SUPPLIER' && /quality inspection action available/i.test(item.title);
+          const showSampleSendAction = role === 'SUPPLIER' && /sample payment received/i.test(item.title) && /is successful/i.test(item.body);
           const showProductionAction = role === 'SUPPLIER' && /sample approved/i.test(item.title);
-          return <View style={[styles.card, !item.readAt && styles.unread]}>
+          return <Pressable onPress={() => void openNotification(item)} accessibilityRole="button" accessibilityLabel={`Open notification: ${item.title}`} style={[styles.card, !item.readAt && styles.unread]}>
           <View style={styles.icon}><MaterialCommunityIcons name="bell-outline" size={22} color={PURPLE} /></View>
           <View style={{ flex: 1 }}>
             <View style={styles.row}><Text style={styles.title}>{item.title}</Text>{!item.readAt && <View style={styles.dot} />}</View>
             <Text style={styles.body}>{item.body}</Text>
             <Text style={styles.date}>{dateLabel(item.createdAt)}</Text>
+            {showSampleSendAction && <Pressable accessibilityRole="button" accessibilityLabel="Send Sample" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="truck-fast-outline" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>Send Sample</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
+            {showQcAction && <Pressable accessibilityRole="button" accessibilityLabel="Submit for Quality Inspection" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="shield-check-outline" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>Submit for Quality Inspection</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
             {showProductionAction && <Pressable accessibilityRole="button" accessibilityLabel="Continue to Production" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="factory" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>Continue to Production</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
           </View>
-          {!showProductionAction && <MaterialCommunityIcons name="chevron-right" size={21} color={ui.muted} />}
-        </View>;
+          {!showProductionAction && !showQcAction && !showSampleSendAction && <MaterialCommunityIcons name="chevron-right" size={21} color={ui.muted} />}
+        </Pressable>;
         }}
       />
     </View>
