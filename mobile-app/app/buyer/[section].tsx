@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import BuyerRequestsScreen from '@/features/buyer/sourcing/BuyerRequestsScreen';
 import BuyerMyOffersScreen from '@/features/buyer/sourcing/BuyerMyOffersScreen';
 import BuyerMyOrdersScreen from '@/features/buyer/orders/BuyerMyOrdersScreen';
@@ -15,7 +15,7 @@ import BuyerNotificationsScreen from '@/features/shared/notifications/Notificati
 import BuyerChatScreen from '@/features/shared/chat/ChatScreen';
 import OrganizationSettingsScreen from '@/features/shared/settings/OrganizationSettingsScreen';
 import { AppHeader } from '@/components/layout/AppHeader';
-import { AppBottomNav } from '@/components/navigation/AppBottomNav';
+
 
 const SECTIONS: Record<string, { title: string; icon: string; description: string }> = {
   requests: { title: 'My Requests', icon: 'file-document-currency-outline', description: 'View and manage the RFQs you have created.' },
@@ -33,7 +33,7 @@ const SECTIONS: Record<string, { title: string; icon: string; description: strin
 
 export default function BuyerSectionScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+
   const { section } = useLocalSearchParams<{ section: string }>();
   const page = SECTIONS[String(section)] || { title: 'Buyer Workspace', icon: 'view-dashboard', description: 'Choose a section from the Buyer menu.' };
 

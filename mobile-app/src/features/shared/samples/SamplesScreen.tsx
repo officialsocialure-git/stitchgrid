@@ -18,8 +18,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 
 const PURPLE = ui.accent;
-const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
-const HERO_APPAREL_IMG = require('../../../../assets/requests-hero-apparel.png');
 const SUPPLIER_SAMPLES_HERO_IMG = require('../../../../assets/supplier-samples-hero.jpg');
 const SAMPLE_TYPES = ['Final Sample', 'First Sample', 'Color Sample', 'Size Set', 'Lab Dip'];
 const BUYER_TABS = ['All', 'New Samples', 'Checking', 'Approved', 'Changes Needed'];

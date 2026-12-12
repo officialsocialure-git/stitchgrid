@@ -17,7 +17,6 @@ import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import { getOrderProductImageUrl } from '@/features/buyer/orders/orderService';
 
 const PURPLE = ui.accent;
-const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
 
 type Milestone = { id: string; title: string; status: string; dueDate?: string | null; completedAt?: string | null };
 type OrderItem = { id: string; name: string; quantity: number; unitPrice?: number | string };

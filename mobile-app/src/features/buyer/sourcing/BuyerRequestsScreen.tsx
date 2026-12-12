@@ -20,7 +20,6 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 
 const PURPLE = ui.accent;
-const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
 const HERO_APPAREL_IMG = require('../../../../assets/requests-hero-apparel.png');
 
 type Rfq = {

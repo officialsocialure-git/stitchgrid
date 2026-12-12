@@ -13,12 +13,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { apiGet, apiRequest, API_BASE_URL } from '@/services/api';
 import { clearSession } from '@/services/auth/sessionService';
 import { AppHeader } from '@/components/layout/AppHeader';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import { getSupplierProfileCompletion } from '@/features/supplier/profile/utils/supplierProfileCompletion';
 
 const PURPLE = ui.accent;
-const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
 const BG = '#F7F7FA';
 const HERO_RACK_IMAGE = require('../../../../assets/banners/supplier-hero-rack.jpg');
 
@@ -214,17 +212,6 @@ export default function SupplierDashboard() {
   const pendingSamples = useMemo(() => samplesInRange.filter(s => ['REQUESTED', 'IN_PROGRESS', 'REVISION_REQUIRED', 'DISPATCHED'].includes(String(s.status))).length, [samplesInRange]);
 
   const profileCompletion = useMemo(() => getSupplierProfileCompletion(profile, catalogItems.length), [profile, catalogItems]);
-
-  /* legacy completion calculation removed */
-  const legacyProfileCompletion = useMemo(() => {
-    if (!profile) return 0;
-    const fields = [
-      profile.name, profile.legalName, profile.taxId, profile.city, profile.address,
-      profile.supplierProfile?.description, profile.supplierProfile?.yearsInBusiness,
-      profile.supplierProfile?.productionCapacity, (profile.supplierProfile?.categories || []).length,
-    ];
-    return Math.round(fields.filter(v => v !== null && v !== undefined && String(v).trim() !== '').length / fields.length * 100);
-  }, [profile]);
 
   const confirmLogout = () => {
     setProfileMenuOpen(false);

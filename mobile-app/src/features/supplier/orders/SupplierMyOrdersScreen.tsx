@@ -3,7 +3,7 @@ import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Image, ImageBackground, Modal, Pressable, RefreshControl, ScrollView,
+  FlatList, Image, ImageBackground, Modal, Pressable, RefreshControl, ScrollView,
   StyleSheet, Text, TextInput, View, Alert, Linking,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -86,35 +86,6 @@ const dateLabel = (value?: string | null) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? 'Not scheduled' : date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 };
-const progressFor = (status: string) => ({
-  PO_CREATED: 10, PENDING_ACCEPTANCE: 10, ACCEPTED: 20, SAMPLE_PENDING: 30,
-  SAMPLE_APPROVED: 45, PRODUCTION_STARTED: 65, IN_PRODUCTION: 65,
-  QC_PENDING: 80, QC: 80, READY_TO_DISPATCH: 90, DISPATCHED: 95,
-  DELIVERED: 100, COMPLETED: 100, CANCELLED: 0,
-}[status] ?? 10);
-const milestoneFor = (order: PurchaseOrder) => {
-  const active = order.milestones?.find(item => item.status === 'IN_PROGRESS');
-  if (active?.title) return active.title;
-  return ({
-    COMPLETED: 'Order Fulfilled & Payment Released',
-    DELIVERED: 'Delivered at Buyer Warehouse',
-    DISPATCHED: 'In Transit (Tracking Active)',
-    READY_TO_DISPATCH: 'Packed & Ready for Carrier',
-    QC_PENDING: 'Quality Inspection (AQL 2.5)',
-    QC: 'Quality Inspection (AQL 2.5)',
-    PRODUCTION_STARTED: 'Bulk Production Lines Active',
-    IN_PRODUCTION: 'Bulk Production Lines Active',
-    SAMPLE_APPROVED: 'Pre-Production Sample Approved',
-    SAMPLE_PENDING: 'PP Sample in Review',
-    ACCEPTED: 'Order Accepted by Factory',
-    CANCELLED: 'Order Cancelled',
-  } as Record<string, string>)[order.status] || 'Purchase Order Generated';
-};
-const readableStatus = (status: string) => status.replaceAll('_', ' ');
-const statusColors = (status: string) => status === 'COMPLETED' || status === 'DELIVERED'
-  ? { bg: '#E9F8F0', fg: '#087653' }
-  : status === 'CANCELLED' ? { bg: '#FEECEC', fg: '#B42318' }
-  : { bg: '#F0E7FF', fg: '#5B13B8' };
 
 export default function SupplierMyOrdersScreen() {
   const router = useRouter();

@@ -31,7 +31,6 @@ const SIDEBAR_WIDTH = 86;
 const BRAND_PURPLE = '#5B13EC';
 const SCREEN_BG = '#FFFFFF';
 const SIDEBAR_BG = '#F8F7FC';
-const CARD_TINT = '#F7F5FB';
 const BORDER_TINT = '#EDE9FE';
 
 type ServiceModalState = {

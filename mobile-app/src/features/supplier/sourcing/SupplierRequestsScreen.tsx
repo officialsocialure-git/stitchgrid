@@ -1,6 +1,5 @@
 import { ui } from '@/theme/ui';
 import { ListSkeleton } from '@/components/Skeleton';
-import { SourcingTabs } from '@/components/navigation/SourcingTabs';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {

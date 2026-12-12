@@ -15,7 +15,6 @@ import { useRouter } from 'expo-router';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 
 type CapabilityTag = { id: string; capabilityGroup: string; value: string };
-type CategoryImage = { category: string; imageUrl: string };
 type WorkforceResource = { resource: string; availability: 'IN_HOUSE' | 'OUTSOURCED' | 'NOT_AVAILABLE'; headcount: number | null };
 type MachineryItem = { equipment: string; available: boolean; quantity: number | null };
 type UploadedFile = { url: string; filename: string };

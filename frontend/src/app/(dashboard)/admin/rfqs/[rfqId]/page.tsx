@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import {
   ArrowLeft, FileText, PackageCheck, Building2, MapPin,
   XCircle, Boxes, Activity, Info, LoaderCircle
@@ -14,7 +14,6 @@ type Tab = "OVERVIEW" | "REQUIREMENTS" | "RESPONSES" | "ACTIVITY";
 
 export default function RfqDetailsPage() {
   const params = useParams<{ rfqId: string }>();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [rfq, setRfq] = useState<any>(null);
   const [loading, setLoading] = useState(true);

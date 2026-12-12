@@ -4,7 +4,7 @@ import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import {
-  ActivityIndicator, Alert, Animated, Easing, FlatList, Image, Modal, PanResponder, Pressable, RefreshControl, ScrollView, StyleSheet,
+  Alert, Animated, Easing, FlatList, Image, Modal, PanResponder, Pressable, RefreshControl, ScrollView, StyleSheet,
   Text, TextInput, View, useWindowDimensions,
 } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
@@ -21,7 +21,6 @@ import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import BuyerProductMarketplaceScreen from '@/features/buyer/discovery/BuyerProductMarketplaceScreen';
 
 const PURPLE = ui.accent;
-const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
 const HERO_SLIDES = [
   { image: require('../../../../assets/banners/banner-1.png'), tint: '#72508F' },
   { image: require('../../../../assets/banners/banner3.png'), tint: '#72508F' },

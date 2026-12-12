@@ -72,13 +72,6 @@ type Product = {
 
 type QuickFilter = 'ALL' | 'NEWEST' | 'POPULAR' | 'LOW_MOQ' | 'PRICE_LOW' | 'PRICE_HIGH';
 
-const CATEGORY_ASSETS = {
-  Garments: require('../../../../assets/categories/garments.png'),
-  Fabrics: require('../../../../assets/categories/fabrics.png'),
-  Trims: require('../../../../assets/categories/trims.png'),
-  Sampling: require('../../../../assets/categories/sampling.png'),
-} as const;
-
 const SUBCATEGORY_OPTIONS: Record<string, string[]> = {
   Garments: [
     'T-Shirts',

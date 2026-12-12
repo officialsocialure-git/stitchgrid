@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { authService } from "@/services/auth.service";
-import { NAVIGATION_LINKS, APP_NAME } from "@/constants";
+import { NAVIGATION_LINKS } from "@/constants";
 import { Role } from "@/types";
 import { cn } from "@/utils";
 import { useNotifications } from "@/hooks/useNotifications";

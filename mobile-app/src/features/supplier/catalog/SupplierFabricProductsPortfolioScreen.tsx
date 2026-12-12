@@ -21,7 +21,6 @@ type FabricItem = {
 };
 const PURPLE = ui.accent;
 const FABRIC_CATEGORIES = ['Cotton', 'Polyester', 'Linen', 'Denim', 'Rayon / Viscose', 'Silk', 'Wool', 'Blended Fabric', 'Knitted Fabric', 'Woven Fabric', 'Non-woven Fabric', 'Fleece', 'Terry', 'Rib', 'Nylon', 'Spandex / Elastane', 'Other'];
-const CONSTRUCTIONS = ['Knitted', 'Woven', 'Non-woven'];
 const FABRIC_COLORS = [{name:'Black',hex:'#171717'},{name:'White',hex:'#FFFFFF'},{name:'Red',hex:'#E53935'},{name:'Blue',hex:'#2563EB'},{name:'Navy',hex:'#172554'},{name:'Green',hex:'#16A34A'},{name:'Yellow',hex:'#FACC15'},{name:'Pink',hex:'#EC4899'},{name:'Purple',hex:'#9333EA'},{name:'Orange',hex:'#F97316'},{name:'Brown',hex:'#8B5E3C'},{name:'Grey',hex:'#9CA3AF'},{name:'Beige',hex:'#D6C2A1'},{name:'Maroon',hex:'#7F1D1D'},{name:'Cream',hex:'#FFF1D6'},{name:'Teal',hex:'#0D9488'}];
 const imageUrl = (url?: string | null) => !url ? '' : url.startsWith('data:') || /^https?:\/\//i.test(url) ? url : `${API_BASE_URL.replace(/\/api\/?$/, '')}${url.startsWith('/') ? '' : '/'}${url}`;
 const localDateInput = (value?: string) => { const date = value ? new Date(value) : new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };

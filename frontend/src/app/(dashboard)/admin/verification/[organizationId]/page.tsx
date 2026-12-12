@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft, Building2, CheckCircle2, MapPin, ShieldCheck, FileText,
-  Eye, Clock3, XCircle, X, LoaderCircle, Image as ImageIcon,
+  Eye, Clock3, XCircle, LoaderCircle, Image as ImageIcon,
   History, UserRound, CalendarDays, ExternalLink, AlertTriangle
 } from "lucide-react";
 import { adminService } from "@/features/admin/admin.service";

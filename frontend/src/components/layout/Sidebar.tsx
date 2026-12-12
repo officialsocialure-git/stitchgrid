@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { NAVIGATION_LINKS, APP_NAME } from "@/constants";
+import { NAVIGATION_LINKS } from "@/constants";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/utils";
 import { useNotifications } from "@/hooks/useNotifications";

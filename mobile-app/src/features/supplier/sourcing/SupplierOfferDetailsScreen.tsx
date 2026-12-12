@@ -38,6 +38,74 @@ const dateLabel = (value?: string | null) => {
 const code = (id: string) => `RFQ #RFQ-${String(id || '').slice(-4).toUpperCase()}`;
 const imageUrl = (value?: string | null) => !value ? '' : /^https?:\/\//i.test(value) ? value : `${API_BASE_URL.replace(/\/api\/?$/, '')}${value.startsWith('/') ? '' : '/'}${value}`;
 
+const parseSpecificationText = (value?: string | null) => {
+  if (!value) return [] as { label: string; value: string }[];
+  let text = String(value).replace(/\\n/g, '\n').trim();
+  const result: { label: string; value: string }[] = [];
+
+  // Some RFQs store variant selections as JSON inside the description text.
+  const jsonStart = text.indexOf('{');
+  if (jsonStart >= 0) {
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let jsonEnd = -1;
+    for (let i = jsonStart; i < text.length; i += 1) {
+      const char = text[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (char === '\\\\') escaped = true;
+        else if (char === '"') inString = false;
+      } else if (char === '"') inString = true;
+      else if (char === '{') depth += 1;
+      else if (char === '}') {
+        depth -= 1;
+        if (depth === 0) { jsonEnd = i; break; }
+      }
+    }
+    if (jsonEnd > jsonStart) {
+      try {
+        const parsed = JSON.parse(text.slice(jsonStart, jsonEnd + 1));
+        const lines = Array.isArray(parsed?.lines) ? parsed.lines : [];
+        const variants = lines.map((line: any) => {
+          const attrs = line?.attributes && typeof line.attributes === 'object'
+            ? Object.entries(line.attributes).map(([key, val]) => `${key}: ${String(val)}`).join(' · ')
+            : '';
+          const qty = line?.quantity != null ? `Qty: ${line.quantity}` : '';
+          return [attrs, qty].filter(Boolean).join('  |  ');
+        }).filter(Boolean);
+        if (variants.length) result.push({ label: 'Selected variants', value: variants.join('\n') });
+        text = `${text.slice(0, jsonStart)} ${text.slice(jsonEnd + 1)}`.trim();
+      } catch {
+        // Keep malformed source text visible as readable text instead of hiding RFQ data.
+      }
+    }
+  }
+
+  text.split(/[\n·]+/).map(part => part.trim()).filter(Boolean).forEach((part, index) => {
+    const separator = part.indexOf(':');
+    if (separator > 0) result.push({ label: part.slice(0, separator).trim(), value: part.slice(separator + 1).trim() });
+    else if (part) result.push({ label: index === 0 ? 'Additional details' : 'Description', value: part });
+  });
+  return result.filter(item => item.value.length > 0);
+};
+
+const parseRfqDescription = (value?: string | null) => {
+  if (!value) return [] as { label: string; value: string }[];
+  return value
+    .replace(/\\n/g, '\n')
+    .split(/[\n·]+/)
+    .map(part => part.trim())
+    .filter(Boolean)
+    .map((part, index) => {
+      const separator = part.indexOf(':');
+      return separator > 0
+        ? { label: part.slice(0, separator).trim(), value: part.slice(separator + 1).trim() }
+        : { label: index === 0 ? 'Additional details' : 'Details', value: part };
+    })
+    .filter(item => item.value.length > 0);
+};
+
 export default function SupplierOfferDetailsScreen() {
   const { rfqId } = useLocalSearchParams<{ rfqId?: string }>();
   const router = useRouter();
@@ -95,7 +163,7 @@ export default function SupplierOfferDetailsScreen() {
   const image = imageUrl(rfq?.sampleImageUrl);
   const specifications = (rfq?.items || []).map(item => ({
     name: item.name || 'Product',
-    value: [item.specifications, item.description].filter(Boolean).join(' · ') || 'Not specified',
+    details: parseSpecificationText([item.specifications, item.description].filter(Boolean).join('\\n')),
   }));
 
   return (
@@ -126,14 +194,37 @@ export default function SupplierOfferDetailsScreen() {
             </View>
           </View>
 
-          {!!rfq.description && <View style={styles.sectionCard}><View style={styles.sectionHeader}><MaterialCommunityIcons name="file-document-outline" size={22} color={PURPLE}/><Text style={styles.sectionTitle}>RFQ Description</Text></View><Text style={styles.description}>{rfq.description}</Text></View>}
+          {!!rfq.description && <View style={styles.sectionCard}>
+            <View style={styles.sectionHeader}><MaterialCommunityIcons name="file-document-outline" size={22} color={PURPLE}/><Text style={styles.sectionTitle}>RFQ Description</Text></View>
+            <View style={styles.descriptionDetails}>
+              {parseRfqDescription(rfq.description).map((item, index) => (
+                <View key={`${item.label}-${index}`} style={styles.descriptionRow}>
+                  <View style={styles.descriptionIcon}><MaterialCommunityIcons name={/payment/i.test(item.label) ? 'credit-card-outline' : /contact|phone/i.test(item.label) ? 'account-outline' : /location|address/i.test(item.label) ? 'map-marker-outline' : 'text-box-outline'} size={18} color={PURPLE}/></View>
+                  <View style={styles.descriptionCopy}>
+                    <Text style={styles.descriptionLabel}>{item.label}</Text>
+                    <Text style={styles.descriptionValue}>{item.value}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          </View>}
 
           <View style={styles.sectionCard}>
             <View style={styles.sectionHeader}><MaterialCommunityIcons name="package-variant-closed" size={22} color={PURPLE}/><Text style={styles.sectionTitle}>Product Specifications</Text></View>
             <View style={styles.specRow}><Text style={styles.specLabel}>Product Type</Text><Text style={styles.specValue}>{rfq.garmentType || rfq.items?.[0]?.name || rfq.title}</Text></View>
             <View style={styles.specRow}><Text style={styles.specLabel}>Fabric</Text><Text style={styles.specValue}>{rfq.fabricSpec || 'Not specified'}</Text></View>
             <View style={styles.specRow}><Text style={styles.specLabel}>Quantity</Text><Text style={styles.specValue}>{qty.toLocaleString('en-IN')} {rfq.items?.[0]?.unit || 'pcs'}</Text></View>
-            {specifications.map((item,index)=><View key={index} style={styles.specRow}><Text style={styles.specLabel}>{item.name}</Text><Text style={styles.specValue}>{item.value}</Text></View>)}
+            {specifications.map((item,index)=>(
+              <View key={`${item.name}-${index}`} style={styles.specificationGroup}>
+                <Text style={styles.specificationGroupTitle}>{item.name}</Text>
+                {item.details.length ? item.details.map((detail, detailIndex) => (
+                  <View key={`${detail.label}-${detailIndex}`} style={styles.specificationDetail}>
+                    <Text style={styles.specificationDetailLabel}>{detail.label}</Text>
+                    <Text style={styles.specificationDetailValue}>{detail.value}</Text>
+                  </View>
+                )) : <Text style={styles.specificationDetailValue}>Not specified</Text>}
+              </View>
+            ))}
             <View style={styles.specRow}><Text style={styles.specLabel}>Target Delivery</Text><Text style={styles.specValue}>{dateLabel(rfq.targetDate)}</Text></View>
           </View>
 
@@ -194,10 +285,20 @@ const styles = StyleSheet.create({
   metricLabel:{fontSize:11.5,color:'#34445E',marginTop:3},
   summaryDivider:{width:1,height:46,backgroundColor:'#D6C5F8'},
   sectionCard:{backgroundColor:'#FFFFFF',borderRadius:18,padding:13,borderWidth:1,borderColor:'#EFECF5',shadowColor:'#35205C',shadowOpacity:.05,shadowRadius:8,elevation:1},
-  description:{fontSize:14,color:'#111827',lineHeight:21,paddingHorizontal:12,paddingBottom:8},
+  descriptionDetails:{paddingHorizontal:12,paddingBottom:5,gap:10},
+  descriptionRow:{flexDirection:'row',alignItems:'flex-start',gap:10,padding:11,borderRadius:12,backgroundColor:'#FAF8FE',borderWidth:1,borderColor:'#F0EAF8'},
+  descriptionIcon:{width:34,height:34,borderRadius:10,backgroundColor:'#F0E7FF',alignItems:'center',justifyContent:'center'},
+  descriptionCopy:{flex:1,minWidth:0,gap:3},
+  descriptionLabel:{fontSize:11,fontWeight:'800',color:'#786A91',textTransform:'uppercase',letterSpacing:.45},
+  descriptionValue:{fontSize:13.5,color:'#172033',lineHeight:20,fontWeight:'600'},
   specRow:{minHeight:36,borderBottomWidth:1,borderBottomColor:'#E9E3F2',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingHorizontal:8},
   specLabel:{fontSize:12.5,color:'#34445E',flex:1},
-  specValue:{fontSize:12.5,fontWeight:'800',color:'#101828',flex:1.2,textAlign:'left'},
+  specValue:{fontSize:12.5,fontWeight:'800',color:'#101828',flex:1.2,textAlign:'left',flexWrap:'wrap'},
+  specificationGroup:{paddingVertical:10,paddingHorizontal:9,borderBottomWidth:1,borderBottomColor:'#E9E3F2',gap:7},
+  specificationGroupTitle:{fontSize:13,fontWeight:'900',color:'#24113F'},
+  specificationDetail:{backgroundColor:'#FAF8FE',borderRadius:10,paddingHorizontal:10,paddingVertical:8,gap:3},
+  specificationDetailLabel:{fontSize:10.5,fontWeight:'800',color:'#786A91',textTransform:'uppercase',letterSpacing:.35},
+  specificationDetailValue:{fontSize:12.5,fontWeight:'600',color:'#273244',lineHeight:19,flexShrink:1},
   referenceImage:{width:'100%',height:190,borderRadius:14,backgroundColor:'#F1F0F6'},
   noImage:{minHeight:95,alignItems:'center',justifyContent:'center',gap:8},
   footer:{flexDirection:'row',gap:9,paddingHorizontal:14,paddingTop:11,backgroundColor:'#FFFFFF',borderTopWidth:1,borderTopColor:'#EAE5F2'},
