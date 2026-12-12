@@ -193,7 +193,7 @@ export function AppHeader({
           if (Array.isArray(data)) setDetectedUnread(data.filter(item => !item.readAt).length);
         })
         .catch(() => {});
-    }, 25000);
+    }, 60000);
     return () => clearInterval(timer);
   }, [propUnread, guestMode]);
 
@@ -223,7 +223,7 @@ export function AppHeader({
         .catch(() => {});
     };
     refreshPendingSamples();
-    const timer = setInterval(refreshPendingSamples, 25000);
+    const timer = setInterval(refreshPendingSamples, 60000);
     return () => {
       active = false;
       clearInterval(timer);

@@ -4,7 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
 import morgan from "morgan";
-import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import rateLimit from "express-rate-limit";
 import { createHash } from "node:crypto";
 import { env } from "./config/env";
 import healthRoutes from "./routes/health.routes";
@@ -81,7 +81,7 @@ if (env.NODE_ENV === "production") {
         const authorization = req.get("authorization") || "";
         const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
         if (token) return `user-token:${createHash("sha256").update(token).digest("hex")}`;
-        return `ip:${ipKeyGenerator(req.ip || req.socket.remoteAddress || "unknown")}`;
+        return `ip:${req.ip || req.socket.remoteAddress || "unknown"}`;
       },
       handler: (_req, res) => res.status(429).json({
         success: false,

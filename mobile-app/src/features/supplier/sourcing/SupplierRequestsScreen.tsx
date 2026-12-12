@@ -80,7 +80,7 @@ export default function SupplierRequestsScreen() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [filterOpen, setFilterOpen] = useState(false);
-  const filterButtonRef = useRef<View>(null);
+  const filterButtonRef = useRef<React.ComponentRef<typeof Pressable>>(null);
   const [filterPosition, setFilterPosition] = useState({ top: 140, left: 80 });
   const toggleFilter = () => {
     if (filterOpen) { setFilterOpen(false); return; }

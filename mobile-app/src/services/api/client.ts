@@ -9,7 +9,30 @@ type ApiOptions = {
   timeoutMs?: number;
 };
 
+const getRequestCache = new Map<string, { expiresAt: number; value: unknown }>();
+const getRequestInFlight = new Map<string, Promise<unknown>>();
+
 export async function apiRequest<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  const method = options.method || 'GET';
+  const cacheKey = path;
+  if (method === 'GET') {
+    const cached = getRequestCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) return cached.value as T;
+    const pending = getRequestInFlight.get(cacheKey);
+    if (pending) return pending as Promise<T>;
+    const request = apiRequestUncached<T>(path, options).then(value => {
+      getRequestCache.set(cacheKey, { value, expiresAt: Date.now() + 4000 });
+      return value;
+    }).finally(() => getRequestInFlight.delete(cacheKey));
+    getRequestInFlight.set(cacheKey, request);
+    return request;
+  }
+  const result = await apiRequestUncached<T>(path, options);
+  getRequestCache.clear();
+  return result;
+}
+
+async function apiRequestUncached<T>(path: string, options: ApiOptions = {}): Promise<T> {
   let token: string | null = null;
   const isPublicAuthRequest = /^\/auth\/(login|signup|google|forgot-password|reset-password)(\/|$)/.test(path);
   if (!isPublicAuthRequest) {
@@ -44,6 +67,18 @@ export async function apiRequest<T>(path: string, options: ApiOptions = {}): Pro
   }
 
   const payload = await response.json().catch(() => ({}));
+  if (response.status === 429) {
+    console.warn('[STITCHGRID 429 DIAGNOSTIC]', {
+      method: options.method || 'GET',
+      endpoint: path.split('?')[0],
+      status: response.status,
+      errorCode: payload?.error?.code || payload?.code || null,
+      message: payload?.error?.message || payload?.message || 'Too Many Requests',
+      retryAfter: response.headers.get('retry-after'),
+      rateLimit: response.headers.get('ratelimit'),
+      rateLimitPolicy: response.headers.get('ratelimit-policy'),
+    });
+  }
   if (!response.ok) {
     const message = payload?.error?.message || payload?.message || `Request failed (${response.status})`;
     throw new Error(message);

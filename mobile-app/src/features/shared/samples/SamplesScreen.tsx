@@ -92,7 +92,7 @@ const statusColors = (status: string) => {
 
 export default function BuyerSamplesScreen() {
   const router = useRouter();
-  const { orderId: routeOrderId } = useLocalSearchParams<{ orderId?: string }>();
+  const { orderId: routeOrderId, poNumber: routePoNumber } = useLocalSearchParams<{ orderId?: string; poNumber?: string }>();
   const insets = useSafeAreaInsets();
   const [membership, setMembership] = useState<Membership | null>(null);
   const [samples, setSamples] = useState<Sample[]>([]);
@@ -107,7 +107,7 @@ export default function BuyerSamplesScreen() {
   const [sampleTypeFilter, setSampleTypeFilter] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
   const [filterOpen, setFilterOpen] = useState(false);
-  const filterButtonRef = useRef<View>(null);
+  const filterButtonRef = useRef<React.ComponentRef<typeof Pressable>>(null);
   const [filterPosition, setFilterPosition] = useState({ top: 150, left: 80 });
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [draftStatus, setDraftStatus] = useState<string[]>([]);
@@ -261,7 +261,9 @@ export default function BuyerSamplesScreen() {
   };
 
   useEffect(() => {
-    const targetOrderId = Array.isArray(routeOrderId) ? routeOrderId[0] : routeOrderId;
+    const targetOrderIdParam = Array.isArray(routeOrderId) ? routeOrderId[0] : routeOrderId;
+    const targetPoNumber = Array.isArray(routePoNumber) ? routePoNumber[0] : routePoNumber;
+    const targetOrderId = targetOrderIdParam || orders.find(order => String(order.poNumber).toLowerCase() === String(targetPoNumber || '').toLowerCase())?.id;
     if (!targetOrderId) return;
 
     // Suppliers can open their order's sample workspace; buyers jump straight
@@ -279,7 +281,7 @@ export default function BuyerSamplesScreen() {
       autoOpenedRouteSampleKey.current = autoOpenKey;
       openDetails(targetSample);
     }
-  }, [routeOrderId, samples, isSupplier]);
+  }, [routeOrderId, routePoNumber, orders, samples, isSupplier]);
 
   const performSampleAction = async (sample: Sample, status: string, extra: Record<string, unknown> = {}) => {
     try {

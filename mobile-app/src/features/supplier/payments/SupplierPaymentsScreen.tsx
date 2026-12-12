@@ -379,7 +379,7 @@ export default function SupplierPaymentsScreen() {
           </>
         ) : (
           <View style={s.firstPaymentNotice}>
-            <MaterialCommunityIcons name="lock-clock-outline" size={23} color="#9A5B00" />
+            <MaterialCommunityIcons name="lock-clock" size={23} color="#9A5B00" />
             <View style={{ flex: 1, gap: 5 }}>
               <Text style={s.sectionTitle}>First payment is not available yet</Text>
               <Text style={s.muted}>The buyer must approve the sample first. Once the order status changes to Sample Approved, you can decide the Production Advance amount here.</Text>

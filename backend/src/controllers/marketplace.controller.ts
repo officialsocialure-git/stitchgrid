@@ -1427,17 +1427,7 @@ export async function listPurchaseOrders(req: Request, res: Response, next: Next
                 }
               }
             },
-            items: {
-              include: {
-                rfqItem: {
-                  include: {
-                    catalogItem: {
-                      include: { images: { orderBy: { sortOrder: "asc" } } }
-                    }
-                  }
-                }
-              }
-            }
+            items: true
           }
         },
         milestones: { orderBy: { dueDate: "asc" } },

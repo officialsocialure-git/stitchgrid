@@ -181,7 +181,7 @@ export default function BuyerNotificationsScreen() {
         }
         renderItem={({ item }) => {
           const showQcAction = role === 'SUPPLIER' && /quality inspection action available/i.test(item.title);
-          const showSampleSendAction = role === 'SUPPLIER' && /sample payment received/i.test(item.title) && /is successful/i.test(item.body);
+          const showSampleSendAction = role === 'SUPPLIER' && /sample payment received/i.test(item.title) && /is (?:successful|paid)/i.test(item.body);
           const showProductionAction = role === 'SUPPLIER' && /sample approved/i.test(item.title);
           return <Pressable onPress={() => void openNotification(item)} accessibilityRole="button" accessibilityLabel={`Open notification: ${item.title}`} style={[styles.card, !item.readAt && styles.unread]}>
           <View style={styles.icon}><MaterialCommunityIcons name="bell-outline" size={22} color={PURPLE} /></View>
@@ -189,7 +189,7 @@ export default function BuyerNotificationsScreen() {
             <View style={styles.row}><Text style={styles.title}>{item.title}</Text>{!item.readAt && <View style={styles.dot} />}</View>
             <Text style={styles.body}>{item.body}</Text>
             <Text style={styles.date}>{dateLabel(item.createdAt)}</Text>
-            {showSampleSendAction && <Pressable accessibilityRole="button" accessibilityLabel="Send Sample" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="truck-fast-outline" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>Send Sample</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
+            {showSampleSendAction && <Pressable accessibilityRole="button" accessibilityLabel="Make Sample" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="hanger" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>Make Sample</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
             {showQcAction && <Pressable accessibilityRole="button" accessibilityLabel="Submit for Quality Inspection" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="shield-check-outline" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>Submit for Quality Inspection</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
             {showProductionAction && <Pressable accessibilityRole="button" accessibilityLabel="Continue to Production" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="factory" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>Continue to Production</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
           </View>
