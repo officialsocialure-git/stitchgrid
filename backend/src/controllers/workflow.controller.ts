@@ -7,7 +7,7 @@ import { prisma } from "../config/prisma";
 import { env } from "../config/env";
 import { AppError, sendOk } from "../utils/http";
 import { audit } from "../services/audit";
-import { emitToChannel, emitToOrg, emitToRole, emitToUser } from "../services/realtime";
+import { emitToOrg, emitToOrgs, emitToRole, emitToUser } from "../services/realtime";
 
 async function orderAccess(orderId: string, userId: string) {
   const order = await prisma.purchaseOrder.findUnique({ where: { id: orderId } });
@@ -57,7 +57,7 @@ export async function submitQualityCheck(req: Request, res: Response, next: Next
       throw new AppError(409, "The order must be in production before a QC report can be submitted.");
     }
 
-    const report = await prisma.$transaction(async tx => {
+    const qcTxResult = await prisma.$transaction(async tx => {
       const pendingReport = await tx.qualityCheckReport.findFirst({ where: { purchaseOrderId: order.id, status: "SUBMITTED" } });
       if (pendingReport) throw new AppError(409, "A QC report is already awaiting buyer review for this order.");
       const created = await tx.qualityCheckReport.create({
@@ -78,12 +78,13 @@ export async function submitQualityCheck(req: Request, res: Response, next: Next
       await tx.orderEvent.create({ data: { purchaseOrderId: order.id, eventType: "QC_REPORT_SUBMITTED", note: "Supplier submitted QC quantities, completed checklist and inspection photos.", actorUserId: req.auth!.userId } });
       const buyers = await tx.organizationMember.findMany({ where: { organizationId: order.buyerOrgId, role: "BUYER", isActive: true }, select: { userId: true } });
       if (buyers.length) await tx.notification.createMany({ data: buyers.map(b => ({ userId: b.userId, title: "QC report ready for review", body: `Supplier submitted the quality inspection report for PO #${order.poNumber}. Please review the quantities, checklist and photos.` })) });
-      return created;
+      return { created, buyerUserIds: buyers.map(b => b.userId) };
     });
 
+    const { created: report, buyerUserIds } = qcTxResult;
     await audit("QC_REPORT_SUBMITTED", "QualityCheckReport", report.id, req.auth!.userId, order.supplierOrgId, { purchaseOrderId: order.id });
-    emitToOrg(order.buyerOrgId, "qc:submitted", { orderId: order.id, reportId: report.id });
-    emitToOrg(order.supplierOrgId, "qc:submitted", { orderId: order.id, reportId: report.id });
+    buyerUserIds.forEach(userId => emitToUser(userId, "notification:new", { orderId: order.id, reportId: report.id, title: "QC report ready for review" }));
+    emitToOrgs([order.buyerOrgId, order.supplierOrgId], "qc:submitted", { orderId: order.id, reportId: report.id });
     emitToRole("ADMIN", "qc:submitted", { orderId: order.id, reportId: report.id });
     return sendOk(res, report, 201);
   } catch (error) { next(error); }
@@ -108,7 +109,7 @@ export async function reviewQualityCheck(req: Request, res: Response, next: Next
     if (report.status !== "SUBMITTED" || order.status !== "QC_PENDING") throw new AppError(409, "This QC report is no longer awaiting review.");
 
     const nextStatus = input.decision === "APPROVE" ? "APPROVED" : "RECHECK_REQUESTED";
-    await prisma.$transaction(async tx => {
+    const supplierQcUserIds = await prisma.$transaction(async tx => {
       const changed = await tx.qualityCheckReport.updateMany({
         where: { id: report.id, status: "SUBMITTED" },
         data: { status: nextStatus, buyerFeedback: input.feedback || null, reviewedByUserId: req.auth!.userId, reviewedAt: new Date() },
@@ -118,10 +119,12 @@ export async function reviewQualityCheck(req: Request, res: Response, next: Next
       await tx.orderEvent.create({ data: { purchaseOrderId: order.id, eventType: input.decision === "APPROVE" ? "QC_APPROVED" : "QC_RECHECK_REQUESTED", note: input.feedback || "Buyer approved quality inspection.", actorUserId: req.auth!.userId } });
       const suppliers = await tx.organizationMember.findMany({ where: { organizationId: order.supplierOrgId, role: "SUPPLIER", isActive: true }, select: { userId: true } });
       if (suppliers.length) await tx.notification.createMany({ data: suppliers.map(s => ({ userId: s.userId, title: input.decision === "APPROVE" ? "QC approved by buyer" : "QC recheck requested", body: input.decision === "APPROVE" ? `QC for PO #${order.poNumber} is approved. You can proceed to dispatch.` : `Buyer requested corrections for PO #${order.poNumber}: ${input.feedback}` })) });
+      return suppliers.map(s => s.userId);
     });
+    const qcTitle = input.decision === "APPROVE" ? "QC approved by buyer" : "QC recheck requested";
+    supplierQcUserIds.forEach(userId => emitToUser(userId, "notification:new", { orderId: order.id, reportId: report.id, title: qcTitle }));
     await audit(input.decision === "APPROVE" ? "QC_REPORT_APPROVED" : "QC_RECHECK_REQUESTED", "QualityCheckReport", report.id, req.auth!.userId, order.buyerOrgId, { purchaseOrderId: order.id, feedback: input.feedback || null });
-    emitToOrg(order.buyerOrgId, "qc:reviewed", { orderId: order.id, reportId: report.id, decision: input.decision });
-    emitToOrg(order.supplierOrgId, "qc:reviewed", { orderId: order.id, reportId: report.id, decision: input.decision });
+    emitToOrgs([order.buyerOrgId, order.supplierOrgId], "qc:reviewed", { orderId: order.id, reportId: report.id, decision: input.decision });
     emitToRole("ADMIN", "qc:reviewed", { orderId: order.id, reportId: report.id, decision: input.decision });
     return sendOk(res, { reportId: report.id, status: nextStatus, orderStatus: input.decision === "APPROVE" ? "READY_TO_DISPATCH" : "IN_PRODUCTION" });
   } catch (error) { next(error); }
@@ -573,31 +576,36 @@ export async function listConversations(req: Request, res: Response, next: NextF
     const memberships = await prisma.organizationMember.findMany({ where: { userId: req.auth!.userId, role: activeRole, isActive: true } });
     const orgIds = memberships.map(m => m.organizationId);
 
-    // Auto-ensure conversations exist for active purchase orders
-    const userOrders = await prisma.purchaseOrder.findMany({
-      where: {
-        OR: [
-          { buyerOrgId: { in: orgIds } },
-          { supplierOrgId: { in: orgIds } }
-        ]
-      },
-      select: { buyerOrgId: true, supplierOrgId: true }
-    });
+    // Auto-ensure conversations exist for active purchase orders (single batch instead of N upserts)
+    const userOrders = orgIds.length
+      ? await prisma.purchaseOrder.findMany({
+          where: {
+            OR: [
+              { buyerOrgId: { in: orgIds } },
+              { supplierOrgId: { in: orgIds } }
+            ]
+          },
+          select: { buyerOrgId: true, supplierOrgId: true }
+        })
+      : [];
 
+    const pairMap = new Map<string, { buyerOrgId: string; supplierOrgId: string }>();
     for (const po of userOrders) {
-      await prisma.conversation.upsert({
-        where: {
-          buyerOrgId_supplierOrgId: {
-            buyerOrgId: po.buyerOrgId,
-            supplierOrgId: po.supplierOrgId
-          }
-        },
-        create: {
-          buyerOrgId: po.buyerOrgId,
-          supplierOrgId: po.supplierOrgId
-        },
-        update: {}
-      }).catch(() => {});
+      const key = `${po.buyerOrgId}:${po.supplierOrgId}`;
+      if (!pairMap.has(key)) pairMap.set(key, { buyerOrgId: po.buyerOrgId, supplierOrgId: po.supplierOrgId });
+    }
+    if (pairMap.size > 0) {
+      const existingConvs = await prisma.conversation.findMany({
+        where: { OR: [{ buyerOrgId: { in: orgIds } }, { supplierOrgId: { in: orgIds } }] },
+        select: { buyerOrgId: true, supplierOrgId: true }
+      });
+      const existingKeys = new Set(existingConvs.map(c => `${c.buyerOrgId}:${c.supplierOrgId}`));
+      const missingPairs = [...pairMap.entries()]
+        .filter(([key]) => !existingKeys.has(key))
+        .map(([, pair]) => pair);
+      if (missingPairs.length > 0) {
+        await prisma.conversation.createMany({ data: missingPairs, skipDuplicates: true }).catch(() => {});
+      }
     }
 
     const conversations = await prisma.conversation.findMany({
@@ -670,25 +678,58 @@ export async function listConversations(req: Request, res: Response, next: NextF
       if (!orderByOrgPair.has(pairKey)) orderByOrgPair.set(pairKey, order);
       samplesByOrgPair.set(pairKey, (samplesByOrgPair.get(pairKey) || 0) + order.samples.length);
     }
-    const readStates = await prisma.conversationReadState.findMany({
-      where: { userId: req.auth!.userId, conversationId: { in: conversations.map(c => c.id) } },
-      select: { conversationId: true, lastReadAt: true }
-    });
+    const convIds = conversations.map(c => c.id);
+    const readStates = convIds.length
+      ? await prisma.conversationReadState.findMany({
+          where: { userId: req.auth!.userId, conversationId: { in: convIds } },
+          select: { conversationId: true, lastReadAt: true }
+        })
+      : [];
     const readAtByConversation = new Map(readStates.map(state => [state.conversationId, state.lastReadAt]));
 
-    const withOrgs = await Promise.all(conversations.map(async c => {
+    const allOtherMemberIds = [...new Set(
+      conversations.flatMap(c => {
+        const otherOrgId = orgIds.includes(c.buyerOrgId) ? c.supplierOrgId : c.buyerOrgId;
+        return memberIdsByOrg.get(otherOrgId) || [];
+      })
+    )];
+
+    const unreadCountByConv = new Map<string, number>();
+    if (convIds.length > 0 && allOtherMemberIds.length > 0) {
+      const allHaveReadState = convIds.every(id => readAtByConversation.has(id));
+      let minReadAt: Date | undefined;
+      if (allHaveReadState) {
+        for (const dt of readAtByConversation.values()) {
+          if (!minReadAt || dt < minReadAt) minReadAt = dt;
+        }
+      }
+      const candidateMessages = await prisma.message.findMany({
+        where: {
+          conversationId: { in: convIds },
+          senderUserId: { in: allOtherMemberIds },
+          ...(minReadAt ? { createdAt: { gt: minReadAt } } : {})
+        },
+        select: { conversationId: true, senderUserId: true, createdAt: true }
+      });
+      const memberSetByConv = new Map<string, Set<string>>();
+      for (const c of conversations) {
+        const otherOrgId = orgIds.includes(c.buyerOrgId) ? c.supplierOrgId : c.buyerOrgId;
+        memberSetByConv.set(c.id, new Set(memberIdsByOrg.get(otherOrgId) || []));
+      }
+      for (const msg of candidateMessages) {
+        const otherMembers = memberSetByConv.get(msg.conversationId);
+        if (!otherMembers || !otherMembers.has(msg.senderUserId)) continue;
+        const lastReadAt = readAtByConversation.get(msg.conversationId);
+        if (!lastReadAt || msg.createdAt > lastReadAt) {
+          unreadCountByConv.set(msg.conversationId, (unreadCountByConv.get(msg.conversationId) || 0) + 1);
+        }
+      }
+    }
+
+    const withOrgs = conversations.map(c => {
       const order = orderByOrgPair.get(`${c.buyerOrgId}:${c.supplierOrgId}`) ||
         orderByOrgPair.get(`${c.supplierOrgId}:${c.buyerOrgId}`);
-      const lastReadAt = readAtByConversation.get(c.id);
-      const otherOrgId = orgIds.includes(c.buyerOrgId) ? c.supplierOrgId : c.buyerOrgId;
-      const otherMemberIds = memberIdsByOrg.get(otherOrgId) || [];
-      const unreadCount = await prisma.message.count({
-        where: {
-          conversationId: c.id,
-          senderUserId: { in: otherMemberIds },
-          ...(lastReadAt ? { createdAt: { gt: lastReadAt } } : {})
-        }
-      });
+      const unreadCount = unreadCountByConv.get(c.id) || 0;
       const buyer = orgMap.get(c.buyerOrgId) || { id: c.buyerOrgId, name: "Buyer Organization", city: null, verificationStatus: "PENDING", businessMedia: [] as { url: string; mediaType: string }[] };
       const supplier = orgMap.get(c.supplierOrgId) || { id: c.supplierOrgId, name: "Supplier Partner", city: null, verificationStatus: "PENDING", businessMedia: [] as { url: string; mediaType: string }[] };
       const otherOrg = orgIds.includes(c.buyerOrgId) ? supplier : buyer;
@@ -716,7 +757,7 @@ export async function listConversations(req: Request, res: Response, next: NextF
         } : null,
         linkedSamplesCount: samplesByOrgPair.get(`${c.buyerOrgId}:${c.supplierOrgId}`) || samplesByOrgPair.get(`${c.supplierOrgId}:${c.buyerOrgId}`) || 0
       };
-    }));
+    });
 
     // Sort by latest message date if available, otherwise conversation creation date
     withOrgs.sort((a, b) => {
@@ -887,9 +928,7 @@ export async function sendMessage(req: Request, res: Response, next: NextFunctio
     const member = await prisma.organizationMember.findFirst({ where: { userId: req.auth!.userId, organizationId: { in: [conversation.buyerOrgId, conversation.supplierOrgId] }, isActive: true } });
     if (!member) throw new AppError(403, "Conversation access denied");
     const message = await prisma.message.create({ data: { conversationId: conversation.id, senderUserId: req.auth!.userId, body: input.body } });
-    emitToChannel(`conversation:${conversation.id}`, "message:new", message);
-    emitToOrg(conversation.buyerOrgId, "message:new", message);
-    emitToOrg(conversation.supplierOrgId, "message:new", message);
+    emitToOrgs([conversation.buyerOrgId, conversation.supplierOrgId], "message:new", message);
     return sendOk(res, message, 201);
   } catch (e) { next(e); }
 }

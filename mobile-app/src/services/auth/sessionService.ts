@@ -1,6 +1,7 @@
+import { DeviceEventEmitter } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { STORAGE_KEYS } from '@/constants';
-import { apiGet } from '@/services/api';
+import { apiGet, clearApiCache } from '@/services/api';
 import { connectRealtime, disconnectRealtime } from '@/services/realtime';
 import type { AuthUser, Membership } from '@/types';
 
@@ -35,6 +36,7 @@ export async function restoreSession(): Promise<RestoredSession | null> {
         : SecureStore.deleteItemAsync(STORAGE_KEYS.MEMBERSHIP),
     ]);
     connectRealtime(token);
+    DeviceEventEmitter.emit('stitchgrid:session-updated');
     return { user, activeMembership, memberships: profile.memberships || [] };
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
@@ -59,9 +61,11 @@ export async function restoreSession(): Promise<RestoredSession | null> {
 
 export async function clearSession() {
   disconnectRealtime();
+  clearApiCache();
   await Promise.all([
     SecureStore.deleteItemAsync(STORAGE_KEYS.TOKEN),
     SecureStore.deleteItemAsync(STORAGE_KEYS.USER),
     SecureStore.deleteItemAsync(STORAGE_KEYS.MEMBERSHIP),
   ]);
+  DeviceEventEmitter.emit('stitchgrid:session-updated');
 }

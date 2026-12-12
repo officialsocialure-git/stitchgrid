@@ -3,7 +3,7 @@ import { DetailSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator, Alert, AppState, Pressable, RefreshControl, ScrollView,
+  ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView,
   StyleSheet, Text, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -116,20 +116,9 @@ export default function BuyerOrderTrackingScreen() {
 
   useEffect(() => {
     void loadTracking();
-    // Match the Web App production tracker refresh interval.
-    const interval = setInterval(() => {
-      if (AppState.currentState === 'active') void loadTracking(true);
-    }, 20000);
-    const appStateSubscription = AppState.addEventListener('change', state => {
-      if (state === 'active') void loadTracking(true);
-    });
-    return () => {
-      clearInterval(interval);
-      appStateSubscription.remove();
-    };
   }, [loadTracking]);
 
-  useRealtimeRefresh(loadTracking, ['*']);
+  useRealtimeRefresh(loadTracking, ['order:updated', 'milestone:updated', 'qc:submitted', 'qc:reviewed', 'sample:updated', 'payment:updated']);
 
   const navigate = (section: string) => {
     setDrawerOpen(false);

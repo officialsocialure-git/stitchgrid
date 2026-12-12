@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { ui } from '@/theme/ui';
+import { RealtimeProvider } from '@/contexts/RealtimeContext';
 import { restoreSession } from '@/services/auth/sessionService';
 
 function SessionGate({ children }: { children: React.ReactNode }) {
@@ -52,9 +53,11 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      <SessionGate>
-        <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />
-      </SessionGate>
+      <RealtimeProvider>
+        <SessionGate>
+          <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />
+        </SessionGate>
+      </RealtimeProvider>
     </SafeAreaProvider>
   );
 }

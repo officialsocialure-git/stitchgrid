@@ -1,5 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
+  FlatList,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -86,7 +88,7 @@ export default function BuyerRefundsScreen() {
       void load(refunds.length > 0);
     }, [load, refunds.length]),
   );
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   const counts = useMemo(() => {
     let requested = 0;
@@ -169,9 +171,16 @@ export default function BuyerRefundsScreen() {
           </Pressable>
         </View>
       ) : (
-        <ScrollView
+        <FlatList
           style={styles.scroll}
           contentContainerStyle={styles.list}
+          data={filtered}
+          keyExtractor={entry => entry.refundId}
+          windowSize={7}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          updateCellsBatchingPeriod={50}
+          removeClippedSubviews={Platform.OS === 'android'}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -183,13 +192,12 @@ export default function BuyerRefundsScreen() {
             />
           }
           showsVerticalScrollIndicator={false}
-        >
-          {filtered.map(entry => {
+          renderItem={({ item: entry }) => {
             const summary = getPrimaryOrderSummary(entry.order);
             const isCompleted = entry.status === 'COMPLETED';
             const isRejected = entry.status === 'REJECTED';
             return (
-              <View key={entry.refundId} style={styles.card}>
+              <View style={styles.card}>
                 <View style={styles.cardTopRow}>
                   <View>
                     <Text style={styles.poText}>#{entry.order.poNumber}</Text>
@@ -261,8 +269,8 @@ export default function BuyerRefundsScreen() {
                 </Pressable>
               </View>
             );
-          })}
-        </ScrollView>
+          }}
+        />
       )}
 
       <OrdersBottomNavigation />

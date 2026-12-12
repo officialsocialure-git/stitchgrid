@@ -150,11 +150,9 @@ export default function BuyerMyOffersScreen() {
 
   useEffect(() => {
     void load();
-    const interval = setInterval(() => { void load(true); }, 60000);
-    return () => clearInterval(interval);
   }, [load]);
 
-  useRealtimeRefresh(load, ['*']);
+  useRealtimeRefresh(load, ['rfq:created', 'rfq:updated', 'quotation:created', 'quotation:updated', 'order:created']);
 
   useEffect(() => {
     setActiveTab(params.tab === 'ALL' ? 'ALL' : 'COMPARE');

@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Alert,
+  FlatList,
   Image,
   Linking,
   Modal,
@@ -88,7 +89,7 @@ export default function SupplierShippedOrdersScreen() {
     }, [load]),
   );
 
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -165,10 +166,18 @@ export default function SupplierShippedOrdersScreen() {
           </Pressable>
         </View>
       ) : (
-        <ScrollView
+        <FlatList
           style={s.scroll}
           contentContainerStyle={s.content}
+          data={filteredOrders}
+          keyExtractor={order => order.id}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          windowSize={7}
+          initialNumToRender={5}
+          maxToRenderPerBatch={5}
+          updateCellsBatchingPeriod={50}
+          removeClippedSubviews={Platform.OS === 'android'}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -179,44 +188,46 @@ export default function SupplierShippedOrdersScreen() {
               tintColor={SUPPLIER_PURPLE}
             />
           }
-        >
-          <SupplierOrderSearchBar
-            search={search}
-            onChangeSearch={setSearch}
-            placeholder="Search by PO number, buyer or product"
-            onPressFilter={() => setFilterOpen(true)}
-            tintFilterButton
-            filterActive={statusFilter !== 'ALL'}
-          />
+          ListHeaderComponent={
+            <>
+              <SupplierOrderSearchBar
+                search={search}
+                onChangeSearch={setSearch}
+                placeholder="Search by PO number, buyer or product"
+                onPressFilter={() => setFilterOpen(true)}
+                tintFilterButton
+                filterActive={statusFilter !== 'ALL'}
+              />
 
-          {/* 5-Stage Horizontal Stage Switcher Strip matching reference */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={s.stageBarWrap}
-            style={s.stageBarOuter}
-          >
-            {stageNavTabs.map(st => (
-              <Pressable
-                key={st.key}
-                onPress={() => {
-                  if (!st.active) router.replace(st.route as any);
-                }}
-                style={[s.stagePill, st.active && s.stagePillActive]}
+              {/* 5-Stage Horizontal Stage Switcher Strip matching reference */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={s.stageBarWrap}
+                style={s.stageBarOuter}
               >
-                <Text style={[s.stagePillLabel, st.active && s.stagePillLabelActive]}>
-                  {st.label}
-                </Text>
-                <View style={[s.stageCountBubble, st.active && s.stageCountBubbleActive]}>
-                  <Text style={[s.stageCountText, st.active && s.stageCountTextActive]}>
-                    {st.count}
-                  </Text>
-                </View>
-              </Pressable>
-            ))}
-          </ScrollView>
-
-          {filteredOrders.length === 0 ? (
+                {stageNavTabs.map(st => (
+                  <Pressable
+                    key={st.key}
+                    onPress={() => {
+                      if (!st.active) router.replace(st.route as any);
+                    }}
+                    style={[s.stagePill, st.active && s.stagePillActive]}
+                  >
+                    <Text style={[s.stagePillLabel, st.active && s.stagePillLabelActive]}>
+                      {st.label}
+                    </Text>
+                    <View style={[s.stageCountBubble, st.active && s.stageCountBubbleActive]}>
+                      <Text style={[s.stageCountText, st.active && s.stageCountTextActive]}>
+                        {st.count}
+                      </Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </>
+          }
+          ListEmptyComponent={
             <View style={s.emptyCard}>
               <MaterialCommunityIcons name="truck-check-outline" size={38} color="#9CA3AF" />
               <Text style={s.emptyTitle}>No shipped orders found</Text>
@@ -224,8 +235,8 @@ export default function SupplierShippedOrdersScreen() {
                 Orders you dispatch to buyers will appear here with shipment tracking details.
               </Text>
             </View>
-          ) : (
-            filteredOrders.map(order => {
+          }
+          renderItem={({ item: order }) => {
               const summary = getOrderPrimarySummary(order);
               const isDelivered = ['DELIVERED', 'COMPLETED'].includes(order.status);
               const dispatchDateVal = order.dispatchDate || order.updatedAt || order.createdAt;
@@ -256,7 +267,7 @@ export default function SupplierShippedOrdersScreen() {
               ];
 
               return (
-                <View key={order.id} style={s.card}>
+                <View style={s.card}>
                   <Pressable
                     onPress={() => router.push(`/supplier/order/${order.id}` as any)}
                     style={s.cardHeader}
@@ -466,9 +477,8 @@ export default function SupplierShippedOrdersScreen() {
                   </View>
                 </View>
               );
-            })
-          )}
-        </ScrollView>
+          }}
+        />
       )}
 
       <SupplierOrdersBottomNav />

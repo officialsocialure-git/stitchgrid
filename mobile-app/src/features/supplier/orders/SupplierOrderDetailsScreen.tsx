@@ -79,7 +79,7 @@ export default function SupplierOrderDetailsScreen() {
     }, [load]),
   );
 
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   const notify = (title: string, msg: string) => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') window.alert(`${title}: ${msg}`);

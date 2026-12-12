@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  FlatList,
   Image,
   Modal,
   Platform,
@@ -70,7 +71,7 @@ export default function SupplierNewOrdersScreen() {
     }, [load]),
   );
 
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -164,10 +165,18 @@ export default function SupplierNewOrdersScreen() {
           </Pressable>
         </View>
       ) : (
-        <ScrollView
+        <FlatList
           style={s.scroll}
           contentContainerStyle={s.content}
+          data={filteredOrders}
+          keyExtractor={order => order.id}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          windowSize={7}
+          initialNumToRender={5}
+          maxToRenderPerBatch={5}
+          updateCellsBatchingPeriod={50}
+          removeClippedSubviews={Platform.OS === 'android'}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -178,27 +187,29 @@ export default function SupplierNewOrdersScreen() {
               tintColor={SUPPLIER_PURPLE}
             />
           }
-        >
-          <SupplierOrderSearchBar
-            search={search}
-            onChangeSearch={setSearch}
-            placeholder="Search PO, buyer or product"
-            onPressFilter={() => setFilterOpen(true)}
-            filterActive={sortBy !== 'NEWEST'}
-          />
+          ListHeaderComponent={
+            <>
+              <SupplierOrderSearchBar
+                search={search}
+                onChangeSearch={setSearch}
+                placeholder="Search PO, buyer or product"
+                onPressFilter={() => setFilterOpen(true)}
+                filterActive={sortBy !== 'NEWEST'}
+              />
 
-          {error ? (
-            <View style={s.inlineError}>
-              <Text style={s.inlineErrorText} numberOfLines={1}>
-                {error}
-              </Text>
-              <Pressable onPress={() => void load(true)}>
-                <Text style={s.inlineRetry}>Retry</Text>
-              </Pressable>
-            </View>
-          ) : null}
-
-          {filteredOrders.length === 0 ? (
+              {error ? (
+                <View style={s.inlineError}>
+                  <Text style={s.inlineErrorText} numberOfLines={1}>
+                    {error}
+                  </Text>
+                  <Pressable onPress={() => void load(true)}>
+                    <Text style={s.inlineRetry}>Retry</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+            </>
+          }
+          ListEmptyComponent={
             <View style={s.emptyCard}>
               <MaterialCommunityIcons name="tray-arrow-down" size={38} color="#9CA3AF" />
               <Text style={s.emptyTitle}>
@@ -221,12 +232,12 @@ export default function SupplierNewOrdersScreen() {
                 </Pressable>
               ) : null}
             </View>
-          ) : (
-            filteredOrders.map(order => {
+          }
+          renderItem={({ item: order }) => {
               const summary = getOrderPrimarySummary(order);
               const busy = acceptingId === order.id;
               return (
-                <View key={order.id} style={s.card}>
+                <View style={s.card}>
                   <View style={s.cardTopRow}>
                     <View style={s.thumbWrap}>
                       {summary.imageUri ? (
@@ -317,9 +328,8 @@ export default function SupplierNewOrdersScreen() {
                   </View>
                 </View>
               );
-            })
-          )}
-        </ScrollView>
+          }}
+        />
       )}
 
       <SupplierOrdersBottomNav />

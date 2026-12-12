@@ -8,6 +8,7 @@ import {
   emitGlobalSync,
   emitToMarketplace,
   emitToOrg,
+  emitToOrgs,
   emitToRole,
   emitToUser
 } from "../services/realtime";
@@ -940,8 +941,12 @@ export async function createRfq(req: Request, res: Response, next: NextFunction)
     });
 
     await audit("RFQ_CREATED", "Rfq", rfq.id, req.auth!.userId, input.buyerOrgId);
-    emitToRole("SUPPLIER", "rfq:created", { rfqId: rfq.id, title: rfq.title, buyerOrgId: input.buyerOrgId });
-    emitToMarketplace("rfq:created", { rfqId: rfq.id, title: rfq.title });
+    if (rfq.isPublic) {
+      emitToRole("SUPPLIER", "rfq:created", { rfqId: rfq.id, title: rfq.title, buyerOrgId: input.buyerOrgId, isPublic: true });
+    } else if (input.supplierOrgIds?.length) {
+      emitToOrgs(input.supplierOrgIds, "rfq:created", { rfqId: rfq.id, title: rfq.title, buyerOrgId: input.buyerOrgId, isPublic: false });
+    }
+    emitToRole("ADMIN", "rfq:created", { rfqId: rfq.id, title: rfq.title, buyerOrgId: input.buyerOrgId });
     return sendOk(res, rfq, 201);
   } catch (e) { next(e); }
 }
@@ -1059,8 +1064,7 @@ export async function submitQuote(req: Request, res: Response, next: NextFunctio
       await prisma.notification.createMany({ data: buyerMembers.map(buyer => ({ userId: buyer.userId, title: notificationTitle, body: notificationBody })) });
       buyerMembers.forEach(buyer => emitToUser(buyer.userId, "notification:new", { rfqId: rfq.id, quotationId: quote.id, title: notificationTitle }));
     }
-    emitToOrg(rfq.buyerOrgId, "quotation:created", { rfqId: quote.rfqId, quotationId: quote.id });
-    emitToRole("BUYER", "quotation:created", { rfqId: quote.rfqId, quotationId: quote.id });
+    emitToOrgs([rfq.buyerOrgId, quote.supplierOrgId], "quotation:created", { rfqId: quote.rfqId, quotationId: quote.id });
     emitToRole("ADMIN", "quotation:created", { rfqId: quote.rfqId, quotationId: quote.id });
     return sendOk(res, quote, 201);
   } catch (e) { next(e); }
@@ -1137,8 +1141,7 @@ export async function reviseSupplierQuotation(req: Request, res: Response, next:
       include: { items: true }
     });
 
-    emitToOrg(quotation.buyerOrgId, "quotation:updated", { rfqId: quotation.rfqId, quotationId, status: "REVISED" });
-    emitToRole("BUYER", "quotation:updated", { rfqId: quotation.rfqId, quotationId, status: "REVISED" });
+    emitToOrgs([quotation.buyerOrgId, quotation.supplierOrgId], "quotation:updated", { rfqId: quotation.rfqId, quotationId, status: "REVISED" });
     emitToRole("ADMIN", "quotation:updated", { rfqId: quotation.rfqId, quotationId, status: "REVISED" });
     return sendOk(res, updated);
   } catch (e) { next(e); }
@@ -1543,7 +1546,7 @@ export async function createPurchaseOrder(req: Request, res: Response, next: Nex
     const buyerName = quote.rfq?.buyer?.name || "Enterprise Buyer";
     const garmentTitle = quote.rfq?.title || "Garment Order";
 
-    const order = await prisma.$transaction(async tx => {
+    const orderTxResult = await prisma.$transaction(async tx => {
       // Atomically reserve this RFQ for exactly one accepted quotation.
       const awarded = await tx.rfq.updateMany({
         where: { id: quote.rfqId, status: "OPEN" },
@@ -1674,7 +1677,7 @@ export async function createPurchaseOrder(req: Request, res: Response, next: Nex
         update: {}
       });
 
-      await tx.message.create({
+      const createdMessage = await tx.message.create({
         data: {
           conversationId: conv.id,
           senderUserId: req.auth!.userId,
@@ -1682,12 +1685,16 @@ export async function createPurchaseOrder(req: Request, res: Response, next: Nex
         }
       });
 
-      return po;
+      return { po, supplierUserIds: supplierMembers.map(m => m.userId), createdMessage };
     }, { maxWait: 10000, timeout: 20000 });
 
+    const { po: order, supplierUserIds, createdMessage } = orderTxResult;
     await audit("PURCHASE_ORDER_CREATED", "PurchaseOrder", order.id, req.auth!.userId, quote.buyerOrgId);
-    emitToOrg(quote.supplierOrgId, "order:created", { orderId: order.id, poNumber: order.poNumber });
-    emitToOrg(quote.buyerOrgId, "order:created", { orderId: order.id, poNumber: order.poNumber });
+    supplierUserIds.forEach(userId => emitToUser(userId, "notification:new", { orderId: order.id, poNumber: order.poNumber, title: "🎉 New Purchase Order Received!" }));
+    emitToOrgs([quote.supplierOrgId, quote.buyerOrgId], "order:created", { orderId: order.id, poNumber: order.poNumber });
+    emitToOrgs([quote.supplierOrgId, quote.buyerOrgId], "quotation:updated", { rfqId: quote.rfqId, quotationId: quote.id, status: "ACCEPTED" });
+    emitToOrgs([quote.supplierOrgId, quote.buyerOrgId], "rfq:updated", { rfqId: quote.rfqId, status: "AWARDED" });
+    emitToOrgs([quote.supplierOrgId, quote.buyerOrgId], "message:new", createdMessage);
     emitToRole("ADMIN", "quotation:updated", { rfqId: quote.rfqId, quotationId: quote.id, status: "ACCEPTED" });
     emitToRole("ADMIN", "rfq:updated", { rfqId: quote.rfqId, status: "AWARDED" });
     emitToRole("ADMIN", "order:created", { orderId: order.id, poNumber: order.poNumber });
@@ -1708,7 +1715,7 @@ export async function requestDeliveryAddress(req: Request, res: Response, next: 
     if (order.deliveryAddressStatus === "CONFIRMED") throw new AppError(409, "Buyer delivery address has already been submitted.");
     if (order.deliveryAddressStatus === "REQUESTED") return sendOk(res, order);
 
-    const updated = await prisma.$transaction(async tx => {
+    const txResult = await prisma.$transaction(async tx => {
       const result = await tx.purchaseOrder.update({
         where: { id: order.id },
         data: { deliveryAddressStatus: "REQUESTED", deliveryAddressRequestedAt: new Date() }
@@ -1728,12 +1735,12 @@ export async function requestDeliveryAddress(req: Request, res: Response, next: 
           }))
         });
       }
-      buyers.forEach(member => emitToUser(member.userId, "notification:new", { orderId: order.id, title: "Delivery address required" }));
-      return result;
+      return { result, buyerUserIds: buyers.map(member => member.userId) };
     });
+    const { result: updated, buyerUserIds } = txResult;
     await audit("DELIVERY_ADDRESS_REQUESTED", "PurchaseOrder", order.id, req.auth!.userId, order.supplierOrgId);
-    emitToOrg(order.buyerOrgId, "order:updated", { orderId: order.id, deliveryAddressStatus: "REQUESTED" });
-    emitToOrg(order.supplierOrgId, "order:updated", { orderId: order.id, deliveryAddressStatus: "REQUESTED" });
+    buyerUserIds.forEach(userId => emitToUser(userId, "notification:new", { orderId: order.id, title: "Delivery address required" }));
+    emitToOrgs([order.buyerOrgId, order.supplierOrgId], "order:updated", { orderId: order.id, deliveryAddressStatus: "REQUESTED" });
     emitToRole("ADMIN", "order:updated", { orderId: order.id, deliveryAddressStatus: "REQUESTED" });
     return sendOk(res, updated);
   } catch (e) { next(e); }
@@ -1943,7 +1950,7 @@ export async function updateOrderStatus(req: Request, res: Response, next: NextF
       throw new AppError(409, "Delivery can only be confirmed after the supplier has dispatched this order.");
     }
 
-    const updated = await prisma.$transaction(async tx => {
+    const txUpdated = await prisma.$transaction(async tx => {
       const updateData: any = { status: input.status };
       if (input.trackingNumber) updateData.trackingNumber = input.trackingNumber;
       if (input.qcNotes) updateData.qcNotes = input.qcNotes;
@@ -1979,11 +1986,14 @@ export async function updateOrderStatus(req: Request, res: Response, next: NextF
       });
 
       // If supplier accepted order, notify the buyer
+      let acceptedBuyerUserIds: string[] = [];
+      let acceptedMessage: any = null;
       if (input.status === "ACCEPTED") {
         const buyerMembers = await tx.organizationMember.findMany({
           where: { organizationId: order.buyerOrgId, isActive: true },
           select: { userId: true }
         });
+        acceptedBuyerUserIds = buyerMembers.map(m => m.userId);
         if (buyerMembers.length > 0) {
           await tx.notification.createMany({
             data: buyerMembers.map(m => ({
@@ -2003,7 +2013,7 @@ export async function updateOrderStatus(req: Request, res: Response, next: NextF
           }
         });
         if (conv) {
-          await tx.message.create({
+          acceptedMessage = await tx.message.create({
             data: {
               conversationId: conv.id,
               senderUserId: req.auth!.userId,
@@ -2013,8 +2023,16 @@ export async function updateOrderStatus(req: Request, res: Response, next: NextF
         }
       }
 
-      return result;
+      return { result, acceptedBuyerUserIds, acceptedMessage };
     });
+
+    const { result: updated, acceptedBuyerUserIds, acceptedMessage } = txUpdated;
+    if (input.status === "ACCEPTED") {
+      acceptedBuyerUserIds.forEach(userId => emitToUser(userId, "notification:new", { orderId: order.id, status: "ACCEPTED", title: "✅ Purchase Order Accepted by Supplier!" }));
+      if (acceptedMessage) {
+        emitToOrgs([order.buyerOrgId, order.supplierOrgId], "message:new", acceptedMessage);
+      }
+    }
 
     if (input.status === "DISPATCHED") {
       const [plan, stages] = await Promise.all([

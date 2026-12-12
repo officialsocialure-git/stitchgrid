@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  FlatList,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -69,7 +70,7 @@ export default function BuyerToReviewScreen() {
       void load(orders.length > 0);
     }, [load, orders.length]),
   );
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   const counts = useMemo(() => {
     let pending = 0;
@@ -165,9 +166,16 @@ export default function BuyerToReviewScreen() {
           </Text>
         </View>
       ) : (
-        <ScrollView
+        <FlatList
           style={styles.scroll}
           contentContainerStyle={styles.list}
+          data={filtered}
+          keyExtractor={order => order.id}
+          windowSize={7}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          updateCellsBatchingPeriod={50}
+          removeClippedSubviews={Platform.OS === 'android'}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -179,12 +187,11 @@ export default function BuyerToReviewScreen() {
             />
           }
           showsVerticalScrollIndicator={false}
-        >
-          {filtered.map(order => {
+          renderItem={({ item: order }) => {
             const summary = getPrimaryOrderSummary(order);
             const reviewed = Boolean(order.buyerReviewSubmitted);
             return (
-              <View key={order.id} style={styles.card}>
+              <View style={styles.card}>
                 <View style={styles.cardTopRow}>
                   <View>
                     <Text style={styles.poText}>#{order.poNumber}</Text>
@@ -246,8 +253,8 @@ export default function BuyerToReviewScreen() {
                 )}
               </View>
             );
-          })}
-        </ScrollView>
+          }}
+        />
       )}
 
       {/* Write Review Modal */}

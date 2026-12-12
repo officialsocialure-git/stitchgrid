@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
+  FlatList,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -69,7 +71,7 @@ export default function BuyerToPayScreen() {
       void load(orders.length > 0);
     }, [load, orders.length]),
   );
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   const counts = useMemo(() => {
     let sample = 0;
@@ -218,9 +220,16 @@ export default function BuyerToPayScreen() {
           </Pressable>
         </View>
       ) : (
-        <ScrollView
+        <FlatList
           style={styles.scroll}
           contentContainerStyle={styles.list}
+          data={filtered}
+          keyExtractor={order => order.id}
+          windowSize={7}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          updateCellsBatchingPeriod={50}
+          removeClippedSubviews={Platform.OS === 'android'}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -232,12 +241,11 @@ export default function BuyerToPayScreen() {
             />
           }
           showsVerticalScrollIndicator={false}
-        >
-          {filtered.map(order => {
+          renderItem={({ item: order }) => {
             const due = getDuePaymentStage(order);
             const summary = getPrimaryOrderSummary(order);
             return (
-              <View key={order.id} style={styles.card}>
+              <View style={styles.card}>
                 <View style={styles.cardTopRow}>
                   <View>
                     <Text style={styles.poText}>#{order.poNumber}</Text>
@@ -282,8 +290,8 @@ export default function BuyerToPayScreen() {
                 </View>
               </View>
             );
-          })}
-        </ScrollView>
+          }}
+        />
       )}
 
       <OrdersBottomNavigation />

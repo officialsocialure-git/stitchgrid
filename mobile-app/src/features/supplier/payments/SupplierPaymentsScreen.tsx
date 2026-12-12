@@ -119,7 +119,7 @@ export default function SupplierPaymentsScreen() {
   }, [requestedOrderId]);
 
   useEffect(() => { void load(); }, [load]);
-  useRealtimeRefresh(load, ['*']);
+  useRealtimeRefresh(load, ['payment:updated', 'payment:refund_updated', 'payment:setup_updated', 'order:created', 'order:updated']);
 
   const visibleOrders = useMemo(() => [...orders].sort((a, b) => (b.poNumber || '').localeCompare(a.poNumber || '')), [orders]);
   const allMilestones = useMemo(() => visibleOrders.flatMap(order =>

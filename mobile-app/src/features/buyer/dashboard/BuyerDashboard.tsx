@@ -613,7 +613,7 @@ export default function BuyerDashboard() {
     const timer = setTimeout(() => { void loadSuppliers(); }, 400);
     return () => clearTimeout(timer);
   }, [loadSuppliers]);
-  useRealtimeRefresh(loadSuppliers, ['*']);
+  useRealtimeRefresh(loadSuppliers, ['supplier:updated', 'catalog:updated', 'catalog:moderated']);
 
   const visibleSuppliers = useMemo(() => suppliers, [suppliers]);
   const displayedTrendingCollections = trendyCollections.slice(0, 10);

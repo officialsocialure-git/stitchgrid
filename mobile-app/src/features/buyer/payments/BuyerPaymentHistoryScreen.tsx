@@ -76,7 +76,7 @@ export default function BuyerPaymentHistoryScreen() {
   useEffect(() => {
     void load();
   }, [load]);
-  useRealtimeRefresh(load, ['*']);
+  useRealtimeRefresh(load, ['payment:updated', 'payment:refund_updated', 'payment:setup_updated', 'order:created', 'order:updated']);
 
   const navigate = (section: string) => {
     if (section === 'home') router.replace('/workspace?role=BUYER' as any);

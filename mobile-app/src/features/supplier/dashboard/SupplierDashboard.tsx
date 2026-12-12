@@ -4,7 +4,7 @@ import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import {
-  ActivityIndicator, Alert, AppState, Image, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView,
+  ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView,
   StyleSheet, Text, TextInput, View, useWindowDimensions,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -182,10 +182,6 @@ export default function SupplierDashboard() {
 
   useEffect(() => {
     void loadDashboard();
-    const timer = setInterval(() => {
-      if (AppState.currentState === 'active') void loadDashboard(true);
-    }, 60000);
-    return () => clearInterval(timer);
   }, [loadDashboard]);
 
   const rfqsInRange = useMemo(() => rfqs.filter(r => matchesRange(r.createdAt, range)), [rfqs, range]);
@@ -233,7 +229,7 @@ export default function SupplierDashboard() {
     router.push({ pathname: '/supplier/[section]', params: { section: item === 'profile' ? 'business-profile' : 'account-settings' } } as any);
   };
 
-  useRealtimeRefresh(loadDashboard, ['*']);
+  useRealtimeRefresh(loadDashboard, ['rfq:created', 'rfq:updated', 'quotation:created', 'quotation:updated', 'order:created', 'order:updated', 'sample:created', 'sample:updated', 'payment:updated', 'payment:setup_updated', 'notification:new', 'catalog:moderated', 'admin:verification_updated']);
 
   const navigate = (section: string) => {
     setMenuOpen(false);

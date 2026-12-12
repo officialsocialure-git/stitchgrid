@@ -223,7 +223,7 @@ export default function BuyerProfileScreen() {
     }, [loadProfileData]),
   );
 
-  useRealtimeRefresh(() => loadProfileData(true), ['*']);
+  useRealtimeRefresh(() => loadProfileData(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'notification:new', 'rfq:updated', 'quotation:created', 'quotation:updated', 'admin:verification_updated']);
 
   const orderCounts = useMemo(() => {
     const duePaymentOrderIds = new Set<string>();

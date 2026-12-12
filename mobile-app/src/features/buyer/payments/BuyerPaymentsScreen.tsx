@@ -112,7 +112,7 @@ export default function BuyerPaymentsScreen() {
   }, []);
 
   useEffect(() => { void loadPayments(); }, [loadPayments]);
-  useRealtimeRefresh(loadPayments, ['*']);
+  useRealtimeRefresh(loadPayments, ['payment:updated', 'payment:refund_updated', 'payment:setup_updated', 'order:created', 'order:updated']);
 
   const visibleOrders = useMemo(
     () => requestedOrderId ? orders.filter(order => order.id === requestedOrderId) : orders,

@@ -3,7 +3,7 @@ import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Alert, Dimensions, Image, ImageBackground, Modal, Pressable, RefreshControl, ScrollView,
+  ActivityIndicator, FlatList, Alert, Dimensions, Image, ImageBackground, Modal, Platform, Pressable, RefreshControl, ScrollView,
   StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -130,7 +130,7 @@ export default function SupplierRequestsScreen() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
-  useRealtimeRefresh(load, ['*']);
+  useRealtimeRefresh(load, ['rfq:created', 'rfq:updated', 'rfq:cart-submitted', 'quotation:created', 'quotation:updated']);
 
   const getQuote = useCallback((rfq: Rfq) =>
     (rfq.quotations || []).find(q => q.supplierOrgId === orgId) || null, [orgId]);
@@ -233,6 +233,12 @@ export default function SupplierRequestsScreen() {
         keyExtractor={(rfq, index) => rfq?.id || String(index)}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        windowSize={7}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        updateCellsBatchingPeriod={50}
+        removeClippedSubviews={Platform.OS === 'android'}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
         ListHeaderComponent={<View style={styles.listHeaderWrap}>
         <ImageBackground source={REQUESTS_HERO_IMG} style={styles.heroBanner} imageStyle={styles.heroBannerBg} resizeMode="cover">

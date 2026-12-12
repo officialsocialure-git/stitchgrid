@@ -4,7 +4,7 @@ import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, Alert, FlatList, Image, Modal, Pressable, RefreshControl,
+  ActivityIndicator, Alert, FlatList, Image, Modal, Platform, Pressable, RefreshControl,
   ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -102,11 +102,9 @@ export default function BuyerRequestsScreen() {
 
   useEffect(() => {
     void load();
-    const interval = setInterval(() => { void load(true); }, 60000);
-    return () => clearInterval(interval);
   }, [load]);
 
-  useRealtimeRefresh(load, ['*']);
+  useRealtimeRefresh(load, ['rfq:created', 'rfq:updated', 'rfq:cart-submitted', 'quotation:created', 'quotation:updated']);
 
   useEffect(() => {
     let active = true;
@@ -242,6 +240,12 @@ export default function BuyerRequestsScreen() {
         keyExtractor={rfq => rfq.id}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        windowSize={7}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        updateCellsBatchingPeriod={50}
+        removeClippedSubviews={Platform.OS === 'android'}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
         ListHeaderComponent={<>
         <View style={[styles.bannerHero, bannerUrl ? styles.bannerHeroWithImage : null]}>

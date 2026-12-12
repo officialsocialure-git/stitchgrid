@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  FlatList,
   Image,
   Linking,
   Modal,
@@ -92,7 +93,7 @@ export default function SupplierToShipScreen() {
     }, [load]),
   );
 
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   const counts = useMemo(
     () => ({
@@ -206,10 +207,18 @@ export default function SupplierToShipScreen() {
           </Pressable>
         </View>
       ) : (
-        <ScrollView
+        <FlatList
           style={s.scroll}
           contentContainerStyle={s.content}
+          data={filteredOrders}
+          keyExtractor={order => order.id}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          windowSize={7}
+          initialNumToRender={5}
+          maxToRenderPerBatch={5}
+          updateCellsBatchingPeriod={50}
+          removeClippedSubviews={Platform.OS === 'android'}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -220,29 +229,31 @@ export default function SupplierToShipScreen() {
               tintColor={SUPPLIER_PURPLE}
             />
           }
-        >
-          <SupplierOrderSearchBar
-            search={search}
-            onChangeSearch={setSearch}
-            placeholder="Search by PO No., Buyer or Product"
-            onPressFilter={() => setFilterOpen(true)}
-            tintFilterButton
-            filterActive={sortBy !== 'DATE_ASC'}
-          />
+          ListHeaderComponent={
+            <>
+              <SupplierOrderSearchBar
+                search={search}
+                onChangeSearch={setSearch}
+                placeholder="Search by PO No., Buyer or Product"
+                onPressFilter={() => setFilterOpen(true)}
+                tintFilterButton
+                filterActive={sortBy !== 'DATE_ASC'}
+              />
 
-          <SupplierFilterPills
-            equalWidth
-            softActiveStyle
-            activeTab={tab}
-            onSelect={setTab}
-            tabs={[
-              { key: 'ALL', label: 'All', count: counts.ALL },
-              { key: 'URGENT', label: 'Urgent', count: counts.URGENT },
-              { key: 'ADDRESS_PENDING', label: 'Address Pending', count: counts.ADDRESS_PENDING },
-            ]}
-          />
-
-          {filteredOrders.length === 0 ? (
+              <SupplierFilterPills
+                equalWidth
+                softActiveStyle
+                activeTab={tab}
+                onSelect={setTab}
+                tabs={[
+                  { key: 'ALL', label: 'All', count: counts.ALL },
+                  { key: 'URGENT', label: 'Urgent', count: counts.URGENT },
+                  { key: 'ADDRESS_PENDING', label: 'Address Pending', count: counts.ADDRESS_PENDING },
+                ]}
+              />
+            </>
+          }
+          ListEmptyComponent={
             <View style={s.emptyCard}>
               <MaterialCommunityIcons name="truck-outline" size={38} color="#9CA3AF" />
               <Text style={s.emptyTitle}>No orders ready to ship</Text>
@@ -250,15 +261,15 @@ export default function SupplierToShipScreen() {
                 Orders whose quality checks have been approved by the buyer will appear here for dispatch.
               </Text>
             </View>
-          ) : (
-            filteredOrders.map(order => {
+          }
+          renderItem={({ item: order }) => {
               const summary = getOrderPrimarySummary(order);
               const addressConfirmed = order.deliveryAddressStatus === 'CONFIRMED';
               const addressRequested = order.deliveryAddressStatus === 'REQUESTED';
               const daysLabel = formatDaysRemaining(order.expectedDate);
 
               return (
-                <View key={order.id} style={s.card}>
+                <View style={s.card}>
                   <View style={s.cardTopHeader}>
                     <View style={{ flex: 1 }}>
                       <Text style={s.poTitle}>PO #{order.poNumber}</Text>
@@ -408,9 +419,8 @@ export default function SupplierToShipScreen() {
                   </View>
                 </View>
               );
-            })
-          )}
-        </ScrollView>
+          }}
+        />
       )}
 
       <SupplierOrdersBottomNav />

@@ -93,7 +93,7 @@ export default function SupplierViralTrendsScreen() {
     }, [load]),
   );
 
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['catalog:updated', 'catalog:moderated', 'supplier:updated']);
 
   const stats = useMemo(() => {
     const approvedCount = myReels.filter(r => r.status === 'APPROVED').length;

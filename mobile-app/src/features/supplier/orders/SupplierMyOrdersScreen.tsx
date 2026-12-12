@@ -3,7 +3,7 @@ import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  FlatList, Image, ImageBackground, Modal, Pressable, RefreshControl, ScrollView,
+  FlatList, Image, ImageBackground, Modal, Platform, Pressable, RefreshControl, ScrollView,
   StyleSheet, Text, TextInput, View, Alert, Linking,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -151,11 +151,9 @@ export default function SupplierMyOrdersScreen() {
 
   useEffect(() => {
     void loadOrders();
-    const timer = setInterval(() => { void loadOrders(true); }, 60000);
-    return () => clearInterval(timer);
   }, [loadOrders]);
 
-  useRealtimeRefresh(loadOrders, ['*']);
+  useRealtimeRefresh(loadOrders, ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   const navigate = (section: string, orderId?: string) => {
     setMenuOpen(false);
@@ -286,6 +284,12 @@ export default function SupplierMyOrdersScreen() {
         keyExtractor={order => order.id}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        windowSize={7}
+        initialNumToRender={5}
+        maxToRenderPerBatch={5}
+        updateCellsBatchingPeriod={50}
+        removeClippedSubviews={Platform.OS === 'android'}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadOrders(true); }} tintColor={PURPLE} />}
         extraData={updatingId}
         ListHeaderComponent={<>

@@ -1,7 +1,7 @@
 import { ui } from '@/theme/ui';
 import { ListSkeleton } from '@/components/Skeleton';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, ImageBackground, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, ImageBackground, Platform, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
 import { useRouter } from 'expo-router';
@@ -79,7 +79,7 @@ export default function SupplierMyOffersScreen() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
-  useRealtimeRefresh(load, ['*']);
+  useRealtimeRefresh(load, ['rfq:created', 'rfq:updated', 'quotation:created', 'quotation:updated', 'order:created']);
 
   const counts = useMemo(() => ({
     All: rows.length,
@@ -115,6 +115,12 @@ export default function SupplierMyOffersScreen() {
         keyExtractor={(item, index) => item.quote?.id || item.rfq?.id || String(index)}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        windowSize={7}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        updateCellsBatchingPeriod={50}
+        removeClippedSubviews={Platform.OS === 'android'}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
         ListHeaderComponent={<View>
           <ImageBackground source={HERO} style={styles.hero} imageStyle={styles.heroBg} resizeMode="cover">

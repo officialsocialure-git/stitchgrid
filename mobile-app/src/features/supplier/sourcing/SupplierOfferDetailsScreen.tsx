@@ -134,7 +134,7 @@ export default function SupplierOfferDetailsScreen() {
   }, [rfqId]);
 
   useEffect(() => { void load(); }, [load]);
-  useRealtimeRefresh(load, ['*']);
+  useRealtimeRefresh(load, ['rfq:created', 'rfq:updated', 'rfq:cart-submitted', 'quotation:created', 'quotation:updated']);
 
   const quote = useMemo(() => rfq?.quotations?.find(item => item.supplierOrgId === orgId) || null, [rfq, orgId]);
   const qty = Number(rfq?.targetQuantity || rfq?.items?.reduce((sum, item) => sum + Number(item.quantity || 0), 0) || 0);

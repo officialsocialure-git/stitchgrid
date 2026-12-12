@@ -2,7 +2,9 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  FlatList,
   Modal,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -117,7 +119,7 @@ export default function BuyerToShipScreen() {
       void load(orders.length > 0);
     }, [load, orders.length]),
   );
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   const openAddressEditor = (order: BuyerOrderRecord) => {
     setAddressForm({
@@ -270,9 +272,16 @@ export default function BuyerToShipScreen() {
           </Text>
         </View>
       ) : (
-        <ScrollView
+        <FlatList
           style={styles.scroll}
           contentContainerStyle={styles.list}
+          data={filtered}
+          keyExtractor={order => order.id}
+          windowSize={7}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          updateCellsBatchingPeriod={50}
+          removeClippedSubviews={Platform.OS === 'android'}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -284,14 +293,13 @@ export default function BuyerToShipScreen() {
             />
           }
           showsVerticalScrollIndicator={false}
-        >
-          {filtered.map(order => {
+          renderItem={({ item: order }) => {
             const pill = statusPillInfo(order.status);
             const summary = getPrimaryOrderSummary(order);
             const steps = buildPreShipSteps(order.status);
             const ready = order.status === 'READY_TO_DISPATCH';
             return (
-              <View key={order.id} style={styles.card}>
+              <View style={styles.card}>
                 <View style={styles.cardTopRow}>
                   <View>
                     <Text style={styles.poText}>#{order.poNumber}</Text>
@@ -328,8 +336,8 @@ export default function BuyerToShipScreen() {
                 </View>
               </View>
             );
-          })}
-        </ScrollView>
+          }}
+        />
       )}
 
       <OrdersBottomNavigation />

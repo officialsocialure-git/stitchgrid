@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "../config/prisma";
 import { AppError, sendOk } from "../utils/http";
 import { audit } from "../services/audit";
-import { emitToOrg } from "../services/realtime";
+import { emitToOrg, emitToUser } from "../services/realtime";
 
 async function requireBuyerMembership(userId: string, buyerOrgId: string) {
   const member = await prisma.organizationMember.findFirst({
@@ -229,6 +229,7 @@ export async function submitCartAsRfq(req: Request, res: Response, next: NextFun
         }
       });
       const createdRfqs = [];
+      const rfqNotifiedUserIds = new Map<string, string[]>();
       for (const [supplierOrgId, rows] of grouped.entries()) {
         const names = rows.map(row => row.product.name);
         const totalQuantity = rows.reduce((sum, row) => sum + row.quantity, 0);
@@ -294,18 +295,22 @@ export async function submitCartAsRfq(req: Request, res: Response, next: NextFun
               body: `You have received a new RFQ for ${names.join(", ")}. Please review the buyer's quantities and requirements.`
             }))
           });
+          rfqNotifiedUserIds.set(rfq.id, supplierMembers.map(m => m.userId));
         }
       }
       await tx.cartItem.deleteMany({ where: { buyerOrgId: input.buyerOrgId, id: { in: ids } } });
-      return { group, rfqs: createdRfqs };
+      return { group, rfqs: createdRfqs, rfqNotifiedUserIds };
     });
 
     await audit("RFQ_CART_SUBMITTED", "RfqSubmissionGroup", result.group.id, req.auth!.userId, input.buyerOrgId);
     for (const rfq of result.rfqs) {
       const supplierId = rfq.invitations[0]?.supplierOrgId;
       if (supplierId) emitToOrg(supplierId, "rfq:created", { rfqId: rfq.id, submissionGroupId: result.group.id, title: rfq.title });
+      const userIds = result.rfqNotifiedUserIds.get(rfq.id) || [];
+      userIds.forEach(userId => emitToUser(userId, "notification:new", { rfqId: rfq.id, title: "New RFQ received" }));
     }
     emitToOrg(input.buyerOrgId, "rfq:cart-submitted", { submissionGroupId: result.group.id, rfqIds: result.rfqs.map(rfq => rfq.id) });
+    await emitBuyerCartUpdate(input.buyerOrgId);
     return sendOk(res, {
       submissionGroupId: result.group.id,
       rfqCount: result.rfqs.length,

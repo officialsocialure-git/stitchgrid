@@ -1,14 +1,15 @@
 import { ui } from '@/theme/ui';
 import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import { apiGet, apiPost, API_BASE_URL } from '@/services/api';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
+import { subscribeRealtime } from '@/services/realtime';
 
 const P = ui.accent;
 type Msg = { id: string; conversationId: string; senderUserId: string; body: string; createdAt: string; sender?: { fullName?: string } };
@@ -36,6 +37,76 @@ const categoryOf = (conversation: Conv): ConversationCategory =>
 const categoryLabel = (category: ConversationCategory) =>
   category === 'SAMPLES' ? 'Sample' : category === 'ORDERS' ? 'Order' : 'Inquiry';
 
+const ChatItemSeparator = () => <View style={{ height: 14 }} />;
+
+const MemoConversationCard = memo(function ConversationCard({
+  item,
+  org,
+  onPress,
+}: {
+  item: Conv;
+  org: Org;
+  onPress: (conversationId: string) => void;
+}) {
+  const latest = item.messages?.[0];
+  const category = categoryOf(item);
+  const unread = item.unreadCount || 0;
+  const logo = mediaUrl(org.logoUrl);
+
+  return (
+    <Pressable style={s.chatCard} onPress={() => onPress(item.id)}>
+      <View style={s.avatar}>
+        {logo ? (
+          <Image source={{ uri: logo }} style={s.avatarImage} resizeMode="cover" />
+        ) : (
+          <MaterialCommunityIcons
+            name={category === 'ORDERS' ? 'factory' : category === 'SAMPLES' ? 'hanger' : 'storefront-outline'}
+            size={29}
+            color={P}
+          />
+        )}
+      </View>
+      <View style={s.chatBody}>
+        <View style={s.chatTop}>
+          <View style={s.nameWrap}>
+            <Text numberOfLines={1} style={s.chatName}>{org.name}</Text>
+            {org.verificationStatus === 'APPROVED' && (
+              <MaterialCommunityIcons name="check-decagram" size={18} color="#6417CF" />
+            )}
+          </View>
+          <View style={[s.categoryPill, category === 'ORDERS' ? s.orderPill : category === 'SAMPLES' ? s.samplePill : s.inquiryPill]}>
+            <Text style={[s.categoryText, category === 'ORDERS' ? s.orderText : category === 'SAMPLES' ? s.sampleText : s.inquiryText]}>
+              {categoryLabel(category)}
+            </Text>
+          </View>
+        </View>
+        <View style={s.previewRow}>
+          <Text numberOfLines={1} style={s.preview}>
+            {latest?.body || (item.linkedOrder ? `Purchase Order ${item.linkedOrder.poNumber}` : 'Start your conversation')}
+          </Text>
+          <Text style={s.chatTime}>{clock(latest?.createdAt || item.createdAt)}</Text>
+        </View>
+        <View style={s.bottomMeta}>
+          {!!org.city && <Text numberOfLines={1} style={s.city}>{org.city}</Text>}
+          {!!unread && <View style={s.unreadBadge}><Text style={s.unreadText}>{unread > 99 ? '99+' : unread}</Text></View>}
+        </View>
+      </View>
+    </Pressable>
+  );
+});
+
+const MemoMessageRow = memo(function MessageRow({ item, mine }: { item: Msg; mine: boolean }) {
+  return (
+    <View style={[s.msgRow, mine ? s.right : s.left]}>
+      <View style={[s.bubble, mine ? s.mine : s.theirs]}>
+        {!mine && <Text style={s.sender}>{item.sender?.fullName || 'Supplier'}</Text>}
+        <Text style={[s.msgText, mine && { color: '#FFFFFF' }]}>{item.body}</Text>
+        <Text style={[s.msgTime, mine && { color: '#E5D5FF' }]}>{clock(item.createdAt)}</Text>
+      </View>
+    </View>
+  );
+});
+
 export default function BuyerChatScreen() {
   const router = useRouter();
   const { conversationId } = useLocalSearchParams<{ conversationId?: string }>();
@@ -58,7 +129,10 @@ export default function BuyerChatScreen() {
   const active = useRef(activeId);
   active.current = activeId;
   const conversation = useMemo(() => convs.find(item => item.id === activeId) || null, [convs, activeId]);
-  const otherOrg = (item: Conv): Org => item.otherOrganization || (activeRole === 'SUPPLIER' ? item.buyer : item.supplier) || { id: '', name: 'Manufacturing Partner' };
+  const otherOrg = useCallback(
+    (item: Conv): Org => item.otherOrganization || (activeRole === 'SUPPLIER' ? item.buyer : item.supplier) || { id: '', name: 'Manufacturing Partner' },
+    [activeRole],
+  );
 
   useEffect(() => {
     if (typeof conversationId === 'string' && conversationId) setActiveId(conversationId);
@@ -103,8 +177,23 @@ export default function BuyerChatScreen() {
     if (!activeId) { setMessages([]); return; }
     void loadMessages(activeId);
   }, [activeId, loadMessages]);
-  useRealtimeRefresh(loadConvs, ['*']);
-  useRealtimeRefresh(() => { if (activeId) return loadMessages(activeId, true); }, ['message:new']);
+  useRealtimeRefresh(loadConvs, ['message:new', 'order:created']);
+  useRealtimeRefresh(() => {
+    if (activeId) return loadMessages(activeId, true);
+  }, ['connection:restored']);
+
+  useEffect(() => {
+    return subscribeRealtime(payload => {
+      if (payload.topic !== 'message:new' || !payload.data) return;
+      const incoming = payload.data as Msg;
+      if (!incoming?.id || !incoming.conversationId) return;
+      if (active.current === incoming.conversationId) {
+        setMessages(current => (current.some(m => m.id === incoming.id) ? current : [...current, incoming]));
+        stickToBottom.current = true;
+      }
+      void loadConvs(true);
+    });
+  }, [loadConvs]);
 
   const send = async () => {
     const body = draft.trim();
@@ -144,80 +233,88 @@ export default function BuyerChatScreen() {
     });
   }, [convs, search, unreadOnly]);
 
-  const renderMessage = ({ item }: { item: Msg }) => {
-    const mine = !!user?.id && item.senderUserId === user.id;
-    return <View style={[s.msgRow, mine ? s.right : s.left]}><View style={[s.bubble, mine ? s.mine : s.theirs]}>
-      {!mine && <Text style={s.sender}>{item.sender?.fullName || 'Supplier'}</Text>}
-      <Text style={[s.msgText, mine && { color: '#FFFFFF' }]}>{item.body}</Text>
-      <Text style={[s.msgTime, mine && { color: '#E5D5FF' }]}>{clock(item.createdAt)}</Text>
-    </View></View>;
-  };
+  const handleOpenConversation = useCallback((id: string) => {
+    setActiveId(id);
+  }, []);
+
+  const renderConversation = useCallback(
+    ({ item }: { item: Conv }) => (
+      <MemoConversationCard item={item} org={otherOrg(item)} onPress={handleOpenConversation} />
+    ),
+    [handleOpenConversation, otherOrg],
+  );
+
+  const renderMessage = useCallback(
+    ({ item }: { item: Msg }) => {
+      const mine = !!user?.id && item.senderUserId === user.id;
+      return <MemoMessageRow item={item} mine={mine} />;
+    },
+    [user?.id],
+  );
+
+  const keyExtractorById = useCallback((item: { id: string }) => item.id, []);
 
   return <View style={s.screen}>
     <AppHeader role={activeRole} activeSection="chat" isBack={!!conversation} onBack={() => { setActiveId(''); void loadConvs(true); }} title={conversation ? otherOrg(conversation).name : undefined} showLogo={!conversation} showCart={false} />
     {!conversation ? <View style={s.inbox}>
-      <ScrollView
+      <FlatList
         style={s.inboxScroll}
         contentContainerStyle={s.inboxContent}
+        data={loading || error ? [] : visibleConversations}
+        keyExtractor={keyExtractorById}
+        renderItem={renderConversation}
+        ItemSeparatorComponent={ChatItemSeparator}
         keyboardShouldPersistTaps="handled"
+        windowSize={7}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        updateCellsBatchingPeriod={50}
+        removeClippedSubviews={Platform.OS === 'android'}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadConvs(true); }} tintColor={P} />}
-      >
-        <View style={s.headingBlock}>
-          <Text style={s.title}>Chats</Text>
-        </View>
-        <View style={s.searchRow}>
-          <View style={s.searchBox}>
-            <MaterialCommunityIcons name="magnify" size={23} color="#737D8D" />
-            <TextInput value={search} onChangeText={setSearch} placeholder="Search chats, suppliers, orders..." placeholderTextColor="#8B93A1" style={s.searchInput} returnKeyType="search" />
-            {!!search && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#8B93A1" /></Pressable>}
+        ListHeaderComponent={<>
+          <View style={s.headingBlock}>
+            <Text style={s.title}>Chats</Text>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Toggle unread chat filter" onPress={() => setUnreadOnly(value => !value)} style={[s.filterButton, unreadOnly && s.filterButtonActive]}>
-            <MaterialCommunityIcons name="tune-variant" size={23} color={unreadOnly ? '#FFFFFF' : P} />
-          </Pressable>
-        </View>
-        {loading ? <ListSkeleton count={4} />
-          : error ? <View style={s.state}><Text style={s.error}>{error}</Text><Pressable style={s.retry} onPress={() => void loadConvs()}><Text style={s.retryText}>Try again</Text></Pressable></View>
-          : visibleConversations.length === 0 ? <View style={s.emptyState}>
-            <View style={s.emptyIllustration}><MaterialCommunityIcons name="chat-processing-outline" size={64} color="#8B5CF6" /></View>
-            <Text style={s.emptyTitle}>{convs.length ? 'No matching conversations' : 'No Conversations Yet'}</Text>
-            <Text style={s.emptyDescription}>{convs.length ? 'Try a different search or turn off the unread filter.' : 'Start a conversation with suppliers to negotiate quotes and track orders.'}</Text>
+          <View style={s.searchRow}>
+            <View style={s.searchBox}>
+              <MaterialCommunityIcons name="magnify" size={23} color="#737D8D" />
+              <TextInput value={search} onChangeText={setSearch} placeholder="Search chats, suppliers, orders..." placeholderTextColor="#8B93A1" style={s.searchInput} returnKeyType="search" />
+              {!!search && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#8B93A1" /></Pressable>}
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Toggle unread chat filter" onPress={() => setUnreadOnly(value => !value)} style={[s.filterButton, unreadOnly && s.filterButtonActive]}>
+              <MaterialCommunityIcons name="tune-variant" size={23} color={unreadOnly ? '#FFFFFF' : P} />
+            </Pressable>
           </View>
-          : <View style={s.chatList}>
-            {visibleConversations.map(item => {
-              const org = otherOrg(item);
-              const latest = item.messages?.[0];
-              const category = categoryOf(item);
-              const unread = item.unreadCount || 0;
-              const logo = mediaUrl(org.logoUrl);
-              return <Pressable key={item.id} style={s.chatCard} onPress={() => setActiveId(item.id)}>
-                <View style={s.avatar}>
-                  {logo ? <Image source={{ uri: logo }} style={s.avatarImage} resizeMode="cover" /> : <MaterialCommunityIcons name={category === 'ORDERS' ? 'factory' : category === 'SAMPLES' ? 'hanger' : 'storefront-outline'} size={29} color={P} />}
-                </View>
-                <View style={s.chatBody}>
-                  <View style={s.chatTop}>
-                    <View style={s.nameWrap}>
-                      <Text numberOfLines={1} style={s.chatName}>{org.name}</Text>
-                      {org.verificationStatus === 'APPROVED' && <MaterialCommunityIcons name="check-decagram" size={18} color="#6417CF" />}
-                    </View>
-                    <View style={[s.categoryPill, category === 'ORDERS' ? s.orderPill : category === 'SAMPLES' ? s.samplePill : s.inquiryPill]}>
-                      <Text style={[s.categoryText, category === 'ORDERS' ? s.orderText : category === 'SAMPLES' ? s.sampleText : s.inquiryText]}>{categoryLabel(category)}</Text>
-                    </View>
-                  </View>
-                  <View style={s.previewRow}>
-                    <Text numberOfLines={1} style={s.preview}>{latest?.body || (item.linkedOrder ? `Purchase Order ${item.linkedOrder.poNumber}` : 'Start your conversation')}</Text>
-                    <Text style={s.chatTime}>{clock(latest?.createdAt || item.createdAt)}</Text>
-                  </View>
-                  <View style={s.bottomMeta}>
-                    {!!org.city && <Text numberOfLines={1} style={s.city}>{org.city}</Text>}
-                    {!!unread && <View style={s.unreadBadge}><Text style={s.unreadText}>{unread > 99 ? '99+' : unread}</Text></View>}
-                  </View>
-                </View>
-              </Pressable>;
-            })}
-          </View>}
-      </ScrollView>
+        </>}
+        ListEmptyComponent={
+          loading ? <ListSkeleton count={4} />
+            : error ? <View style={s.state}><Text style={s.error}>{error}</Text><Pressable style={s.retry} onPress={() => void loadConvs()}><Text style={s.retryText}>Try again</Text></Pressable></View>
+            : <View style={s.emptyState}>
+              <View style={s.emptyIllustration}><MaterialCommunityIcons name="chat-processing-outline" size={64} color="#8B5CF6" /></View>
+              <Text style={s.emptyTitle}>{convs.length ? 'No matching conversations' : 'No Conversations Yet'}</Text>
+              <Text style={s.emptyDescription}>{convs.length ? 'Try a different search or turn off the unread filter.' : 'Start a conversation with suppliers to negotiate quotes and track orders.'}</Text>
+            </View>
+        }
+      />
     </View> : <KeyboardAvoidingView style={s.thread} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <FlatList ref={list} style={{ flex: 1 }} contentContainerStyle={s.msgList} data={messages} keyExtractor={message => message.id} renderItem={renderMessage} keyboardShouldPersistTaps="handled" scrollEventThrottle={100} onScroll={({ nativeEvent }) => { const { contentOffset, contentSize, layoutMeasurement } = nativeEvent; stickToBottom.current = contentSize.height - contentOffset.y - layoutMeasurement.height < 90; }} onContentSizeChange={() => { if (stickToBottom.current) list.current?.scrollToEnd({ animated: false }); }} ListEmptyComponent={<View style={s.state}><MaterialCommunityIcons name="forum-outline" size={34} color="#A0A7B2" /><Text style={s.muted}>Send a message to start communicating.</Text></View>} />
+      <FlatList
+        ref={list}
+        style={{ flex: 1 }}
+        contentContainerStyle={s.msgList}
+        data={messages}
+        keyExtractor={keyExtractorById}
+        renderItem={renderMessage}
+        keyboardShouldPersistTaps="handled"
+        windowSize={9}
+        initialNumToRender={16}
+        maxToRenderPerBatch={12}
+        updateCellsBatchingPeriod={50}
+        removeClippedSubviews={Platform.OS === 'android'}
+        scrollEventThrottle={100}
+        onScroll={({ nativeEvent }) => { const { contentOffset, contentSize, layoutMeasurement } = nativeEvent; stickToBottom.current = contentSize.height - contentOffset.y - layoutMeasurement.height < 90; }}
+        onContentSizeChange={() => { if (stickToBottom.current) list.current?.scrollToEnd({ animated: false }); }}
+        ListEmptyComponent={<View style={s.state}><MaterialCommunityIcons name="forum-outline" size={34} color="#A0A7B2" /><Text style={s.muted}>Send a message to start communicating.</Text></View>}
+      />
       {!!threadError && <Text style={s.threadError}>{threadError}</Text>}
       <View style={s.composer}>
         <TextInput accessibilityLabel="Message" value={draft} onChangeText={setDraft} placeholder="Type a message or milestone update..." placeholderTextColor={ui.muted} style={s.input} multiline maxLength={5000} />

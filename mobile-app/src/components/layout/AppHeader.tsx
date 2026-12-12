@@ -1,6 +1,6 @@
 import { ui } from '@/theme/ui';
 import { STITCHGRID_LOGO } from '@/theme/assets';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   Alert,
   DeviceEventEmitter,
@@ -18,11 +18,11 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
-import { apiGet, apiPost } from '@/services/api';
+import { apiPost, clearApiCache } from '@/services/api';
+import { clearSession } from '@/services/auth/sessionService';
 import { connectRealtime } from '@/services/realtime';
+import { useAppBadges, useSocketStatus } from '@/contexts/RealtimeContext';
 import type { Membership } from '@/types';
-import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
-import { getGuestCart } from '@/services/marketplace/cartService';
 
 export const HEADER_PURPLE = ui.accent;
 
@@ -78,7 +78,6 @@ export function AppHeader({
   onBack,
   title,
   showLogo = true,
-  showCart,
   onCartPress,
   unreadCount: propUnread,
   onNotificationPress,
@@ -93,29 +92,18 @@ export function AppHeader({
 }: AppHeaderProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const {
+    unreadNotifications: sharedUnread,
+    buyerCartCount: sharedCartCount,
+    memberships: sharedMemberships,
+  } = useAppBadges();
+  const { status: socketStatus, reconnectNow } = useSocketStatus();
   const [internalMenuOpen, setInternalMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const [detectedUnread, setDetectedUnread] = useState(0);
-  const [pendingSampleCount, setPendingSampleCount] = useState(0);
-  const [buyerCartCount, setBuyerCartCount] = useState(0);
-  const [availableMemberships, setAvailableMemberships] = useState<Membership[]>([]);
   const [switchingRole, setSwitchingRole] = useState(false);
 
-  useEffect(() => {
-    if (guestMode) {
-      setAvailableMemberships([]);
-      return;
-    }
-    let active = true;
-    apiGet<{ memberships?: Membership[] }>('/auth/me')
-      .then(result => {
-        if (active && Array.isArray(result?.memberships)) setAvailableMemberships(result.memberships);
-      })
-      .catch(() => {
-        if (active) setAvailableMemberships([]);
-      });
-    return () => { active = false; };
-  }, [role, guestMode]);
+  const availableMemberships = guestMode ? [] : sharedMemberships;
+  const buyerCartCount = role === 'BUYER' ? sharedCartCount : 0;
 
   const alternateMembership = availableMemberships.find(
     membership => membership.role === (role === 'BUYER' ? 'SUPPLIER' : 'BUYER'),
@@ -136,7 +124,9 @@ export function AppHeader({
         SecureStore.setItemAsync('sg_token', result.accessToken),
         SecureStore.setItemAsync('sg_membership', JSON.stringify(result.activeMembership)),
       ]);
+      clearApiCache();
       connectRealtime(result.accessToken);
+      DeviceEventEmitter.emit('stitchgrid:session-updated');
       setAccountMenuOpen(false);
       closeMenu();
       router.replace(result.activeMembership.role === 'SUPPLIER'
@@ -168,119 +158,7 @@ export function AppHeader({
     }
   }, [onMenuToggle]);
 
-  // If unread count is not explicitly supplied, attempt to fetch count silently
-  useEffect(() => {
-    if (guestMode || propUnread !== undefined) return;
-    let active = true;
-    apiGet<any[]>('/notifications')
-      .then((data) => {
-        if (!active || !Array.isArray(data)) return;
-        const unread = data.filter((item) => !item.readAt).length;
-        setDetectedUnread(unread);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [propUnread, guestMode]);
-
-  // Refresh unread badge periodically so new server-side notifications appear without reopening the screen.
-  useEffect(() => {
-    if (guestMode || propUnread !== undefined) return;
-    const timer = setInterval(() => {
-      apiGet<any[]>('/notifications')
-        .then(data => {
-          if (Array.isArray(data)) setDetectedUnread(data.filter(item => !item.readAt).length);
-        })
-        .catch(() => {});
-    }, 60000);
-    return () => clearInterval(timer);
-  }, [propUnread, guestMode]);
-
-  useEffect(() => {
-    if (guestMode || propUnread !== undefined) return;
-    const subscription = DeviceEventEmitter.addListener('stitchgrid:notifications-updated', () => {
-      apiGet<any[]>('/notifications')
-        .then(data => { if (Array.isArray(data)) setDetectedUnread(data.filter(item => !item.readAt).length); })
-        .catch(() => {});
-    });
-    return () => subscription.remove();
-  }, [propUnread, guestMode]);
-
-  // Buyer sample badge counts only samples submitted by suppliers and awaiting buyer review.
-  useEffect(() => {
-    if (guestMode || role !== 'BUYER') {
-      setPendingSampleCount(0);
-      return;
-    }
-    let active = true;
-    const refreshPendingSamples = () => {
-      apiGet<any[]>('/samples')
-        .then(data => {
-          if (!active || !Array.isArray(data)) return;
-          setPendingSampleCount(data.filter(sample => String(sample.status).toUpperCase() === 'DISPATCHED').length);
-        })
-        .catch(() => {});
-    };
-    refreshPendingSamples();
-    const timer = setInterval(refreshPendingSamples, 60000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [role, guestMode]);
-
-  const refreshBuyerCartCount = useCallback(async () => {
-    if (role !== 'BUYER') {
-      setBuyerCartCount(0);
-      return;
-    }
-    if (guestMode) {
-      const guestItems = await getGuestCart().catch(() => []);
-      setBuyerCartCount(guestItems.length);
-      return;
-    }
-    try {
-      const membershipRaw = await SecureStore.getItemAsync('sg_membership');
-      const membership = membershipRaw ? JSON.parse(membershipRaw) : null;
-      const organizationId = membership?.organizationId || membership?.organization?.id;
-      if (!organizationId) {
-        setBuyerCartCount(0);
-        return;
-      }
-      const cart = await apiGet<{ itemCount?: number; items?: unknown[] }>(
-        `/cart?organizationId=${encodeURIComponent(organizationId)}`,
-      );
-      setBuyerCartCount(Number.isFinite(Number(cart?.itemCount))
-        ? Math.max(0, Number(cart.itemCount))
-        : Array.isArray(cart?.items) ? cart.items.length : 0);
-    } catch {
-      // Keep the last known badge count if a transient request fails.
-    }
-  }, [guestMode, role]);
-
-  useEffect(() => {
-    void refreshBuyerCartCount();
-    const subscription = DeviceEventEmitter.addListener('stitchgrid:cart-updated', () => {
-      void refreshBuyerCartCount();
-    });
-    return () => subscription.remove();
-  }, [refreshBuyerCartCount]);
-
-  useRealtimeRefresh(async () => {
-    if (guestMode) return;
-    if (propUnread === undefined) {
-      const notifications = await apiGet<any[]>('/notifications').catch(() => []);
-      if (Array.isArray(notifications)) setDetectedUnread(notifications.filter(item => !item.readAt).length);
-    }
-    if (role === 'BUYER') {
-      const samples = await apiGet<any[]>('/samples').catch(() => []);
-      if (Array.isArray(samples)) setPendingSampleCount(samples.filter(sample => String(sample.status).toUpperCase() === 'DISPATCHED').length);
-      await refreshBuyerCartCount();
-    }
-  }, ['*']);
-
-  const displayUnread = propUnread !== undefined ? propUnread : detectedUnread;
+  const displayUnread = propUnread !== undefined ? propUnread : guestMode ? 0 : sharedUnread;
 
   const handleNotificationPress = () => {
     closeMenu();
@@ -325,11 +203,7 @@ export function AppHeader({
       { text: 'Cancel', style: 'cancel' },
       { text: 'Logout', style: 'destructive', onPress: async () => {
         try {
-          await Promise.all([
-            SecureStore.deleteItemAsync('sg_token'),
-            SecureStore.deleteItemAsync('sg_user'),
-            SecureStore.deleteItemAsync('sg_membership'),
-          ]);
+          await clearSession();
           router.replace('/' as any);
         } catch {
           Alert.alert('Logout failed', 'Please try again.');
@@ -534,6 +408,28 @@ export function AppHeader({
         </View>
         </>}
       </View>
+
+      {!guestMode && (socketStatus === 'offline' || socketStatus === 'auth_expired') && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            if (socketStatus === 'auth_expired') router.replace('/login' as any);
+            else void reconnectNow();
+          }}
+          style={[styles.connectionStrip, socketStatus === 'auth_expired' && styles.connectionStripError]}
+        >
+          <MaterialCommunityIcons
+            name={socketStatus === 'auth_expired' ? 'lock-alert-outline' : 'wifi-off'}
+            size={14}
+            color={socketStatus === 'auth_expired' ? '#991B1B' : '#92400E'}
+          />
+          <Text style={[styles.connectionStripText, socketStatus === 'auth_expired' && styles.connectionStripErrorText]}>
+            {socketStatus === 'auth_expired'
+              ? 'Session expired — tap to sign in again'
+              : 'Offline — showing cached data. Tap to retry'}
+          </Text>
+        </Pressable>
+      )}
 
       <Modal visible={accountMenuOpen} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setAccountMenuOpen(false)}>
         <View style={styles.accountMenuRoot}>
@@ -939,5 +835,28 @@ const styles = StyleSheet.create({
   drawerItemTextActive: {
     color: ui.surface,
     fontWeight: '700',
+  },
+  connectionStrip: {
+    backgroundColor: '#FEF3C7',
+    borderBottomWidth: 1,
+    borderBottomColor: '#FDE68A',
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  connectionStripError: {
+    backgroundColor: '#FEE2E2',
+    borderBottomColor: '#FECACA',
+  },
+  connectionStripText: {
+    color: '#92400E',
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
+  connectionStripErrorText: {
+    color: '#991B1B',
   },
 });

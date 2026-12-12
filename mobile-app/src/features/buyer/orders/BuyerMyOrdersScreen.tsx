@@ -1,9 +1,9 @@
 import { ui } from '@/theme/ui';
 import { ListSkeleton } from '@/components/Skeleton';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Dimensions, Image, ImageBackground, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, Share,
+  ActivityIndicator, Alert, Dimensions, FlatList, Image, ImageBackground, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, Share,
   ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -142,7 +142,11 @@ export default function BuyerMyOrdersScreen() {
       setMembership(member);
       const orgId = member?.organizationId || member?.organization?.id;
       if (!orgId) throw new Error('Buyer organization membership was not found. Please sign in again.');
-      const [data, sampleData] = await Promise.all([apiGet<Order[]>('/purchase-orders'), apiGet<SamplePaymentInfo[]>('/samples').catch(() => [] as SamplePaymentInfo[])]);
+      const [data, sampleData, initialPaymentDashboard] = await Promise.all([
+        apiGet<Order[]>('/purchase-orders'),
+        apiGet<SamplePaymentInfo[]>('/samples').catch(() => [] as SamplePaymentInfo[]),
+        apiGet<{ orders: PaymentSummary[] }>('/payments/dashboard').catch(() => null),
+      ]);
       const list = Array.isArray(data) ? data : [];
       // The shared endpoint returns orders for every active organization membership.
       // My Orders must show only POs where the signed-in organization is the buyer.
@@ -156,11 +160,11 @@ export default function BuyerMyOrdersScreen() {
       });
       setSamplesByOrder(sampleMap);
       try {
-        let paymentDashboard = await apiGet<{ orders: PaymentSummary[] }>('/payments/dashboard');
+        let paymentDashboard = initialPaymentDashboard || await apiGet<{ orders: PaymentSummary[] }>('/payments/dashboard');
         let paymentOrders = (paymentDashboard.orders || []).filter(order => order.buyerOrgId === orgId);
         const missingPlans = paymentOrders.filter(order => !order.paymentPlan);
-        await Promise.all(missingPlans.map(order => apiPost(`/payments/orders/${order.id}/plan`, {})));
         if (missingPlans.length) {
+          await Promise.all(missingPlans.map(order => apiPost(`/payments/orders/${order.id}/plan`, {})));
           paymentDashboard = await apiGet<{ orders: PaymentSummary[] }>('/payments/dashboard');
           paymentOrders = (paymentDashboard.orders || []).filter(order => order.buyerOrgId === orgId);
         }
@@ -179,38 +183,38 @@ export default function BuyerMyOrdersScreen() {
 
   useEffect(() => {
     void loadOrders();
-    const interval = setInterval(() => { void loadOrders(true); }, 60000);
-    return () => clearInterval(interval);
   }, [loadOrders]);
 
-  useRealtimeRefresh(loadOrders, ['*']);
+  useRealtimeRefresh(loadOrders, ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
-  const visibleOrders = orders.filter(order => {
-    const payment = paymentSummaries[order.id];
-    const dueMilestones = payment?.paymentPlan?.milestones || [];
-    const dueSamples = (samplesByOrder[order.id] || []).some(sample => Number(sample.parsedMeta?.samplePrice || 0) > 0 && !['PAID', 'COMPLETED'].includes(String(sample.parsedMeta?.samplePaymentStatus || sample.status).toUpperCase()));
-    const hasDuePayment = dueMilestones.some(m => m.status === 'DUE') || dueSamples;
-    const refunds = (payment?.paymentTransactions || []).flatMap(transaction => transaction.refunds || []);
-    const hasRefund = (payment?.paymentTransactions || []).some(transaction => transaction.status === 'PAID' || (transaction.refunds || []).length > 0);
-    if (orderFilter === 'TO_PAY') {
-      if (paymentFilter === 'SAMPLE') return dueSamples;
-      if (paymentFilter === 'PRODUCTION') return dueMilestones.some(m => m.status === 'DUE' && /production/i.test(m.title));
-      if (paymentFilter === 'FINAL') return dueMilestones.some(m => m.status === 'DUE' && /final/i.test(m.title));
-      return hasDuePayment;
-    }
-    if (orderFilter === 'TO_SHIP') return order.status === 'READY_TO_DISPATCH' && order.deliveryAddressStatus === 'CONFIRMED';
-    if (orderFilter === 'TO_RECEIVE') return order.status === 'DISPATCHED';
-    if (orderFilter === 'TO_REVIEW') return ['DELIVERED', 'COMPLETED'].includes(order.status) && (reviewFilter === 'REVIEWED' ? reviewedOrderIds.includes(order.id) : !reviewedOrderIds.includes(order.id));
-    if (orderFilter === 'REFUND') return refundFilter === 'ALL' ? hasRefund : refunds.some(refund => refundFilter === 'COMPLETED' ? ['PROCESSED', 'COMPLETED'].includes(refund.status) : refund.status === refundFilter);
-    if (orderFilter === 'COMPLETED') return ['COMPLETED', 'DELIVERED'].includes(order.status);
-    if (orderFilter === 'CANCELLED') return order.status === 'CANCELLED';
-    if (orderFilter === 'IN_PROGRESS') return !['COMPLETED', 'DELIVERED', 'CANCELLED'].includes(order.status);
-    return true;
-  }).filter(order => {
+  const visibleOrders = useMemo(() => {
     const query = orderSearch.trim().toLowerCase();
-    if (!query) return true;
-    return [order.poNumber, order.supplier?.name, ...(order.items || []).map(item => item.name)].some(value => String(value || '').toLowerCase().includes(query));
-  });
+    return orders.filter(order => {
+      const payment = paymentSummaries[order.id];
+      const dueMilestones = payment?.paymentPlan?.milestones || [];
+      const dueSamples = (samplesByOrder[order.id] || []).some(sample => Number(sample.parsedMeta?.samplePrice || 0) > 0 && !['PAID', 'COMPLETED'].includes(String(sample.parsedMeta?.samplePaymentStatus || sample.status).toUpperCase()));
+      const hasDuePayment = dueMilestones.some(m => m.status === 'DUE') || dueSamples;
+      const refunds = (payment?.paymentTransactions || []).flatMap(transaction => transaction.refunds || []);
+      const hasRefund = (payment?.paymentTransactions || []).some(transaction => transaction.status === 'PAID' || (transaction.refunds || []).length > 0);
+      if (orderFilter === 'TO_PAY') {
+        if (paymentFilter === 'SAMPLE') return dueSamples;
+        if (paymentFilter === 'PRODUCTION') return dueMilestones.some(m => m.status === 'DUE' && /production/i.test(m.title));
+        if (paymentFilter === 'FINAL') return dueMilestones.some(m => m.status === 'DUE' && /final/i.test(m.title));
+        return hasDuePayment;
+      }
+      if (orderFilter === 'TO_SHIP') return order.status === 'READY_TO_DISPATCH' && order.deliveryAddressStatus === 'CONFIRMED';
+      if (orderFilter === 'TO_RECEIVE') return order.status === 'DISPATCHED';
+      if (orderFilter === 'TO_REVIEW') return ['DELIVERED', 'COMPLETED'].includes(order.status) && (reviewFilter === 'REVIEWED' ? reviewedOrderIds.includes(order.id) : !reviewedOrderIds.includes(order.id));
+      if (orderFilter === 'REFUND') return refundFilter === 'ALL' ? hasRefund : refunds.some(refund => refundFilter === 'COMPLETED' ? ['PROCESSED', 'COMPLETED'].includes(refund.status) : refund.status === refundFilter);
+      if (orderFilter === 'COMPLETED') return ['COMPLETED', 'DELIVERED'].includes(order.status);
+      if (orderFilter === 'CANCELLED') return order.status === 'CANCELLED';
+      if (orderFilter === 'IN_PROGRESS') return !['COMPLETED', 'DELIVERED', 'CANCELLED'].includes(order.status);
+      return true;
+    }).filter(order => {
+      if (!query) return true;
+      return [order.poNumber, order.supplier?.name, ...(order.items || []).map(item => item.name)].some(value => String(value || '').toLowerCase().includes(query));
+    });
+  }, [orderFilter, orderSearch, orders, paymentFilter, paymentSummaries, refundFilter, reviewFilter, reviewedOrderIds, samplesByOrder]);
 
   const navigate = (section: string) => {
     setDrawerOpen(false);
@@ -351,11 +355,19 @@ export default function BuyerMyOrdersScreen() {
         onLayout={e => setHeaderHeight(e.nativeEvent.layout.height)}
       />
 
-      <ScrollView
+      <FlatList
+        data={loading || error ? [] : visibleOrders}
+        keyExtractor={order => order.id}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        windowSize={7}
+        initialNumToRender={5}
+        maxToRenderPerBatch={5}
+        updateCellsBatchingPeriod={50}
+        removeClippedSubviews={Platform.OS === 'android'}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadOrders(true); }} tintColor={PURPLE} />}
-      >
+        ListHeaderComponent={<>
         <ImageBackground source={require('../../../../assets/images/order-banner.png')} style={styles.ordersHero} imageStyle={styles.ordersHeroBackground} resizeMode="cover">
           <View style={styles.ordersHeroInner}>
             <View style={styles.ordersHeroCopy}>
@@ -383,25 +395,25 @@ export default function BuyerMyOrdersScreen() {
         </View>
 
         <View style={styles.topDivider} />
-
-        {loading ? (
-          <ListSkeleton count={3} variant="stacked" />
-        ) : error ? (
-          <View style={styles.stateCard}>
-            <MaterialCommunityIcons name="cloud-alert-outline" size={30} color="#8B929C" />
-            <Text style={styles.stateTitle}>Couldn't load orders</Text>
-            <Text style={styles.stateText}>{error}</Text>
-            <Pressable style={styles.retryButton} onPress={() => void loadOrders()}><Text style={styles.retryText}>Try Again</Text></Pressable>
-          </View>
-        ) : orders.length === 0 ? (
-          <View style={styles.stateCard}>
-            <MaterialCommunityIcons name="archive-outline" size={34} color="#A0A6B0" />
-            <Text style={styles.stateTitle}>No purchase orders found</Text>
-            <Text style={styles.stateText}>Accept a supplier quotation from My Offers to issue your first purchase order.</Text>
-            <Pressable style={styles.emptyButton} onPress={() => navigate('offers')}><Text style={styles.emptyButtonText}>View My Offers</Text></Pressable>
-          </View>
-        ) : (
-          visibleOrders.length === 0 ? (
+        </>}
+        ListEmptyComponent={
+          loading ? (
+            <ListSkeleton count={3} variant="stacked" />
+          ) : error ? (
+            <View style={styles.stateCard}>
+              <MaterialCommunityIcons name="cloud-alert-outline" size={30} color="#8B929C" />
+              <Text style={styles.stateTitle}>Couldn't load orders</Text>
+              <Text style={styles.stateText}>{error}</Text>
+              <Pressable style={styles.retryButton} onPress={() => void loadOrders()}><Text style={styles.retryText}>Try Again</Text></Pressable>
+            </View>
+          ) : orders.length === 0 ? (
+            <View style={styles.stateCard}>
+              <MaterialCommunityIcons name="archive-outline" size={34} color="#A0A6B0" />
+              <Text style={styles.stateTitle}>No purchase orders found</Text>
+              <Text style={styles.stateText}>Accept a supplier quotation from My Offers to issue your first purchase order.</Text>
+              <Pressable style={styles.emptyButton} onPress={() => navigate('offers')}><Text style={styles.emptyButtonText}>View My Offers</Text></Pressable>
+            </View>
+          ) : (
             <View style={styles.stateCard}>
               <MaterialCommunityIcons name="filter-off-outline" size={30} color="#A0A6B0" />
               <Text style={styles.stateTitle}>No orders in this category</Text>
@@ -417,7 +429,9 @@ export default function BuyerMyOrdersScreen() {
                 </Pressable>
               ) : null}
             </View>
-          ) : visibleOrders.map(order => {
+          )
+        }
+        renderItem={({ item: order }) => {
             const productName = order.items?.length
               ? order.items.map(item => item.name).filter(Boolean).join(', ')
               : order.quotation?.rfq?.title || 'Garment Production Order';
@@ -553,9 +567,8 @@ export default function BuyerMyOrdersScreen() {
                 </View>
               </View>
             );
-          })
-        )}
-      </ScrollView>
+        }}
+      />
 
       <AppBottomNav role="BUYER" activeSection="orders" onNavigate={navigate} onLayout={e => setBottomHeight(e.nativeEvent.layout.height)} />
 

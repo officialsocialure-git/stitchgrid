@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Animated,
   Easing,
+  FlatList,
   Image,
   Modal,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -191,6 +193,236 @@ function formatNumber(value: number) {
     ? value.toLocaleString('en-IN')
     : value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+
+function computeProductPriceInfo(product: Product) {
+  const tierPrices = (product.priceTiers || [])
+    .map((t) => Number(t.unitPrice))
+    .filter((v) => v > 0);
+  const low =
+    product.unitPrice != null
+      ? Number(product.unitPrice)
+      : tierPrices.length
+        ? Math.min(...tierPrices)
+        : 0;
+  const high =
+    product.maxUnitPrice != null
+      ? Number(product.maxUnitPrice)
+      : tierPrices.length
+        ? Math.max(...tierPrices)
+        : low;
+  const unit =
+    product.businessCategory === 'Fabrics'
+      ? String(product.fabricDetails?.priceUnit || 'meter').toLowerCase()
+      : product.businessCategory === 'Trims'
+        ? String(product.trimDetails?.priceUnit || 'pc').toLowerCase()
+        : 'pc';
+  const price = low
+    ? low === high
+      ? `₹${formatNumber(low)}`
+      : `₹${formatNumber(low)} – ₹${formatNumber(high)}`
+    : 'Price on request';
+  return { price, unit, hasPrice: low > 0 };
+}
+
+function computeProductHighlightBadge(product: Product, customizationOnly: boolean) {
+  const stockType =
+    product.fabricDetails?.stockType ||
+    product.trimDetails?.stockType ||
+    product.productDetails?.stockType;
+  const leadTime = product.fabricDetails?.leadTime || product.trimDetails?.leadTime;
+  const customizable = supportsCustomization(product);
+  if (customizationOnly && customizable) {
+    return {
+      tone: 'amber' as const,
+      icon: 'star-four-points' as const,
+      label: 'Customization supported',
+    };
+  }
+  if (stockType === 'READY_STOCK') {
+    return {
+      tone: 'green' as const,
+      icon: 'shield-check' as const,
+      label: leadTime ? `Ready · ${String(leadTime)}` : 'Ready Stock Available',
+    };
+  }
+  if (leadTime) {
+    return {
+      tone: 'green' as const,
+      icon: 'shield-check' as const,
+      label: `Lead time: ${String(leadTime)}`,
+    };
+  }
+  if ((product.priceTiers?.length || 0) > 0) {
+    return {
+      tone: 'amber' as const,
+      icon: 'tag-outline' as const,
+      label: `Bulk pricing (${product.priceTiers!.length} tiers)`,
+    };
+  }
+  if (customizable) {
+    return {
+      tone: 'amber' as const,
+      icon: 'star-four-points' as const,
+      label: 'Custom branding available',
+    };
+  }
+  return {
+    tone: 'amber' as const,
+    icon: 'star-four-points' as const,
+    label: 'Request instant quote',
+  };
+}
+
+type MarketplaceProductCardProps = {
+  product: Product;
+  isSaved: boolean;
+  customizationOnly: boolean;
+  onOpenProduct: (productId: string) => void;
+  onToggleFavorite: (productId: string) => void;
+  onRequestQuote: (product: Product) => void;
+};
+
+const MemoMarketplaceProductCard = memo(function MarketplaceProductCard({
+  product,
+  isSaved,
+  customizationOnly,
+  onOpenProduct,
+  onToggleFavorite,
+  onRequestQuote,
+}: MarketplaceProductCardProps) {
+  const org = product.supplierProfile?.organization;
+  const photo = product.imageUrl || product.images?.[0]?.imageUrl;
+  const price = computeProductPriceInfo(product);
+  const isFabric = product.businessCategory === 'Fabrics';
+  const moqUnit = isFabric
+    ? String(product.fabricDetails?.priceUnit || 'meters').toLowerCase()
+    : product.businessCategory === 'Trims'
+      ? String(product.trimDetails?.priceUnit || 'pcs').toLowerCase()
+      : 'pcs';
+  const details =
+    product.businessCategory === 'Trims'
+      ? [
+          product.material,
+          product.trimDetails?.size ? `Size: ${product.trimDetails.size}` : null,
+          product.trimDetails?.finish,
+        ]
+          .filter(Boolean)
+          .join('  |  ')
+      : [
+          product.material || product.fabricDetails?.composition,
+          product.gsm
+            ? `${product.gsm} GSM`
+            : product.fabricDetails?.gsm
+              ? `${product.fabricDetails.gsm} GSM`
+              : product.fabricDetails?.width || product.itemType,
+        ]
+          .filter(Boolean)
+          .join('  |  ');
+
+  const highlight = computeProductHighlightBadge(product, customizationOnly);
+  const locationLabel = [org?.city, org?.country || 'India'].filter(Boolean).join(', ');
+
+  return (
+    <View style={styles.productCard}>
+      <View style={styles.productPhotoWrap}>
+        <Pressable style={styles.productPhoto} onPress={() => onOpenProduct(product.id)}>
+          {photo ? (
+            <Image
+              source={{ uri: resolveImageUrl(photo) }}
+              style={styles.productImage}
+              resizeMode="cover"
+            />
+          ) : (
+            <View style={styles.noPhoto}>
+              <MaterialCommunityIcons name="image-outline" size={34} color="#A3A3A3" />
+            </View>
+          )}
+        </Pressable>
+        <Pressable
+          style={styles.heartButton}
+          onPress={() => onToggleFavorite(product.id)}
+          accessibilityRole="button"
+          accessibilityLabel={isSaved ? 'Remove from wishlist' : 'Add to wishlist'}
+          hitSlop={8}
+        >
+          <MaterialCommunityIcons
+            name={isSaved ? 'heart' : 'heart-outline'}
+            size={21}
+            color={isSaved ? '#F43F5E' : '#374151'}
+          />
+        </Pressable>
+      </View>
+
+      <Pressable style={styles.productInfo} onPress={() => onOpenProduct(product.id)}>
+        <Text numberOfLines={1} style={styles.productName}>
+          {product.name}
+        </Text>
+        {!!details && (
+          <Text numberOfLines={1} style={styles.productMeta}>
+            {details}
+          </Text>
+        )}
+        <Text numberOfLines={1} style={styles.productPrice}>
+          {price.price}
+          {price.hasPrice ? <Text style={styles.priceUnit}> / {price.unit}</Text> : null}
+        </Text>
+        <Text numberOfLines={1} style={styles.productMoq}>
+          MOQ: {product.moq ? `${product.moq.toLocaleString('en-IN')} ${moqUnit}` : 'On request'}
+        </Text>
+
+        <View style={styles.supplierLocationRow}>
+          <View style={styles.supplierLeft}>
+            <MaterialCommunityIcons name="factory" size={12} color="#374151" />
+            <Text numberOfLines={1} style={styles.supplierName}>
+              {org?.name || 'Verified Supplier'}
+            </Text>
+            {org?.verificationStatus === 'APPROVED' ? (
+              <MaterialCommunityIcons name="check-decagram" size={12.5} color={ui.accent} />
+            ) : null}
+          </View>
+          {!!locationLabel && (
+            <View style={styles.locationRight}>
+              <MaterialCommunityIcons name="map-marker" size={11.5} color="#4B5563" />
+              <Text numberOfLines={1} style={styles.locationText}>
+                {locationLabel}
+              </Text>
+            </View>
+          )}
+        </View>
+      </Pressable>
+
+      <Pressable
+        style={[
+          styles.cardHighlightBar,
+          highlight.tone === 'green' ? styles.cardHighlightBarGreen : styles.cardHighlightBarAmber,
+        ]}
+        onPress={() => onRequestQuote(product)}
+      >
+        <View style={styles.cardHighlightLeft}>
+          <MaterialCommunityIcons
+            name={highlight.icon}
+            size={13.5}
+            color={highlight.tone === 'green' ? '#16A34A' : '#F97316'}
+          />
+          <Text
+            numberOfLines={1}
+            style={[
+              styles.cardHighlightText,
+              highlight.tone === 'green' ? styles.cardHighlightTextGreen : styles.cardHighlightTextAmber,
+            ]}
+          >
+            {highlight.label}
+          </Text>
+        </View>
+        <MaterialCommunityIcons
+          name="chevron-right"
+          size={15}
+          color={highlight.tone === 'green' ? '#16A34A' : '#C2590A'}
+        />
+      </Pressable>
+    </View>
+  );
+});
 
 export default function BuyerProductMarketplaceScreen({
   guestMode = false,
@@ -687,24 +919,69 @@ export default function BuyerProductMarketplaceScreen({
     ['catalog:updated', 'catalog:moderated', 'supplier:updated'],
   );
 
-  const toggleFavorite = async (productId: string) => {
-    const wasSaved = favoriteIds.includes(productId);
-    setFavoriteIds((current) =>
-      wasSaved ? current.filter((id) => id !== productId) : [...current, productId],
-    );
-    try {
-      const updatedIds = await toggleWishlistProduct(productId, wasSaved, guestMode);
-      setFavoriteIds(updatedIds);
-    } catch (e) {
-      setFavoriteIds((current) =>
-        wasSaved ? [...current, productId] : current.filter((id) => id !== productId),
-      );
-      Alert.alert(
-        'Wishlist unavailable',
-        e instanceof Error ? e.message : 'Please try again.',
-      );
-    }
-  };
+  const toggleFavorite = useCallback(
+    async (productId: string) => {
+      let wasSaved = false;
+      setFavoriteIds((current) => {
+        wasSaved = current.includes(productId);
+        return wasSaved ? current.filter((id) => id !== productId) : [...current, productId];
+      });
+      try {
+        const updatedIds = await toggleWishlistProduct(productId, wasSaved, guestMode);
+        setFavoriteIds(updatedIds);
+      } catch (e) {
+        setFavoriteIds((current) =>
+          wasSaved ? [...current, productId] : current.filter((id) => id !== productId),
+        );
+        Alert.alert(
+          'Wishlist unavailable',
+          e instanceof Error ? e.message : 'Please try again.',
+        );
+      }
+    },
+    [guestMode],
+  );
+
+  const favoriteIdSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+
+  const handleOpenProduct = useCallback(
+    (productId: string) => {
+      router.push({
+        pathname: '/buyer/product/[productId]',
+        params: { productId, ...(guestMode ? { guest: '1' } : {}) },
+      } as any);
+    },
+    [guestMode, router],
+  );
+
+  const handleToggleFavorite = useCallback(
+    (productId: string) => {
+      void toggleFavorite(productId);
+    },
+    [toggleFavorite],
+  );
+
+  const handleRequestQuote = useCallback(
+    (product: Product) => {
+      if (guestMode) {
+        router.push('/login' as any);
+        return;
+      }
+      const org = product.supplierProfile?.organization;
+      router.push({
+        pathname: '/buyer/post-rfq',
+        params: {
+          supplierName: org?.name || 'Supplier',
+          supplierOrgId: org?.id,
+          productId: product.id,
+          productName: product.name,
+          productCategory: product.businessCategory || '',
+          productMaterial: product.material || '',
+        },
+      } as any);
+    },
+    [guestMode, router],
+  );
 
   const chooseNearMe = async () => {
     try {
@@ -1060,256 +1337,38 @@ export default function BuyerProductMarketplaceScreen({
     setQuickFilter('ALL');
   };
 
-  const priceInfo = (product: Product) => {
-    const tierPrices = (product.priceTiers || [])
-      .map((t) => Number(t.unitPrice))
-      .filter((v) => v > 0);
-    const low =
-      product.unitPrice != null
-        ? Number(product.unitPrice)
-        : tierPrices.length
-          ? Math.min(...tierPrices)
-          : 0;
-    const high =
-      product.maxUnitPrice != null
-        ? Number(product.maxUnitPrice)
-        : tierPrices.length
-          ? Math.max(...tierPrices)
-          : low;
-    const unit =
-      product.businessCategory === 'Fabrics'
-        ? String(product.fabricDetails?.priceUnit || 'meter').toLowerCase()
-        : product.businessCategory === 'Trims'
-          ? String(product.trimDetails?.priceUnit || 'pc').toLowerCase()
-          : 'pc';
-    const price = low
-      ? low === high
-        ? `₹${formatNumber(low)}`
-        : `₹${formatNumber(low)} – ₹${formatNumber(high)}`
-      : 'Price on request';
-    return { price, unit, hasPrice: low > 0 };
-  };
+  const renderProduct = useCallback(
+    ({ item: product }: { item: Product }) => (
+      <MemoMarketplaceProductCard
+        product={product}
+        isSaved={favoriteIdSet.has(product.id)}
+        customizationOnly={customizationOnly}
+        onOpenProduct={handleOpenProduct}
+        onToggleFavorite={handleToggleFavorite}
+        onRequestQuote={handleRequestQuote}
+      />
+    ),
+    [
+      customizationOnly,
+      favoriteIdSet,
+      handleOpenProduct,
+      handleRequestQuote,
+      handleToggleFavorite,
+    ],
+  );
 
-  const getHighlightBadge = (product: Product) => {
-    const stockType =
-      product.fabricDetails?.stockType ||
-      product.trimDetails?.stockType ||
-      product.productDetails?.stockType;
-    const leadTime = product.fabricDetails?.leadTime || product.trimDetails?.leadTime;
-    const customizable = supportsCustomization(product);
-    if (customizationOnly && customizable) {
-      return {
-        tone: 'amber' as const,
-        icon: 'star-four-points' as const,
-        label: 'Customization supported',
-      };
+  const keyExtractorProduct = useCallback((product: Product) => product.id, []);
+
+  const handleRefreshFeed = useCallback(() => {
+    feedSeedRef.current = `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    void loadProducts(true);
+  }, [loadProducts]);
+
+  const handleEndReached = useCallback(() => {
+    if (hasMoreProducts && !loadingMore && !loading) {
+      void loadProducts(false, productsPageRef.current + 1);
     }
-    if (stockType === 'READY_STOCK') {
-      return {
-        tone: 'green' as const,
-        icon: 'shield-check' as const,
-        label: leadTime ? `Ready · ${String(leadTime)}` : 'Ready Stock Available',
-      };
-    }
-    if (leadTime) {
-      return {
-        tone: 'green' as const,
-        icon: 'shield-check' as const,
-        label: `Lead time: ${String(leadTime)}`,
-      };
-    }
-    if ((product.priceTiers?.length || 0) > 0) {
-      return {
-        tone: 'amber' as const,
-        icon: 'tag-outline' as const,
-        label: `Bulk pricing (${product.priceTiers!.length} tiers)`,
-      };
-    }
-    if (customizable) {
-      return {
-        tone: 'amber' as const,
-        icon: 'star-four-points' as const,
-        label: 'Custom branding available',
-      };
-    }
-    return {
-      tone: 'amber' as const,
-      icon: 'star-four-points' as const,
-      label: 'Request instant quote',
-    };
-  };
-
-  const renderProduct = (product: Product) => {
-    const org = product.supplierProfile?.organization;
-    const photo = product.imageUrl || product.images?.[0]?.imageUrl;
-    const price = priceInfo(product);
-    const isSaved = favoriteIds.includes(product.id);
-    const isFabric = product.businessCategory === 'Fabrics';
-    const moqUnit = isFabric
-      ? String(product.fabricDetails?.priceUnit || 'meters').toLowerCase()
-      : product.businessCategory === 'Trims'
-        ? String(product.trimDetails?.priceUnit || 'pcs').toLowerCase()
-        : 'pcs';
-    const details =
-      product.businessCategory === 'Trims'
-        ? [
-            product.material,
-            product.trimDetails?.size ? `Size: ${product.trimDetails.size}` : null,
-            product.trimDetails?.finish,
-          ]
-            .filter(Boolean)
-            .join('  |  ')
-        : [
-            product.material || product.fabricDetails?.composition,
-            product.gsm
-              ? `${product.gsm} GSM`
-              : product.fabricDetails?.gsm
-                ? `${product.fabricDetails.gsm} GSM`
-                : product.fabricDetails?.width || product.itemType,
-          ]
-            .filter(Boolean)
-            .join('  |  ');
-
-    const highlight = getHighlightBadge(product);
-    const locationLabel = [org?.city, org?.country || 'India'].filter(Boolean).join(', ');
-
-    return (
-      <View key={product.id} style={styles.productCard}>
-        <View style={styles.productPhotoWrap}>
-          <Pressable
-            style={styles.productPhoto}
-            onPress={() =>
-              router.push({
-                pathname: '/buyer/product/[productId]',
-                params: { productId: product.id, ...(guestMode ? { guest: '1' } : {}) },
-              } as any)
-            }
-          >
-            {photo ? (
-              <Image
-                source={{ uri: resolveImageUrl(photo) }}
-                style={styles.productImage}
-                resizeMode="cover"
-              />
-            ) : (
-              <View style={styles.noPhoto}>
-                <MaterialCommunityIcons name="image-outline" size={34} color="#A3A3A3" />
-              </View>
-            )}
-          </Pressable>
-          <Pressable
-            style={styles.heartButton}
-            onPress={() => void toggleFavorite(product.id)}
-            accessibilityRole="button"
-            accessibilityLabel={isSaved ? 'Remove from wishlist' : 'Add to wishlist'}
-            hitSlop={8}
-          >
-            <MaterialCommunityIcons
-              name={isSaved ? 'heart' : 'heart-outline'}
-              size={21}
-              color={isSaved ? '#F43F5E' : '#374151'}
-            />
-          </Pressable>
-        </View>
-
-        <Pressable
-          style={styles.productInfo}
-          onPress={() =>
-            router.push({
-              pathname: '/buyer/product/[productId]',
-              params: { productId: product.id, ...(guestMode ? { guest: '1' } : {}) },
-            } as any)
-          }
-        >
-          <Text numberOfLines={1} style={styles.productName}>
-            {product.name}
-          </Text>
-          {!!details && (
-            <Text numberOfLines={1} style={styles.productMeta}>
-              {details}
-            </Text>
-          )}
-          <Text numberOfLines={1} style={styles.productPrice}>
-            {price.price}
-            {price.hasPrice ? <Text style={styles.priceUnit}> / {price.unit}</Text> : null}
-          </Text>
-          <Text numberOfLines={1} style={styles.productMoq}>
-            MOQ: {product.moq ? `${product.moq.toLocaleString('en-IN')} ${moqUnit}` : 'On request'}
-          </Text>
-
-          <View style={styles.supplierLocationRow}>
-            <View style={styles.supplierLeft}>
-              <MaterialCommunityIcons name="factory" size={12} color="#374151" />
-              <Text numberOfLines={1} style={styles.supplierName}>
-                {org?.name || 'Verified Supplier'}
-              </Text>
-              {org?.verificationStatus === 'APPROVED' ? (
-                <MaterialCommunityIcons name="check-decagram" size={12.5} color={ui.accent} />
-              ) : null}
-            </View>
-            {!!locationLabel && (
-              <View style={styles.locationRight}>
-                <MaterialCommunityIcons name="map-marker" size={11.5} color="#4B5563" />
-                <Text numberOfLines={1} style={styles.locationText}>
-                  {locationLabel}
-                </Text>
-              </View>
-            )}
-          </View>
-        </Pressable>
-
-        <Pressable
-          style={[
-            styles.cardHighlightBar,
-            highlight.tone === 'green'
-              ? styles.cardHighlightBarGreen
-              : styles.cardHighlightBarAmber,
-          ]}
-          onPress={() => {
-            if (guestMode) {
-              router.push('/login' as any);
-              return;
-            }
-            router.push({
-              pathname: '/buyer/post-rfq',
-              params: {
-                supplierName: org?.name || 'Supplier',
-                supplierOrgId: org?.id,
-                productId: product.id,
-                productName: product.name,
-                productCategory: product.businessCategory || '',
-                productMaterial: product.material || '',
-              },
-            } as any);
-          }}
-        >
-          <View style={styles.cardHighlightLeft}>
-            <MaterialCommunityIcons
-              name={highlight.icon}
-              size={13.5}
-              color={highlight.tone === 'green' ? '#16A34A' : '#F97316'}
-            />
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.cardHighlightText,
-                highlight.tone === 'green'
-                  ? styles.cardHighlightTextGreen
-                  : styles.cardHighlightTextAmber,
-              ]}
-            >
-              {highlight.label}
-            </Text>
-          </View>
-          <MaterialCommunityIcons
-            name="chevron-right"
-            size={15}
-            color={highlight.tone === 'green' ? '#16A34A' : '#C2590A'}
-          />
-        </Pressable>
-      </View>
-    );
-  };
+  }, [hasMoreProducts, loadProducts, loading, loadingMore]);
 
   return (
     <View style={styles.screen}>
@@ -1324,23 +1383,33 @@ export default function BuyerProductMarketplaceScreen({
           </Pressable>
         </View>
       ) : null}
-      <ScrollView
+      <FlatList
         style={{ flex: 1, minHeight: 0 }}
+        data={loading || error ? [] : items}
+        keyExtractor={keyExtractorProduct}
+        renderItem={renderProduct}
+        numColumns={2}
+        columnWrapperStyle={styles.productGridRow}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        windowSize={7}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        updateCellsBatchingPeriod={50}
+        removeClippedSubviews={Platform.OS === 'android'}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.45}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={() => {
-              feedSeedRef.current = `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-              void loadProducts(true);
-            }}
+            onRefresh={handleRefreshFeed}
             tintColor={ui.accent}
             colors={[ui.accent]}
           />
         }
-      >
+        ListHeaderComponent={
+          <View style={styles.listHeaderWrap}>
         {!selectedCategorySlug || selectedCategorySlug === 'all-categories' ? (
         <View style={styles.searchActionsRow}>
           <View style={styles.searchBar}>
@@ -1653,52 +1722,63 @@ export default function BuyerProductMarketplaceScreen({
             </Pressable>
           </View>
         ) : null}
-
-        {loading ? (
-          <ProductGridSkeleton count={6} />
-        ) : error ? (
-          <View style={styles.state}>
-            <MaterialCommunityIcons name="cloud-alert-outline" size={32} color="#9CA3AF" />
-            <Text style={styles.stateTitle}>Couldn't load products</Text>
-            <Text style={styles.stateText}>{error}</Text>
-            <Pressable onPress={() => void loadProducts()}>
-              <Text style={styles.retry}>Try again</Text>
-            </Pressable>
           </View>
-        ) : !items.length ? (
-          <View style={styles.state}>
-            <MaterialCommunityIcons name="package-variant" size={36} color="#A1A1AA" />
-            <Text style={styles.stateTitle}>
-              {customizationOnly && readyStockOnly
-                ? 'No customizable ready-stock products found'
-                : customizationOnly
-                  ? 'No customizable products found'
-                  : readyStockOnly
-                    ? 'No ready stock products found'
-                    : businessCategory
-                      ? `No ${businessCategory} products found`
-                      : 'No products found'}
-            </Text>
-            <Text style={styles.stateText}>
-              {customizationOnly || readyStockOnly || businessCategory
-                ? 'No approved products match your current filters.'
-                : 'Try another search or clear your filters.'}
-            </Text>
-            <Pressable onPress={clearFilters}>
-              <Text style={styles.retry}>Clear filters</Text>
-            </Pressable>
-          </View>
-        ) : (
-          <>
-            <View style={styles.productGrid}>{items.map(renderProduct)}</View>
-            {hasMoreProducts ? (
-              <Pressable style={styles.loadMoreButton} onPress={() => { if (!loadingMore) void loadProducts(false, productsPageRef.current + 1); }} disabled={loadingMore}>
-                {loadingMore ? <ActivityIndicator size="small" color={ui.accent} /> : <Text style={styles.loadMoreText}>Load More Products</Text>}
+        }
+        ListEmptyComponent={
+          loading ? (
+            <ProductGridSkeleton count={6} />
+          ) : error ? (
+            <View style={styles.state}>
+              <MaterialCommunityIcons name="cloud-alert-outline" size={32} color="#9CA3AF" />
+              <Text style={styles.stateTitle}>Couldn't load products</Text>
+              <Text style={styles.stateText}>{error}</Text>
+              <Pressable onPress={() => void loadProducts()}>
+                <Text style={styles.retry}>Try again</Text>
               </Pressable>
-            ) : null}
-          </>
-        )}
-      </ScrollView>
+            </View>
+          ) : (
+            <View style={styles.state}>
+              <MaterialCommunityIcons name="package-variant" size={36} color="#A1A1AA" />
+              <Text style={styles.stateTitle}>
+                {customizationOnly && readyStockOnly
+                  ? 'No customizable ready-stock products found'
+                  : customizationOnly
+                    ? 'No customizable products found'
+                    : readyStockOnly
+                      ? 'No ready stock products found'
+                      : businessCategory
+                        ? `No ${businessCategory} products found`
+                        : 'No products found'}
+              </Text>
+              <Text style={styles.stateText}>
+                {customizationOnly || readyStockOnly || businessCategory
+                  ? 'No approved products match your current filters.'
+                  : 'Try another search or clear your filters.'}
+              </Text>
+              <Pressable onPress={clearFilters}>
+                <Text style={styles.retry}>Clear filters</Text>
+              </Pressable>
+            </View>
+          )
+        }
+        ListFooterComponent={
+          !loading && !error && hasMoreProducts ? (
+            <Pressable
+              style={styles.loadMoreButton}
+              onPress={() => {
+                if (!loadingMore) void loadProducts(false, productsPageRef.current + 1);
+              }}
+              disabled={loadingMore}
+            >
+              {loadingMore ? (
+                <ActivityIndicator size="small" color={ui.accent} />
+              ) : (
+                <Text style={styles.loadMoreText}>Load More Products</Text>
+              )}
+            </Pressable>
+          ) : undefined
+        }
+      />
 
       <Modal
         visible={filterOpen}
@@ -2028,10 +2108,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingTop: 10,
     paddingBottom: 24,
-    gap: 12,
     width: '100%',
     maxWidth: 900,
     alignSelf: 'center',
+  },
+  listHeaderWrap: {
+    gap: 12,
+    marginBottom: 12,
+  },
+  productGridRow: {
+    justifyContent: 'space-between',
+    marginBottom: 10,
   },
   homeQuickFilters: { minHeight: 48, marginTop: 0, marginBottom: 1, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#E9E7ED', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 2 },
   homeQuickFilterItem: { flex: 1, minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 1 },

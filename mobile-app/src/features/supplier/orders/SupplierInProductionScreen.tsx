@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
+  FlatList,
   Image,
   Modal,
   Platform,
@@ -87,7 +88,7 @@ export default function SupplierInProductionScreen() {
     }, [load]),
   );
 
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   useEffect(() => {
     if (!qcPoNumber || autoOpenedQcPoRef.current === qcPoNumber) return;
@@ -256,10 +257,17 @@ export default function SupplierInProductionScreen() {
           </Pressable>
         </View>
       ) : (
-        <ScrollView
+        <FlatList
           style={s.scroll}
           contentContainerStyle={s.content}
+          data={visibleOrders}
+          keyExtractor={order => order.id}
           showsVerticalScrollIndicator={false}
+          windowSize={7}
+          initialNumToRender={5}
+          maxToRenderPerBatch={5}
+          updateCellsBatchingPeriod={50}
+          removeClippedSubviews={Platform.OS === 'android'}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -270,19 +278,19 @@ export default function SupplierInProductionScreen() {
               tintColor={SUPPLIER_PURPLE}
             />
           }
-        >
-          <SupplierFilterPills
-            activeTab={tab}
-            onSelect={setTab}
-            tabs={[
-              { key: 'ALL', label: 'All', count: counts.ALL },
-              { key: 'SAMPLING', label: 'Sampling', count: counts.SAMPLING },
-              { key: 'PRODUCTION', label: 'Production', count: counts.PRODUCTION },
-              { key: 'QC', label: 'QC', count: counts.QC },
-            ]}
-          />
-
-          {visibleOrders.length === 0 ? (
+          ListHeaderComponent={
+            <SupplierFilterPills
+              activeTab={tab}
+              onSelect={setTab}
+              tabs={[
+                { key: 'ALL', label: 'All', count: counts.ALL },
+                { key: 'SAMPLING', label: 'Sampling', count: counts.SAMPLING },
+                { key: 'PRODUCTION', label: 'Production', count: counts.PRODUCTION },
+                { key: 'QC', label: 'QC', count: counts.QC },
+              ]}
+            />
+          }
+          ListEmptyComponent={
             <View style={s.emptyCard}>
               <MaterialCommunityIcons name="factory" size={38} color="#9CA3AF" />
               <Text style={s.emptyTitle}>No orders in this stage</Text>
@@ -290,8 +298,8 @@ export default function SupplierInProductionScreen() {
                 Orders in sampling, active production, or quality inspection will appear here.
               </Text>
             </View>
-          ) : (
-            visibleOrders.map(order => {
+          }
+          renderItem={({ item: order }) => {
               const summary = getOrderPrimarySummary(order);
               const progress = getProductionProgress(order.status);
               const pill = stagePillMeta(order.status);
@@ -324,7 +332,7 @@ export default function SupplierInProductionScreen() {
               const paidCount = paymentItems.filter(p => p.paid).length;
 
               return (
-                <View key={order.id} style={s.card}>
+                <View style={s.card}>
                   <Pressable
                     onPress={() => router.push(`/supplier/order/${order.id}` as any)}
                     style={s.cardTopRow}
@@ -558,9 +566,8 @@ export default function SupplierInProductionScreen() {
                   </View>
                 </View>
               );
-            })
-          )}
-        </ScrollView>
+          }}
+        />
       )}
 
       <SupplierOrdersBottomNav />

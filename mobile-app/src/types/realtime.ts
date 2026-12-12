@@ -1,4 +1,13 @@
+export type SocketConnectionStatus =
+  | 'idle'
+  | 'connecting'
+  | 'connected'
+  | 'reconnecting'
+  | 'offline'
+  | 'auth_expired';
+
 export type RealtimeSyncPayload = {
+  eventId?: string;
   topic: string;
   action?: string;
   id?: string;
@@ -7,3 +16,4 @@ export type RealtimeSyncPayload = {
 };
 
 export type RealtimeListener = (payload: RealtimeSyncPayload) => void;
+export type ConnectionStatusListener = (status: SocketConnectionStatus) => void;

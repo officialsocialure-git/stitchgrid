@@ -126,7 +126,7 @@ export default function BuyerOrderDetailsScreen() {
       void load(Boolean(order));
     }, [load, order]),
   );
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   const timeline = useMemo(() => (order ? buildOrderTimeline(order) : []), [order]);
   const dueStage = useMemo(() => (order ? getDuePaymentStage(order) : null), [order]);

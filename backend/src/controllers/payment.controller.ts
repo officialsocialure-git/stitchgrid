@@ -4,7 +4,7 @@ import { prisma } from "../config/prisma";
 import { env } from "../config/env";
 import { AppError, sendOk } from "../utils/http";
 import { audit } from "../services/audit";
-import { emitToOrg, emitToRole, emitToUser } from "../services/realtime";
+import { emitToOrg, emitToOrgs, emitToRole, emitToUser } from "../services/realtime";
 import { createRazorpayOrder, createRazorpayRefund, fetchRazorpayPayment, getRazorpayPublicKey, isRazorpayConfigured, verifyCheckoutSignature, verifyWebhookSignature } from "../services/razorpay";
 
 const DEFAULT_PLAN = [
@@ -88,10 +88,15 @@ export async function paymentDashboard(req: Request, res: Response, next: NextFu
       orderBy: { createdAt: "desc" }
     });
     // Normalize older 20/20/40/20 plans to the current supplier-set production/final flow.
-    for (const order of orders) {
-      if (order.paymentPlan?.milestones.some(item => ["Order Confirmation", "Sample Approval", "Production Completion", "QC & Dispatch"].includes(item.title))) {
-        order.paymentPlan = await ensurePaymentPlan(order.id);
-      }
+    const legacyPlanOrders = orders.filter(order =>
+      order.paymentPlan?.milestones.some(item => ["Order Confirmation", "Sample Approval", "Production Completion", "QC & Dispatch"].includes(item.title))
+    );
+    if (legacyPlanOrders.length > 0) {
+      await Promise.all(
+        legacyPlanOrders.map(async order => {
+          order.paymentPlan = await ensurePaymentPlan(order.id);
+        })
+      );
     }
     return sendOk(res, {
       provider: env.MOCK_PAYMENTS_ENABLED ? "MOCK_TEST" : isRazorpayConfigured() ? "RAZORPAY" : "NONE",
@@ -256,7 +261,7 @@ export async function createMockMilestonePayment(req: Request, res: Response, ne
     }
     if (existingPending && input.outcome !== "PENDING") {
       const status = input.outcome === "SUCCESS" ? "PAID" : "FAILED";
-      const updated = await prisma.$transaction(async tx => {
+      const mockTx1 = await prisma.$transaction(async tx => {
         const claimed = await tx.paymentTransaction.updateMany({
           where: { id: existingPending.id, provider: "MOCK_TEST", status: "PENDING" },
           data: { status, capturedAt: status === "PAID" ? new Date() : null }
@@ -284,18 +289,23 @@ export async function createMockMilestonePayment(req: Request, res: Response, ne
         }
         const buyerMembers = await tx.organizationMember.findMany({ where: { organizationId: order.buyerOrgId, role: "BUYER", isActive: true }, select: { userId: true } });
         if (buyerMembers.length) await tx.notification.createMany({ data: buyerMembers.map(member => ({ userId: member.userId, title: "Your " + notificationTitle.toLowerCase(), body: notificationBody })) });
-        return payment;
+        return { payment, supplierUserIds: members.map(m => m.userId), buyerUserIds: buyerMembers.map(m => m.userId), notificationTitle };
       });
+      const { payment: updated, supplierUserIds, buyerUserIds, notificationTitle } = mockTx1;
       await audit("MOCK_PAYMENT_" + input.outcome, "PaymentTransaction", updated.id, req.auth!.userId, order.buyerOrgId, { mode: "MOCK_TEST", milestoneId: milestone.id });
-      emitToOrg(order.buyerOrgId, "payment:updated", { orderId: order.id, milestoneId: milestone.id, paymentId: updated.id, status, mode: "MOCK_TEST" });
-      emitToOrg(order.supplierOrgId, "payment:updated", { orderId: order.id, milestoneId: milestone.id, paymentId: updated.id, status, mode: "MOCK_TEST" });
+      supplierUserIds.forEach(uid => emitToUser(uid, "notification:new", { orderId: order.id, milestoneId: milestone.id, title: notificationTitle }));
+      buyerUserIds.forEach(uid => emitToUser(uid, "notification:new", { orderId: order.id, milestoneId: milestone.id, title: "Your " + notificationTitle.toLowerCase() }));
+      emitToOrgs([order.buyerOrgId, order.supplierOrgId], "payment:updated", { orderId: order.id, milestoneId: milestone.id, paymentId: updated.id, status, mode: "MOCK_TEST" });
+      if (status === "PAID" && milestone.title === "Production Payment") {
+        emitToOrgs([order.buyerOrgId, order.supplierOrgId], "order:updated", { orderId: order.id, status: "PRODUCTION_STARTED" });
+      }
       emitToRole("ADMIN", "payment:updated", { orderId: order.id, milestoneId: milestone.id, paymentId: updated.id, status, mode: "MOCK_TEST" });
       return sendOk(res, { payment: updated, mode: "MOCK_TEST", message: status === "PAID" ? "Test payment successful. No money was collected." : "Test payment failed. No money was collected." });
     }
     if (!["DUE", "APPROVED", "FAILED"].includes(milestone.status)) throw new AppError(409, "This milestone is not currently due for payment.");
     const status = input.outcome === "SUCCESS" ? "PAID" : input.outcome === "FAILED" ? "FAILED" : "PENDING";
     const milestoneStatus = status === "PENDING" ? "PAYMENT_PENDING" : status;
-    const created = await prisma.$transaction(async tx => {
+    const mockTx2 = await prisma.$transaction(async tx => {
       // Atomically claim the eligible milestone to prevent competing payment attempts.
       const claimed = await tx.paymentMilestone.updateMany({
         where: { id: milestone.id, status: { in: ["DUE", "APPROVED", "FAILED"] } },
@@ -321,11 +331,16 @@ export async function createMockMilestonePayment(req: Request, res: Response, ne
       if (members.length) await tx.notification.createMany({ data: members.map(member => ({ userId: member.userId, title: notificationTitle, body: notificationBody })) });
       const buyerMembers = await tx.organizationMember.findMany({ where: { organizationId: order.buyerOrgId, role: "BUYER", isActive: true }, select: { userId: true } });
       if (buyerMembers.length) await tx.notification.createMany({ data: buyerMembers.map(member => ({ userId: member.userId, title: "Your " + notificationTitle.toLowerCase(), body: notificationBody })) });
-      return payment;
+      return { payment, supplierUserIds: members.map(m => m.userId), buyerUserIds: buyerMembers.map(m => m.userId), notificationTitle };
     });
+    const { payment: created, supplierUserIds, buyerUserIds, notificationTitle } = mockTx2;
     await audit("MOCK_PAYMENT_" + input.outcome, "PaymentTransaction", created.id, req.auth!.userId, order.buyerOrgId, { mode: "MOCK_TEST", milestoneId: milestone.id });
-    emitToOrg(order.buyerOrgId, "payment:updated", { orderId: order.id, milestoneId: milestone.id, paymentId: created.id, status, mode: "MOCK_TEST" });
-    emitToOrg(order.supplierOrgId, "payment:updated", { orderId: order.id, milestoneId: milestone.id, paymentId: created.id, status, mode: "MOCK_TEST" });
+    supplierUserIds.forEach(uid => emitToUser(uid, "notification:new", { orderId: order.id, milestoneId: milestone.id, title: notificationTitle }));
+    buyerUserIds.forEach(uid => emitToUser(uid, "notification:new", { orderId: order.id, milestoneId: milestone.id, title: "Your " + notificationTitle.toLowerCase() }));
+    emitToOrgs([order.buyerOrgId, order.supplierOrgId], "payment:updated", { orderId: order.id, milestoneId: milestone.id, paymentId: created.id, status, mode: "MOCK_TEST" });
+    if (status === "PAID" && milestone.title === "Production Payment") {
+      emitToOrgs([order.buyerOrgId, order.supplierOrgId], "order:updated", { orderId: order.id, status: "PRODUCTION_STARTED" });
+    }
     emitToRole("ADMIN", "payment:updated", { orderId: order.id, milestoneId: milestone.id, paymentId: created.id, status, mode: "MOCK_TEST" });
     const message = input.outcome === "SUCCESS" ? "Test payment successful. No money was collected." : input.outcome === "FAILED" ? "Test payment failed. No money was collected." : "Test payment is pending. You can simulate its final result later.";
     return sendOk(res, { payment: created, mode: "MOCK_TEST", message }, 201);
@@ -407,7 +422,7 @@ export async function verifyMilestonePayment(req: Request, res: Response, next: 
     if (providerPayment.order_id !== input.razorpay_order_id || providerPayment.status !== "captured" || providerPayment.amount !== Math.round(Number(payment.amount) * 100) || providerPayment.currency !== payment.currency) {
       throw new AppError(400, "Razorpay payment is not captured for the expected order amount.", "PAYMENT_NOT_CAPTURED");
     }
-    const updated = await prisma.$transaction(async tx => {
+    const verifyTx = await prisma.$transaction(async tx => {
       const txUpdated = await tx.paymentTransaction.update({
         where: { id: payment.id },
         data: { razorpayPaymentId: input.razorpay_payment_id, signatureVerified: true, status: "PAID", capturedAt: new Date() }
@@ -415,11 +430,12 @@ export async function verifyMilestonePayment(req: Request, res: Response, next: 
       await tx.paymentMilestone.update({ where: { id: payment.paymentMilestoneId! }, data: { status: "PAID" } });
       const supplierMembers = await tx.organizationMember.findMany({ where: { organizationId: payment.purchaseOrder.supplierOrgId, role: "SUPPLIER", isActive: true }, select: { userId: true } });
       if (supplierMembers.length) await tx.notification.createMany({ data: supplierMembers.map(m => ({ userId: m.userId, title: "Milestone payment received", body: `Buyer payment for ${payment.paymentMilestone!.title} on PO #${payment.purchaseOrder.poNumber} has been verified.` })) });
-      return txUpdated;
+      return { txUpdated, supplierUserIds: supplierMembers.map(m => m.userId) };
     });
+    const { txUpdated: updated, supplierUserIds: verifiedSupplierIds } = verifyTx;
     await audit("RAZORPAY_PAYMENT_VERIFIED", "PaymentTransaction", updated.id, req.auth!.userId, payment.purchaseOrder.buyerOrgId, { razorpayPaymentId: input.razorpay_payment_id });
-    emitToOrg(payment.purchaseOrder.buyerOrgId, "payment:updated", { orderId: payment.purchaseOrderId, milestoneId: payment.paymentMilestoneId, paymentId: payment.id, status: "PAID" });
-    emitToOrg(payment.purchaseOrder.supplierOrgId, "payment:updated", { orderId: payment.purchaseOrderId, milestoneId: payment.paymentMilestoneId, paymentId: payment.id, status: "PAID" });
+    verifiedSupplierIds.forEach(uid => emitToUser(uid, "notification:new", { orderId: payment.purchaseOrderId, milestoneId: payment.paymentMilestoneId, title: "Milestone payment received" }));
+    emitToOrgs([payment.purchaseOrder.buyerOrgId, payment.purchaseOrder.supplierOrgId], "payment:updated", { orderId: payment.purchaseOrderId, milestoneId: payment.paymentMilestoneId, paymentId: payment.id, status: "PAID" });
     emitToRole("ADMIN", "payment:updated", { orderId: payment.purchaseOrderId, paymentId: payment.id, status: "PAID" });
     return sendOk(res, updated);
   } catch (e) { next(e); }

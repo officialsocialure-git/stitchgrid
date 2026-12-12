@@ -1,17 +1,37 @@
 import { Server as HttpServer } from "http";
 import { Server as SocketIOServer, Socket } from "socket.io";
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env";
 import { AuthUser } from "../middleware/auth";
+import { prisma } from "../config/prisma";
 
 let io: SocketIOServer | null = null;
 
 export interface RealtimeEventPayload {
+  eventId: string;
   topic: string;
   action: "created" | "updated" | "deleted" | "status_changed" | "refresh";
   id?: string;
   data?: any;
   timestamp: string;
+}
+
+function buildPayload(
+  event: string,
+  action: RealtimeEventPayload["action"],
+  data?: any
+): RealtimeEventPayload {
+  return {
+    eventId: crypto.randomUUID(),
+    topic: event,
+    action,
+    ...(data && typeof data === "object" && (data.id || data.orderId || data.rfqId || data.quotationId || data.sampleId)
+      ? { id: String(data.id || data.orderId || data.rfqId || data.quotationId || data.sampleId) }
+      : {}),
+    data,
+    timestamp: new Date().toISOString(),
+  };
 }
 
 export function initRealtime(server: HttpServer): SocketIOServer {
@@ -46,36 +66,73 @@ export function initRealtime(server: HttpServer): SocketIOServer {
     transports: ["websocket", "polling"],
   });
 
-  // Authentication Middleware for Handshake
-  io.use((socket: Socket, next) => {
+  // Strict Authentication Middleware for Handshake:
+  // Unauthenticated callers without a token get public:marketplace guest access only.
+  // Callers presenting an invalid/expired token are rejected with AUTH_EXPIRED so the client
+  // knows to refresh/re-authenticate instead of silently running without private rooms.
+  io.use(async (socket: Socket, next) => {
     const rawToken =
       socket.handshake.auth?.token ||
       socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, "");
 
-    // Allow unauthenticated connection for public:marketplace updates
     if (!rawToken) {
       socket.data.isGuest = true;
       return next();
     }
 
     try {
-      const payload = jwt.verify(rawToken, env.JWT_ACCESS_SECRET) as AuthUser;
-      if (payload?.userId) {
-        socket.data.user = payload;
+      const payload = jwt.verify(String(rawToken), env.JWT_ACCESS_SECRET) as AuthUser;
+      if (!payload?.userId) {
+        const err = new Error("AUTH_EXPIRED") as Error & { data?: unknown };
+        err.data = { code: "INVALID_TOKEN" };
+        return next(err);
       }
-      next();
+
+      const [account, membership] = await Promise.all([
+        prisma.user.findUnique({
+          where: { id: payload.userId },
+          select: { isActive: true, isDeleted: true },
+        }),
+        payload.organizationId
+          ? prisma.organizationMember.findFirst({
+              where: {
+                userId: payload.userId,
+                organizationId: payload.organizationId,
+                isActive: true,
+              },
+              select: { organizationId: true, role: true },
+            })
+          : prisma.organizationMember.findFirst({
+              where: { userId: payload.userId, isActive: true },
+              select: { organizationId: true, role: true },
+            }),
+      ]);
+
+      if (!account?.isActive || account.isDeleted) {
+        const err = new Error("AUTH_EXPIRED") as Error & { data?: unknown };
+        err.data = { code: "ACCOUNT_INACTIVE" };
+        return next(err);
+      }
+
+      socket.data.isGuest = false;
+      socket.data.user = {
+        userId: payload.userId,
+        organizationId: membership?.organizationId || payload.organizationId,
+        role: (membership?.role || payload.role) as AuthUser["role"],
+      };
+      return next();
     } catch {
-      // Allow fallback as guest if token is invalid/expired
-      socket.data.isGuest = true;
-      next();
+      const err = new Error("AUTH_EXPIRED") as Error & { data?: unknown };
+      err.data = { code: "AUTH_EXPIRED" };
+      return next(err);
     }
   });
 
   io.on("connection", (socket: Socket) => {
-    // 1. Join public room for marketplace broadcasts
+    // 1. Public room for marketplace updates
     socket.join("public:marketplace");
 
-    // 2. Join authenticated rooms if user is authenticated
+    // 2. Authorized user/organization/role rooms derived strictly from verified JWT + DB state
     const user: AuthUser | undefined = socket.data.user;
     if (user && user.userId) {
       socket.join(`user:${user.userId}`);
@@ -87,9 +144,31 @@ export function initRealtime(server: HttpServer): SocketIOServer {
       }
     }
 
-    // Private rooms are assigned only from the verified JWT above.
-    // Never accept arbitrary room names from clients: a caller could otherwise
-    // subscribe to another user's or organization's private event stream.
+    // Explicitly block arbitrary client room subscription requests
+    socket.on("subscribe", (_room: unknown, ack?: (res: { ok: boolean; error?: string }) => void) => {
+      console.warn(`[REALTIME] Blocked unauthorized room subscribe attempt from socket=${socket.id}`);
+      if (typeof ack === "function") ack({ ok: false, error: "Forbidden room subscription" });
+    });
+
+    socket.on("join:room", (_room: unknown, ack?: (res: { ok: boolean; error?: string }) => void) => {
+      console.warn(`[REALTIME] Blocked unauthorized join:room attempt from socket=${socket.id}`);
+      if (typeof ack === "function") ack({ ok: false, error: "Forbidden room subscription" });
+    });
+
+    // Optional reliable health ping / ack verification for client monitor
+    socket.on("realtime:ping", (ack?: (res: { ok: boolean; ts: string; authenticated: boolean }) => void) => {
+      if (typeof ack === "function") {
+        ack({
+          ok: true,
+          ts: new Date().toISOString(),
+          authenticated: Boolean(socket.data.user?.userId),
+        });
+      }
+    });
+
+    socket.on("error", (err) => {
+      console.warn(`[REALTIME] Socket error socket=${socket.id}:`, err instanceof Error ? err.message : err);
+    });
   });
 
   console.log("[REALTIME] Socket.IO server initialized successfully");
@@ -104,74 +183,55 @@ export function getRealtimeServer(): SocketIOServer | null {
 // BROADCAST HELPERS
 // -------------------------------------------------------------
 
-export function emitToUser(userId: string, event: string, data?: any) {
+function emitToRooms(
+  rooms: string[],
+  event: string,
+  action: RealtimeEventPayload["action"],
+  data?: any
+) {
   if (!io) return;
-  const payload: RealtimeEventPayload = {
-    topic: event,
-    action: "updated",
-    data,
-    timestamp: new Date().toISOString(),
-  };
-  io.to(`user:${userId}`).emit(event, payload);
-  io.to(`user:${userId}`).emit("sync", payload);
+  const uniqueRooms = [...new Set(rooms.filter(Boolean))];
+  if (!uniqueRooms.length) return;
+  const payload = buildPayload(event, action, data);
+  let emitter = io.to(uniqueRooms[0]);
+  for (let i = 1; i < uniqueRooms.length; i += 1) {
+    emitter = emitter.to(uniqueRooms[i]);
+  }
+  emitter.emit(event, payload);
+  emitter.emit("sync", payload);
+}
+
+export function emitToUser(userId: string, event: string, data?: any) {
+  if (!userId) return;
+  emitToRooms([`user:${userId}`], event, "updated", data);
 }
 
 export function emitToOrg(orgId: string, event: string, data?: any) {
-  if (!io) return;
-  const payload: RealtimeEventPayload = {
-    topic: event,
-    action: "updated",
-    data,
-    timestamp: new Date().toISOString(),
-  };
-  io.to(`org:${orgId}`).emit(event, payload);
-  io.to(`org:${orgId}`).emit("sync", payload);
+  if (!orgId) return;
+  emitToRooms([`org:${orgId}`], event, "updated", data);
+}
+
+export function emitToOrgs(orgIds: string[], event: string, data?: any) {
+  const rooms = orgIds.filter(Boolean).map((id) => `org:${id}`);
+  emitToRooms(rooms, event, "updated", data);
 }
 
 export function emitToRole(role: "BUYER" | "SUPPLIER" | "ADMIN", event: string, data?: any) {
-  if (!io) return;
-  const payload: RealtimeEventPayload = {
-    topic: event,
-    action: "updated",
-    data,
-    timestamp: new Date().toISOString(),
-  };
-  io.to(`role:${role}`).emit(event, payload);
-  io.to(`role:${role}`).emit("sync", payload);
+  emitToRooms([`role:${role}`], event, "updated", data);
 }
 
 export function emitToChannel(channel: string, event: string, data?: any) {
-  if (!io) return;
-  const payload: RealtimeEventPayload = {
-    topic: event,
-    action: "updated",
-    data,
-    timestamp: new Date().toISOString(),
-  };
-  io.to(channel).emit(event, payload);
-  io.to(channel).emit("sync", payload);
+  if (!channel) return;
+  emitToRooms([channel], event, "updated", data);
 }
 
 export function emitToMarketplace(event: string, data?: any) {
-  if (!io) return;
-  const payload: RealtimeEventPayload = {
-    topic: event,
-    action: "updated",
-    data,
-    timestamp: new Date().toISOString(),
-  };
-  io.to("public:marketplace").emit(event, payload);
-  io.to("public:marketplace").emit("sync", payload);
+  emitToRooms(["public:marketplace"], event, "updated", data);
 }
 
 export function emitGlobalSync(event: string, data?: any) {
   if (!io) return;
-  const payload: RealtimeEventPayload = {
-    topic: event,
-    action: "refresh",
-    data,
-    timestamp: new Date().toISOString(),
-  };
+  const payload = buildPayload(event, "refresh", data);
   io.emit(event, payload);
   io.emit("sync", payload);
 }

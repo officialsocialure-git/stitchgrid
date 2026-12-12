@@ -1,7 +1,9 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
+  FlatList,
   Image,
   Modal,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -75,7 +77,7 @@ export default function SupplierReturnsScreen() {
     }, [load]),
   );
 
-  useRealtimeRefresh(() => load(true), ['*']);
+  useRealtimeRefresh(() => load(true), ['order:created', 'order:updated', 'payment:updated', 'payment:refund_updated', 'sample:created', 'sample:updated', 'qc:submitted', 'qc:reviewed', 'milestone:updated']);
 
   const counts = useMemo(
     () => ({
@@ -125,10 +127,18 @@ export default function SupplierReturnsScreen() {
           </Pressable>
         </View>
       ) : (
-        <ScrollView
+        <FlatList
           style={s.scroll}
           contentContainerStyle={s.content}
+          data={filteredEntries}
+          keyExtractor={(entry, idx) => `${entry.order.id}-${entry.refund?.id || entry.category}-${idx}`}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          windowSize={7}
+          initialNumToRender={5}
+          maxToRenderPerBatch={5}
+          updateCellsBatchingPeriod={50}
+          removeClippedSubviews={Platform.OS === 'android'}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -139,29 +149,31 @@ export default function SupplierReturnsScreen() {
               tintColor={SUPPLIER_PURPLE}
             />
           }
-        >
-          <SupplierOrderSearchBar
-            search={search}
-            onChangeSearch={setSearch}
-            placeholder="Search PO, buyer or product"
-            onPressFilter={() => setFilterOpen(true)}
-            tintFilterButton
-            filterIconName="tune-variant"
-            filterActive={tab !== 'ALL'}
-          />
+          ListHeaderComponent={
+            <>
+              <SupplierOrderSearchBar
+                search={search}
+                onChangeSearch={setSearch}
+                placeholder="Search PO, buyer or product"
+                onPressFilter={() => setFilterOpen(true)}
+                tintFilterButton
+                filterIconName="tune-variant"
+                filterActive={tab !== 'ALL'}
+              />
 
-          <SupplierFilterPills
-            activeTab={tab}
-            onSelect={setTab}
-            tabs={[
-              { key: 'ALL', label: 'All', count: counts.ALL },
-              { key: 'RETURN_REQUESTED', label: 'Return Requests', count: counts.RETURN_REQUESTED },
-              { key: 'REFUNDED', label: 'Refunded', count: counts.REFUNDED },
-              { key: 'CANCELLED', label: 'Cancelled', count: counts.CANCELLED },
-            ]}
-          />
-
-          {filteredEntries.length === 0 ? (
+              <SupplierFilterPills
+                activeTab={tab}
+                onSelect={setTab}
+                tabs={[
+                  { key: 'ALL', label: 'All', count: counts.ALL },
+                  { key: 'RETURN_REQUESTED', label: 'Return Requests', count: counts.RETURN_REQUESTED },
+                  { key: 'REFUNDED', label: 'Refunded', count: counts.REFUNDED },
+                  { key: 'CANCELLED', label: 'Cancelled', count: counts.CANCELLED },
+                ]}
+              />
+            </>
+          }
+          ListEmptyComponent={
             <View style={s.emptyCard}>
               <MaterialCommunityIcons name="cached" size={38} color="#9CA3AF" />
               <Text style={s.emptyTitle}>No returns or cancellations</Text>
@@ -169,8 +181,8 @@ export default function SupplierReturnsScreen() {
                 Any buyer refund requests, processed refunds, or cancelled purchase orders will appear here.
               </Text>
             </View>
-          ) : (
-            filteredEntries.map((entry, idx) => {
+          }
+          renderItem={({ item: entry }) => {
               const summary = getOrderPrimarySummary(entry.order);
               const badge = badgeForCategory(entry.category);
               const datePrefix =
@@ -181,10 +193,7 @@ export default function SupplierReturnsScreen() {
                     : 'Requested on:';
 
               return (
-                <View
-                  key={`${entry.order.id}-${entry.refund?.id || entry.category}-${idx}`}
-                  style={s.card}
-                >
+                <View style={s.card}>
                   <View style={s.topRow}>
                     <View style={{ flex: 1 }}>
                       <Text style={s.poText} numberOfLines={1}>
@@ -285,9 +294,8 @@ export default function SupplierReturnsScreen() {
                   </View>
                 </View>
               );
-            })
-          )}
-        </ScrollView>
+          }}
+        />
       )}
 
       <SupplierOrdersBottomNav />
