@@ -13,6 +13,11 @@ import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 const PURPLE = ui.accent;
 type NotificationItem = { id: string; title: string; body: string; readAt?: string | null; createdAt: string };
 
+const formatNotificationDate = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+
 export default function BuyerNotificationsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -92,6 +97,10 @@ export default function BuyerNotificationsScreen() {
       }
       const title = String(item.title || '').toLowerCase();
       const body = String(item.body || '');
+      const rfqId = body.split('RFQ ID: ')[1]?.split('.')[0].trim() || undefined;
+      // /RFQ ID:\\s*([^\\s.]+)/i)?.[1];
+      const quotationId = body.split('Quotation ID: ')[1]?.split('.')[0].trim() || undefined;
+      // /Quotation ID:\\s*([^\\s.]+)/i)?.[1];
       const poNumber = body.match(/PO\s*#?\s*([A-Za-z0-9-]+)/i)?.[1];
       const orderId = body.match(/Order ID:\\s*([^\\s.]+)/i)?.[1];
       const baseParams = { ...(poNumber ? { poNumber } : {}), ...(orderId ? { orderId } : {}) };
@@ -109,6 +118,8 @@ export default function BuyerNotificationsScreen() {
         router.push({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'payments', ...baseParams } } as any);
       } else if (/qc report|quality inspection|dispatch|shipment|delivery address/i.test(title)) {
         router.push({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'tracking', ...baseParams } } as any);
+      } else if (role === 'BUYER' && /new supplier quotation received/i.test(title) && rfqId) {
+        router.push({ pathname: '/buyer/[section]', params: { section: 'offers', rfqId, ...(quotationId ? { quotationId } : {}) } } as any);
       } else if (/quotation|offer/i.test(title)) {
         router.push({ pathname: role === 'SUPPLIER' ? '/supplier/[section]' : '/buyer/[section]', params: { section: 'offers', ...baseParams } } as any);
       } else if (/rfq|request/i.test(title)) {
@@ -159,6 +170,11 @@ export default function BuyerNotificationsScreen() {
         data={loading || error ? [] : items}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.content}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        updateCellsBatchingPeriod={50}
+        windowSize={7}
+        removeClippedSubviews
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(true); }} tintColor={PURPLE} />}
         ListHeaderComponent={<>
           <Text style={styles.heading}>Your Updates</Text>
@@ -183,17 +199,19 @@ export default function BuyerNotificationsScreen() {
           const showQcAction = role === 'SUPPLIER' && /quality inspection action available/i.test(item.title);
           const showSampleSendAction = role === 'SUPPLIER' && /sample payment received/i.test(item.title) && /is (?:successful|paid)/i.test(item.body);
           const showProductionAction = role === 'SUPPLIER' && /sample approved/i.test(item.title);
+          const showBuyerQuoteView = role === 'BUYER' && /new supplier quotation received/i.test(item.title);
           return <Pressable onPress={() => void openNotification(item)} accessibilityRole="button" accessibilityLabel={`Open notification: ${item.title}`} style={[styles.card, !item.readAt && styles.unread]}>
           <View style={styles.icon}><MaterialCommunityIcons name="bell-outline" size={22} color={PURPLE} /></View>
           <View style={{ flex: 1 }}>
             <View style={styles.row}><Text style={styles.title}>{item.title}</Text>{!item.readAt && <View style={styles.dot} />}</View>
             <Text style={styles.body}>{item.body}</Text>
-            <Text style={styles.date}>{dateLabel(item.createdAt)}</Text>
+            <Text style={styles.date}>{formatNotificationDate(item.createdAt)}</Text>
             {showSampleSendAction && <Pressable accessibilityRole="button" accessibilityLabel="Make Sample" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="hanger" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>Make Sample</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
             {showQcAction && <Pressable accessibilityRole="button" accessibilityLabel="Submit for Quality Inspection" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="shield-check-outline" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>Submit for Quality Inspection</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
             {showProductionAction && <Pressable accessibilityRole="button" accessibilityLabel="Continue to Production" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="factory" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>Continue to Production</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
+            {showBuyerQuoteView && <Pressable accessibilityRole="button" accessibilityLabel="View supplier quotation" onPress={() => void openNotification(item)} style={({ pressed }) => [styles.productionAction, pressed && { opacity: 0.85 }]}><MaterialCommunityIcons name="file-document-outline" size={17} color="#FFFFFF" /><Text style={styles.productionActionText}>View</Text><MaterialCommunityIcons name="arrow-right" size={17} color="#FFFFFF" /></Pressable>}
           </View>
-          {!showProductionAction && !showQcAction && !showSampleSendAction && <MaterialCommunityIcons name="chevron-right" size={21} color={ui.muted} />}
+          {!showProductionAction && !showQcAction && !showSampleSendAction && !showBuyerQuoteView && <MaterialCommunityIcons name="chevron-right" size={21} color={ui.muted} />}
         </Pressable>;
         }}
       />

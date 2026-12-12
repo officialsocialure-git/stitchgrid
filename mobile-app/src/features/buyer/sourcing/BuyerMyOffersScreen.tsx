@@ -96,7 +96,7 @@ const rfqCode = (id: string) => `RFQ-${String(id || '').slice(-4).toUpperCase()}
 export default function BuyerMyOffersScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ rfqId?: string; tab?: string }>();
+  const params = useLocalSearchParams<{ rfqId?: string; quotationId?: string; tab?: string }>();
   const [rfqs, setRfqs] = useState<Rfq[]>([]);
   const [activeRfqId, setActiveRfqId] = useState(params.rfqId || '');
   const [selectedQuoteId, setSelectedQuoteId] = useState('');
@@ -130,16 +130,19 @@ export default function BuyerMyOffersScreen() {
       // A submission group can contain different products and supplier-specific RFQs.
       // Only compare quotations belonging to the RFQ the buyer opened.
       const currentQuotes = currentRfq?.quotations || [];
-      setSelectedQuoteId(previous => currentQuotes.find(q => q.status === 'ACCEPTED')?.id ||
+      setSelectedQuoteId(previous =>
+        (params.quotationId && currentQuotes.some(q => q.id === params.quotationId) ? params.quotationId : '') ||
+        currentQuotes.find(q => q.status === 'ACCEPTED')?.id ||
         (currentQuotes.some(q => q.id === previous) ? previous :
-          currentQuotes.find(q => ['SUBMITTED', 'REVISED'].includes(q.status))?.id || currentQuotes[0]?.id || ''));
+          currentQuotes.find(q => ['SUBMITTED', 'REVISED'].includes(q.status))?.id || currentQuotes[0]?.id || '')
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to load supplier offers.');
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [params.rfqId, activeRfqId]);
+  }, [params.rfqId, params.quotationId, activeRfqId]);
 
   useEffect(() => {
     if (params.rfqId) setActiveRfqId(params.rfqId);

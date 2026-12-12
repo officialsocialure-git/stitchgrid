@@ -1052,6 +1052,13 @@ export async function submitQuote(req: Request, res: Response, next: NextFunctio
       return q;
     });
 
+    const buyerMembers = await prisma.organizationMember.findMany({ where: { organizationId: rfq.buyerOrgId, role: "BUYER", isActive: true }, select: { userId: true } });
+    const notificationTitle = "New supplier quotation received";
+    const notificationBody = `A supplier submitted an offer for "${rfq.title}". RFQ ID: ${rfq.id}. Quotation ID: ${quote.id}.`;
+    if (buyerMembers.length) {
+      await prisma.notification.createMany({ data: buyerMembers.map(buyer => ({ userId: buyer.userId, title: notificationTitle, body: notificationBody })) });
+      buyerMembers.forEach(buyer => emitToUser(buyer.userId, "notification:new", { rfqId: rfq.id, quotationId: quote.id, title: notificationTitle }));
+    }
     emitToOrg(rfq.buyerOrgId, "quotation:created", { rfqId: quote.rfqId, quotationId: quote.id });
     emitToRole("BUYER", "quotation:created", { rfqId: quote.rfqId, quotationId: quote.id });
     emitToRole("ADMIN", "quotation:created", { rfqId: quote.rfqId, quotationId: quote.id });
