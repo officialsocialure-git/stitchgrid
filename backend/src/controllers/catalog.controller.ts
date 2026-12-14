@@ -496,10 +496,9 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
       supplierProfile: { organization: { verificationStatus: "APPROVED", members: { some: { role: "SUPPLIER", isActive: true } } } }
     };
     if (query.supplierProfileId) where.supplierProfileId = query.supplierProfileId;
-    let resolvedCategory = query.category;
-    let resolvedCategoryMode: "ALL" | "BUSINESS_CATEGORY" | "SUBCATEGORY" | "GENDER" | "KEYWORD" | null = null;
+    let catRecord: Awaited<ReturnType<typeof prisma.marketplaceCategory.findUnique>> = null;
     if (query.categorySlug) {
-      const catRecord = await prisma.marketplaceCategory.findUnique({ where: { slug: query.categorySlug } });
+      catRecord = await prisma.marketplaceCategory.findUnique({ where: { slug: query.categorySlug } });
       if (catRecord) {
         if (catRecord.categoryGroup === "PRODUCT_GARMENT") {
           where.businessCategory = "Garments";
@@ -508,41 +507,24 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
         } else if (["labels-and-tags", "buttons-and-zippers", "laces-and-ribbons", "textile-accessories"].includes(catRecord.slug)) {
           where.businessCategory = "Trims";
         }
-        if (catRecord.filterType === "ALL") {
-          resolvedCategoryMode = "ALL";
-          resolvedCategory = undefined;
-        } else if (catRecord.filterType === "BUSINESS_CATEGORY" && catRecord.filterValue) {
-          resolvedCategoryMode = "BUSINESS_CATEGORY";
+        if (catRecord.filterType === "BUSINESS_CATEGORY" && catRecord.filterValue) {
           if (!query.businessCategory) where.businessCategory = catRecord.filterValue;
-          resolvedCategory = undefined;
         } else if (catRecord.filterType === "GENDER" && catRecord.filterValue) {
-          resolvedCategoryMode = "GENDER";
+          if (!query.businessCategory) where.businessCategory = "Garments";
           if (!query.gender || query.gender === "All") {
             where.AND = [...(where.AND || []), { OR: [{ gender: catRecord.filterValue }, { gender: "Unisex" }] }];
           }
-          resolvedCategory = undefined;
-        } else if (catRecord.filterType === "KEYWORD" && catRecord.filterValue) {
-          resolvedCategoryMode = "KEYWORD";
-          resolvedCategory = catRecord.filterValue;
-        } else if (catRecord.filterValue) {
-          resolvedCategoryMode = "SUBCATEGORY";
-          resolvedCategory = catRecord.filterValue;
         }
-      } else {
-        resolvedCategory = query.categorySlug;
+      } else if (!query.category) {
+        // Fallback for dynamically passed unknown slug -> treat cleanly as subcategory token match
+        where.AND = [...(where.AND || []), { OR: [{ itemType: query.categorySlug }, { itemType: { contains: query.categorySlug.replace(/-/g, " ") } }] }];
       }
     }
     if (query.businessCategory) {
-      // Category tabs must filter the product itself, not merely the supplier's
-      // enabled business categories; otherwise products from other categories
-      // owned by a multi-category supplier leak into this result set.
       where.businessCategory = query.businessCategory;
     }
-    if (resolvedCategory && resolvedCategoryMode !== "ALL") {
-      if (["Garments", "Fabrics", "Sampling", "Trims"].includes(resolvedCategory) && !query.businessCategory) {
-        where.businessCategory = resolvedCategory;
-      } else {
-        const categoryTerms: Record<string, string[]> = {
+
+    const CATEGORY_TERMS: Record<string, string[]> = {
           // Garments: exact supplier category labels, multi-tag variants, and buyer-facing aliases.
           "t-shirts": ["T-Shirts", "T-Shirt", "Tee", "Tees"],
           "polo t-shirts": ["Polo T-Shirts", "Polo T-Shirt", "Polo Shirts", "Polo Shirt", "Polo"],
@@ -585,14 +567,14 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "sportswear & activewear": ["Activewear", "Active Wear", "Sportswear", "Gym Wear", "Tracksuits", "Joggers", "Dri-Fit"],
           "kidswear": ["Kidswear", "Kids Wear", "Kids"],
           "kids wear": ["Kids Wear", "Kidswear", "Kids"],
-          "boys t-shirts": ["T-Shirts", "Kidswear", "Kids"],
-          "boys shirts": ["Shirts", "Kidswear", "Kids"],
-          "boys sets": ["Co-ord Sets", "Shorts", "Kidswear", "Kids"],
-          "girls dresses": ["Dresses", "Dresses & Kurtis", "Kidswear", "Kids"],
-          "girls tops": ["Tops", "Kidswear", "Kids"],
-          "girls sets": ["Co-ord Sets", "Skirts", "Kidswear", "Kids"],
-          "school uniforms": ["Uniforms", "Uniform", "School Uniform"],
-          "baby clothing": ["Baby Clothing", "Baby", "Infant", "Onesie", "Romper", "Newborn", "Kidswear"],
+          "boys t-shirts": ["Boys T-Shirts", "Kids T-Shirts"],
+          "boys shirts": ["Boys Shirts", "Kids Shirts"],
+          "boys sets": ["Boys Sets", "Kids Sets"],
+          "girls dresses": ["Girls Dresses", "Kids Dresses"],
+          "girls tops": ["Girls Tops", "Kids Tops"],
+          "girls sets": ["Girls Sets", "Kids Sets"],
+          "school uniforms": ["Uniforms", "Uniform", "School Uniform", "School Uniforms"],
+          "baby clothing": ["Baby Clothing", "Baby", "Infant", "Onesie", "Romper", "Newborn"],
           "ethnic wear": ["Ethnic Wear", "Ethnic", "Kurta", "Lehenga", "Saree"],
           "suits": ["Suits", "Suit"],
           "nightwear": ["Nightwear", "Night Wear", "Sleepwear", "Pajama", "Pajamas"],
@@ -601,7 +583,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "uniforms": ["Uniforms", "Uniform", "Workwear", "Industrial Uniform", "School Uniform", "Scrubs"],
           "uniforms & workwear": ["Uniforms", "Uniform", "Workwear", "Industrial Uniform", "School Uniform", "Scrubs"],
           "cargo pants": ["Cargo Pants", "Cargo Pant", "Cargo"],
-          "polo": ["Polo"],
+          "polo": ["Polo", "Polo Shirts", "Polo T-Shirts"],
           "bags & backpacks": ["Bags & Backpacks", "Backpack", "Bag", "Tote Bag", "Duffle Bag", "Canvas Bag"],
           "caps & hats": ["Caps & Hats", "Cap", "Caps", "Hat", "Hats", "Beanie", "Snapback"],
           "socks": ["Socks", "Sock", "Ankle Socks", "Crew Socks", "Hosiery"],
@@ -609,35 +591,35 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "towels & bath linen": ["Towels & Bath Linen", "Towel", "Towels", "Bath Towel", "Terry Towel", "Bathrobe"],
           "bedsheets & home furnishing": ["Bedsheets & Home Furnishing", "Bedsheet", "Bedsheets", "Bed Linen", "Duvet", "Pillowcase", "Curtain"],
           // Supplier & Sourcing Categories
-          "printing": ["Printing", "Screen Print", "Digital Print", "Sublimation", "DTG", "Rotary Print"],
+          "printing": ["Printing", "Printed", "Printed, dyed", "Screen Print", "Digital Print", "Sublimation", "DTG", "Rotary Print"],
           "embroidery": ["Embroidery", "Embroidered", "Patches & Badges", "Sequin", "Schiffli"],
           "packaging": ["Packaging", "Polybag", "Corrugated Box", "Carton", "Mailers"],
           "leather & synthetic": ["Leather & Synthetic", "Leather", "Faux Leather", "PU Leather", "Synthetic", "Suede"],
           "home textiles": ["Home Textiles", "Home Linen", "Curtain", "Cushion", "Bed", "Towel", "Bedsheet"],
-          "sustainable": ["Sustainable", "Organic Cotton", "Recycled Polyester", "Bamboo", "Hemp", "Tencel", "Eco", "GOTS"],
-          "sustainable materials": ["Sustainable", "Organic Cotton", "Recycled Polyester", "Bamboo", "Hemp", "Tencel", "Eco", "GOTS"],
+          "sustainable": ["Sustainable", "Organic Cotton", "Recycled Polyester", "Bamboo", "Hemp", "Tencel", "Eco Friendly", "GOTS"],
+          "sustainable materials": ["Sustainable", "Organic Cotton", "Recycled Polyester", "Bamboo", "Hemp", "Tencel", "Eco Friendly", "GOTS"],
           "machinery": ["Machinery", "Sewing Machine", "Overlock", "Loom", "Knitting Machine", "Cutting Machine"],
           "textile machinery": ["Machinery", "Sewing Machine", "Overlock", "Loom", "Knitting Machine", "Cutting Machine"],
           "washing": ["Washing", "Garment Wash", "Enzyme Wash", "Stone Wash", "Acid Wash", "Finishing", "Dyeing"],
           "washing & finishing": ["Washing", "Garment Wash", "Enzyme Wash", "Stone Wash", "Acid Wash", "Finishing", "Dyeing"],
-          // Trims: buyer categories also include common supplier product-name variants.
+          // Trims: exact trim types without leaking siblings
           "buttons": ["Buttons", "Button", "Snap Buttons", "Press Buttons", "Shank Buttons", "Rivet Buttons", "Jeans Buttons"],
           "zippers": ["Zippers", "Zipper", "Zip", "Coil Zipper", "Nylon Zipper", "Metal Zipper", "Plastic Zipper", "Invisible Zipper", "Moulded Zipper", "Molded Zipper"],
           "buttons & zippers": ["Buttons & Zippers", "Buttons", "Button", "Zippers", "Zipper", "Snap Buttons", "Metal Zipper", "Coil Zipper"],
           "threads": ["Threads", "Thread", "Sewing Thread", "Embroidery Thread", "Overlock Thread", "Polyester Thread", "Cotton Thread"],
-          "labels": ["Labels & Tags", "Labels", "Label", "Tags", "Tag", "Woven Labels", "Printed Labels", "Care Labels", "Size Labels"],
+          "labels": ["Labels & Tags", "Labels", "Label", "Woven Labels", "Printed Labels", "Care Labels", "Size Labels", "Brand Labels"],
           "labels & tags": ["Labels & Tags", "Labels", "Label", "Tags", "Tag", "Woven Labels", "Printed Labels", "Care Labels", "Size Labels", "Brand Labels", "Hang Tags", "Price Tags"],
           "elastic": ["Elastic Bands", "Elastic Band", "Elastic", "Elastic Tape", "Tape"],
           "elastic bands": ["Elastic Bands", "Elastic Band", "Elastic", "Elastic Tape", "Tape", "Waistband Elastic", "Braided Elastic", "Knitted Elastic", "Woven Elastic"],
-          "lace": ["Laces & Ribbons", "Laces", "Lace", "Cotton Lace", "Decorative Lace"],
-          "ribbons": ["Laces & Ribbons", "Ribbons", "Ribbon", "Satin Ribbon", "Grosgrain Ribbon"],
+          "lace": ["Laces", "Lace", "Cotton Lace", "Decorative Lace"],
+          "ribbons": ["Ribbons", "Ribbon", "Satin Ribbon", "Grosgrain Ribbon"],
           "laces & ribbons": ["Laces & Ribbons", "Laces", "Lace", "Ribbons", "Ribbon", "Satin Ribbon", "Cotton Lace", "Decorative Lace", "Piping"],
           "drawcords": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord", "Drawcord", "Hoodie Cord"],
-          "tapes": ["Elastic Bands", "Tape", "Twill Tape", "Herringbone Tape", "Bias Tape", "Seam Tape"],
-          "snaps": ["Buttons", "Snap Buttons", "Press Buttons", "Metal Snaps", "Snap Fasteners"],
-          "hooks": ["Hooks & Eyelets", "Hooks", "Hook", "Bra Hooks", "Sewing Hooks"],
-          "eyelets": ["Hooks & Eyelets", "Eyelets", "Eyelet", "Grommets", "Metal Eyelets"],
-          "other trims": ["Interlining", "Velcro", "Patches & Badges", "Threads", "Buckles & Fasteners", "Trims"],
+          "tapes": ["Tape", "Elastic Tape", "Twill Tape", "Herringbone Tape", "Bias Tape", "Seam Tape"],
+          "snaps": ["Snap Buttons", "Press Buttons", "Metal Snaps", "Snap Fasteners"],
+          "hooks": ["Hooks", "Hook", "Bra Hooks", "Sewing Hooks"],
+          "eyelets": ["Eyelets", "Eyelet", "Grommets", "Metal Eyelets"],
+          "other trims": ["Interlining", "Velcro", "Patches & Badges", "Threads", "Buckles & Fasteners", "Other Trims"],
           "drawstrings": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord", "Drawcord", "Hoodie Cord", "Round Cord", "Flat Cord"],
           "drawstrings & cords": ["Drawstrings & Cords", "Drawstrings", "Drawstring", "Cords", "Cord", "Drawcord", "Hoodie Cord", "Round Cord", "Flat Cord"],
           "buckles & fasteners": ["Buckles & Fasteners", "Buckles", "Buckle", "Fasteners", "Fastener", "Slider", "Adjuster", "D-Ring", "D Ring", "Toggle", "Cord Stopper", "Hook Fastener"],
@@ -647,9 +629,7 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "interlining & fusing": ["Interlining & Fusing", "Interlining", "Fusing", "Interfacing", "Fusible Interlining", "Non-fusible Interlining", "Chest Canvas"],
           "velcro": ["Velcro / Hook & Loop", "Velcro", "Hook & Loop", "Hook and Loop", "Loop Tape", "Hook Tape"],
           "velcro / hook & loop": ["Velcro / Hook & Loop", "Velcro", "Hook & Loop", "Hook and Loop", "Loop Tape", "Hook Tape"],
-          // Fabrics: category labels plus common fabric names/variants. Matching stays
-          // restricted to itemType, so composition such as "100% cotton" cannot leak
-          // Denim or Polyester products into the Cotton category.
+          // Fabrics: exact fabric categories
           "cotton": ["Cotton"],
           "denim": ["Denim", "Jeans Fabric"],
           "knitted": ["Knitted Fabric", "Knitted", "Knit", "Jersey", "Interlock", "Rib Knit", "French Terry"],
@@ -674,43 +654,73 @@ export async function listMarketplaceProducts(req: Request, res: Response, next:
           "rib": ["Rib", "Rib Knit"],
           "spandex / elastane": ["Spandex / Elastane", "Spandex", "Elastane", "Lycra", "Stretch Fabric"]
         };
-        const lowerCat = resolvedCategory.toLowerCase();
-        const terms = categoryTerms[lowerCat] || [resolvedCategory];
-        // Fabrics, Trims, and comma-separated Garments may use descriptive itemType labels.
-        // For "shirts", avoid matching "T-Shirt" / "Sweatshirt" / "Overshirt" via substring.
-        const categoryMatches: any[] = lowerCat === "shirts"
-          ? [
-              { itemType: { in: terms } },
-              { itemType: { startsWith: "Shirt," } },
-              { itemType: { startsWith: "Shirts," } },
-              { itemType: { contains: ", Shirt" } },
-            ]
-          : resolvedCategoryMode === "KEYWORD"
-            ? terms.flatMap(term => [
-                { itemType: { contains: term } },
-                { name: { contains: term } },
-                { description: { contains: term } },
-                { material: { contains: term } },
-                { supplierProfile: { capabilities: { some: { value: { contains: term } } } } },
-              ])
-            : ["Fabrics", "Trims", "Garments"].includes(query.businessCategory || "")
-              ? terms.map(term => ({ itemType: { contains: term } }))
-              : resolvedCategoryMode === "SUBCATEGORY"
-                ? terms.flatMap(term => [
-                    { itemType: { contains: term } },
-                    { name: { contains: term } },
-                  ])
-                : [{ itemType: { in: terms } }];
-        where.AND = [...(where.AND || []), { OR: categoryMatches }];
+
+    const appendCategoryConstraint = (rawCat: string, mode: "SUBCATEGORY" | "KEYWORD") => {
+      const trimmed = rawCat.trim();
+      if (!trimmed || trimmed === "All Categories") return;
+      if (["Garments", "Fabrics", "Sampling", "Trims"].includes(trimmed)) {
+        where.businessCategory = trimmed;
+        return;
+      }
+      const lowerCat = trimmed.toLowerCase();
+      const terms = CATEGORY_TERMS[lowerCat] || [trimmed];
+      const tokenMatches = terms.flatMap(term => [
+        { itemType: term },
+        { itemType: { startsWith: `${term},` } },
+        { itemType: { startsWith: `${term} ` } },
+        { itemType: { contains: `, ${term}` } },
+        { itemType: { contains: `/${term}` } },
+        { itemType: { endsWith: ` ${term}` } },
+      ]);
+
+      let matches: any[];
+      if (lowerCat === "shirts") {
+        matches = [
+          { itemType: { in: terms } },
+          { itemType: { startsWith: "Shirt," } },
+          { itemType: { startsWith: "Shirts," } },
+          { itemType: { contains: ", Shirt" } },
+        ];
+      } else if (lowerCat === "ribbons") {
+        matches = [
+          { itemType: { in: terms } },
+          { AND: [{ itemType: "Laces & Ribbons" }, { name: { contains: "Ribbon" } }] },
+        ];
+      } else if (lowerCat === "lace") {
+        matches = [
+          { itemType: { in: terms } },
+          { AND: [{ itemType: "Laces & Ribbons" }, { name: { contains: "Lace" } }] },
+        ];
+      } else if (mode === "KEYWORD") {
+        matches = terms.flatMap(term => [
+          { itemType: { contains: term } },
+          { name: { contains: term } },
+          { material: { contains: term } },
+        ]);
+      } else {
+        matches = tokenMatches;
+      }
+      where.AND = [...(where.AND || []), { OR: matches }];
+    };
+
+    if (catRecord && (catRecord.filterType === "SUBCATEGORY" || catRecord.filterType === "KEYWORD") && catRecord.filterValue) {
+      appendCategoryConstraint(catRecord.filterValue, catRecord.filterType);
+    }
+    if (query.category) {
+      const catSlugValue = String(catRecord?.filterValue || "").toLowerCase();
+      if (!catRecord || query.category.toLowerCase() !== catSlugValue) {
+        appendCategoryConstraint(query.category, "SUBCATEGORY");
       }
     }
     if (query.subcategory) {
-      where.AND = [...(where.AND || []), { OR: [
-        { itemType: { contains: query.subcategory } },
-        { name: { contains: query.subcategory } },
-      ] }];
+      appendCategoryConstraint(query.subcategory, "SUBCATEGORY");
     }
-    if (query.gender && query.gender !== "All") where.gender = query.gender;
+    if (query.gender && query.gender !== "All") {
+      if (!where.businessCategory && !query.businessCategory) {
+        where.businessCategory = "Garments";
+      }
+      where.gender = query.gender;
+    }
     const elasticSearchResult = query.q ? await searchCatalogIds({
       q: query.q,
       businessCategory: query.businessCategory,

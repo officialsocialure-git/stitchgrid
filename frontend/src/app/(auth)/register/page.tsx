@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { authService } from "@/services/auth.service";
-import { StitchgridLogo } from "@/components/common/StitchgridLogo";
 
 const CATEGORY_CAPABILITIES: Record<string, string[]> = {
   Garments: ["T-Shirts", "Shirts", "Hoodies", "Activewear", "Polo Shirts", "Denim & Jeans", "Trousers", "Dresses", "Kids Wear", "Knitwear"],
-  Fabrics: ["Cotton", "Polyester", "Linen", "Silk", "Denim Fabric", "Knitted Fabric", "Woven Fabric", "Rayon", "Blended Fabric"],
-  Trims: ["Buttons", "Zippers", "Labels", "Threads", "Elastic", "Laces", "Hooks & Eyes", "Ribbons", "Interlining"],
+  Fabrics: ["Cotton", "Polyester", "Linen", "Silk", "Denim Fabric", "Rayon / Viscose", "Knitted Fabric", "Woven Fabric", "Wool", "Nylon", "Blended Fabric", "Georgette", "Chiffon", "Satin", "Canvas"],
+  Trims: ["Buttons", "Zippers", "Woven Labels", "Printed Labels", "Threads", "Elastic", "Laces", "Ribbons", "Hooks & Eyes", "Interlining", "Buckles", "Rivets", "Eyelets", "Drawcords", "Patches", "Velcro", "Snaps", "D-rings"],
   Sampling: ["Proto Sample", "Fit Sample", "Size Set Sample", "Pre-production Sample", "Fabric Sample", "Print / Embroidery Sample"],
 };
 const CATEGORY_NAMES = Object.keys(CATEGORY_CAPABILITIES);
@@ -35,34 +35,132 @@ const SERVICEABLE_REGIONS = [
   "Pan-India & Global Export",
 ];
 
-const MOQ_OPTIONS = [
-  "100 pcs",
-  "200 pcs",
-  "300 pcs",
-  "500 pcs",
-  "1,000 pcs",
-  "2,500 pcs",
-  "5,000 pcs",
-];
+const PIECE_MOQ_OPTIONS = ["30 pcs", "50 pcs", "100 pcs", "200 pcs", "300 pcs", "500 pcs", "1,000 pcs", "2,500 pcs", "5,000 pcs"];
+const FABRIC_MOQ_OPTIONS = ["50 meters", "100 meters", "200 meters", "300 meters", "500 meters", "1,000 meters", "2,500 meters", "5,000 meters", "10,000 meters"];
 
-export default function RegisterPage() {
-  // Multi-step: 1 = Basic Info (Step 2 in diagram), 2 = Manufacturer Details (Step 3 in diagram)
-  const [step, setStep] = useState<1 | 2>(1);
+function BackArrowIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M19 12H5M12 19l-7-7 7-7" />
+    </svg>
+  );
+}
 
-  // Step 2 Form States
+function ArrowRightIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="sg-arrow-svg" aria-hidden="true">
+      <path d="M4 12h15M13 5l7 7-7 7" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+function CartOutlineIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9" cy="20" r="1.6" />
+      <circle cx="17" cy="20" r="1.6" />
+      <path d="M2.5 3.5h2.6l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.4-1.1L20.5 7H6" />
+    </svg>
+  );
+}
+
+function CubeOutlineIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6Z" />
+      <path d="m4 7.4 8 4.6 8-4.6M12 12v9.2" />
+    </svg>
+  );
+}
+
+function FieldIcon({ kind }: { kind: "person" | "building" | "mail" | "phone" | "lock" }) {
+  if (kind === "person") {
+    return (
+      <svg viewBox="0 0 24 24" className="sg-field-svg" aria-hidden="true">
+        <path d="M20 21v-1.8a4.2 4.2 0 0 0-4.2-4.2H8.2A4.2 4.2 0 0 0 4 19.2V21M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+      </svg>
+    );
+  }
+  if (kind === "building") {
+    return (
+      <svg viewBox="0 0 24 24" className="sg-field-svg" aria-hidden="true">
+        <path d="M4 21V5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 14 5v16M14 9h4.5A1.5 1.5 0 0 1 20 10.5V21M2.5 21h19" />
+        <path d="M7.5 7.5h1M10.5 7.5h1M7.5 11h1M10.5 11h1M7.5 14.5h1M10.5 14.5h1M16.5 13h1M16.5 16.5h1" />
+      </svg>
+    );
+  }
+  if (kind === "mail") {
+    return (
+      <svg viewBox="0 0 24 24" className="sg-field-svg" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2.2" />
+        <path d="m4.2 6.8 7.8 5.7 7.8-5.7" />
+      </svg>
+    );
+  }
+  if (kind === "phone") {
+    return (
+      <svg viewBox="0 0 24 24" className="sg-field-svg" aria-hidden="true">
+        <path d="M5.5 3.5h3.2a1 1 0 0 1 1 .8l.8 3.3a1 1 0 0 1-.3 1L8.4 10.4a13.5 13.5 0 0 0 5.2 5.2l1.8-1.8a1 1 0 0 1 1-.3l3.3.8a1 1 0 0 1 .8 1v3.2a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 4 5.1 1.5 1.5 0 0 1 5.5 3.5Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" className="sg-field-svg" aria-hidden="true">
+      <rect x="4.5" y="10" width="15" height="11" rx="2.2" />
+      <path d="M8 10V7a4 4 0 1 1 8 0v3M12 14.2v2.4" />
+    </svg>
+  );
+}
+
+function EyeIcon({ open }: { open: boolean }) {
+  return open ? (
+    <svg viewBox="0 0 24 24" className="sg-eye-svg" aria-hidden="true">
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+      <path d="M1 1l22 22" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" className="sg-eye-svg" aria-hidden="true">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function RegisterContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const typeParam = searchParams.get("type")?.toUpperCase();
+
+  const [step, setStep] = useState<0 | 1 | 2>(() =>
+    typeParam === "BUYER" || typeParam === "SUPPLIER" ? 1 : 0
+  );
+  const [selectedAccountType, setSelectedAccountType] = useState<"BUYER" | "SUPPLIER" | null>(() =>
+    typeParam === "BUYER" ? "BUYER" : typeParam === "SUPPLIER" ? "SUPPLIER" : null
+  );
+
   const [fullName, setFullName] = useState("");
   const [organizationName, setOrganizationName] = useState("");
-  const [role, setRole] = useState<"Manufacturer" | "Brand / Buyer" | "Both">("Manufacturer");
+  const [role, setRole] = useState<"Manufacturer" | "Brand / Buyer" | "Both">(() =>
+    typeParam === "SUPPLIER" ? "Manufacturer" : "Brand / Buyer"
+  );
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  // Step 3 (Manufacturer Requirements) Form States
+  // Step 2 (Manufacturer Details)
   const [gstNumber, setGstNumber] = useState("");
   const [establishmentYear, setEstablishmentYear] = useState<number>(2018);
   const [factoryLocation, setFactoryLocation] = useState("");
-  const [serviceableRegion, setServiceableRegion] = useState("Delhi NCR, UP, Haryana");
+  const [serviceableRegion, setServiceableRegion] = useState(SERVICEABLE_REGIONS[0]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>(["Garments"]);
   const [selectedCapabilities, setSelectedCapabilities] = useState<string[]>(["T-Shirts", "Shirts", "Hoodies", "Activewear"]);
   const [selectedProcesses, setSelectedProcesses] = useState<string[]>([
@@ -74,29 +172,51 @@ export default function RegisterPage() {
   ]);
   const [monthlyCapacity, setMonthlyCapacity] = useState("");
   const [moq, setMoq] = useState("300 pcs");
+  const [fabricMoq, setFabricMoq] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Handle Step 2 submit
-  const handleStep2Submit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (typeParam === "BUYER") {
+      setSelectedAccountType("BUYER");
+      setRole("Brand / Buyer");
+      setStep((curr) => (curr === 2 ? 2 : 1));
+    } else if (typeParam === "SUPPLIER") {
+      setSelectedAccountType("SUPPLIER");
+      setRole("Manufacturer");
+      setStep((curr) => (curr === 2 ? 2 : 1));
+    } else {
+      setStep(0);
+    }
+    setError(null);
+  }, [typeParam]);
+
+  const handleContinueSelection = () => {
+    if (!selectedAccountType) return;
+    setRole(selectedAccountType === "SUPPLIER" ? "Manufacturer" : "Brand / Buyer");
+    setError(null);
+    router.push(`/register?type=${selectedAccountType}`);
+  };
+
+  const handleStep1Submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (!fullName.trim()) {
-      setError("Please enter contact person full name.");
+    if (!fullName.trim() || !organizationName.trim()) {
+      setError("Please complete your contact person and organization name.");
       return;
     }
-    if (!organizationName.trim()) {
-      setError("Please enter registered organization name.");
+    if (!email.trim()) {
+      setError("Please enter your work email address.");
       return;
     }
-    if (!email.trim() && !phone.trim()) {
-      setError("Please provide work email or mobile number.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Please enter a valid work email address.");
       return;
     }
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Please enter a valid work email address (e.g. name@company.com).");
+    if (phone.trim().replace(/\D/g, "").length < 6) {
+      setError("Please enter a valid mobile number.");
       return;
     }
     if (password.length < 10) {
@@ -104,43 +224,44 @@ export default function RegisterPage() {
       return;
     }
 
-    // If role is Manufacturer or Both, proceed to Step 3 (Manufacturer Details Form)
     if (role === "Manufacturer" || role === "Both") {
       setStep(2);
     } else {
-      // Direct registration for Buyer
-      executeRegistration();
+      void executeRegistration();
     }
   };
 
-  // Toggle Capability Tag
   const toggleCapability = (cap: string) => {
-    if (selectedCapabilities.includes(cap)) {
-      setSelectedCapabilities(selectedCapabilities.filter((c) => c !== cap));
-    } else {
-      setSelectedCapabilities([...selectedCapabilities, cap]);
-    }
+    setSelectedCapabilities((curr) =>
+      curr.includes(cap) ? curr.filter((c) => c !== cap) : [...curr, cap]
+    );
   };
 
-  // Toggle Process Checkbox
   const toggleProcess = (proc: string) => {
-    if (selectedProcesses.includes(proc)) {
-      setSelectedProcesses(selectedProcesses.filter((p) => p !== proc));
-    } else {
-      setSelectedProcesses([...selectedProcesses, proc]);
-    }
+    setSelectedProcesses((curr) =>
+      curr.includes(proc) ? curr.filter((p) => p !== proc) : [...curr, proc]
+    );
   };
 
-  // Final submit
   const executeRegistration = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setError(null);
-    if ((role === "Manufacturer" || role === "Both") && selectedCategories.length === 0) {
-      setError("Please select at least one supplier category.");
-      return;
-    }
-    setLoading(true);
 
+    if (role === "Manufacturer" || role === "Both") {
+      if (
+        !gstNumber.trim() ||
+        !factoryLocation.trim() ||
+        !monthlyCapacity.trim() ||
+        selectedCategories.length === 0 ||
+        selectedCapabilities.length === 0 ||
+        selectedProcesses.length === 0
+      ) {
+        setError("Please complete all required manufacturer details.");
+        return;
+      }
+    }
+
+    setLoading(true);
     const accountTypeMapped: "BUYER" | "SUPPLIER" | "BOTH" =
       role === "Brand / Buyer" ? "BUYER" : role === "Manufacturer" ? "SUPPLIER" : "BOTH";
 
@@ -149,19 +270,23 @@ export default function RegisterPage() {
         fullName: fullName.trim(),
         organizationName: organizationName.trim(),
         accountType: accountTypeMapped,
-        email: email.trim() || undefined,
-        phone: phone.trim() || undefined,
+        email: email.trim(),
+        phone: phone.trim().replace(/\s+/g, ""),
         password,
-        // Manufacturer Requirements fields
-        gstNumber: gstNumber.trim() || undefined,
-        establishmentYear: establishmentYear || undefined,
-        factoryLocation: factoryLocation.trim() || undefined,
-        serviceableRegions: serviceableRegion || undefined,
-        categories: selectedCategories,
-        capabilities: selectedCapabilities,
-        keyProcesses: selectedProcesses,
-        monthlyCapacity: monthlyCapacity.trim() || undefined,
-        moq: moq || undefined,
+        ...(accountTypeMapped !== "BUYER"
+          ? {
+              gstNumber: gstNumber.trim().toUpperCase(),
+              establishmentYear: establishmentYear || undefined,
+              factoryLocation: factoryLocation.trim(),
+              serviceableRegions: serviceableRegion || undefined,
+              categories: selectedCategories,
+              capabilities: selectedCapabilities,
+              keyProcesses: selectedProcesses,
+              monthlyCapacity: monthlyCapacity.trim(),
+              moq: moq || undefined,
+              ...(fabricMoq ? { fabricMoq } : {}),
+            }
+          : {}),
       };
 
       const res = await authService.signup(payload);
@@ -175,7 +300,11 @@ export default function RegisterPage() {
         localStorage.setItem("sg_membership", JSON.stringify(chosenMembership));
       }
       window.dispatchEvent(new CustomEvent("sg_workspace_changed", { detail: chosenMembership }));
-      window.location.href = adminMembership ? "/admin" : "/dashboard";
+      window.location.href = adminMembership
+        ? "/admin"
+        : chosenMembership?.role === "BUYER"
+          ? "/buyer/products"
+          : "/dashboard";
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -187,446 +316,567 @@ export default function RegisterPage() {
     }
   };
 
-  return (
-    <div className={`flex flex-col items-center w-full mx-auto transition-all ${step === 2 ? "max-w-2xl" : "max-w-md"}`}>
-      {/* Step 2: Register Organization (Select Role) */}
-      {step === 1 && (
-        <div className="w-full bg-white rounded-3xl shadow-sm border border-slate-200/80 p-7 sm:p-8 flex flex-col">
-          {/* Brand Header */}
-          <div className="mb-6">
-            <StitchgridLogo
-              subtitle="Create your business account on India's B2B garment sourcing network."
-              size="md"
-            />
+  if (step === 0) {
+    return (
+      <div className="register-flow">
+        <section className="register-role-screen">
+          <div className="register-role-inner">
+            <div className="register-role-top">
+              <Link href="/" className="register-back" aria-label="Back to welcome">
+                <BackArrowIcon />
+              </Link>
+              <img
+                src="/images/auth/stitchgrid-logo.png"
+                alt="STITCHGRID - The Garment Manufacturing Network"
+                className="register-role-logo"
+              />
+              <span className="register-back-spacer" />
+            </div>
+
+            <header className="register-role-heading">
+              <h1>Create Your Account</h1>
+              <p>Join STITCHGRID as a Buyer or Supplier</p>
+            </header>
+
+            <div className="register-role-cards" role="radiogroup" aria-label="Choose account type">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={selectedAccountType === "BUYER"}
+                onClick={() => setSelectedAccountType("BUYER")}
+                className={`register-role-card ${selectedAccountType === "BUYER" ? "selected" : ""}`}
+              >
+                <img
+                  src="/images/auth/role-buyer.jpg"
+                  alt="Buyer"
+                  className="register-role-art-img"
+                />
+                <span className="register-role-copy">
+                  <span className="register-role-title-row">
+                    <strong>Buyer</strong>
+                    <span className={`register-radio ${selectedAccountType === "BUYER" ? "checked" : ""}`} aria-hidden="true">
+                      {selectedAccountType === "BUYER" && <span className="register-radio-inner" />}
+                    </span>
+                  </span>
+                  <span className="register-role-description">
+                    Source garments, fabrics, trims and manufacturing from verified suppliers.
+                  </span>
+                  <span className="register-role-feature">
+                    <CartOutlineIcon />
+                    <span>Buy | Request Quotes | Manage Orders</span>
+                  </span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="radio"
+                aria-checked={selectedAccountType === "SUPPLIER"}
+                onClick={() => setSelectedAccountType("SUPPLIER")}
+                className={`register-role-card ${selectedAccountType === "SUPPLIER" ? "selected" : ""}`}
+              >
+                <img
+                  src="/images/auth/role-supplier.jpg"
+                  alt="Supplier"
+                  className="register-role-art-img"
+                />
+                <span className="register-role-copy">
+                  <span className="register-role-title-row">
+                    <strong>Supplier</strong>
+                    <span className={`register-radio ${selectedAccountType === "SUPPLIER" ? "checked" : ""}`} aria-hidden="true">
+                      {selectedAccountType === "SUPPLIER" && <span className="register-radio-inner" />}
+                    </span>
+                  </span>
+                  <span className="register-role-description">
+                    Showcase your manufacturing capabilities, receive RFQs, and grow your business.
+                  </span>
+                  <span className="register-role-feature">
+                    <CubeOutlineIcon />
+                    <span>Get RFQs | Share Quotes | Win Orders</span>
+                  </span>
+                </span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              disabled={!selectedAccountType}
+              onClick={handleContinueSelection}
+              className="register-role-continue"
+            >
+              <span>Continue</span>
+              <ArrowRightIcon />
+            </button>
           </div>
+        </section>
+      </div>
+    );
+  }
 
-          {error && (
-            <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
-                <span>{error}</span>
-              </div>
-              {(error.includes("already registered") || error.includes("conflict")) && (
-                <Link
-                  href="/login"
-                  className="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold text-[11px] hover:bg-rose-700 transition-colors shrink-0"
-                >
-                  Sign In →
-                </Link>
-              )}
-            </div>
-          )}
-
-          <form onSubmit={handleStep2Submit} className="flex flex-col gap-3.5">
-            <div>
-              <label className="block text-xs sm:text-sm font-semibold text-slate-700 uppercase tracking-wider mb-1 leading-[1.4]">
-                CONTACT PERSON FULL NAME *
-              </label>
-              <input
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Amit Sharma"
-                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm sm:text-base text-slate-900 focus:outline-none focus:border-[#4f14e2] focus:ring-2 focus:ring-[#4f14e2]/15 shadow-sm transition-all"
+  return (
+    <div className="register-flow">
+      <div className="register-form-stage">
+        {step === 1 && (
+          <div className="register-form-card">
+            <div className="register-form-heading">
+              <img
+                src="/images/auth/stitchgrid-logo.png"
+                alt="STITCHGRID - The Garment Manufacturing Network"
               />
+              <h1>
+                {role === "Manufacturer"
+                  ? "Register as Manufacturer"
+                  : "Create Your Organization Account"}
+              </h1>
+              <p>
+                {role === "Manufacturer"
+                  ? "List your factory, receive RFQs and grow your business."
+                  : "Join India's B2B garment sourcing network."}
+              </p>
             </div>
 
-            <div>
-              <label className="block text-xs sm:text-sm font-semibold text-slate-700 uppercase tracking-wider mb-1 leading-[1.4]">
-                REGISTERED ORGANIZATION NAME *
-              </label>
-              <input
-                type="text"
-                required
-                value={organizationName}
-                onChange={(e) => setOrganizationName(e.target.value)}
-                placeholder="Asha Apparel Mills Pvt Ltd"
-                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm sm:text-base text-slate-900 focus:outline-none focus:border-[#4f14e2] focus:ring-2 focus:ring-[#4f14e2]/15 shadow-sm transition-all"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs sm:text-sm font-semibold text-slate-700 uppercase tracking-wider mb-1.5 leading-[1.4]">
-                ORGANIZATION ROLE *
-              </label>
-              <div className="grid grid-cols-3 gap-2 bg-slate-100/90 p-1 rounded-2xl border border-slate-200/60">
-                {(["Brand / Buyer", "Manufacturer", "Both"] as const).map((r) => {
-                  const isActive = role === r;
-                  return (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setRole(r)}
-                      className={`py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-center transition-all leading-[1.4] ${
-                        isActive
-                          ? "bg-[#4f14e2] text-white shadow-sm font-bold"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
-                      }`}
-                    >
-                      {r}
-                    </button>
-                  );
-                })}
+            {error && (
+              <div className="sg-auth-error" role="alert">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="material-symbols-outlined">error</span>
+                  <span>{error}</span>
+                </div>
+                {(error.includes("already registered") || error.includes("conflict")) && (
+                  <Link href="/login" className="sg-auth-error-signin">
+                    Sign In →
+                  </Link>
+                )}
               </div>
-            </div>
+            )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <form onSubmit={handleStep1Submit} className="register-step1-form">
               <div>
-                <label className="block text-xs sm:text-sm font-semibold text-slate-700 uppercase tracking-wider mb-1 leading-[1.4]">
+                <label htmlFor="reg-fullname" className="register-form-label">
+                  CONTACT PERSON FULL NAME *
+                </label>
+                <div className="register-input-icon">
+                  <FieldIcon kind="person" />
+                  <input
+                    id="reg-fullname"
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Amit Sharma"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="reg-orgname" className="register-form-label">
+                  REGISTERED ORGANIZATION NAME *
+                </label>
+                <div className="register-input-icon">
+                  <FieldIcon kind="building" />
+                  <input
+                    id="reg-orgname"
+                    type="text"
+                    required
+                    value={organizationName}
+                    onChange={(e) => setOrganizationName(e.target.value)}
+                    placeholder="Asha Apparel Mills Pvt Ltd"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="reg-email" className="register-form-label">
                   WORK EMAIL *
                 </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="amit@ashapparel.in"
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm sm:text-base text-slate-900 focus:outline-none focus:border-[#4f14e2] focus:ring-2 focus:ring-[#4f14e2]/15 shadow-sm transition-all"
-                />
+                <div className="register-input-icon">
+                  <FieldIcon kind="mail" />
+                  <input
+                    id="reg-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="amit@ashapparel.in"
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-semibold text-slate-700 uppercase tracking-wider mb-1 leading-[1.4]">
+                <label htmlFor="reg-phone" className="register-form-label">
                   MOBILE NUMBER *
                 </label>
-                <div className="relative flex items-center w-full bg-white rounded-xl border border-slate-200 focus-within:border-[#4f14e2] focus-within:ring-2 focus-within:ring-[#4f14e2]/15 shadow-sm transition-all">
-                  <div className="pl-3 pr-2 flex items-center text-slate-600 font-mono text-xs font-semibold select-none">
-                    <span>+91</span>
-                  </div>
+                <div className="register-input-icon">
+                  <FieldIcon kind="phone" />
                   <input
+                    id="reg-phone"
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="9876543210"
-                    className="flex-1 h-11 pr-3 text-sm sm:text-base text-slate-900 bg-transparent focus:outline-none font-mono"
+                    placeholder="+91 9876543210"
                   />
                 </div>
               </div>
-            </div>
 
-            <div>
-              <label className="block text-xs sm:text-sm font-semibold text-slate-700 uppercase tracking-wider mb-1 leading-[1.4]">
-                PASSWORD (MIN 10 CHARACTERS) *
-              </label>
-              <div className="relative flex items-center w-full bg-white rounded-xl border border-slate-200 focus-within:border-[#4f14e2] focus-within:ring-2 focus-within:ring-[#4f14e2]/15 shadow-sm transition-all">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  minLength={10}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="flex-1 h-11 px-3.5 text-sm sm:text-base text-slate-900 bg-transparent focus:outline-none font-mono"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  tabIndex={-1}
-                  className="pr-3 text-slate-400 hover:text-slate-600 transition-colors"
-                  title={showPassword ? "Hide password" : "Show password"}
-                >
-                  <span className="material-symbols-outlined text-[18px]">
-                    {showPassword ? "visibility_off" : "visibility"}
-                  </span>
-                </button>
+              <div>
+                <label htmlFor="reg-password" className="register-form-label">
+                  PASSWORD (MIN 10 CHARACTERS) *
+                </label>
+                <div className="register-input-icon">
+                  <FieldIcon kind="lock" />
+                  <input
+                    id="reg-password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={10}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="sg-eye-btn"
+                    title={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    <EyeIcon open={showPassword} />
+                  </button>
+                </div>
               </div>
+
+              <button type="submit" disabled={loading} className="register-primary-btn">
+                <span>
+                  {role === "Brand / Buyer"
+                    ? loading
+                      ? "Creating..."
+                      : "Create Account"
+                    : loading
+                      ? "Saving..."
+                      : "Continue to Factory Details"}
+                </span>
+                {!loading && <ArrowRightIcon />}
+              </button>
+            </form>
+
+            <div className="register-footer">
+              <span>Already registered?</span>
+              <Link href="/login" className="register-signin-link">
+                <span>Sign In</span>
+                <ChevronRightIcon />
+              </Link>
             </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full h-12 mt-2 rounded-xl bg-[#4f14e2] hover:bg-[#4310c4] active:bg-[#380da5] text-white text-sm sm:text-base font-semibold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed leading-[1.4]"
-            >
-              <span>{role === "Brand / Buyer" ? (loading ? "Creating..." : "Create Account & Verify") : "Create Account & Continue"}</span>
-              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-            </button>
-          </form>
-
-          <div className="mt-5 pt-4 border-t border-slate-100 text-center">
-            <span className="text-xs text-slate-500">Already registered?</span>
-            <Link
-              href="/login"
-              className="ml-1.5 text-xs font-bold text-[#4f14e2] hover:underline inline-flex items-center gap-0.5"
-            >
-              <span>Sign In</span>
-              <span className="material-symbols-outlined text-[14px]">chevron_right</span>
-            </Link>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Step 3: Manufacturer Details (Manufacturer Requirements Form) */}
-      {step === 2 && (
-        <div className="w-full bg-white rounded-3xl shadow-sm border border-slate-200/80 p-7 sm:p-8 flex flex-col">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <StitchgridLogo size="sm" />
-              </div>
-              <h1 className="font-sans font-bold text-xl sm:text-2xl text-slate-900 mt-2">
-                Manufacturer Details
-              </h1>
-              <p className="text-xs text-slate-500 mt-1 max-w-md">
+        {step === 2 && (
+          <div className="register-form-card">
+            <div className="register-manufacturer-heading">
+              <img
+                src="/images/auth/stitchgrid-logo.png"
+                alt="STITCHGRID"
+                className="register-manufacturer-logo"
+              />
+              <h1>Manufacturer Details</h1>
+              <p>
                 Tell us about your manufacturing capability to get verified and receive relevant business opportunities.
               </p>
-            </div>
-
-            {/* Progress Step Indicator */}
-            <div className="flex flex-col sm:items-end shrink-0">
-              <span className="text-[11px] font-mono text-slate-500 font-semibold mb-1">Step 1 of 2</span>
-              <div className="w-24 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
-                <div className="w-1/2 h-full bg-[#4f14e2] rounded-full"></div>
+              <span className="register-step-label">Step 2 of 2</span>
+              <div className="register-progress-track">
+                <div className="register-progress-fill" />
               </div>
             </div>
-          </div>
 
-          {error && (
-            <div className="my-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px]">error</span>
-              <span>{error}</span>
-            </div>
-          )}
-
-          <form onSubmit={executeRegistration} className="flex flex-col gap-5 mt-4">
-            {/* Section 1: Business & Factory Information */}
-            <div>
-              <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2.5">
-                Business & Factory Information
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    GST Number *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={gstNumber}
-                    onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
-                    placeholder="09ABCDE1234F1Z5"
-                    className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-mono uppercase text-slate-900 focus:outline-none focus:border-[#4f14e2] focus:ring-2 focus:ring-[#4f14e2]/15 shadow-sm"
-                  />
+            {error && (
+              <div className="sg-auth-error" role="alert">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="material-symbols-outlined">error</span>
+                  <span>{error}</span>
                 </div>
+              </div>
+            )}
 
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    Establishment Year *
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={establishmentYear}
-                      onChange={(e) => setEstablishmentYear(Number(e.target.value))}
-                      className="w-full h-10 px-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-[#4f14e2] focus:ring-2 focus:ring-[#4f14e2]/15 shadow-sm appearance-none cursor-pointer"
-                    >
-                      {ESTABLISHMENT_YEARS.map((y) => (
-                        <option key={y} value={y}>
-                          {y}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="material-symbols-outlined absolute right-2.5 top-2.5 text-slate-400 pointer-events-none text-[18px]">
-                      expand_more
-                    </span>
+            <form onSubmit={executeRegistration} className="flex flex-col gap-4">
+              <div>
+                <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2.5">
+                  Business &amp; Factory Information
+                </h2>
+                <div className="flex flex-col gap-3">
+                  <div>
+                    <label className="register-form-label">GST Number *</label>
+                    <div className="register-input-icon">
+                      <input
+                        type="text"
+                        required
+                        value={gstNumber}
+                        onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
+                        placeholder="09ABCDE1234F1Z5"
+                        className="font-mono uppercase"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="register-form-label">Establishment Year *</label>
+                    <div className="relative">
+                      <select
+                        value={establishmentYear}
+                        onChange={(e) => setEstablishmentYear(Number(e.target.value))}
+                        className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#dcd6e7] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#5b0ee8] appearance-none cursor-pointer"
+                      >
+                        {ESTABLISHMENT_YEARS.map((y) => (
+                          <option key={y} value={y}>
+                            {y}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="material-symbols-outlined absolute right-3 top-3 text-slate-400 pointer-events-none text-[20px]">
+                        expand_more
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="register-form-label">Factory Location *</label>
+                    <div className="register-input-icon">
+                      <input
+                        type="text"
+                        required
+                        value={factoryLocation}
+                        onChange={(e) => setFactoryLocation(e.target.value)}
+                        placeholder="Noida, Uttar Pradesh"
+                      />
+                      <span className="material-symbols-outlined text-slate-400 text-[19px]">
+                        location_on
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="register-form-label">Serviceable Regions *</label>
+                    <div className="relative">
+                      <select
+                        value={serviceableRegion}
+                        onChange={(e) => setServiceableRegion(e.target.value)}
+                        className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#dcd6e7] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#5b0ee8] appearance-none cursor-pointer"
+                      >
+                        {SERVICEABLE_REGIONS.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="material-symbols-outlined absolute right-3 top-3 text-slate-400 pointer-events-none text-[20px]">
+                        expand_more
+                      </span>
+                    </div>
                   </div>
                 </div>
+              </div>
 
+              <div>
+                <label className="register-form-label">What do you manufacture / supply? *</label>
+                <p className="text-xs text-slate-500 mb-2">
+                  Select all categories that apply to your business.
+                </p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {CATEGORY_NAMES.map((category) => {
+                    const active = selectedCategories.includes(category);
+                    return (
+                      <button
+                        key={category}
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategories((current) =>
+                            active ? current.filter((item) => item !== category) : [...current, category]
+                          );
+                          if (active) {
+                            setSelectedCapabilities((current) =>
+                              current.filter((cap) => !CATEGORY_CAPABILITIES[category].includes(cap))
+                            );
+                          }
+                        }}
+                        className={`min-h-[48px] rounded-xl border px-3 py-2 text-xs font-bold flex items-center gap-2 transition-all ${
+                          active
+                            ? "border-[#5b0ee8] bg-[#f2ecff] text-[#5b0ee8]"
+                            : "border-slate-200 bg-white text-slate-700 hover:border-[#5b0ee8]"
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-[19px]">
+                          {active ? "check_box" : "check_box_outline_blank"}
+                        </span>
+                        <span>{category}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedCategories.length === 0 && (
+                  <p className="text-xs text-rose-600 mt-1.5">Select at least one supplier category.</p>
+                )}
+
+                <label className="register-form-label mt-4">Manufacturing Capabilities *</label>
+                <p className="text-xs text-slate-500 mb-2">
+                  Select specific products / services for each category.
+                </p>
+                {selectedCategories.map((category) => (
+                  <div key={category} className="mb-2.5 rounded-xl border border-[#e1d8f4] overflow-hidden">
+                    <div className="bg-[#f2ecff] px-3.5 py-2.5 text-xs font-bold text-[#111625]">
+                      {category}
+                    </div>
+                    <div className="p-2.5 flex flex-wrap gap-1.5 bg-white">
+                      {CATEGORY_CAPABILITIES[category].map((cap) => {
+                        const active = selectedCapabilities.includes(cap);
+                        return (
+                          <button
+                            key={cap}
+                            type="button"
+                            onClick={() => toggleCapability(cap)}
+                            className={`px-2.5 py-1.5 rounded-full border text-xs font-medium ${
+                              active
+                                ? "border-[#c7b2f5] bg-[#eee8ff] text-[#5b0ee8] font-bold"
+                                : "border-[#e3ddf0] bg-white text-slate-600"
+                            }`}
+                          >
+                            {cap}
+                            {active ? " ×" : ""}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div>
+                <label className="register-form-label">Key Processes / Operations *</label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {AVAILABLE_PROCESSES.map((proc) => {
+                    const isChecked = selectedProcesses.includes(proc);
+                    return (
+                      <button
+                        key={proc}
+                        type="button"
+                        onClick={() => toggleProcess(proc)}
+                        className={`min-h-[48px] flex items-center gap-2 px-3 rounded-xl border text-xs font-semibold text-left transition-all ${
+                          isChecked
+                            ? "bg-[#f3f0ff] border-[#5b0ee8] text-[#5b0ee8]"
+                            : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-[19px]">
+                          {isChecked ? "check_box" : "check_box_outline_blank"}
+                        </span>
+                        <span>{proc}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    Factory Location *
-                  </label>
-                  <div className="relative flex items-center">
+                  <label className="register-form-label">Monthly Production Capacity *</label>
+                  <div className="register-input-icon">
                     <input
                       type="text"
                       required
-                      value={factoryLocation}
-                      onChange={(e) => setFactoryLocation(e.target.value)}
-                      placeholder="Noida, Uttar Pradesh"
-                      className="w-full h-10 pl-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-[#4f14e2] focus:ring-2 focus:ring-[#4f14e2]/15 shadow-sm"
+                      value={monthlyCapacity}
+                      onChange={(e) => setMonthlyCapacity(e.target.value)}
+                      placeholder="50,000 pcs"
                     />
-                    <span className="material-symbols-outlined absolute right-2.5 text-slate-400 text-[18px]">
-                      location_on
+                  </div>
+                </div>
+
+                <div>
+                  <label className="register-form-label">Minimum Order Quantity – Pieces (PCS)</label>
+                  <div className="relative">
+                    <select
+                      value={moq}
+                      onChange={(e) => setMoq(e.target.value)}
+                      className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#dcd6e7] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#5b0ee8] appearance-none cursor-pointer"
+                    >
+                      {PIECE_MOQ_OPTIONS.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="material-symbols-outlined absolute right-3 top-3 text-slate-400 pointer-events-none text-[20px]">
+                      expand_more
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    Serviceable Regions *
-                  </label>
+                  <label className="register-form-label">Minimum Order Quantity – Fabric (Meters) (Optional)</label>
                   <div className="relative">
                     <select
-                      value={serviceableRegion}
-                      onChange={(e) => setServiceableRegion(e.target.value)}
-                      className="w-full h-10 px-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-[#4f14e2] focus:ring-2 focus:ring-[#4f14e2]/15 shadow-sm appearance-none cursor-pointer"
+                      value={fabricMoq}
+                      onChange={(e) => setFabricMoq(e.target.value)}
+                      className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#dcd6e7] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#5b0ee8] appearance-none cursor-pointer"
                     >
-                      {SERVICEABLE_REGIONS.map((r) => (
-                        <option key={r} value={r}>
-                          {r}
+                      <option value="">Select Fabric MOQ</option>
+                      {FABRIC_MOQ_OPTIONS.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
                         </option>
                       ))}
                     </select>
-                    <span className="material-symbols-outlined absolute right-2.5 top-2.5 text-slate-400 pointer-events-none text-[18px]">
+                    <span className="material-symbols-outlined absolute right-3 top-3 text-slate-400 pointer-events-none text-[20px]">
                       expand_more
                     </span>
                   </div>
                 </div>
               </div>
+
+              <div className="flex items-center gap-3 pt-3 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setStep(1);
+                  }}
+                  className="px-3 py-3 text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+                >
+                  ← Back
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="register-primary-btn flex-1 mt-0"
+                >
+                  <span>{loading ? "Registering..." : "Create Account"}</span>
+                  {!loading && <ArrowRightIcon />}
+                </button>
+              </div>
+            </form>
+
+            <div className="register-footer">
+              <span>Already registered?</span>
+              <Link href="/login" className="register-signin-link">
+                <span>Sign In</span>
+                <ChevronRightIcon />
+              </Link>
             </div>
-
-            {/* Section 2: Supplier Categories */}
-            <div>
-              <div className="mb-2">
-                <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider">What do you manufacture / supply? *</label>
-                <p className="text-[11px] text-slate-500 mt-1">Select all categories that apply to your business.</p>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {CATEGORY_NAMES.map((category) => {
-                  const active = selectedCategories.includes(category);
-                  return <button key={category} type="button" onClick={() => {
-                    setSelectedCategories((current) => active ? current.filter((item) => item !== category) : [...current, category]);
-                    if (active) setSelectedCapabilities((current) => current.filter((cap) => !CATEGORY_CAPABILITIES[category].includes(cap)));
-                  }} className={`min-h-16 rounded-xl border px-3 py-3 text-sm font-bold transition-all ${active ? "border-[#4f14e2] bg-[#ede8ff] text-[#4f14e2] shadow-sm" : "border-slate-200 bg-white text-slate-700 hover:border-[#4f14e2]"}`}>
-                    <span className="block text-lg mb-1">{category === "Garments" ? "👕" : category === "Fabrics" ? "🧵" : category === "Trims" ? "🪡" : "✂️"}</span>{category}
-                    <span className="block text-[10px] font-medium mt-1">{active ? "Selected ✓" : "Select category"}</span>
-                  </button>;
-                })}
-              </div>
-              {selectedCategories.length === 0 && <p className="text-xs text-rose-600 mt-2">Select at least one supplier category.</p>}
-              <div className="flex items-center justify-between mt-4 mb-2">
-                <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider">Category Capabilities *</label>
-                <span className="text-[10px] text-slate-400 font-medium">Select relevant products / services</span>
-              </div>
-              {selectedCategories.map((category) => <div key={category} className="mb-3 rounded-xl border border-slate-200 p-3">
-                <p className="text-xs font-bold text-slate-800 mb-2">{category}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {CATEGORY_CAPABILITIES[category].map((cap) => {
-                    const active = selectedCapabilities.includes(cap);
-                    return <button key={cap} type="button" onClick={() => toggleCapability(cap)} className={`px-2.5 py-1.5 rounded-full border text-[11px] font-medium ${active ? "border-[#4f14e2] bg-[#ede8ff] text-[#4f14e2]" : "border-slate-200 bg-white text-slate-600"}`}>{active ? "✓ " : "+ "}{cap}</button>;
-                  })}
-                </div>
-              </div>)}
-            </div>
-
-            {/* Legacy selected capability tags retained for clear review */}
-            <div className="hidden">
-              <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50/50 flex flex-wrap gap-2">
-                {selectedCapabilities.map((cap) => (
-                  <span
-                    key={cap}
-                    onClick={() => toggleCapability(cap)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ede8ff] text-[#4f14e2] text-xs font-semibold cursor-pointer hover:bg-rose-50 hover:text-rose-600 transition-colors shadow-xs"
-                  >
-                    <span>{cap}</span>
-                    <span className="text-[13px] font-bold">✕</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Section 3: Key Processes / Operations */}
-            <div>
-              <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
-                Key Processes / Operations *
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {AVAILABLE_PROCESSES.map((proc) => {
-                  const isChecked = selectedProcesses.includes(proc);
-                  return (
-                    <label
-                      key={proc}
-                      onClick={() => toggleProcess(proc)}
-                      className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium cursor-pointer transition-all select-none ${
-                        isChecked
-                          ? "bg-[#ede8ff]/60 border-[#4f14e2] text-[#4f14e2] font-semibold"
-                          : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => {}} // handled by parent onClick
-                        className="w-4 h-4 rounded text-[#4f14e2] focus:ring-[#4f14e2] cursor-pointer"
-                      />
-                      <span>{proc}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Section 4: Capacity & MOQ */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                  Monthly Production Capacity *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={monthlyCapacity}
-                  onChange={(e) => setMonthlyCapacity(e.target.value)}
-                  placeholder="50,000 pcs"
-                  className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-[#4f14e2] focus:ring-2 focus:ring-[#4f14e2]/15 shadow-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                  Minimum Order Quantity (MOQ) *
-                </label>
-                <div className="relative">
-                  <select
-                    value={moq}
-                    onChange={(e) => setMoq(e.target.value)}
-                    className="w-full h-10 px-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-[#4f14e2] focus:ring-2 focus:ring-[#4f14e2]/15 shadow-sm appearance-none cursor-pointer"
-                  >
-                    {MOQ_OPTIONS.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="material-symbols-outlined absolute right-2.5 top-2.5 text-slate-400 pointer-events-none text-[18px]">
-                    expand_more
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-              >
-                ← Back
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex-1 sm:flex-none px-6 h-12 rounded-xl bg-[#4f14e2] hover:bg-[#4310c4] active:bg-[#380da5] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                <span>{loading ? "Registering..." : "Save & Get OTP"}</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Step Indicator Pill */}
-      <div className="mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200/80 shadow-xs">
-        <span className="w-5 h-5 rounded-full bg-[#4f14e2] text-white text-[11px] font-bold flex items-center justify-center">
-          {step === 1 ? "2" : "3"}
-        </span>
-        <span className="font-semibold text-slate-800">
-          {step === 1 ? "Register Organization (Select Role)" : "Manufacturer Requirements Form"}
-        </span>
+          </div>
+        )}
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="register-form-stage">
+          <div className="register-form-card text-center text-sm text-slate-500">
+            Loading registration...
+          </div>
+        </div>
+      }
+    >
+      <RegisterContent />
+    </Suspense>
   );
 }

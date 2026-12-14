@@ -7,8 +7,16 @@ export default function MarketplaceRedirectPage() {
   const router = useRouter();
 
   useEffect(() => {
-    // Marketplace is now integrated directly into the Buyer Dashboard
-    router.replace("/dashboard");
+    try {
+      const raw = localStorage.getItem("sg_membership");
+      const m = raw ? JSON.parse(raw) : null;
+      const role = String(m?.role || "").toUpperCase();
+      if (role === "BUYER") router.replace("/buyer/products");
+      else if (role === "ADMIN") router.replace("/admin");
+      else router.replace("/dashboard");
+    } catch {
+      router.replace("/dashboard");
+    }
   }, [router]);
 
   return (
