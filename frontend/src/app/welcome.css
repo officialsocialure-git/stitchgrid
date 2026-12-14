@@ -334,7 +334,10 @@
     align-items: flex-start;
     justify-content: center;
     min-height: 100svh;
-    padding: 14px 18px 26px;
+    height: auto;
+    padding: 8px 18px 14px;
+    overflow-x: hidden;
+    overflow-y: auto;
     background-position: center top;
     background-size: cover;
   }
@@ -342,19 +345,21 @@
     width: 100%;
     max-width: 420px;
     margin: 0 auto;
+    zoom: 0.82;
   }
   .welcome-logo {
     width: 76%;
     max-width: 260px;
-    height: 58px;
-    max-height: 58px;
+    height: 48px;
+    max-height: 48px;
     object-fit: contain;
-    margin: 0 auto 14px;
+    margin: 0 auto 8px;
   }
   .welcome-collage {
     width: min(calc(100% + 8px), 380px);
-    height: 190px;
-    margin: 4px auto 14px;
+    height: 184px;
+    margin: 2px auto 8px;
+    flex: 0 0 auto;
   }
   .welcome-photo {
     border-width: 2.5px;
@@ -380,8 +385,8 @@
   .welcome-spark { top: 8px; gap: 4px; }
   .welcome-spark i { width: 12px; height: 2.2px; }
   .welcome-copy h1 {
-    font-size: 24px;
-    line-height: 30px;
+    font-size: 21px;
+    line-height: 26px;
     letter-spacing: -.4px;
   }
   .welcome-underline {
@@ -391,52 +396,52 @@
   }
   .welcome-copy p {
     max-width: 332px;
-    margin: 10px auto 0;
-    font-size: 13.5px;
-    line-height: 20px;
+    margin: 7px auto 0;
+    font-size: 12px;
+    line-height: 17px;
   }
   .welcome-actions {
-    width: 92%;
-    margin-top: 22px;
-    gap: 12px;
+    width: 78%;
+    margin-top: 12px;
+    gap: 7px;
   }
   .welcome-primary,
   .welcome-secondary {
-    min-height: 58px;
-    gap: 10px;
-    padding: 7px 14px;
-    font-size: 17px;
+    min-height: 39px;
+    gap: 7px;
+    padding: 4px 9px;
+    font-size: 14px;
   }
   .welcome-secondary { border-width: 1.5px; }
   .welcome-primary svg,
   .welcome-secondary svg { width: 23px; height: 23px; }
   .welcome-register {
-    min-height: 34px;
-    gap: 7px;
+    min-height: 27px;
+    gap: 6px;
+    font-size: 10.5px;
+  }
+  .welcome-register svg { width: 18px; height: 18px; }
+  .welcome-trust {
+    margin-top: 13px;
+  }
+  .welcome-trust-item { gap: 4px; font-size: 10px; }
+  .welcome-trust-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .welcome-trust-icon svg { width: 18px; height: 18px; }
+  .welcome-trust-divider { height: 29px; }
+  .welcome-members {
+    gap: 8px;
+    margin-top: 11px;
+    padding: 5px 11px;
     font-size: 11.5px;
   }
-  .welcome-register svg { width: 22px; height: 22px; }
-  .welcome-trust {
-    margin-top: 22px;
-  }
-  .welcome-trust-item { gap: 6px; font-size: 11px; }
-  .welcome-trust-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-  }
-  .welcome-trust-icon svg { width: 20px; height: 20px; }
-  .welcome-trust-divider { height: 34px; }
-  .welcome-members {
-    gap: 10px;
-    margin-top: 18px;
-    padding: 7px 14px;
-    font-size: 13px;
-  }
   .welcome-avatars i {
-    width: 24px;
-    height: 24px;
-    margin-left: -7px;
-    font-size: 11px;
+    width: 21px;
+    height: 21px;
+    margin-left: -6px;
+    font-size: 10px;
   }
 }
