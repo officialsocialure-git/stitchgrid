@@ -327,3 +327,116 @@
   .welcome-trust { margin-top: 18px; }
   .welcome-members { margin-top: 16px; }
 }
+
+/* Mobile: match the React Native WelcomeScreen's original dimensions. */
+@media (max-width: 639px) {
+  .welcome-page {
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 100svh;
+    padding: 14px 18px 26px;
+    background-position: center top;
+    background-size: cover;
+  }
+  .welcome-shell {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .welcome-logo {
+    width: 76%;
+    max-width: 260px;
+    height: 58px;
+    max-height: 58px;
+    object-fit: contain;
+    margin: 0 auto 14px;
+  }
+  .welcome-collage {
+    width: min(calc(100% + 8px), 380px);
+    height: 190px;
+    margin: 4px auto 14px;
+  }
+  .welcome-photo {
+    border-width: 2.5px;
+    border-radius: 16px;
+  }
+  .welcome-photo-left,
+  .welcome-photo-right {
+    top: 22px;
+    width: 32%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+  .welcome-photo-left { left: 6px; }
+  .welcome-photo-right { right: 6px; }
+  .welcome-photo-center {
+    top: 0;
+    width: 38%;
+    height: auto;
+    aspect-ratio: 0.806 / 1;
+    border-width: 3px;
+    border-radius: 18px;
+  }
+  .welcome-spark { top: 8px; gap: 4px; }
+  .welcome-spark i { width: 12px; height: 2.2px; }
+  .welcome-copy h1 {
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: -.4px;
+  }
+  .welcome-underline {
+    width: 128px;
+    height: 4px;
+    margin: 2px 6px 0 auto;
+  }
+  .welcome-copy p {
+    max-width: 332px;
+    margin: 10px auto 0;
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+  .welcome-actions {
+    width: 92%;
+    margin-top: 22px;
+    gap: 12px;
+  }
+  .welcome-primary,
+  .welcome-secondary {
+    min-height: 58px;
+    gap: 10px;
+    padding: 7px 14px;
+    font-size: 17px;
+  }
+  .welcome-secondary { border-width: 1.5px; }
+  .welcome-primary svg,
+  .welcome-secondary svg { width: 23px; height: 23px; }
+  .welcome-register {
+    min-height: 34px;
+    gap: 7px;
+    font-size: 11.5px;
+  }
+  .welcome-register svg { width: 22px; height: 22px; }
+  .welcome-trust {
+    margin-top: 22px;
+  }
+  .welcome-trust-item { gap: 6px; font-size: 11px; }
+  .welcome-trust-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .welcome-trust-icon svg { width: 20px; height: 20px; }
+  .welcome-trust-divider { height: 34px; }
+  .welcome-members {
+    gap: 10px;
+    margin-top: 18px;
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+  .welcome-avatars i {
+    width: 24px;
+    height: 24px;
+    margin-left: -7px;
+    font-size: 11px;
+  }
+}
