@@ -60,6 +60,19 @@ export function DualCategorySection({
     return null;
   }
 
+  const mobileHiddenCategorySlugs = new Set([
+    "leather-and-synthetic",
+    "home-textiles",
+    "sustainable-materials",
+    "textile-machinery",
+    "washing-and-finishing",
+    "caps-and-hats",
+    "socks",
+    "scarves-and-stoles",
+    "towels-and-bath-linen",
+    "bedsheets-and-home-furnishing",
+  ]);
+
   const renderCategoryItem = (item: MarketplaceCategory) => {
     const isAll = item.slug === "all-categories";
     const isSelected = selectedSlug === item.slug || (isAll && (!selectedSlug || selectedSlug === "all-categories"));
@@ -70,7 +83,7 @@ export function DualCategorySection({
         key={item.id || item.slug}
         type="button"
         onClick={() => onSelectCategory(item)}
-        className={`sg-cat-item ${isSelected ? "active" : ""}`}
+        className={`sg-cat-item ${isSelected ? "active" : ""} ${mobileHiddenCategorySlugs.has(item.slug) ? "sg-category-hide-mobile" : ""}`}
         aria-pressed={isSelected}
       >
         <span className={`sg-cat-circle ${isAll ? "is-all" : ""} ${isSelected ? "active" : ""}`}>

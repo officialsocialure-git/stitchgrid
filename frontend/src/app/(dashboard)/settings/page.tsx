@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/common/Button";
 import { Badge } from "@/components/common/Badge";
 import { marketplaceService } from "@/services/marketplace.service";
+import { SupplierMobileProfileView } from "@/components/supplier/SupplierMobileProfileView";
 
 export default function SettingsPage() {
   const { membership } = useAuth();
@@ -89,11 +90,20 @@ export default function SettingsPage() {
   const status = membership?.organization?.verificationStatus || "PENDING";
 
   return (
-    <div className="space-y-6 max-md:space-y-3 max-w-4xl mx-auto">
-      <div className="pb-4 max-md:pb-3 border-b border-surface-container-high">
-        <h1 className="font-extrabold text-3xl max-md:text-[18px] max-md:font-semibold text-on-surface leading-[1.2]">
-          {isSupplier ? "Company Profile & Factory Settings" : "Organization Profile & Compliance"}
-        </h1>
+    <>
+      {/* LEGACY SUPPLIER MOBILE SETTINGS UI PRESERVED BELOW INSIDE md:hidden-HIDDEN WRAPPER FOR DESKTOP/TABLET & BUYER:
+          Original responsive classes: space-y-6 max-md:space-y-3 max-w-4xl mx-auto.
+          For Supplier on mobile (<768px), render SupplierMobileProfileView matching mobile-app reference in Golden theme. */}
+      {isSupplier && (
+        <Suspense fallback={<div className="md:hidden p-4 text-xs text-[#6E685F]">Loading business profile...</div>}>
+          <SupplierMobileProfileView />
+        </Suspense>
+      )}
+      <div className={isSupplier ? "hidden md:block space-y-6 max-w-4xl mx-auto" : "space-y-6 max-md:space-y-3 max-w-4xl mx-auto"}>
+        <div className="pb-4 max-md:pb-3 border-b border-surface-container-high">
+          <h1 className="font-extrabold text-3xl max-md:text-[18px] max-md:font-semibold text-on-surface leading-[1.2]">
+            {isSupplier ? "Company Profile & Factory Settings" : "Organization Profile & Compliance"}
+          </h1>
         <p className="text-sm max-md:text-[12.5px] text-secondary mt-1 leading-[1.5]">
           {isSupplier
             ? "Manage your factory details, production capacities, GST verification, and manufacturing clusters."
@@ -301,5 +311,6 @@ export default function SettingsPage() {
         </form>
       </div>
     </div>
+    </>
   );
 }

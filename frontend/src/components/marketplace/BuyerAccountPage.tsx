@@ -444,48 +444,6 @@ export default function BuyerAccountPage() {
     },
   ];
 
-  const leftComplianceRows = [
-    {
-      icon: "verified_user",
-      label: "Verification Status",
-      badgeText: verificationMeta.pillLabel,
-      badgeClass: verificationMeta.pillClass,
-    },
-    {
-      icon: "description",
-      label: "Legal Name",
-      value: profile?.legalName || "Registered legal name (optional)",
-    },
-    {
-      icon: "location_on",
-      label: "Primary Operating City",
-      value: profile?.city || "Add primary operating city",
-    },
-  ];
-
-  const rightComplianceRows = [
-    {
-      icon: "apartment",
-      label: "Organization / Company Name",
-      value: profile?.name || displayName,
-    },
-    {
-      icon: "receipt_long",
-      label: "GSTIN / Tax Identification",
-      value: profile?.taxId || "Add GSTIN / tax identification",
-    },
-    {
-      icon: "language",
-      label: "Country",
-      value: profile?.country || "India",
-    },
-    {
-      icon: "factory",
-      label: "Registered Address / Factory Location",
-      value: profile?.address || "Enter registered or factory address",
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-[#FDFCF8] text-[#17181C]">
       {/* ==================== MOBILE / TABLET BUYER PROFILE (< 1024px) ==================== */}
@@ -685,47 +643,6 @@ export default function BuyerAccountPage() {
                       {verificationMeta.subtitle}
                     </p>
                   </div>
-                </section>
-
-                {/* Organization Profile & Compliance */}
-                <section className="rounded-[16px] border border-[#E9DCCB] bg-white p-3 space-y-2.5">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="h-3.5 w-1 rounded-full bg-[#D68B0E]" />
-                    <h2 className="text-[14.5px] font-semibold text-[#17181C]">
-                      Organization Profile & Compliance
-                    </h2>
-                  </div>
-                  {[...leftComplianceRows, ...rightComplianceRows].map((row) => (
-                    <button
-                      key={row.label}
-                      type="button"
-                      onClick={() => router.push("/settings")}
-                      className="w-full flex items-center justify-between gap-3 rounded-xl border border-[#F2EBE1] px-3 py-2.5 text-left"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="material-symbols-outlined text-[18px] text-[#D68B0E] shrink-0">
-                          {row.icon}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-[11px] font-semibold text-[#6E685F]">{row.label}</p>
-                          {"badgeText" in row && row.badgeText ? (
-                            <span
-                              className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${row.badgeClass}`}
-                            >
-                              {row.badgeText}
-                            </span>
-                          ) : (
-                            <p className="text-[12.5px] font-bold text-[#17181C] truncate">
-                              {"value" in row ? row.value : ""}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <span className="material-symbols-outlined text-[18px] text-[#8F877D]">
-                        chevron_right
-                      </span>
-                    </button>
-                  ))}
                 </section>
 
                 {/* Support & Legal */}
@@ -1121,91 +1038,6 @@ export default function BuyerAccountPage() {
                 </div>
               </section>
 
-              {/* 5. Organization Profile & Compliance (2-Column Clickable List) */}
-              <section
-                aria-label="Organization Profile & Compliance"
-                className="rounded-2xl border border-[#E9DCCB] bg-white p-6 shadow-2xs"
-              >
-                <div className="flex items-start gap-2.5">
-                  <span className="mt-1 h-4 w-1 rounded-full bg-[#D68B0E] shrink-0" />
-                  <div>
-                    <h2 className="text-[16px] font-extrabold text-[#17181C]">
-                      Organization Profile & Compliance
-                    </h2>
-                    <p className="mt-0.5 text-[12.5px] text-[#5C5852]">
-                      Manage your enterprise details, verification and locations.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 grid grid-cols-2 gap-x-12">
-                  {/* Left Column */}
-                  <div className="divide-y divide-[#F2EBE1]">
-                    {leftComplianceRows.map((row) => (
-                      <button
-                        key={row.label}
-                        type="button"
-                        onClick={() => router.push("/settings")}
-                        className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#FDFCF8] px-2 -mx-2 rounded-xl transition cursor-pointer"
-                      >
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div className="h-10 w-10 shrink-0 rounded-xl bg-[#FFF4DF] text-[#D68B0E] flex items-center justify-center border border-[#E9DCCB]/70">
-                            <span className="material-symbols-outlined text-[20px]">
-                              {row.icon}
-                            </span>
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-[13.5px] font-bold text-[#17181C]">{row.label}</p>
-                            {row.badgeText ? (
-                              <span
-                                className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${row.badgeClass}`}
-                              >
-                                {row.badgeText}
-                              </span>
-                            ) : (
-                              <p className="mt-0.5 text-[12.5px] text-[#5C5852] truncate">
-                                {row.value}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        <span className="material-symbols-outlined text-[18px] text-[#6E685F] shrink-0">
-                          chevron_right
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Right Column */}
-                  <div className="divide-y divide-[#F2EBE1]">
-                    {rightComplianceRows.map((row) => (
-                      <button
-                        key={row.label}
-                        type="button"
-                        onClick={() => router.push("/settings")}
-                        className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#FDFCF8] px-2 -mx-2 rounded-xl transition cursor-pointer"
-                      >
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div className="h-10 w-10 shrink-0 rounded-xl bg-[#FFF4DF] text-[#D68B0E] flex items-center justify-center border border-[#E9DCCB]/70">
-                            <span className="material-symbols-outlined text-[20px]">
-                              {row.icon}
-                            </span>
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-[13.5px] font-bold text-[#17181C]">{row.label}</p>
-                            <p className="mt-0.5 text-[12.5px] text-[#5C5852] truncate">
-                              {row.value}
-                            </p>
-                          </div>
-                        </div>
-                        <span className="material-symbols-outlined text-[18px] text-[#6E685F] shrink-0">
-                          chevron_right
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </section>
             </>
           )}
         </main>

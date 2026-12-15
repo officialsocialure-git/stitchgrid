@@ -451,7 +451,7 @@ export default function LoginPage() {
 
         <div className="sg-login-footer">
           <span>New to STITCHGRID?</span>
-          <Link href="/register" className="sg-inline-purple-link">
+          <Link href="/register" className="sg-inline-gold-link">
             <span>Register Organization</span>
             <ArrowRightIcon />
           </Link>

@@ -317,7 +317,7 @@
   font-size: 13px;
 }
 
-.sg-inline-purple-link {
+.sg-inline-gold-link {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -327,11 +327,11 @@
   text-decoration: none;
 }
 
-.sg-inline-purple-link:hover {
+.sg-inline-gold-link:hover {
   text-decoration: underline;
 }
 
-.sg-inline-purple-link .sg-arrow-svg {
+.sg-inline-gold-link .sg-arrow-svg {
   width: 17px;
   height: 17px;
 }

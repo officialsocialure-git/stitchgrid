@@ -2,6 +2,7 @@
 
 import React, { Suspense, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
@@ -9,6 +10,8 @@ import { marketplaceService } from "@/services/marketplace.service";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { PaymentSetupReminder } from "@/features/payments/PaymentSetupReminder";
 import { BuyerMobileOrdersView } from "@/components/orders/BuyerMobileOrdersView";
+import { matchesOrderStage, SUPPLIER_ORDER_STAGES } from "@/components/supplier/supplierProfileUtils";
+import { SupplierInProductionMobileView } from "@/components/orders/SupplierInProductionMobileView";
 
 interface LiveOrder {
   id: string;
@@ -26,14 +29,20 @@ interface LiveOrder {
 }
 
 export default function OrdersPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { membership } = useAuth();
   const [orders, setOrders] = useState<LiveOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const activeStage = searchParams.get("stage");
+  const [newOrdersFilterOpen, setNewOrdersFilterOpen] = useState(false);
 
   const isSupplier = membership?.role === "SUPPLIER";
+  const isNewOrdersMobileView = isSupplier && activeStage === "new";
+  const isInProductionMobileView = isSupplier && activeStage === "in-production";
 
   const loadOrders = useCallback(async () => {
     try {
@@ -108,7 +117,8 @@ export default function OrdersPage() {
     const query = searchQuery.trim().toLowerCase();
     const matchesSearch = !query || [po.poNumber, po.items, po.buyer, po.supplier].some((value) => value.toLowerCase().includes(query));
     const matchesStatus = statusFilter === "ALL" || po.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesStageFilter = !isSupplier || !activeStage || matchesOrderStage(po.status, activeStage);
+    return matchesSearch && matchesStatus && matchesStageFilter;
   });
 
   const handleStatusChange = async (orderId: string, nextStatus: string) => {
@@ -130,14 +140,79 @@ export default function OrdersPage() {
           <BuyerMobileOrdersView />
         </Suspense>
       )}
+
+      {isInProductionMobileView && (
+        <Suspense fallback={<div className="md:hidden p-4 text-xs text-[#5C5852]">Loading In Production orders...</div>}>
+          <SupplierInProductionMobileView />
+        </Suspense>
+      )}
+
+      {isNewOrdersMobileView && (
+        <section className="md:hidden -mx-4 -mt-4 min-h-[calc(100dvh-128px)] bg-[#FDFCF8]">
+          <div className="flex items-start gap-3 border-b border-[#E9DCCB] bg-white px-5 pt-4 pb-5">
+            <button type="button" onClick={() => router.back()} aria-label="Go back" className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center text-[#17181C]">
+              <span className="material-symbols-outlined text-[27px]">arrow_back</span>
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-[23px] leading-[1.25] font-extrabold tracking-tight text-[#17181C]">New Orders</h1>
+              <p className="mt-1 text-[14px] leading-[1.45] text-[#6E685F]">Purchase orders from buyers awaiting your acceptance.</p>
+            </div>
+          </div>
+
+          <div className="px-4 pt-6 pb-6">
+            <div className="grid grid-cols-[minmax(0,1fr)_52px] gap-3">
+              <label className="flex h-[54px] min-w-0 items-center gap-3 rounded-[17px] border border-[#E9DCCB] bg-white px-3.5 shadow-[0_1px_2px_rgba(23,24,28,0.02)]">
+                <span className="material-symbols-outlined text-[23px] text-[#6E685F]">search</span>
+                <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search PO, buyer or product" aria-label="Search PO, buyer or product" className="h-full w-full min-w-0 bg-transparent text-[15px] text-[#17181C] outline-none placeholder:text-[#9A9690]" />
+              </label>
+              <button type="button" onClick={() => setNewOrdersFilterOpen((open) => !open)} aria-label="Filter new orders" aria-expanded={newOrdersFilterOpen} className={`relative flex h-[54px] items-center justify-center rounded-[17px] border bg-white ${statusFilter !== "ALL" ? "border-[#D68B0E] bg-[#FDF6EA]" : "border-[#E9DCCB]"}`}>
+                <span className="material-symbols-outlined text-[24px] text-[#D68B0E]">filter_alt</span>
+              </button>
+            </div>
+
+            {newOrdersFilterOpen && (
+              <div className="mt-2 rounded-2xl border border-[#E9DCCB] bg-white p-3 shadow-lg">
+                <div className="mb-2 flex items-center justify-between"><span className="text-[13px] font-bold text-[#17181C]">Filter orders</span><button type="button" onClick={() => { setStatusFilter("ALL"); setNewOrdersFilterOpen(false); }} className="text-[12px] font-semibold text-[#B87309]">Reset</button></div>
+                <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setNewOrdersFilterOpen(false); }} aria-label="Filter by order status" className="h-11 w-full rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] px-3 text-[14px] text-[#17181C] outline-none focus:border-[#D68B0E]">
+                  <option value="ALL">All new orders</option><option value="PO_CREATED">PO Created</option><option value="PENDING_ACCEPTANCE">Pending Acceptance</option>
+                </select>
+              </div>
+            )}
+
+            {loading ? (
+              <div className="mt-8 flex justify-center py-10"><span className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#F8E0C8] border-t-[#D68B0E]" /></div>
+            ) : filteredOrders.length === 0 ? (
+              <div className="mt-8 flex min-h-[304px] flex-col items-center justify-center rounded-[24px] border border-[#E9DCCB] bg-white px-7 py-10 text-center">
+                <span className="material-symbols-outlined text-[54px] leading-none text-[#9A9A9A]">download</span>
+                <h2 className="mt-7 text-[18px] font-extrabold leading-[1.3] text-[#17181C]">{searchQuery || statusFilter !== "ALL" ? "No matching new orders" : "No new purchase orders"}</h2>
+                <p className="mt-3 max-w-[330px] text-[15px] leading-[1.55] text-[#77736E]">{searchQuery || statusFilter !== "ALL" ? "Try adjusting your search or filter." : "New purchase orders issued when a buyer accepts your quotation will appear here."}</p>
+                {(searchQuery || statusFilter !== "ALL") && <button type="button" onClick={() => { setSearchQuery(""); setStatusFilter("ALL"); }} className="mt-4 rounded-xl bg-[#F8E0C8] px-4 py-2 text-[13px] font-bold text-[#9B6209]">Clear search & filter</button>}
+              </div>
+            ) : (
+              <div className="mt-5 space-y-3">
+                {filteredOrders.map((order) => (
+                  <article key={order.id} className="rounded-2xl border border-[#E9DCCB] bg-white p-4 shadow-sm">
+                    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-[13px] font-extrabold text-[#B87309]">PO #{order.poNumber}</p><h2 className="mt-1 text-[16px] font-bold text-[#17181C]">{order.items}</h2><p className="mt-1 text-[13px] text-[#6E685F]">Buyer: {order.buyer}</p></div><span className="rounded-full bg-[#FDF6EA] px-3 py-1 text-[11px] font-bold text-[#A96B08]">New</span></div>
+                    <div className="mt-3 flex items-center justify-between text-[13px]"><span className="text-[#6E685F]">Delivery: <strong className="text-[#17181C]">{order.deliveryDate}</strong></span><strong className="text-[#17181C]">{order.amount}</strong></div>
+                    <div className="mt-4 flex gap-2"><button type="button" onClick={() => router.push(`/production?orderId=${order.id}`)} className="h-10 flex-1 rounded-full border border-[#D68B0E] text-[13px] font-bold text-[#B87309]">View Details</button><button type="button" disabled={updatingId === order.id} onClick={() => handleStatusChange(order.id, "ACCEPTED")} className="h-10 flex-1 rounded-full bg-[#D68B0E] text-[13px] font-bold text-white disabled:opacity-60">{updatingId === order.id ? "Accepting..." : "Accept Order"}</button></div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       <div
         className={
           !isSupplier
             ? "hidden md:block space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-24 sm:pb-0"
-            : "space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-24 sm:pb-0"
+            : (isNewOrdersMobileView || isInProductionMobileView)
+              ? "hidden md:block space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-24 sm:pb-0"
+              : "space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-24 sm:pb-0"
         }
       >
-      {isSupplier && <PaymentSetupReminder placement="orders" />}
+      {isSupplier && <div className={isNewOrdersMobileView ? "hidden md:block" : ""}><PaymentSetupReminder placement="orders" /></div>}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 sm:pb-4 border-b border-surface-container-high">
         <div>
           <h1 className="font-extrabold text-3xl text-on-surface leading-[1.2]">
@@ -161,6 +236,27 @@ export default function OrdersPage() {
           </div>
         )}
       </div>
+
+      {isSupplier && activeStage && (
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#E9DCCB] bg-[#FDF6EA] px-3.5 py-2.5 text-[12.5px]">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="material-symbols-outlined text-[18px] text-[#D68B0E]">filter_alt</span>
+            <span className="truncate font-semibold text-[#17181C]">
+              {SUPPLIER_ORDER_STAGES.find((s) => s.key === activeStage)?.label || "Filtered"} Orders
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveStage(null);
+              router.replace("/orders");
+            }}
+            className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#D68B0E] border border-[#E9DCCB]"
+          >
+            Show All
+          </button>
+        </div>
+      )}
 
       {isSupplier && (
         <div className="sm:hidden grid grid-cols-[minmax(0,1fr)_auto] gap-2.5">

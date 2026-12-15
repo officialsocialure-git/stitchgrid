@@ -161,9 +161,18 @@ export default function BuyerCategoriesPage() {
 
   // Keep active tab synced with URL parameters for browser Back/Forward navigation
   useEffect(() => {
-    setActiveKey(resolveCategoryScreenKey(urlTab));
+    const nextKey = resolveCategoryScreenKey(urlTab);
+    if (isMobileWebViewport() && nextKey === "manufacturing") {
+      setActiveKey("all-categories");
+      setSelectedSubcategoryLabel("");
+      const fallbackQuery = new URLSearchParams({ tab: "all-categories" });
+      if (isGuestQuery) fallbackQuery.set("guest", "1");
+      router.replace(`/buyer/categories?${fallbackQuery.toString()}`);
+      return;
+    }
+    setActiveKey(nextKey);
     setSelectedSubcategoryLabel(urlSubcategory);
-  }, [urlTab, urlSubcategory]);
+  }, [urlTab, urlSubcategory, isGuestQuery, router]);
 
   const buildCategoriesUrl = useCallback(
     (tab: CategoryScreenKey, subcategory?: string) => {
@@ -307,6 +316,7 @@ export default function BuyerCategoriesPage() {
 
   const handleSelectTab = useCallback(
     (nextKey: CategoryScreenKey, preselectSub?: string) => {
+      if (isMobileWebViewport() && nextKey === "manufacturing") return;
       router.push(buildCategoriesUrl(nextKey, preselectSub));
       if (rightScrollRef.current) {
         rightScrollRef.current.scrollTo({ top: 0, behavior: "smooth" });
@@ -777,7 +787,9 @@ export default function BuyerCategoriesPage() {
         {/* C & D. SPLIT SIDEBAR + DYNAMIC RIGHT CONTENT */}
         <div className="sg-cat-split">
           <aside className="sg-cat-sidebar" role="tablist" aria-label="Category sections">
-            {CATEGORY_MODULE_SCREENS.map((tab) => {
+            {CATEGORY_MODULE_SCREENS
+              .filter((tab) => !(isMobileWebViewport() && tab.key === "manufacturing"))
+              .map((tab) => {
               const isActive = tab.key === activeKey;
               const isForYou = tab.key === "all-categories";
               return (
@@ -827,8 +839,22 @@ export default function BuyerCategoriesPage() {
           </aside>
 
           <main ref={rightScrollRef} className="sg-cat-content">
-            {activeConfig.sections.map((section, idx) => (
+            {activeConfig.sections
+              .filter((section) => {
+                if (activeConfig.key === "garments") {
+                  return section.title !== "Explore More";
+                }
+                if (activeConfig.key === "fabrics") {
+                  return section.title !== "Browse by Use";
+                }
+                if (activeConfig.key === "sampling") {
+                  return !section.title.trim().toLowerCase().includes("why use our sampling");
+                }
+                return true;
+              })
+              .map((section, idx) => (
               <section key={`${activeConfig.key}-${section.title}`} className="sg-cat-sec-block">
+                {activeConfig.key !== "garments" && (
                 <div className="sg-cat-sec-head">
                   <h2>{section.title}</h2>
                   {idx === 0 && (
@@ -855,6 +881,7 @@ export default function BuyerCategoriesPage() {
                     </div>
                   )}
                 </div>
+                )}
 
                 <div
                   className={

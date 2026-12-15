@@ -71,12 +71,6 @@ export default function MobileBuyerCreateRfqModal({ onClose, onSuccess }: Props)
   const sizeSum = useMemo(() => Object.values(sizes).reduce((sum, value) => sum + (Number(value) || 0), 0), [sizes]);
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
-  }, []);
-
-  useEffect(() => {
     return () => { if (upload?.preview) URL.revokeObjectURL(upload.preview); };
   }, [upload]);
 
@@ -180,9 +174,9 @@ export default function MobileBuyerCreateRfqModal({ onClose, onSuccess }: Props)
 
   const updateDate = (value: string, setter: (value: string) => void) => setter(value);
 
-  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 px-4 py-[70px] md:hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-rfq-title">
-    <div className="flex h-full max-h-[calc(100dvh-86px)] w-full max-w-[680px] flex-col overflow-hidden rounded-[16px] border border-[#E9DCCB] bg-white px-4 pb-3 pt-4 shadow-2xl">
-      <header className="flex shrink-0 items-start gap-2.5 border-b border-[#FDFCF8] pb-3">
+  return <div className="h-[100dvh] w-full overflow-hidden bg-[#FDFCF8] md:hidden" aria-labelledby="mobile-rfq-title">
+    <div className="mx-auto flex h-full w-full max-w-[720px] flex-col bg-[#FDFCF8] px-4 pb-4 pt-4">
+      <header className="flex shrink-0 items-start gap-2.5 border-b border-[#E9DCCB] bg-[#FDFCF8] pb-4">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#FFF7EA]"><span className="material-symbols-outlined text-[20px] text-[#D68B0E]">assignment</span></div>
           <div className="min-w-0 flex-1">
@@ -190,7 +184,7 @@ export default function MobileBuyerCreateRfqModal({ onClose, onSuccess }: Props)
             <p className="mt-[2px] text-[12.5px] leading-[18px] text-[#5C5852]">Publish your sourcing requirement and receive quotes from verified suppliers.</p>
           </div>
         </div>
-        <button type="button" onClick={close} disabled={submitting} aria-label="Close RFQ form" className="flex h-10 w-10 -mr-2 shrink-0 items-center justify-center text-[#8F877D] disabled:opacity-40"><span className="material-symbols-outlined text-[20px]">close</span></button>
+        <button type="button" onClick={close} disabled={submitting} aria-label="Back to RFQs" className="flex h-10 w-10 -mr-2 shrink-0 items-center justify-center rounded-full text-[#8F877D] hover:bg-[#F8E0C8] disabled:opacity-40"><span className="material-symbols-outlined text-[22px]">arrow_back</span></button>
       </header>
 
       {error && <div className="mt-2 flex shrink-0 items-start gap-2 rounded-[11px] bg-[#FFF1F0] p-[10px] text-[13px] leading-[17px] text-[#B42318]"><span className="material-symbols-outlined text-[19px]">error_outline</span><span>{error}</span></div>}

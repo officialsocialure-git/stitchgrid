@@ -1019,7 +1019,7 @@ function MessagesContent() {
         <div
           className={`min-w-0 flex-1 flex-col bg-surface-container-lowest max-md:bg-[#FDFCF8] ${
             isMobileChatOpen
-              ? "fixed inset-0 z-[60] flex h-[100dvh] w-full md:relative md:inset-auto md:z-auto md:h-auto md:w-auto"
+              ? "fixed inset-x-0 top-[64px] bottom-[calc(70px+env(safe-area-inset-bottom))] z-[60] flex min-h-0 w-full md:relative md:inset-auto md:z-auto md:h-auto md:w-auto"
               : "hidden md:flex"
           }`}
         >
@@ -1059,34 +1059,49 @@ function MessagesContent() {
                 </div>
               </div>
 
-              <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-surface-container-low/30 max-md:bg-[#FDFCF8]">
+              <div className="flex-1 min-h-0 overflow-y-auto px-3 py-4 sm:px-4 sm:py-5 space-y-4 bg-surface-container-low/30 max-md:bg-[#F7F5F0]">
                 {messages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-secondary text-xs">
                     <span className="material-symbols-outlined text-[32px] mb-2">forum</span>
                     <p>Send a message to start communicating.</p>
                   </div>
                 ) : (
-                  messages.map((m) => (
-                    <div key={m.id} className={`flex ${m.isMe ? "justify-end" : "justify-start"}`}>
-                      <div
-                        className={`max-w-md p-3.5 max-md:p-3 rounded-2xl max-md:rounded-[16px] text-xs max-md:text-[13px] shadow-sm ${
-                          m.isMe
-                            ? "bg-primary max-md:bg-[#F8E0C8] text-white max-md:text-[#17181C]"
-                            : "bg-surface-container-lowest max-md:bg-white border border-outline-variant/30 max-md:border-[#E9DCCB] text-on-surface max-md:text-[#17181C]"
-                        }`}
-                      >
-                        {!m.isMe && (
-                          <p className="font-semibold text-primary max-md:text-[#B87409] mb-1">{m.senderName}</p>
-                        )}
-                        <p>{m.body}</p>
-                        <span
-                          className={`block mt-1 text-[11px] font-mono text-right ${
-                            m.isMe ? "text-[#F8E0C8] max-md:text-[#6E685F]" : "text-secondary max-md:text-[#6E685F]"
-                          }`}
-                        >
-                          {m.time}
+                  groupedMessages.map((group) => (
+                    <div key={group.day} className="space-y-3">
+                      <div className="flex justify-center py-1">
+                        <span className="rounded-full border border-[#E9DCCB] bg-white/90 px-3 py-1 text-[10.5px] font-semibold tracking-wide text-[#81786C] shadow-[0_1px_2px_rgba(23,24,28,0.04)]">
+                          {group.day}
                         </span>
                       </div>
+                      {group.items.map((m) => (
+                        <div key={m.id} className={`flex items-end gap-2 ${m.isMe ? "justify-end" : "justify-start"}`}>
+                          {!m.isMe && (
+                            <div className="mb-5 h-7 w-7 shrink-0 rounded-full border border-[#E9DCCB] bg-[#F8E0C8] text-[9px] font-bold text-[#A96B08] flex items-center justify-center">
+                              {getInitials(m.senderName || activeChat.name)}
+                            </div>
+                          )}
+                          <div
+                            className={`w-fit max-w-[86%] sm:max-w-[min(82%,420px)] px-3.5 py-2.5 max-md:rounded-[17px] rounded-2xl text-[13px] leading-[1.55] shadow-[0_2px_8px_rgba(23,24,28,0.045)] ${
+                              m.isMe
+                                ? "bg-[#F8E0C8] text-[#17181C] rounded-br-[5px]"
+                                : "bg-white border border-[#E9DCCB] text-[#25231F] rounded-bl-[5px]"
+                            }`}
+                          >
+                            {!m.isMe && (
+                              <p className="mb-1.5 text-[11px] font-bold tracking-[0.01em] text-[#B87409]">
+                                {m.senderName}
+                              </p>
+                            )}
+                            <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                            <div className="mt-1.5 flex items-center justify-end gap-1 text-[10px] text-[#8A8175]">
+                              <span>{m.time}</span>
+                              {m.isMe && (
+                                <span className="material-symbols-outlined text-[13px] text-[#B87409]">done_all</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   ))
                 )}

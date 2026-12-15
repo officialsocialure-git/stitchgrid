@@ -1,22 +1,104 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import { useNotifications } from "@/hooks/useNotifications";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { cn } from "@/utils";
 import { AdminLayout } from "./AdminLayout";
 import { BuyerMobileHeader } from "@/components/marketplace/BuyerMobileHeader";
 import { BuyerMobileBottomNav } from "@/components/marketplace/BuyerMobileBottomNav";
+import { SupplierBottomTabIcon } from "@/components/supplier/SupplierProfileIcons";
+
+function SupplierMobileBottomNav({ pathname }: { pathname: string }) {
+  const { unreadCount } = useNotifications();
+  const tabs: {
+    key: "home" | "offers" | "orders" | "chats" | "profile";
+    name: string;
+    href: string;
+  }[] = [
+    { key: "home", name: "Home", href: "/dashboard" },
+    { key: "offers", name: "My Offers", href: "/quotations" },
+    { key: "orders", name: "Orders", href: "/orders" },
+    { key: "chats", name: "Chats", href: "/messages" },
+    { key: "profile", name: "Profile", href: "/settings" },
+  ];
+
+  return (
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-[#E9DCCB] z-40 flex items-center justify-around px-2 shadow-sm">
+      {tabs.map((item) => {
+        const isActive =
+          pathname === item.href ||
+          (item.href !== "/dashboard" && pathname.startsWith(item.href));
+        const showBadge = item.key === "profile" && unreadCount > 0;
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              "flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition-all relative",
+              isActive ? "text-[#D68B0E]" : "text-[#17181C] hover:text-[#D68B0E]"
+            )}
+          >
+            <div className="relative flex items-center justify-center">
+              <SupplierBottomTabIcon tabKey={item.key} active={isActive} />
+              {showBadge && (
+                <span className="absolute -top-1.5 -right-2.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-[1.5px] border-white bg-[#D68B0E] px-1 text-[9.5px] font-extrabold text-white">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
+            </div>
+            <span
+              className={cn(
+                "text-[11px] tracking-tight mt-0.5",
+                isActive ? "font-semibold text-[#D68B0E]" : "font-normal text-[#17181C]"
+              )}
+            >
+              {item.name}
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function RfqCreateParamSync({
+  onCreateChange,
+  onOrderStageChange,
+}: {
+  onCreateChange: (val: boolean) => void;
+  onOrderStageChange: (stage: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const isCreate = searchParams.get("createRfq") === "1";
+  const stage = searchParams.get("stage") || "";
+  useEffect(() => {
+    onCreateChange(isCreate);
+  }, [isCreate, onCreateChange]);
+  useEffect(() => {
+    onOrderStageChange(stage);
+  }, [stage, onOrderStageChange]);
+  return null;
+}
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { membership, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const [createRfqParam, setCreateRfqParam] = useState(false);
+  const [orderStageParam, setOrderStageParam] = useState("");
 
   const isSupplier = membership?.role === "SUPPLIER";
+  const isMobileRfqCreatePage =
+    !isSupplier && pathname === "/rfqs" && createRfqParam;
+  const hideSupplierMobileTopbar =
+    isSupplier &&
+    (pathname.startsWith("/settings") ||
+      (pathname === "/orders" && orderStageParam === "in-production"));
 
   useEffect(() => {
     if (!loading && typeof window !== "undefined") {
@@ -47,84 +129,50 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     return <AdminLayout>{children}</AdminLayout>;
   }
 
-  // Mobile Bottom Navigation items for Supplier mobile view (preserved unchanged)
-  const supplierMobileNavItems = [
-    { name: "Home", href: "/dashboard", icon: "home" },
-    { name: "Buyer Requests", href: "/rfqs", icon: "format_list_bulleted" },
-    { name: "My Orders", href: "/orders", icon: "inventory_2" },
-    { name: "Messages", href: "/messages", icon: "chat", badge: 3 },
-    { name: "Profile", href: "/settings", icon: "person" },
-  ];
-
   return (
     <div className="flex min-h-screen bg-surface">
+      <Suspense fallback={null}>
+        <RfqCreateParamSync
+          onCreateChange={setCreateRfqParam}
+          onOrderStageChange={setOrderStageParam}
+        />
+      </Suspense>
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         {isSupplier ? (
-          <Topbar />
+          hideSupplierMobileTopbar ? (
+            <div className="hidden md:block">
+              <Topbar />
+            </div>
+          ) : (
+            <Topbar />
+          )
         ) : (
           <>
             <div className="hidden md:block">
               <Topbar />
             </div>
-            <BuyerMobileHeader fullWidth className="md:hidden" />
+            {!isMobileRfqCreatePage && <BuyerMobileHeader fullWidth className="md:hidden" />}
           </>
         )}
 
         <main
-          className={cn(
-            "flex-1 p-4 sm:p-6 overflow-y-auto md:pb-6",
-            isSupplier
-              ? "pb-20"
-              : "pb-[calc(78px+env(safe-area-inset-bottom,0px))]"
-          )}
+          className={
+            isMobileRfqCreatePage
+              ? "flex-1 min-h-0 overflow-hidden p-0 md:overflow-y-auto md:p-4 md:pb-6"
+              : cn(
+                  "flex-1 p-4 sm:p-6 overflow-y-auto md:pb-6",
+                  isSupplier
+                    ? "pb-20"
+                    : "pb-[calc(78px+env(safe-area-inset-bottom,0px))]"
+                )
+          }
         >
           {children}
         </main>
 
-        {isSupplier ? (
-          /* Mobile Bottom Navigation Bar (Supplier view preserved unchanged) */
-          <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-slate-200/90 z-40 flex items-center justify-around px-2 shadow-lg">
-            {supplierMobileNavItems.map((item) => {
-              const isActive =
-                pathname === item.href ||
-                (item.href !== "/dashboard" && pathname.startsWith(item.href));
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all relative",
-                    isActive
-                      ? "bg-[#F8E0C8] text-[#D68B0E]"
-                      : "text-slate-500 hover:text-slate-900"
-                  )}
-                >
-                  <div className="relative flex items-center justify-center">
-                    <span
-                      className="material-symbols-outlined text-[22px]"
-                      style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                    >
-                      {item.icon}
-                    </span>
-                    {item.badge && (
-                      <span className="absolute -top-1 -right-2 w-4 h-4 rounded-full bg-[#D68B0E] text-white text-[9px] font-bold flex items-center justify-center">
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
-                  <span
-                    className={cn(
-                      "text-[10px] tracking-tight mt-0.5",
-                      isActive ? "font-bold text-[#D68B0E]" : "font-medium text-slate-500"
-                    )}
-                  >
-                    {item.name}
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
+        {isMobileRfqCreatePage ? null : isSupplier ? (
+          <SupplierMobileBottomNav pathname={pathname} />
         ) : (
           <BuyerMobileBottomNav fullWidth className="md:hidden" />
         )}

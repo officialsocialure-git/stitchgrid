@@ -45,6 +45,36 @@ import "@/app/desktop-home.css";
 
 const PAGE_LIMIT = 20;
 
+type MarketplaceSearchSuggestionsResponse = {
+  suggestions?: string[];
+  structured?: {
+    products?: Array<{
+      id: string;
+      name: string;
+      itemType: string;
+      businessCategory?: string | null;
+      imageUrl?: string | null;
+      unitPrice?: number | string | null;
+      moq?: number | null;
+    }>;
+    suppliers?: Array<{
+      id: string;
+      supplierProfileId: string | null;
+      name: string;
+      city?: string | null;
+      businessType?: string | null;
+    }>;
+    categories?: Array<{
+      id: string;
+      name: string;
+      slug: string;
+      categoryGroup: MarketplaceCategory["categoryGroup"];
+      filterType: MarketplaceCategory["filterType"];
+      filterValue: string | null;
+    }>;
+  };
+};
+
 const GENDER_OPTIONS = [
   { label: "All Genders", value: "" },
   { label: "Men", value: "Men" },
@@ -94,6 +124,7 @@ export default function GuestMarketplace() {
   const searchParams = useSearchParams();
   const categoriesRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
 
   const [auth, setAuth] = useState<AuthSnapshot>({
     isAuthenticated: false,
@@ -102,6 +133,15 @@ export default function GuestMarketplace() {
     userDisplayName: "",
   });
   const [unreadCount, setUnreadCount] = useState(0);
+  const [isMobileSearchViewport, setIsMobileSearchViewport] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const updateViewport = () => setIsMobileSearchViewport(media.matches);
+    updateViewport();
+    media.addEventListener?.("change", updateViewport);
+    return () => media.removeEventListener?.("change", updateViewport);
+  }, []);
 
   const urlMode = searchParams.get("mode") || "";
   const urlLabel = searchParams.get("label") || "";
@@ -109,6 +149,7 @@ export default function GuestMarketplace() {
   const urlCatParam = searchParams.get("category") || searchParams.get("subcategory") || "";
   const urlBizParam = searchParams.get("businessCategory") || "";
   const urlGenderParam = searchParams.get("gender") || "";
+  const urlSupplierProfileId = searchParams.get("supplierProfileId") || "";
   const urlQParam = searchParams.get("q") || "";
   const urlSortParam = (searchParams.get("sort") as QuickFilter | null) || "ALL";
   const urlCustParam = searchParams.get("customization") === "true";
@@ -120,8 +161,11 @@ export default function GuestMarketplace() {
       urlCatParam ||
       urlBizParam ||
       urlGenderParam ||
+      urlSupplierProfileId ||
       urlLabel
   );
+  const isMobileSearchResultsMode = isMobileSearchViewport && Boolean(urlQParam.trim());
+  const isResultsPageMode = isCategoryPlpMode || isMobileSearchResultsMode;
 
   // Top sections data
   const [supplierCategories, setSupplierCategories] = useState<MarketplaceCategory[]>([]);
@@ -144,10 +188,13 @@ export default function GuestMarketplace() {
   const [searchInput, setSearchInput] = useState(() => urlQParam);
   const [debouncedQuery, setDebouncedQuery] = useState(() => urlQParam);
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [structuredSuggestions, setStructuredSuggestions] = useState<NonNullable<MarketplaceSearchSuggestionsResponse["structured"]>>({});
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [imagePickerOpen, setImagePickerOpen] = useState(false);
   const [imageSearchBusy, setImageSearchBusy] = useState(false);
   const [imageSearchItems, setImageSearchItems] = useState<MarketplaceProduct[] | null>(null);
   const [imageSearchKeywords, setImageSearchKeywords] = useState<string[]>([]);
+  const [imageSearchCategory, setImageSearchCategory] = useState("");
 
   // Toolbar filters & modals (initialized synchronously from URL params so no unfiltered race fetch occurs)
   const [quickFilter, setQuickFilter] = useState<QuickFilter>(() => urlSortParam);
@@ -186,6 +233,13 @@ export default function GuestMarketplace() {
   const [productsLoading, setProductsLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [productsError, setProductsError] = useState("");
+  const [searchResultTab, setSearchResultTab] = useState<"Products" | "Suppliers" | "Posts">("Products");
+  const [searchSuppliers, setSearchSuppliers] = useState<any[]>([]);
+  const [searchSuppliersLoading, setSearchSuppliersLoading] = useState(false);
+  const [searchSuppliersError, setSearchSuppliersError] = useState("");
+  const [searchPosts, setSearchPosts] = useState<any[]>([]);
+  const [searchPostsLoading, setSearchPostsLoading] = useState(false);
+  const [searchPostsError, setSearchPostsError] = useState("");
 
   // Wishlist & Cart state
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
@@ -280,23 +334,28 @@ export default function GuestMarketplace() {
   // Load autocomplete suggestions
   useEffect(() => {
     const q = searchInput.trim();
-    if (q.length < 2) {
+    if (q.length < 1) {
       setSuggestions([]);
+      setStructuredSuggestions({});
       return;
     }
     let cancelled = false;
     const t = window.setTimeout(async () => {
       try {
-        const res = await api.get<{ suggestions?: string[] }>(
-          `/products/search-suggestions?q=${encodeURIComponent(q)}&limit=7`
+        const res = await api.get<MarketplaceSearchSuggestionsResponse>(
+          `/products/search-suggestions?q=${encodeURIComponent(q)}&limit=8`
         );
         if (!cancelled) {
           setSuggestions(Array.isArray(res?.suggestions) ? res.suggestions : []);
+          setStructuredSuggestions(res?.structured || {});
         }
       } catch {
-        if (!cancelled) setSuggestions([]);
+        if (!cancelled) {
+          setSuggestions([]);
+          setStructuredSuggestions({});
+        }
       }
-    }, 180);
+    }, 200);
     return () => {
       cancelled = true;
       window.clearTimeout(t);
@@ -429,6 +488,7 @@ export default function GuestMarketplace() {
         params.set("sort", quickFilter === "ALL" ? "RECOMMENDED" : quickFilter);
 
         if (debouncedQuery) params.set("q", debouncedQuery);
+        if (urlSupplierProfileId) params.set("supplierProfileId", urlSupplierProfileId);
         if (selectedDualSlug && selectedDualSlug !== "all-categories") {
           params.set("categorySlug", selectedDualSlug);
         }
@@ -478,13 +538,65 @@ export default function GuestMarketplace() {
         }
       }
     },
-    [debouncedQuery, selectedDualSlug, quickFilter, filters]
+    [debouncedQuery, selectedDualSlug, quickFilter, filters, urlSupplierProfileId]
   );
 
   useEffect(() => {
     if (imageSearchItems) return;
     void fetchProducts(1, false);
   }, [fetchProducts, imageSearchItems]);
+
+  useEffect(() => {
+    setSearchResultTab("Products");
+  }, [urlQParam]);
+
+  useEffect(() => {
+    if (!isMobileSearchResultsMode || searchResultTab !== "Suppliers") return;
+    let cancelled = false;
+    setSearchSuppliersLoading(true);
+    setSearchSuppliersError("");
+    api.get<any[]>(`/suppliers?q=${encodeURIComponent(urlQParam)}`)
+      .then((rows) => {
+        if (!cancelled) setSearchSuppliers(Array.isArray(rows) ? rows : []);
+      })
+      .catch((error: any) => {
+        if (!cancelled) {
+          setSearchSuppliers([]);
+          setSearchSuppliersError(error?.message || "Unable to load matching suppliers.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setSearchSuppliersLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [isMobileSearchResultsMode, searchResultTab, urlQParam]);
+
+  useEffect(() => {
+    if (!isMobileSearchResultsMode || searchResultTab !== "Posts") return;
+    let cancelled = false;
+    setSearchPostsLoading(true);
+    setSearchPostsError("");
+    api.get<{ items?: any[] }>("/trendy-collections?page=1&limit=24&seed=search-results")
+      .then((result) => {
+        if (cancelled) return;
+        const term = urlQParam.trim().toLowerCase();
+        const rows = Array.isArray(result?.items) ? result.items : [];
+        setSearchPosts(rows.filter((post) =>
+          [post.name, post.description, post.organization?.name, post.organization?.city]
+            .some((value) => String(value || "").toLowerCase().includes(term))
+        ));
+      })
+      .catch((error: any) => {
+        if (!cancelled) {
+          setSearchPosts([]);
+          setSearchPostsError(error?.message || "Unable to load matching posts.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setSearchPostsLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [isMobileSearchResultsMode, searchResultTab, urlQParam]);
 
   // Homepage category circles open the same product listing with the selected category applied.
   const handleSelectDualCategory = useCallback(
@@ -519,6 +631,7 @@ export default function GuestMarketplace() {
       setDebouncedQuery("");
       setImageSearchItems(null);
       setImageSearchKeywords([]);
+      setImageSearchCategory("");
       setFilters({
         ...INITIAL_FILTER_STATE,
         businessCategory,
@@ -574,16 +687,23 @@ export default function GuestMarketplace() {
     [auth.isAuthenticated, router, searchParams]
   );
 
-  // Image search file handler
-  const handleImageFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Image / camera search mirrors the mobile app request contract.
+  const handleImageFileSelected = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    source: "GALLERY" | "CAMERA" = "GALLERY"
+  ) => {
     const file = e.target.files?.[0];
     e.target.value = "";
+    setImagePickerOpen(false);
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
       showToast("Please select an image smaller than 10MB.", "err");
       return;
     }
     setImageSearchBusy(true);
+    setImageSearchItems(null);
+    setImageSearchKeywords([]);
+    setImageSearchCategory("");
     try {
       const base64 = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
@@ -598,13 +718,14 @@ export default function GuestMarketplace() {
         imageBase64: base64,
         mimeType: file.type || "image/jpeg",
         fileName: file.name,
-        source: "GALLERY",
+        source,
         hint: searchInput.trim() || undefined,
       });
       const matched = Array.isArray(res?.items) ? res.items : [];
       setImageSearchItems(matched);
       setImageSearchKeywords(res?.detectedAttributes?.matchedKeywords || []);
-      showToast(`Found ${matched.length} visually matching products`);
+      setImageSearchCategory(res?.detectedAttributes?.preferredCategory || "");
+      showToast(`Found ${matched.length} matching products`);
     } catch (err: any) {
       showToast(err?.message || "Image search failed", "err");
     } finally {
@@ -779,6 +900,7 @@ export default function GuestMarketplace() {
     setDebouncedQuery("");
     setImageSearchItems(null);
     setImageSearchKeywords([]);
+    setImageSearchCategory("");
     setWishlistOnly(false);
     if (isCategoryPlpMode) {
       const qs = new URLSearchParams();
@@ -798,6 +920,7 @@ export default function GuestMarketplace() {
     setQuickFilter("ALL");
     setImageSearchItems(null);
     setImageSearchKeywords([]);
+    setImageSearchCategory("");
   }, [isCategoryPlpMode]);
 
   // Inside Category PLP, "Reset all" clears applied subfilters (price, rating, sort, search) while preserving the active category
@@ -820,6 +943,7 @@ export default function GuestMarketplace() {
     setDebouncedQuery("");
     setImageSearchItems(null);
     setImageSearchKeywords([]);
+    setImageSearchCategory("");
     setWishlistOnly(false);
   }, [
     clearAllFilters,
@@ -926,7 +1050,7 @@ export default function GuestMarketplace() {
 
   return (
     <>
-      {!isCategoryPlpMode && (
+      {!isResultsPageMode && (
         <DesktopBuyerHome
           auth={auth}
           guestSuffix={guestSuffix}
@@ -988,7 +1112,7 @@ export default function GuestMarketplace() {
         />
       )}
 
-      <div className={`sg-home-viewport ${!isCategoryPlpMode ? "sg-mobile-tablet-home" : ""}`}>
+      <div className={`sg-home-viewport ${!isResultsPageMode ? "sg-mobile-tablet-home" : ""} ${isMobileSearchResultsMode ? `sg-search-results-page sg-search-results-${searchResultTab.toLowerCase()}` : ""}`}>
         <div className="sg-home-shell">
         {/* Hidden gallery picker for Image Search */}
         <input
@@ -996,7 +1120,17 @@ export default function GuestMarketplace() {
           type="file"
           accept="image/png,image/jpeg,image/webp"
           className="sg-sr-file-input"
-          onChange={handleImageFileSelected}
+          onChange={(e) => void handleImageFileSelected(e, "GALLERY")}
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="sg-sr-file-input"
+          onChange={(e) => void handleImageFileSelected(e, "CAMERA")}
           aria-hidden="true"
           tabIndex={-1}
         />
@@ -1017,7 +1151,7 @@ export default function GuestMarketplace() {
           }}
         />
 
-        {isCategoryPlpMode && (
+        {isCategoryPlpMode && !isMobileSearchResultsMode && (
           <div className="sg-plp-header">
             <button
               type="button"
@@ -1061,8 +1195,20 @@ export default function GuestMarketplace() {
 
         {/* MAIN FEED */}
         <main className="sg-home-main">
-          {(!isCategoryPlpMode || categorySearchOpen) && (
+          {(!isCategoryPlpMode || categorySearchOpen || isMobileSearchResultsMode) && (
             <section className="sg-search-row" aria-label="Search marketplace">
+            {isMobileSearchResultsMode && (
+              <button
+                type="button"
+                className="sg-search-results-back"
+                onClick={() => router.push(`/buyer/search${guestSuffix}`)}
+                aria-label="Back to search discovery"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M19 12H5m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            )}
             <div className="sg-search-box-wrap">
               <div className="sg-search-pill">
                 <svg viewBox="0 0 24 24" className="sg-search-lens" aria-hidden="true">
@@ -1072,10 +1218,19 @@ export default function GuestMarketplace() {
                 <input
                   type="search"
                   value={searchInput}
-                  onFocus={() => setShowSuggestions(true)}
+                  readOnly={isMobileSearchViewport}
+                  onFocus={() => {
+                    if (isMobileSearchViewport) {
+                      router.push(`/buyer/search${guestSuffix}`);
+                      return;
+                    }
+                    setImagePickerOpen(false);
+                    setShowSuggestions(true);
+                  }}
                   onBlur={() => window.setTimeout(() => setShowSuggestions(false), 180)}
                   onChange={(e) => {
                     setImageSearchItems(null);
+                    setImagePickerOpen(false);
                     setSearchInput(e.target.value);
                   }}
                   placeholder="Search for products, suppliers, categories..."
@@ -1086,9 +1241,14 @@ export default function GuestMarketplace() {
                     type="button"
                     className="sg-search-clear-x"
                     onClick={() => {
+                      if (isMobileSearchResultsMode) {
+                        router.push(`/buyer/search${guestSuffix}`);
+                        return;
+                      }
                       setSearchInput("");
                       setDebouncedQuery("");
                       setSuggestions([]);
+                      setStructuredSuggestions({});
                     }}
                     aria-label="Clear search"
                   >
@@ -1097,72 +1257,182 @@ export default function GuestMarketplace() {
                 )}
               </div>
 
-              {showSuggestions && suggestions.length > 0 && (
+              {showSuggestions && searchInput.trim().length > 0 && (
                 <div className="sg-suggestions-dropdown" role="listbox">
-                  {suggestions.map((s) => (
+                  <button
+                    type="button"
+                    className="sg-suggestion-item sg-suggestion-primary"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setDebouncedQuery(searchInput.trim());
+                      setShowSuggestions(false);
+                    }}
+                  >
+                    <span className="material-symbols-outlined">search</span>
+                    <span>Search &ldquo;{searchInput.trim()}&rdquo;</span>
+                  </button>
+
+                  {structuredSuggestions.categories?.map((category) => (
                     <button
-                      key={s}
+                      key={`category-${category.id}`}
                       type="button"
                       className="sg-suggestion-item"
                       onMouseDown={(e) => {
                         e.preventDefault();
-                        setSearchInput(s);
-                        setDebouncedQuery(s);
+                        handleSelectDualCategory({
+                          ...category,
+                          displayOrder: 0,
+                        } as MarketplaceCategory);
                         setShowSuggestions(false);
                       }}
                     >
-                      <span className="material-symbols-outlined">search</span>
-                      <span>{s}</span>
+                      <span className="material-symbols-outlined">category</span>
+                      <span className="sg-suggestion-copy">
+                        <strong>{category.name}</strong>
+                        <small>Category</small>
+                      </span>
                     </button>
                   ))}
+
+                  {structuredSuggestions.suppliers?.map((supplier) => (
+                    <button
+                      key={`supplier-${supplier.id}`}
+                      type="button"
+                      className="sg-suggestion-item"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        setShowSuggestions(false);
+                        if (supplier.supplierProfileId) {
+                          const params = new URLSearchParams({
+                            supplierProfileId: supplier.supplierProfileId,
+                            label: supplier.name,
+                          });
+                          if (guestSuffix) params.set("guest", "1");
+                          router.push(`/buyer/products?${params.toString()}`);
+                        } else {
+                          setSearchInput(supplier.name);
+                          setDebouncedQuery(supplier.name);
+                        }
+                      }}
+                    >
+                      <span className="material-symbols-outlined">factory</span>
+                      <span className="sg-suggestion-copy">
+                        <strong>{supplier.name}</strong>
+                        <small>Supplier{supplier.city ? ` • ${supplier.city}` : ""}</small>
+                      </span>
+                    </button>
+                  ))}
+
+                  {structuredSuggestions.products?.map((product) => (
+                    <button
+                      key={`product-${product.id}`}
+                      type="button"
+                      className="sg-suggestion-item"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        router.push(`/buyer/products/${encodeURIComponent(product.id)}${guestSuffix}`);
+                        setShowSuggestions(false);
+                      }}
+                    >
+                      <span className="material-symbols-outlined">inventory_2</span>
+                      <span className="sg-suggestion-copy">
+                        <strong>{product.name}</strong>
+                        <small>
+                          {product.businessCategory || product.itemType}
+                          {product.moq ? ` • MOQ ${product.moq}` : ""}
+                        </small>
+                      </span>
+                    </button>
+                  ))}
+
+                  {suggestions
+                    .filter((term) =>
+                      !structuredSuggestions.products?.some((item) => item.name.toLowerCase() === term.toLowerCase()) &&
+                      !structuredSuggestions.categories?.some((item) => item.name.toLowerCase() === term.toLowerCase())
+                    )
+                    .slice(0, 4)
+                    .map((term, index) => (
+                      <button
+                        key={`term-${term}-${index}`}
+                        type="button"
+                        className="sg-suggestion-item"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setSearchInput(term);
+                          setDebouncedQuery(term);
+                          setShowSuggestions(false);
+                        }}
+                      >
+                        <span className="material-symbols-outlined">history</span>
+                        <span>{term}</span>
+                      </button>
+                    ))}
                 </div>
               )}
             </div>
 
-            <button
-              type="button"
-              className={`sg-image-search-btn ${imageSearchBusy ? "busy" : ""}`}
-              onClick={() => fileInputRef.current?.click()}
-              disabled={imageSearchBusy}
-              aria-label="Search by product image"
-              title="Search by Image"
-            >
-              <svg viewBox="0 0 24 24" className="sg-img-search-svg" aria-hidden="true">
-                <rect
-                  x="3"
-                  y="3"
-                  width="15"
-                  height="15"
-                  rx="2.6"
-                  fill="none"
-                  stroke="#17181C"
-                  strokeWidth="1.9"
-                />
-                <circle cx="8" cy="8.2" r="1.35" fill="#17181C" />
-                <path
-                  d="M4.5 15.5l3.6-3.6 2.7 2.5 2.4-2.2 2.9 3.3"
-                  fill="none"
-                  stroke="#17181C"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle
-                  cx="18"
-                  cy="17.8"
-                  r="3.2"
-                  fill="#FFFFFF"
-                  stroke="#17181C"
-                  strokeWidth="1.8"
-                />
-                <path d="M20.4 20.2l2 2" stroke="#17181C" strokeWidth="1.9" strokeLinecap="round" />
-              </svg>
-            </button>
+            <div className="sg-image-picker-wrap">
+              <button
+                type="button"
+                className={`sg-image-search-btn ${imageSearchBusy ? "busy" : ""}`}
+                onClick={() => {
+                  setShowSuggestions(false);
+                  setImagePickerOpen((open) => !open);
+                }}
+                disabled={imageSearchBusy}
+                aria-label="Search by product image"
+                title="Search by Image"
+                aria-expanded={imagePickerOpen}
+              >
+                <svg viewBox="0 0 24 24" className="sg-img-search-svg" aria-hidden="true">
+                  <rect
+                    x="3"
+                    y="3"
+                    width="15"
+                    height="15"
+                    rx="2.6"
+                    fill="none"
+                    stroke="#17181C"
+                    strokeWidth="1.9"
+                  />
+                  <circle cx="8" cy="8.2" r="1.35" fill="#17181C" />
+                  <path
+                    d="M4.5 15.5l3.6-3.6 2.7 2.5 2.4-2.2 2.9 3.3"
+                    fill="none"
+                    stroke="#17181C"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <circle
+                    cx="18"
+                    cy="17.8"
+                    r="3.2"
+                    fill="#FFFFFF"
+                    stroke="#17181C"
+                    strokeWidth="1.8"
+                  />
+                  <path d="M20.4 20.2l2 2" stroke="#17181C" strokeWidth="1.9" strokeLinecap="round" />
+                </svg>
+              </button>
+              {imagePickerOpen && (
+                <div className="sg-image-picker-menu">
+                  <button type="button" onClick={() => fileInputRef.current?.click()}>
+                    <span className="material-symbols-outlined">photo_library</span>
+                    Upload from gallery
+                  </button>
+                  <button type="button" onClick={() => cameraInputRef.current?.click()}>
+                    <span className="material-symbols-outlined">photo_camera</span>
+                    Take a photo
+                  </button>
+                </div>
+              )}
+            </div>
           </section>
           )}
 
-          {/* 3-6 HOME SECTIONS (Hidden in Category PLP mode) */}
-          {!isCategoryPlpMode ? (
+          {/* 3-6 HOME SECTIONS (Hidden in listing and search results modes) */}
+          {!isResultsPageMode ? (
             <>
               <div ref={categoriesRef}>
                 <DualCategorySection
@@ -1277,8 +1547,8 @@ export default function GuestMarketplace() {
               </section>
             </>
           ) : (
-            /* REFERENCE IMAGE 2 HORIZONTAL FILTER & SORT BAR */
-            <div className="sg-plp-filter-strip" aria-label="Category filters and sorting">
+            /* MOBILE SEARCH / CATEGORY RESULTS FILTER CHIPS */
+            <div className="sg-plp-filter-strip" aria-label="Search filters and sorting">
               <button
                 type="button"
                 className={`sg-plp-filter-chip ${activeFilterCount > 0 ? "active" : ""}`}
@@ -1318,17 +1588,25 @@ export default function GuestMarketplace() {
                 <span className="material-symbols-outlined sg-plp-chev">expand_more</span>
               </button>
 
-              {isGarmentCategory && (
-                <button
-                  type="button"
-                  className={`sg-plp-filter-chip ${filters.gender ? "active" : ""}`}
-                  onClick={() => openFiltersAtTab("Gender")}
-                >
-                  <span className="material-symbols-outlined sg-plp-ic-gender">wc</span>
-                  <span>Gender</span>
-                  <span className="material-symbols-outlined sg-plp-chev">expand_more</span>
-                </button>
-              )}
+              <button
+                type="button"
+                className={`sg-plp-filter-chip ${filters.brand ? "active" : ""}`}
+                onClick={() => openFiltersAtTab("Brand")}
+              >
+                <span className="material-symbols-outlined sg-plp-ic-gender">sell</span>
+                <span>Brand</span>
+                <span className="material-symbols-outlined sg-plp-chev">expand_more</span>
+              </button>
+
+              <button
+                type="button"
+                className={`sg-plp-filter-chip ${filters.subcategory || filters.businessCategory ? "active" : ""}`}
+                onClick={() => openFiltersAtTab("Category")}
+              >
+                <span className="material-symbols-outlined sg-plp-ic-gender">category</span>
+                <span>Category</span>
+                <span className="material-symbols-outlined sg-plp-chev">expand_more</span>
+              </button>
             </div>
           )}
 
@@ -1384,10 +1662,11 @@ export default function GuestMarketplace() {
                   onClick={() => {
                     setImageSearchItems(null);
                     setImageSearchKeywords([]);
+                    setImageSearchCategory("");
                   }}
                 >
                   <span>
-                    Visual Match{imageSearchKeywords.length > 0 ? `: ${imageSearchKeywords[0]}` : ""}
+                    Image Search{imageSearchCategory ? `: ${imageSearchCategory}` : imageSearchKeywords.length > 0 ? `: ${imageSearchKeywords[0]}` : ""}
                   </span>
                   <span className="sg-pill-close-circle" aria-hidden="true">×</span>
                 </button>
@@ -1503,7 +1782,74 @@ export default function GuestMarketplace() {
           )}
 
           {/* 7. TWO-COLUMN PRODUCT GRID */}
-          <section className="sg-products-section" aria-label="Marketplace catalog">
+          <section className="sg-products-section" aria-label="Marketplace search results">
+            {isMobileSearchResultsMode && searchResultTab === "Suppliers" ? (
+              searchSuppliersLoading ? (
+                <div className="sg-search-result-state">Finding matching suppliers…</div>
+              ) : searchSuppliersError ? (
+                <div className="sg-search-result-state error">{searchSuppliersError}</div>
+              ) : searchSuppliers.length === 0 ? (
+                <div className="sg-search-result-state">No suppliers found for “{urlQParam}”.</div>
+              ) : (
+                <div className="sg-search-supplier-list">
+                  {searchSuppliers.map((supplier) => {
+                    const org = supplier.organization || {};
+                    const supplierName = org.name || "Textile Supplier";
+                    const city = [org.city, org.country].filter(Boolean).join(", ");
+                    const categories = (supplier.categories || []).map((item: any) => item.category).filter(Boolean).slice(0, 3);
+                    return (
+                      <button
+                        type="button"
+                        key={supplier.id}
+                        className="sg-search-supplier-card"
+                        onClick={() => {
+                          const params = new URLSearchParams({ supplierProfileId: supplier.id, label: supplierName });
+                          if (guestSuffix) params.set("guest", "1");
+                          router.push(`/buyer/products?${params.toString()}`);
+                        }}
+                      >
+                        <span className="sg-search-supplier-avatar"><span className="material-symbols-outlined">factory</span></span>
+                        <span className="sg-search-supplier-copy">
+                          <strong>{supplierName}</strong>
+                          <small>{supplier.businessType || org.businessType || "Textile Manufacturer"}</small>
+                          {city && <small><span className="material-symbols-outlined">location_on</span>{city}</small>}
+                          {categories.length > 0 && <small>{categories.join(" · ")}</small>}
+                        </span>
+                        <span className="sg-search-supplier-meta">
+                          {supplier.verificationStatus === "APPROVED" && <span className="material-symbols-outlined">verified</span>}
+                          <span className="material-symbols-outlined">chevron_right</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )
+            ) : isMobileSearchResultsMode && searchResultTab === "Posts" ? (
+              searchPostsLoading ? (
+                <div className="sg-search-result-state">Finding matching posts…</div>
+              ) : searchPostsError ? (
+                <div className="sg-search-result-state error">{searchPostsError}</div>
+              ) : searchPosts.length === 0 ? (
+                <div className="sg-search-result-state">No posts found for “{urlQParam}”.</div>
+              ) : (
+                <div className="sg-search-post-grid">
+                  {searchPosts.map((post) => (
+                    <button
+                      type="button"
+                      key={post.id}
+                      className="sg-search-post-card"
+                      onClick={() => router.push(`/buyer/products/${encodeURIComponent(post.productId)}${guestSuffix}`)}
+                    >
+                      <img src={resolveMediaUrl(post.imageUrl || "")} alt={post.name || "Supplier post"} loading="lazy" />
+                      <strong>{post.name || "Supplier collection"}</strong>
+                      <small>{post.organization?.name || "STITCHGRID Supplier"}</small>
+                      {post.description && <p>{post.description}</p>}
+                    </button>
+                  ))}
+                </div>
+              )
+            ) : (
+              <>
             {productsLoading && displayedProducts.length === 0 ? (
               <div className="sg-product-grid">
                 {Array.from({ length: 6 }).map((_, i) => (
@@ -1528,14 +1874,14 @@ export default function GuestMarketplace() {
                 <h4>
                   {wishlistOnly
                     ? "No saved products yet"
-                    : isCategoryPlpMode || Boolean(primaryCategoryChipLabel)
+                    : !isMobileSearchResultsMode && (isCategoryPlpMode || Boolean(primaryCategoryChipLabel))
                       ? "No products found in this category."
                       : "No matching products found"}
                 </h4>
                 <p>
                   {wishlistOnly
                     ? "Tap the heart icon on any item to build your shortlist."
-                    : isCategoryPlpMode || Boolean(primaryCategoryChipLabel)
+                    : !isMobileSearchResultsMode && (isCategoryPlpMode || Boolean(primaryCategoryChipLabel))
                       ? "No verified supplier listings match the selected category and filters right now."
                       : "Try clearing one or more filters or searching another garment keyword."}
                 </p>
@@ -1689,16 +2035,29 @@ export default function GuestMarketplace() {
                 )}
               </>
             )}
+              </>
+            )}
           </section>
         </main>
 
-        {/* 8. SHARED FIXED BOTTOM NAVIGATION */}
-        <BuyerMobileBottomNav
-          activeTab={isCategoryPlpMode ? "categories" : "home"}
-          guestMode={guestSuffix === "?guest=1"}
-          onHomePress={() => handleBottomNav("home")}
-          onCategoriesPress={() => handleBottomNav("categories")}
-        />
+        {isMobileSearchResultsMode ? (
+          <div className="sg-search-results-bottom-bar">
+            <button type="button" onClick={() => setSortOpen(true)}>
+              <span className="material-symbols-outlined">swap_vert</span>Sort
+            </button>
+            <span aria-hidden="true" />
+            <button type="button" onClick={() => openFiltersAtTab("Price")}>
+              <span className="material-symbols-outlined">tune</span>Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+            </button>
+          </div>
+        ) : (
+          <BuyerMobileBottomNav
+            activeTab={isCategoryPlpMode ? "categories" : "home"}
+            guestMode={guestSuffix === "?guest=1"}
+            onHomePress={() => handleBottomNav("home")}
+            onCategoriesPress={() => handleBottomNav("categories")}
+          />
+        )}
       </div>
 
       {/* TOAST */}

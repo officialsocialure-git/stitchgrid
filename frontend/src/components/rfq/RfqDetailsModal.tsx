@@ -113,8 +113,8 @@ export function RfqDetailsModal({
         {rfq.description && (
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Production Specifications &amp; Notes</h4>
-            <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-700 leading-relaxed max-h-[140px] overflow-y-auto">
-              {rfq.description}
+            <div className="rounded-xl bg-gray-50 border border-gray-200 px-3.5 py-3 text-[13px] text-gray-700 leading-[1.65] max-h-[220px] overflow-y-auto whitespace-pre-line break-words">
+              {String(rfq.description).split(/\s*\|\s*/).filter(Boolean).join("\n")}
             </div>
           </div>
         )}
@@ -122,16 +122,16 @@ export function RfqDetailsModal({
         {/* Received Quotes Section */}
         {rfq.quotations && rfq.quotations.length > 0 && (
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                Received Supplier Quotes ({rfq.quotations.length})
+            <div className="mb-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 leading-5">
+                Received Supplier Quotes <span className="text-gray-700">({rfq.quotations.length})</span>
               </h4>
               <Link
                 href={`/quotations?rfqId=${rfq.id}`}
-                className="text-xs font-bold text-primary hover:underline flex items-center gap-0.5"
+                className="inline-flex min-h-9 w-full sm:w-auto items-center justify-between sm:justify-center gap-2 rounded-lg border border-[#E9DCCB] bg-[#FDFCF8] px-3 py-2 text-xs font-bold text-primary hover:bg-[#F8E0C8] transition-colors"
               >
                 <span>Compare All Quotes</span>
-                <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
               </Link>
             </div>
 

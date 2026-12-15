@@ -502,28 +502,40 @@ export default function BuyerCategoriesScreen({ initialTab, guestMode = false }:
           contentContainerStyle={styles.rightScrollContent}
         >
           {/* Dynamic Category Sections */}
-          {activeConfig.sections.map((section, sectionIdx) => (
-            <View key={`${activeConfig.key}-${section.title}`} style={styles.sectionBlock}>
-              <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>{section.title}</Text>
-                {renderSectionMeta(sectionIdx)}
-              </View>
+          {activeConfig.sections
+            .filter((section, sectionIdx) => {
+              if (activeConfig.key === 'garments' || activeConfig.key === 'fabrics') {
+                return sectionIdx === 0;
+              }
+              if (activeConfig.key === 'sampling') {
+                return sectionIdx !== 2;
+              }
+              return true;
+            })
+            .map((section, sectionIdx) => (
+              <View key={`${activeConfig.key}-${section.title}`} style={styles.sectionBlock}>
+                {activeConfig.key !== 'garments' ? (
+                  <View style={styles.sectionHeaderRow}>
+                    <Text style={styles.sectionTitle}>{section.title}</Text>
+                    {renderSectionMeta(sectionIdx)}
+                  </View>
+                ) : null}
 
-              <View
-                style={[
-                  styles.sectionGrid,
-                  section.layout === 'grid3' && styles.grid3Container,
-                  section.layout === 'segment2x2' && styles.segmentContainer,
-                  (section.layout === 'grid4' ||
-                    section.layout === 'iconRow4' ||
-                    section.layout === 'infoRow4') &&
-                    styles.grid4Container,
-                ]}
-              >
-                {section.items.map(item => renderTileCard(item, section))}
+                <View
+                  style={[
+                    styles.sectionGrid,
+                    section.layout === 'grid3' && styles.grid3Container,
+                    section.layout === 'segment2x2' && styles.segmentContainer,
+                    (section.layout === 'grid4' ||
+                      section.layout === 'iconRow4' ||
+                      section.layout === 'infoRow4') &&
+                      styles.grid4Container,
+                  ]}
+                >
+                  {section.items.map(item => renderTileCard(item, section))}
+                </View>
               </View>
-            </View>
-          ))}
+            ))}
         </ScrollView>
       </View>
 

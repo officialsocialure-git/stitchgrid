@@ -88,17 +88,19 @@ export function Topbar() {
     <header className="h-16 px-4 sm:px-6 bg-white border-b border-slate-200/80 sticky top-0 z-30 flex items-center justify-between">
       {/* Left: Brand Logo (Matches Reference Image) */}
       <div className="flex items-center gap-3">
-        {/* Mobile Menu Hamburger Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 md:hidden transition-colors"
-          title="Toggle Navigation Menu"
-        >
-          <span className="material-symbols-outlined text-[24px]">
-            {mobileMenuOpen ? "close" : "menu"}
-          </span>
-        </button>
+        {/* Supplier mobile header follows the approved logo-and-bell layout; buyer drawer remains unchanged. */}
+        {isBuyer && (
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 md:hidden transition-colors"
+            title="Toggle Navigation Menu"
+          >
+            <span className="material-symbols-outlined text-[24px]">
+              {mobileMenuOpen ? "close" : "menu"}
+            </span>
+          </button>
+        )}
 
         {/* Brand Logo Link (Only shown on mobile when sidebar is hidden) */}
         <Link href="/dashboard" className="flex md:hidden items-center group transition-opacity hover:opacity-90">
@@ -108,7 +110,7 @@ export function Topbar() {
             width={140}
             height={31}
             priority
-            className="h-8 w-auto object-contain"
+            className="h-9 w-auto object-contain"
           />
         </Link>
       </div>
@@ -121,23 +123,25 @@ export function Topbar() {
           <button
             type="button"
             onClick={() => setNotificationsOpen((open) => !open)}
-            className="w-10 h-10 rounded-full bg-[#F8E0C8] text-[#D68B0E] relative flex items-center justify-center border border-[#E9DCCB]/60 shadow-2xs hover:bg-[#F8E0C8] transition-colors"
+            className="w-10 h-10 rounded-full bg-transparent text-[#D68B0E] relative flex items-center justify-center border-0 shadow-none hover:bg-[#FDFCF8] transition-colors"
             title="Notifications"
             aria-label="Open notifications"
           >
             <span className="material-symbols-outlined text-[20px]">notifications</span>
-            {unreadCount > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+            {unreadCount > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[#D68B0E] text-white text-[10px] font-bold flex items-center justify-center">{unreadCount > 99 ? "99+" : unreadCount}</span>}
           </button>
 
-          {/* Circular Profile Avatar Button (Toggles Dropdown from Reference Image 2) */}
-          <button
-            type="button"
-            onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-            className="w-10 h-10 rounded-full bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center border border-[#E9DCCB]/60 shadow-2xs hover:bg-[#F8E0C8] transition-colors"
-            title="Profile Menu"
-          >
-            <span className="material-symbols-outlined text-[20px]">person</span>
-          </button>
+          {/* Supplier profile is accessed from bottom navigation, matching the approved mobile header. */}
+          {isBuyer && (
+            <button
+              type="button"
+              onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+              className="w-10 h-10 rounded-full bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center border border-[#E9DCCB]/60 shadow-2xs hover:bg-[#F8E0C8] transition-colors"
+              title="Profile Menu"
+            >
+              <span className="material-symbols-outlined text-[20px]">person</span>
+            </button>
+          )}
 
           {/* Mobile Profile Dropdown (Matches Reference Image 2) */}
           {profileMenuOpen && (
@@ -191,7 +195,7 @@ export function Topbar() {
             aria-label="Open notifications"
           >
             <span className="material-symbols-outlined text-[22px]">notifications</span>
-            {unreadCount > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+            {unreadCount > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[#D68B0E] text-white text-[10px] font-bold flex items-center justify-center">{unreadCount > 99 ? "99+" : unreadCount}</span>}
           </button>
 
           {/* Vertical Divider */}

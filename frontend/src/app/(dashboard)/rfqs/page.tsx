@@ -12,6 +12,7 @@ import { SupplierBuyerRequestsView } from "@/components/rfq/SupplierBuyerRequest
 import { BuyerMyRequestsView } from "@/components/rfq/BuyerMyRequestsView";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Rfq } from "@/types";
+import { isMobileWebViewport } from "@/services/buyerCheckout.service";
 
 export default function RfqsPage() {
   const router = useRouter();
@@ -75,6 +76,18 @@ export default function RfqsPage() {
     );
   }
 
+  if (isMobileCreateRfqOpen && isMobileWebViewport()) {
+    return (
+      <MobileBuyerCreateRfqModal
+        onClose={() => {
+          setIsMobileCreateRfqOpen(false);
+          router.replace("/rfqs", { scroll: false });
+        }}
+        onSuccess={loadRfqs}
+      />
+    );
+  }
+
   return (
     <>
       <BuyerMyRequestsView
@@ -86,16 +99,6 @@ export default function RfqsPage() {
         onInviteSuppliers={(rfq) => setSelectedRfqForInvite({ id: rfq.id, title: rfq.title })}
         onDelete={(rfq) => handleDeleteRfq(rfq.id, rfq.title)}
       />
-
-      {isMobileCreateRfqOpen && (
-        <MobileBuyerCreateRfqModal
-          onClose={() => {
-            setIsMobileCreateRfqOpen(false);
-            router.replace("/rfqs", { scroll: false });
-          }}
-          onSuccess={loadRfqs}
-        />
-      )}
 
       <PostRfqModal
         isOpen={isPostModalOpen}
