@@ -3,7 +3,7 @@ import BuyerDeliveryAddressPage from "@/components/marketplace/BuyerDeliveryAddr
 
 export default function BuyerDeliveryAddressRoute() {
   return (
-    <Suspense fallback={<div style={{ minHeight: "100dvh", background: "#f3f4f8" }} />}>
+    <Suspense fallback={<div style={{ minHeight: "100dvh", background: "#FDFCF8" }} />}>
       <BuyerDeliveryAddressPage />
     </Suspense>
   );

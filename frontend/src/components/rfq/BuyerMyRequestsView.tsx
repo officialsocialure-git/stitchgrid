@@ -140,11 +140,11 @@ export function BuyerMyRequestsView({
   return (
     <div className="mx-auto max-w-7xl space-y-5 pb-8">
       <section
-        className="relative isolate flex min-h-[260px] flex-col justify-center overflow-hidden rounded-[28px] border border-violet-100 bg-[#f5efff] bg-cover bg-center px-5 py-6 shadow-sm sm:min-h-[280px] sm:px-8"
+        className="relative isolate flex min-h-[260px] flex-col justify-center overflow-hidden rounded-[28px] border border-[#E9DCCB] bg-[#F8E0C8] bg-cover bg-center px-5 py-6 shadow-sm sm:min-h-[280px] sm:px-8"
         style={bannerUrl ? {
           backgroundImage: `linear-gradient(90deg, rgba(250,247,255,.96) 0%, rgba(250,247,255,.86) 48%, rgba(250,247,255,.18) 100%), url("${bannerUrl}")`,
         } : {
-          backgroundImage: "radial-gradient(circle at 82% 22%, rgba(190,145,255,.42), transparent 28%), linear-gradient(115deg, #fbf9ff 0%, #f1e8ff 100%)",
+          backgroundImage: "radial-gradient(circle at 82% 22%, rgba(190,145,255,.42), transparent 28%), linear-gradient(115deg, #FDFCF8 0%, #F8E0C8 100%)",
         }}
       >
         <div className="relative z-10 max-w-[610px]">
@@ -157,7 +157,7 @@ export function BuyerMyRequestsView({
           <button
             type="button"
             onClick={onPostRequest}
-            className="mt-6 inline-flex min-h-14 w-full max-w-[440px] items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#6500ed] to-[#4f00ce] px-6 py-3 text-lg font-extrabold text-white shadow-lg shadow-violet-300/50 transition hover:brightness-105 active:scale-[.99] sm:text-xl"
+            className="mt-6 inline-flex min-h-14 w-full max-w-[440px] items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#D68B0E] to-[#B87409] px-6 py-3 text-lg font-extrabold text-white shadow-lg shadow-[#D68B0E]/25 transition hover:brightness-105 active:scale-[.99] sm:text-xl"
           >
             <span className="material-symbols-outlined text-[28px]">add</span>
             Post New RFQ
@@ -176,7 +176,7 @@ export function BuyerMyRequestsView({
             type="button"
             disabled={uploadingBanner || !organizationId}
             onClick={() => bannerInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3 py-2 text-[11px] font-bold text-violet-800 shadow-sm backdrop-blur transition hover:bg-white disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3 py-2 text-[11px] font-bold text-[#17181C] shadow-sm backdrop-blur transition hover:bg-white disabled:opacity-60"
           >
             <span className="material-symbols-outlined text-[16px]">{uploadingBanner ? "progress_activity" : "add_photo_alternate"}</span>
             {uploadingBanner ? "Uploading..." : bannerUrl ? "Change Banner" : "Upload Banner"}
@@ -197,25 +197,25 @@ export function BuyerMyRequestsView({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by RFQ ID, product or supplier..."
-              className="h-[58px] w-full rounded-full border border-violet-100 bg-white pl-12 pr-4 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:text-base"
+              className="h-[58px] w-full rounded-full border border-[#E9DCCB] bg-white pl-12 pr-4 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#D68B0E] focus:ring-2 focus:ring-[#F8E0C8] sm:text-base"
             />
           </label>
           <button
             type="button"
             onClick={() => setFiltersOpen((value) => !value)}
             aria-expanded={filtersOpen}
-            className={`inline-flex h-[58px] shrink-0 items-center justify-center gap-2 rounded-full border px-4 text-sm font-bold shadow-sm transition sm:px-6 sm:text-base ${filtersOpen ? "border-violet-500 bg-violet-50 text-violet-800" : "border-violet-200 bg-white text-slate-900"}`}
+            className={`inline-flex h-[58px] shrink-0 items-center justify-center gap-2 rounded-full border px-4 text-sm font-bold shadow-sm transition sm:px-6 sm:text-base ${filtersOpen ? "border-[#D68B0E] bg-[#F8E0C8] text-[#17181C]" : "border-[#E9DCCB] bg-white text-slate-900"}`}
           >
-            <span className="material-symbols-outlined text-[24px] text-violet-700">tune</span>
+            <span className="material-symbols-outlined text-[24px] text-[#B87409]">tune</span>
             <span className="hidden min-[390px]:inline">Filter</span>
           </button>
         </div>
 
         {filtersOpen && (
-          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-violet-100 bg-white p-3 shadow-sm sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#E9DCCB] bg-white p-3 shadow-sm sm:grid-cols-2">
             <label className="text-xs font-bold text-slate-600">
               Status
-              <select value={activeTab} onChange={(event) => setActiveTab(event.target.value as StatusTab)} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-violet-400">
+              <select value={activeTab} onChange={(event) => setActiveTab(event.target.value as StatusTab)} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-[#D68B0E]">
                 <option value="ALL">All Requests ({counts.all})</option>
                 <option value="OPEN">Open ({counts.open})</option>
                 <option value="QUOTED">Quotes Received ({counts.quoted})</option>
@@ -224,7 +224,7 @@ export function BuyerMyRequestsView({
             </label>
             <label className="text-xs font-bold text-slate-600">
               Sort By
-              <select value={sortBy} onChange={(event) => setSortBy(event.target.value as SortOption)} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-violet-400">
+              <select value={sortBy} onChange={(event) => setSortBy(event.target.value as SortOption)} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-[#D68B0E]">
                 <option value="NEWEST">Newest First</option>
                 <option value="OLDEST">Oldest First</option>
                 <option value="QTY_DESC">Quantity: High to Low</option>
@@ -237,14 +237,14 @@ export function BuyerMyRequestsView({
 
       {loading ? (
         <div className="space-y-3">
-          {[1, 2].map((item) => <div key={item} className="h-52 animate-pulse rounded-[26px] border border-violet-100 bg-white" />)}
+          {[1, 2].map((item) => <div key={item} className="h-52 animate-pulse rounded-[26px] border border-[#E9DCCB] bg-white" />)}
         </div>
       ) : visibleRfqs.length === 0 ? (
-        <div className="rounded-[26px] border border-dashed border-violet-200 bg-white px-5 py-12 text-center shadow-sm">
-          <span className="material-symbols-outlined text-4xl text-violet-400">inventory_2</span>
+        <div className="rounded-[26px] border border-dashed border-[#E9DCCB] bg-white px-5 py-12 text-center shadow-sm">
+          <span className="material-symbols-outlined text-4xl text-[#D68B0E]">inventory_2</span>
           <h2 className="mt-2 text-lg font-extrabold text-slate-900">No requests found</h2>
           <p className="mt-1 text-sm text-slate-500">Try changing your search or post a new RFQ.</p>
-          <button onClick={onPostRequest} className="mt-4 rounded-full bg-violet-700 px-6 py-2.5 text-sm font-bold text-white">Post New RFQ</button>
+          <button onClick={onPostRequest} className="mt-4 rounded-full bg-[#D68B0E] px-6 py-2.5 text-sm font-bold text-white">Post New RFQ</button>
         </div>
       ) : (
         <div className="space-y-4">
@@ -258,13 +258,13 @@ export function BuyerMyRequestsView({
             const statusClass = final ? "bg-slate-100 text-slate-600" : quoteCount > 0 ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800";
 
             return (
-              <article key={rfq.id} className="relative rounded-[26px] border border-violet-100 bg-white p-3.5 shadow-[0_4px_16px_rgba(39,20,80,0.08)] sm:p-5">
+              <article key={rfq.id} className="relative rounded-[26px] border border-[#E9DCCB] bg-white p-3.5 shadow-[0_4px_16px_rgba(39,20,80,0.08)] sm:p-5">
                 <div className="flex gap-3.5 sm:gap-5">
-                  <div className="h-[132px] w-[112px] shrink-0 overflow-hidden rounded-[20px] bg-[#f3f0f7] sm:h-[164px] sm:w-[150px]">
+                  <div className="h-[132px] w-[112px] shrink-0 overflow-hidden rounded-[20px] bg-[#FDFCF8] sm:h-[164px] sm:w-[150px]">
                     {productImage ? (
                       <img src={productImage} alt={rfq.title} className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-violet-300">
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-[#F8E0C8]">
                         <span className="material-symbols-outlined text-4xl">image</span>
                         <span className="px-2 text-center text-[10px] font-semibold text-slate-400">Product image</span>
                       </div>
@@ -273,7 +273,7 @@ export function BuyerMyRequestsView({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-1">
-                      <span className="inline-flex max-w-full truncate rounded-full bg-[#f1e7ff] px-3 py-1.5 text-[11px] font-extrabold text-violet-800 sm:text-sm">
+                      <span className="inline-flex max-w-full truncate rounded-full bg-[#F8E0C8] px-3 py-1.5 text-[11px] font-extrabold text-[#17181C] sm:text-sm">
                         {formatRfqId(rfq.id)}
                       </span>
                       <div className="relative flex shrink-0 items-center gap-1">
@@ -283,8 +283,8 @@ export function BuyerMyRequestsView({
                         </button>
                         {activeMenuId === rfq.id && (
                           <div onClick={(event) => event.stopPropagation()} className="absolute right-0 top-8 z-30 w-44 overflow-hidden rounded-xl border border-slate-100 bg-white py-1 text-xs font-semibold text-slate-700 shadow-xl">
-                            <button onClick={() => { setActiveMenuId(null); onOpenDetails(rfq); }} className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-violet-50"><span className="material-symbols-outlined text-base">visibility</span>View Details</button>
-                            {!final && <button onClick={() => { setActiveMenuId(null); onInviteSuppliers(rfq); }} className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-violet-50"><span className="material-symbols-outlined text-base">person_add</span>Invite Suppliers</button>}
+                            <button onClick={() => { setActiveMenuId(null); onOpenDetails(rfq); }} className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#F8E0C8]"><span className="material-symbols-outlined text-base">visibility</span>View Details</button>
+                            {!final && <button onClick={() => { setActiveMenuId(null); onInviteSuppliers(rfq); }} className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#F8E0C8]"><span className="material-symbols-outlined text-base">person_add</span>Invite Suppliers</button>}
                             <button onClick={() => { setActiveMenuId(null); onDelete(rfq); }} className="flex w-full items-center gap-2 border-t border-slate-100 px-3 py-2 text-left text-rose-600 hover:bg-rose-50"><span className="material-symbols-outlined text-base">delete</span>Delete Request</button>
                           </div>
                         )}
@@ -303,17 +303,17 @@ export function BuyerMyRequestsView({
                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {canCompare ? (
                     <>
-                      <Link href={`/quotations?rfqId=${rfq.id}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-violet-700 bg-white px-3 text-sm font-extrabold text-violet-800 transition hover:bg-violet-50">
+                      <Link href={`/quotations?rfqId=${rfq.id}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-[#D68B0E] bg-white px-3 text-sm font-extrabold text-[#17181C] transition hover:bg-[#F8E0C8]">
                         <span className="material-symbols-outlined text-xl">compare_arrows</span>
                         Compare Quotes
                       </Link>
-                      <Link href={`/quotations?rfqId=${rfq.id}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#6500ed] to-[#4f00ce] px-3 text-sm font-extrabold text-white shadow-sm transition hover:brightness-105">
+                      <Link href={`/quotations?rfqId=${rfq.id}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D68B0E] to-[#B87409] px-3 text-sm font-extrabold text-white shadow-sm transition hover:brightness-105">
                         <span className="material-symbols-outlined text-xl">visibility</span>
                         View Quotes ({quoteCount})
                       </Link>
                     </>
                   ) : (
-                    <button type="button" onClick={() => onOpenDetails(rfq)} className="col-span-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-violet-700 bg-white px-3 text-sm font-extrabold text-violet-800 transition hover:bg-violet-50 sm:col-span-2">
+                    <button type="button" onClick={() => onOpenDetails(rfq)} className="col-span-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-[#D68B0E] bg-white px-3 text-sm font-extrabold text-[#17181C] transition hover:bg-[#F8E0C8] sm:col-span-2">
                       <span className="material-symbols-outlined text-xl">visibility</span>
                       View Details
                     </button>

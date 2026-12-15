@@ -30,6 +30,7 @@ import {
   type MarketplaceProduct,
 } from "./homeConfig";
 import { CheckoutStepperHeader } from "./CheckoutStepperHeader";
+import { DesktopCheckoutShell } from "./DesktopCheckoutShell";
 import "@/app/guest-marketplace.css";
 import "@/app/product-detail.css";
 import "@/app/checkout.css";
@@ -337,8 +338,301 @@ export default function BuyerCartPage() {
   };
 
   return (
-    <div className="sg-home-viewport">
-      <div className={`sg-home-shell sg-ck-shell ${items.length > 0 ? "cart-bg" : "no-footer"}`}>
+    <>
+      <DesktopCheckoutShell
+        title={`My Cart (${items.length})`}
+        currentStep={1}
+        guestMode={isGuest || searchParams.get("guest") === "1"}
+        cartCountOverride={items.length}
+        onBack={() => router.push(`/buyer/products${guestSuffix}`)}
+        rightAction={
+          items.length > 0 ? (
+            <button
+              type="button"
+              className="sg-ck-dk-clear-btn"
+              disabled={clearing}
+              onClick={() => void handleClearAll()}
+            >
+              {clearing ? "Clearing..." : "Clear All"}
+            </button>
+          ) : null
+        }
+      >
+        {loading ? (
+          <div className="sg-ck-dk-grid">
+            <div className="sg-ck-dk-card p-6 h-44 animate-pulse" />
+            <div className="sg-ck-dk-card p-6 h-60 animate-pulse" />
+          </div>
+        ) : error ? (
+          <div className="sg-ck-dk-card p-12 text-center">
+            <span className="material-symbols-outlined text-[42px] text-[#DC2626]">
+              error_outline
+            </span>
+            <p className="mt-2 text-sm font-medium text-[#B91C1C]">{error}</p>
+            <button
+              type="button"
+              className="mt-4 sg-ck-dk-primary-btn max-w-[180px]"
+              onClick={() => void load()}
+            >
+              Try Again
+            </button>
+          </div>
+        ) : !items.length ? (
+          <div className="sg-ck-dk-card py-16 px-8 text-center">
+            <span className="material-symbols-outlined text-[60px] text-[#E9DCCB]">
+              shopping_cart
+            </span>
+            <h2 className="mt-3 text-lg font-extrabold text-[#17181C]">Your cart is empty</h2>
+            <p className="mt-1.5 text-sm text-[#5C5852]">
+              Explore garments, fabrics, and trims from verified STITCHGRID suppliers.
+            </p>
+            <button
+              type="button"
+              className="mt-5 sg-ck-dk-primary-btn max-w-[220px]"
+              onClick={() => router.push(`/buyer/products${guestSuffix}`)}
+            >
+              Explore Products
+            </button>
+          </div>
+        ) : (
+          <div className="sg-ck-dk-grid">
+            {/* Left Column: Cart Product Cards */}
+            <div className="space-y-4">
+              {items.map((row) => {
+                const p = row.catalogItem;
+                const orgInfo = p.supplierProfile?.organization;
+                const photo = resolveCartImageUrl(p.imageUrl || p.images?.[0]?.imageUrl || "");
+                const rowPricing = calculateRowPricing(row);
+                const category =
+                  row.variantSelections?.category ||
+                  p.businessCategory ||
+                  p.itemType ||
+                  "Garments";
+                const variantLines = (row.variantSelections?.lines || []).filter(
+                  (l) => l.quantity > 0
+                );
+                const variantSummaryText = variantLines
+                  .map((line) => {
+                    const label = Object.values(line.attributes || {})
+                      .filter(Boolean)
+                      .join(" · ");
+                    return label ? `${label}: ${line.quantity}` : "";
+                  })
+                  .filter(Boolean)
+                  .join(" | ");
+                const isBusy = busyId === row.id;
+
+                return (
+                  <article key={row.id} className="sg-ck-dk-card overflow-hidden">
+                    <div className="p-5 flex items-start gap-4">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          router.push(`/buyer/products/${encodeURIComponent(p.id)}${guestSuffix}`)
+                        }
+                        className="h-24 w-24 shrink-0 rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] overflow-hidden flex items-center justify-center p-1.5"
+                        aria-label={`View ${p.name}`}
+                      >
+                        {photo ? (
+                          <img
+                            src={photo}
+                            alt={p.name}
+                            className="h-full w-full object-contain"
+                          />
+                        ) : (
+                          <span className="material-symbols-outlined text-[32px] text-[#8F877D]">
+                            checkroom
+                          </span>
+                        )}
+                      </button>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h3
+                              onClick={() =>
+                                router.push(
+                                  `/buyer/products/${encodeURIComponent(p.id)}${guestSuffix}`
+                                )
+                              }
+                              className="text-[16px] font-bold text-[#17181C] cursor-pointer hover:text-[#D68B0E] truncate"
+                            >
+                              {p.name}
+                            </h3>
+                            <p className="mt-0.5 text-[13px] text-[#5C5852]">
+                              {p.itemType || category}
+                              {p.material ? ` · ${p.material}` : ""}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => openEdit(row)}
+                              disabled={isBusy}
+                              aria-label={`Edit variants for ${p.name}`}
+                              className="h-8 w-8 rounded-full bg-[#FFF4DF] text-[#D68B0E] hover:bg-[#F8E0C8] flex items-center justify-center transition"
+                            >
+                              <span className="material-symbols-outlined text-[16px]">edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleRemoveItem(row)}
+                              disabled={isBusy}
+                              aria-label={`Remove ${p.name}`}
+                              className="h-8 w-8 rounded-full text-[#5C5852] hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center transition"
+                            >
+                              <span className="material-symbols-outlined text-[18px]">close</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        {variantSummaryText && (
+                          <p className="mt-1.5 text-[12px] font-medium text-[#5C5852]">
+                            {variantSummaryText}
+                          </p>
+                        )}
+
+                        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                          <span className="text-[13px] font-medium text-[#5C5852]">Qty :</span>
+                          <div className="inline-flex items-center rounded-lg border border-[#E9DCCB] bg-[#FDFCF8]">
+                            <button
+                              type="button"
+                              onClick={() => void handleInlineStep(row, -1)}
+                              disabled={isBusy}
+                              aria-label="Decrease quantity"
+                              className="h-8 w-8 text-base font-bold text-[#5C5852] hover:text-[#17181C]"
+                            >
+                              −
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openEdit(row)}
+                              className="min-w-[54px] px-2 text-center text-[13.5px] font-bold text-[#17181C]"
+                            >
+                              {row.quantity.toLocaleString("en-IN")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleInlineStep(row, 1)}
+                              disabled={isBusy}
+                              aria-label="Increase quantity"
+                              className="h-8 w-8 text-base font-bold text-[#D68B0E] hover:text-[#B87409]"
+                            >
+                              +
+                            </button>
+                          </div>
+                          <span className="text-[13px] text-[#5C5852]">{rowPricing.unit}</span>
+                        </div>
+
+                        <div className="mt-3 flex items-baseline gap-2.5">
+                          <span className="text-[18px] font-extrabold text-[#D68B0E]">
+                            {rowPricing.netTotal > 0
+                              ? formatInr(rowPricing.netTotal)
+                              : "Price on request"}
+                          </span>
+                          {rowPricing.discountTotal > 0 && (
+                            <span className="text-[13.5px] text-[#8F877D] line-through">
+                              {formatInr(rowPricing.baseTotal)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-[#E9DCCB] bg-[#FDFCF8]/60 px-5 py-2.5 flex items-center justify-between gap-4 text-[12.5px] text-[#5C5852]">
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <span className="material-symbols-outlined text-[16px] text-[#D68B0E]">
+                          description
+                        </span>
+                        <span>RFQ / Quote Request</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#17181C]">
+                        <span
+                          className="material-symbols-outlined text-[16px] text-[#D68B0E]"
+                          style={{ fontVariationSettings: "'FILL' 1" }}
+                        >
+                          verified_user
+                        </span>
+                        <span>{orgInfo?.name || "Verified Suppliers"}</span>
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Right Column: Price Details & Continue */}
+            <div className="sg-ck-dk-sticky-col">
+              <section className="sg-ck-dk-card p-5" aria-label="Price Details">
+                <h2 className="text-[16px] font-extrabold text-[#17181C]">
+                  Price Details ({summary.itemCount}{" "}
+                  {summary.itemCount === 1 ? "Item" : "Items"})
+                </h2>
+
+                <div className="mt-4 space-y-2.5 text-[13.5px]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#5C5852]">Total Quantity</span>
+                    <span className="font-bold text-[#17181C]">{summary.unitSummary}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#5C5852]">Total MRP</span>
+                    <span className="font-medium text-[#17181C]">
+                      {formatInr(summary.totalMrp)}
+                    </span>
+                  </div>
+                  {summary.discountAmount > 0 && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#5C5852]">Offer Discount</span>
+                      <span className="font-bold text-[#008F55]">
+                        -{formatInr(summary.discountAmount)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="my-4 border-t border-[#E9DCCB]" />
+
+                <div className="flex items-center justify-between">
+                  <span className="text-[15px] font-extrabold text-[#17181C]">
+                    Estimated Total
+                  </span>
+                  <span className="text-[18px] font-extrabold text-[#17181C]">
+                    {formatInr(summary.netAmount)}
+                  </span>
+                </div>
+
+                {summary.discountAmount > 0 && (
+                  <div className="mt-3.5 flex items-center gap-2 rounded-lg bg-[#E8F6EF] px-3 py-2 text-[12.5px] font-semibold text-[#008F55]">
+                    <span className="material-symbols-outlined text-[16px]">sell</span>
+                    <span>
+                      You&apos;re saving {formatInr(summary.discountAmount)} on this order
+                    </span>
+                  </div>
+                )}
+              </section>
+
+              <button
+                type="button"
+                className="sg-ck-dk-primary-btn"
+                onClick={() => router.push(`/buyer/delivery-address${guestSuffix}`)}
+              >
+                <span>Continue</span>
+                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {toast && (
+          <div className={`sg-home-toast ${toast.tone}`} role="status">
+            {toast.text}
+          </div>
+        )}
+      </DesktopCheckoutShell>
+
+      <div className="sg-home-viewport sg-ck-mobile-root">
+        <div className={`sg-home-shell sg-ck-shell ${items.length > 0 ? "cart-bg" : "no-footer"}`}>
         <CheckoutStepperHeader
           title={`My Cart (${items.length})`}
           currentStep={1}
@@ -369,7 +663,7 @@ export default function BuyerCartPage() {
           </div>
         ) : !items.length ? (
           <div className="sg-ck-center-state">
-            <span className="material-symbols-outlined" style={{ fontSize: 64, color: "#C4B5FD" }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 64, color: "#E9DCCB" }}>
               shopping_cart
             </span>
             <h2 className="sg-ck-empty-title">Your cart is empty</h2>
@@ -610,6 +904,7 @@ export default function BuyerCartPage() {
           </div>
         )}
       </div>
+      </div>
 
       {/* Edit Variants & Quantity Sheet */}
       {editRow && (
@@ -644,7 +939,7 @@ export default function BuyerCartPage() {
                   )}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <strong style={{ display: "block", fontSize: 14, color: "#1d1a2b" }}>
+                  <strong style={{ display: "block", fontSize: 14, color: "#17181C" }}>
                     {editRow.catalogItem.name}
                   </strong>
                   <span style={{ display: "block", fontSize: 12, color: "#6b7280", marginTop: 3 }}>
@@ -665,7 +960,7 @@ export default function BuyerCartPage() {
               {editLines.map((line, idx) => (
                 <div key={line.variantKey || String(idx)} className="sg-pdp-size-row">
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "#242033" }}>
+                    <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "#17181C" }}>
                       {buildVariantLineTitle(line, editCategory)}
                     </span>
                     {editCategory === "Fabrics" && editRow.variantSelections?.purchaseType && (
@@ -797,6 +1092,6 @@ export default function BuyerCartPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

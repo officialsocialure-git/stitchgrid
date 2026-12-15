@@ -10,7 +10,7 @@ export default function PostRfqScreen() {
   const [modalVisible, setModalVisible] = useState(true);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#F7F8FC' }}>
+    <View style={{ flex: 1, backgroundColor: '#FDFCF8' }}>
       <AppHeader
         isBack
         role="BUYER"

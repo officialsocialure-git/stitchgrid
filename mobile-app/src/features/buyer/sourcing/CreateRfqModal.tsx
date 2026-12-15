@@ -65,7 +65,7 @@ function ChoiceField({ label, value, options, onSelect, icon }: {
       <Pressable style={styles.choice} onPress={() => setOpen(!open)}>
         {icon ? <MaterialCommunityIcons name={icon as any} size={23} color={PURPLE} /> : null}
         <Text numberOfLines={1} style={styles.choiceText}>{value}</Text>
-        <MaterialCommunityIcons name={open ? 'chevron-up' : 'chevron-down'} size={22} color="#98A0AA" />
+        <MaterialCommunityIcons name={open ? 'chevron-up' : 'chevron-down'} size={22} color="#8F877D" />
       </Pressable>
       {open && (
         <View style={styles.options}>
@@ -91,7 +91,7 @@ function SectionCard({ title, icon, expanded, onToggle, children }: {
           <MaterialCommunityIcons name={icon as any} size={25} color={PURPLE} />
           <Text style={styles.sectionTitle}>{title}</Text>
         </View>
-        <MaterialCommunityIcons name={expanded ? 'chevron-up' : 'chevron-down'} size={23} color="#9AA1AA" />
+        <MaterialCommunityIcons name={expanded ? 'chevron-up' : 'chevron-down'} size={23} color="#8F877D" />
       </Pressable>
       {expanded ? <View style={styles.sectionBody}>{children}</View> : null}
     </View>
@@ -252,12 +252,12 @@ export default function CreateRfqModal({ visible, onClose, onSuccess, supplierOr
                 </View>
               </View>
               <Pressable onPress={close} disabled={submitting} hitSlop={10} style={styles.closeButton}>
-                <MaterialCommunityIcons name="close" size={27} color="#9AA1AA" />
+                <MaterialCommunityIcons name="close" size={27} color="#8F877D" />
               </Pressable>
             </View>
 
             {!!error && <View style={styles.errorBox}><MaterialCommunityIcons name="alert-circle-outline" size={19} color="#B42318" /><Text style={styles.errorText}>{error}</Text></View>}
-            {!!success && <View style={styles.successBox}><MaterialCommunityIcons name="check-circle-outline" size={19} color="#16804A" /><Text style={styles.successText}>{success}</Text></View>}
+            {!!success && <View style={styles.successBox}><MaterialCommunityIcons name="check-circle-outline" size={19} color="#008F55" /><Text style={styles.successText}>{success}</Text></View>}
 
             <ScrollView style={styles.formScroll} contentContainerStyle={styles.formContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <SectionCard title="Product Details" icon="hanger" expanded={expanded.product} onToggle={() => toggle('product')}>
@@ -269,13 +269,13 @@ export default function CreateRfqModal({ visible, onClose, onSuccess, supplierOr
                   <Text style={styles.label}>Colorways</Text>
                   <View style={styles.colorBox}>
                     <View style={styles.chips}>{colors.map(color => (
-                      <View key={color} style={styles.colorChip}><Text style={styles.colorText}>{color}</Text><Pressable onPress={() => setColors(prev => prev.filter(c => c !== color))}><MaterialCommunityIcons name="close" size={15} color="#9299A3" /></Pressable></View>
+                      <View key={color} style={styles.colorChip}><Text style={styles.colorText}>{color}</Text><Pressable onPress={() => setColors(prev => prev.filter(c => c !== color))}><MaterialCommunityIcons name="close" size={15} color="#6E685F" /></Pressable></View>
                     ))}</View>
                     {addingColor ? (
                       <View style={styles.addColorRow}>
                         <TextInput value={newColor} onChangeText={setNewColor} placeholder="Color name" style={styles.addColorInput} />
                         <Pressable onPress={() => { const c = newColor.trim(); if (c && !colors.includes(c)) setColors(prev => [...prev, c]); setNewColor(''); setAddingColor(false); }}><Text style={styles.addColorAction}>Add</Text></Pressable>
-                        <Pressable onPress={() => setAddingColor(false)}><MaterialCommunityIcons name="close" size={19} color="#888" /></Pressable>
+                        <Pressable onPress={() => setAddingColor(false)}><MaterialCommunityIcons name="close" size={19} color="#6E685F" /></Pressable>
                       </View>
                     ) : <Pressable style={styles.addColorButton} onPress={() => setAddingColor(true)}><MaterialCommunityIcons name="plus" size={22} color={PURPLE} /><Text style={styles.addColorAction}>Add Color</Text></Pressable>}
                   </View>
@@ -336,60 +336,60 @@ export default function CreateRfqModal({ visible, onClose, onSuccess, supplierOr
 const styles = StyleSheet.create({
   backdrop:{flex:1,backgroundColor:'rgba(0,0,0,.52)',justifyContent:'center',alignItems:'center',paddingTop:12,paddingBottom:12},
   modalOuter:{width:'96%',height:'94%',maxWidth:680},
-  modal:{flex:1,backgroundColor:ui.surface,borderRadius:27,borderWidth:1,borderColor:'#ECECF0',overflow:'hidden',paddingHorizontal:15,paddingTop:16,paddingBottom:12},
-  modalHeader:{flexDirection:'row',alignItems:'flex-start',gap:9,paddingBottom:14,borderBottomWidth:1,borderBottomColor:'#F0F0F2'},
+  modal:{flex:1,backgroundColor:ui.surface,borderRadius:27,borderWidth:1,borderColor:'#E9DCCB',overflow:'hidden',paddingHorizontal:15,paddingTop:16,paddingBottom:12},
+  modalHeader:{flexDirection:'row',alignItems:'flex-start',gap:9,paddingBottom:14,borderBottomWidth:1,borderBottomColor:'#FDFCF8'},
   headerIntro:{flex:1,flexDirection:'row',alignItems:'center',gap:11},
-  headerIcon:{width:47,height:47,borderRadius:16,backgroundColor:'#F7F1FF',alignItems:'center',justifyContent:'center'},
+  headerIcon:{width:47,height:47,borderRadius:16,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center'},
   headerCopy:{flex:1},
-  modalTitle:{fontSize:20,fontWeight: '700',color:'#151923'},
-  subtitle:{fontSize:13,lineHeight:19,color:'#737B87',marginTop:3},
+  modalTitle:{fontSize:20,fontWeight: '700',color:'#17181C'},
+  subtitle:{fontSize:13,lineHeight:19,color:'#5C5852',marginTop:3},
   closeButton:{width:48,height:48,alignItems:'center',justifyContent:'center'},
   formScroll:{flex:1},
   formContent:{paddingTop:14,paddingBottom:12,gap:13},
-  sectionCard:{borderWidth:1,borderColor:'#E7E7EB',borderRadius:21,padding:14,backgroundColor:ui.surface},
+  sectionCard:{borderWidth:1,borderColor:'#E9DCCB',borderRadius:21,padding:14,backgroundColor:ui.surface},
   sectionHeader:{minHeight:34,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
   sectionTitleRow:{flexDirection:'row',alignItems:'center',gap:11},
-  sectionTitle:{fontSize:16,fontWeight: '700',color:'#191D27'},
+  sectionTitle:{fontSize:16,fontWeight: '700',color:'#17181C'},
   sectionBody:{paddingTop:12,gap:13},
   field:{gap:7},
-  label:{fontSize:13,fontWeight: '700',color:'#303642'},
+  label:{fontSize:13,fontWeight: '700',color:'#17181C'},
   required:{color:'#D92D20'},
-  input:{minHeight:48,borderWidth:1,borderColor:'#E0E1E5',borderRadius:12,paddingHorizontal:13,paddingVertical:10,fontSize:14,color:'#252B35',backgroundColor:ui.surface},
+  input:{minHeight:48,borderWidth:1,borderColor:'#E9DCCB',borderRadius:12,paddingHorizontal:13,paddingVertical:10,fontSize:14,color:'#17181C',backgroundColor:ui.surface},
   textArea:{minHeight:100,paddingTop:12,lineHeight:21},
-  choice:{minHeight:49,borderWidth:1,borderColor:'#E0E1E5',borderRadius:12,paddingHorizontal:13,flexDirection:'row',alignItems:'center',gap:9},
-  choiceText:{flex:1,fontSize:14,color:'#252B35'},
-  options:{borderWidth:1,borderColor:'#E7E4ED',borderRadius:13,overflow:'hidden',backgroundColor:ui.surface},
-  option:{minHeight:43,paddingHorizontal:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:1,borderBottomColor:'#F1F1F3'},
-  optionText:{fontSize:13,color:'#4B5360'},
+  choice:{minHeight:49,borderWidth:1,borderColor:'#E9DCCB',borderRadius:12,paddingHorizontal:13,flexDirection:'row',alignItems:'center',gap:9},
+  choiceText:{flex:1,fontSize:14,color:'#17181C'},
+  options:{borderWidth:1,borderColor:'#E9DCCB',borderRadius:13,overflow:'hidden',backgroundColor:ui.surface},
+  option:{minHeight:43,paddingHorizontal:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:1,borderBottomColor:'#FDFCF8'},
+  optionText:{fontSize:13,color:'#3F3D39'},
   optionSelected:{color:PURPLE,fontWeight: '700'},
-  colorBox:{minHeight:64,borderWidth:1,borderColor:'#E0E1E5',borderRadius:14,padding:10,gap:9},
+  colorBox:{minHeight:64,borderWidth:1,borderColor:'#E9DCCB',borderRadius:14,padding:10,gap:9},
   chips:{flexDirection:'row',flexWrap:'wrap',gap:7},
-  colorChip:{backgroundColor:'#F1F2F4',borderRadius:9,paddingHorizontal:10,paddingVertical:7,flexDirection:'row',alignItems:'center',gap:5},
-  colorText:{fontSize:13,color:'#303642'},
+  colorChip:{backgroundColor:'#E9DCCB',borderRadius:9,paddingHorizontal:10,paddingVertical:7,flexDirection:'row',alignItems:'center',gap:5},
+  colorText:{fontSize:13,color:'#17181C'},
   addColorButton:{flexDirection:'row',alignItems:'center',alignSelf:'flex-start',gap:5,paddingVertical:3},
   addColorAction:{fontSize:14,fontWeight: '700',color:PURPLE},
   addColorRow:{flexDirection:'row',alignItems:'center',gap:9},
-  addColorInput:{height:36,minWidth:120,borderWidth:1,borderColor:'#D8C8F7',borderRadius:9,paddingHorizontal:9,color:'#222',flex:1},
+  addColorInput:{height:36,minWidth:120,borderWidth:1,borderColor:'#F8E0C8',borderRadius:9,paddingHorizontal:9,color:'#17181C',flex:1},
   uploadBox:{minHeight:76,borderWidth:1,borderStyle:'solid',borderColor:ui.border,borderRadius:14,padding:12,flexDirection:'row',alignItems:'center',gap:12,backgroundColor:ui.surfaceMuted},
-  uploadIcon:{width:43,height:43,borderRadius:13,backgroundColor:'#F1E9FF',alignItems:'center',justifyContent:'center'},
-  samplePreview:{width:58,height:58,borderRadius:10,backgroundColor:'#F3F0F8'},
+  uploadIcon:{width:43,height:43,borderRadius:13,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center'},
+  samplePreview:{width:58,height:58,borderRadius:10,backgroundColor:'#FDFCF8'},
   uploadLink:{fontSize:14,fontWeight:'600',color:ui.ink},
   uploadHint:{fontSize: 13,color:ui.muted,marginTop:4},
   sizeHeader:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8},
   syncText:{fontSize:13,fontWeight: '700',color:PURPLE},
   sizeGrid:{flexDirection:'row',flexWrap:'wrap',gap:8},
   sizeCell:{flexGrow:1,flexBasis:'18%',minWidth:68,alignItems:'center',gap:5},
-  sizeLabel:{fontSize: 13,fontWeight: '700',color:'#737B87'},
-  sizeInput:{width:'100%',minHeight:48,borderWidth:1,borderColor:'#E0E1E5',borderRadius:10,textAlign:'center',fontSize:13,fontWeight:'700',color:'#242A34',paddingHorizontal:2},
+  sizeLabel:{fontSize: 13,fontWeight: '700',color:'#5C5852'},
+  sizeInput:{width:'100%',minHeight:48,borderWidth:1,borderColor:'#E9DCCB',borderRadius:10,textAlign:'center',fontSize:13,fontWeight:'700',color:'#17181C',paddingHorizontal:2},
   counter:{fontSize: 12,color:ui.muted},
-  footer:{paddingTop:11,borderTopWidth:1,borderTopColor:'#EEEEF1',gap:9},
-  draftButton:{minHeight:47,borderRadius:13,backgroundColor:'#F3EDFF',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9},
+  footer:{paddingTop:11,borderTopWidth:1,borderTopColor:'#E9DCCB',gap:9},
+  draftButton:{minHeight:47,borderRadius:13,backgroundColor:'#FDFCF8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9},
   draftText:{fontSize:14,fontWeight: '700',color:PURPLE},
   publishButton:{minHeight:49,borderRadius:13,backgroundColor:PURPLE,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9},
   publishText:{fontSize:15,fontWeight: '700',color:ui.surface},
   disabled:{opacity:.55},
   errorBox:{marginTop:10,padding:10,borderRadius:11,backgroundColor:'#FFF1F0',flexDirection:'row',alignItems:'center',gap:8},
   errorText:{flex:1,fontSize: 13,color:'#B42318',lineHeight:17},
-  successBox:{marginTop:10,padding:10,borderRadius:11,backgroundColor:'#ECFDF3',flexDirection:'row',alignItems:'center',gap:8},
-  successText:{flex:1,fontSize: 13,color:'#16804A',lineHeight:17,fontWeight:'700'},
+  successBox:{marginTop:10,padding:10,borderRadius:11,backgroundColor:'#E8F6EF',flexDirection:'row',alignItems:'center',gap:8},
+  successText:{flex:1,fontSize: 13,color:'#008F55',lineHeight:17,fontWeight:'700'},
 });

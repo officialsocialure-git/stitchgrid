@@ -77,21 +77,21 @@ export default function BuyerWishlistScreen({ guestMode = false }: { guestMode?:
     const unit = product.businessCategory === 'Fabrics' ? 'metres' : 'pcs';
     return <View key={product.id} style={s.card}>
       <Pressable style={s.photoWrap} onPress={() => router.push({ pathname: '/buyer/product/[productId]', params: { productId: product.id } } as any)}>
-        {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.photo} resizeMode="cover" /> : <View style={s.noPhoto}><MaterialCommunityIcons name="image-outline" size={34} color="#A3A3A3"/></View>}
+        {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.photo} resizeMode="cover" /> : <View style={s.noPhoto}><MaterialCommunityIcons name="image-outline" size={34} color="#8F877D"/></View>}
         <View style={s.stock}><View style={s.stockDot}/><Text style={s.stockText}>{stockLabel}</Text></View>
       </Pressable>
       <View style={s.info}>
         <Text numberOfLines={1} style={s.productName}>{product.name}</Text>
         <View style={s.supplierRow}>
           <Text numberOfLines={1} style={s.supplierName}>{org?.name || 'Supplier'}</Text>
-          {isVerified ? <><MaterialCommunityIcons name="check-decagram" size={14} color="#10A765"/><Text style={s.verified}>Verified supplier</Text></> : null}
+          {isVerified ? <><MaterialCommunityIcons name="check-decagram" size={14} color="#008F55"/><Text style={s.verified}>Verified supplier</Text></> : null}
         </View>
         <Text numberOfLines={1} style={s.price}>{price}{maxPrice ? <Text style={s.priceRange}>{maxPrice}</Text> : null}<Text style={s.unit}> / {product.businessCategory === 'Fabrics' ? 'metre' : 'piece'}</Text></Text>
         <View style={s.metaRow}>
-          <MaterialCommunityIcons name="package-variant-closed" size={15} color="#4B5563"/>
+          <MaterialCommunityIcons name="package-variant-closed" size={15} color="#3F3D39"/>
           <Text numberOfLines={1} style={s.metaText}>MOQ {product.moq ? Number(product.moq).toLocaleString('en-IN') : 'On request'} {unit}</Text>
           <View style={s.metaDivider}/>
-          <MaterialCommunityIcons name="map-marker-outline" size={16} color="#4B5563"/>
+          <MaterialCommunityIcons name="map-marker-outline" size={16} color="#3F3D39"/>
           <Text numberOfLines={1} style={s.metaText}>{org?.city || org?.country || 'India'}</Text>
         </View>
       </View>
@@ -104,14 +104,14 @@ export default function BuyerWishlistScreen({ guestMode = false }: { guestMode?:
   return <View style={s.screen}>
     <AppHeader role="BUYER" showLogo showCart guestMode={guestMode} />
     <View style={s.pageHeader}>
-      <Pressable onPress={() => router.back()} style={s.back} accessibilityRole="button" accessibilityLabel="Go back"><MaterialCommunityIcons name="arrow-left" size={25} color="#111827"/></Pressable>
+      <Pressable onPress={() => router.back()} style={s.back} accessibilityRole="button" accessibilityLabel="Go back"><MaterialCommunityIcons name="arrow-left" size={25} color="#17181C"/></Pressable>
       <Text style={s.title}>My Wishlist</Text>
     </View>
     <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loadWishlist(true)} tintColor={ui.accent} colors={[ui.accent]}/>}>
-      <View style={s.countRow}><Text style={s.count}>{items.length} saved items</Text><View style={s.sort}><Text style={s.sortText}>Recently added</Text><MaterialCommunityIcons name="chevron-down" size={18} color="#374151"/></View></View>
+      <View style={s.countRow}><Text style={s.count}>{items.length} saved items</Text><View style={s.sort}><Text style={s.sortText}>Recently added</Text><MaterialCommunityIcons name="chevron-down" size={18} color="#3F3D39"/></View></View>
       {loading ? <ProductGridSkeleton count={4}/> : items.length ? <View style={s.grid}>{items.map(renderProduct)}</View> :
-        <View style={s.empty}><MaterialCommunityIcons name="heart-outline" size={46} color="#A78BFA"/><Text style={s.emptyTitle}>Your wishlist is empty</Text><Text style={s.emptyText}>Save products from the marketplace and they’ll appear here.</Text><Pressable style={s.exploreButton} onPress={() => router.replace(guestMode ? '/buyer/products?guest=1' as any : '/buyer/products' as any)}><Text style={s.exploreText}>Explore Products</Text></Pressable></View>}
+        <View style={s.empty}><MaterialCommunityIcons name="heart-outline" size={46} color="#D68B0E"/><Text style={s.emptyTitle}>Your wishlist is empty</Text><Text style={s.emptyText}>Save products from the marketplace and they’ll appear here.</Text><Pressable style={s.exploreButton} onPress={() => router.replace(guestMode ? '/buyer/products?guest=1' as any : '/buyer/products' as any)}><Text style={s.exploreText}>Explore Products</Text></Pressable></View>}
     </ScrollView>
     <AppBottomNav role="BUYER" activeSection="wishlist" guestMode={guestMode} onNavigate={section => {
       if (guestMode) {
@@ -130,42 +130,42 @@ export default function BuyerWishlistScreen({ guestMode = false }: { guestMode?:
 
 const s = StyleSheet.create({
   screen:{flex:1,backgroundColor:'#FFFFFF'},
-  pageHeader:{height:58,flexDirection:'row',alignItems:'center',paddingHorizontal:16,borderBottomWidth:1,borderBottomColor:'#F0EDF5',gap:12},
+  pageHeader:{height:58,flexDirection:'row',alignItems:'center',paddingHorizontal:16,borderBottomWidth:1,borderBottomColor:'#FDFCF8',gap:12},
   back:{width:30,height:42,alignItems:'flex-start',justifyContent:'center'},
-  title:{fontSize:20,fontWeight:'800',color:'#111827'},
+  title:{fontSize:20,fontWeight:'800',color:'#17181C'},
   content:{paddingHorizontal:16,paddingTop:16,paddingBottom:24,gap:18},
-  syncBanner:{minHeight:76,borderRadius:16,backgroundColor:'#F2E9FF',paddingHorizontal:15,paddingVertical:12,flexDirection:'row',alignItems:'center',gap:13},
+  syncBanner:{minHeight:76,borderRadius:16,backgroundColor:'#FDFCF8',paddingHorizontal:15,paddingVertical:12,flexDirection:'row',alignItems:'center',gap:13},
   syncCopy:{flex:1,gap:4},
-  syncTitle:{fontSize:13,fontWeight:'800',color:'#21133E'},
-  syncSubtitle:{fontSize:12,color:'#625879'},
+  syncTitle:{fontSize:13,fontWeight:'800',color:'#17181C'},
+  syncSubtitle:{fontSize:12,color:'#5C5852'},
   loginLink:{fontSize:12,fontWeight:'800',color:ui.accent,paddingHorizontal:4},
   countRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
-  count:{fontSize:16,fontWeight:'800',color:'#111827'},
-  sort:{height:38,minWidth:142,borderWidth:1,borderColor:'#E5E1EC',borderRadius:13,paddingHorizontal:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
-  sortText:{fontSize:12,color:'#202536',fontWeight:'600'},
+  count:{fontSize:16,fontWeight:'800',color:'#17181C'},
+  sort:{height:38,minWidth:142,borderWidth:1,borderColor:'#E9DCCB',borderRadius:13,paddingHorizontal:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
+  sortText:{fontSize:12,color:'#17181C',fontWeight:'600'},
   grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:18},
   card:{width:'48.6%',backgroundColor:'transparent',overflow:'visible'},
-  photoWrap:{height:174,backgroundColor:'#F4F2F7',borderRadius:6,overflow:'hidden'},
+  photoWrap:{height:174,backgroundColor:'#FDFCF8',borderRadius:6,overflow:'hidden'},
   photo:{width:'100%',height:'100%'},
   noPhoto:{flex:1,alignItems:'center',justifyContent:'center'},
-  stock:{position:'absolute',left:0,bottom:0,backgroundColor:'#10A765',borderRadius:0,paddingHorizontal:9,paddingVertical:5,flexDirection:'row',alignItems:'center',gap:5},
+  stock:{position:'absolute',left:0,bottom:0,backgroundColor:'#008F55',borderRadius:0,paddingHorizontal:9,paddingVertical:5,flexDirection:'row',alignItems:'center',gap:5},
   stockDot:{width:6,height:6,borderRadius:3,backgroundColor:'#FFFFFF'},
   stockText:{fontSize:10,fontWeight:'800',color:'#FFFFFF'},
   info:{paddingHorizontal:0,paddingTop:8,paddingBottom:10,gap:5},
-  productName:{fontSize:13,fontWeight:'800',color:'#111827'},
+  productName:{fontSize:13,fontWeight:'800',color:'#17181C'},
   supplierRow:{flexDirection:'row',alignItems:'center',gap:4},
-  supplierName:{fontSize:10,color:'#4B5563',maxWidth:'54%'},
-  verified:{fontSize:9,color:'#10A765',fontWeight:'700',flexShrink:1},
+  supplierName:{fontSize:10,color:'#3F3D39',maxWidth:'54%'},
+  verified:{fontSize:9,color:'#008F55',fontWeight:'700',flexShrink:1},
   price:{fontSize:15,fontWeight:'900',color:ui.accent},
   priceRange:{fontSize:13,fontWeight:'800',color:ui.accent},
-  unit:{fontSize:10,fontWeight:'500',color:'#111827'},
+  unit:{fontSize:10,fontWeight:'500',color:'#17181C'},
   metaRow:{flexDirection:'row',alignItems:'center',gap:4},
-  metaText:{fontSize:9,color:'#374151',flexShrink:1},
-  metaDivider:{height:16,width:1,backgroundColor:'#D1D5DB',marginHorizontal:3},
+  metaText:{fontSize:9,color:'#3F3D39',flexShrink:1},
+  metaDivider:{height:16,width:1,backgroundColor:'#E9DCCB',marginHorizontal:3},
   heart:{position:'absolute',right:9,top:9,width:34,height:34,borderRadius:17,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center'},
   empty:{alignItems:'center',paddingVertical:60,paddingHorizontal:22,gap:10},
-  emptyTitle:{fontSize:18,fontWeight:'800',color:'#111827'},
-  emptyText:{fontSize:13,color:'#6B7280',textAlign:'center',lineHeight:19},
+  emptyTitle:{fontSize:18,fontWeight:'800',color:'#17181C'},
+  emptyText:{fontSize:13,color:'#5C5852',textAlign:'center',lineHeight:19},
   exploreButton:{marginTop:8,backgroundColor:ui.accent,borderRadius:12,paddingHorizontal:20,paddingVertical:12},
   exploreText:{color:'#FFFFFF',fontWeight:'800',fontSize:13},
 });

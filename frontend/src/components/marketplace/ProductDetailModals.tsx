@@ -217,15 +217,15 @@ export function VariantCartModal({
               )}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <strong style={{ display: "block", fontSize: 14, color: "#1d1a2b" }}>
+              <strong style={{ display: "block", fontSize: 14, color: "#17181C" }}>
                 {product.name}
               </strong>
-              <span style={{ display: "block", fontSize: 13.5, fontWeight: 800, color: "#5b13ec", marginTop: 2 }}>
+              <span style={{ display: "block", fontSize: 13.5, fontWeight: 800, color: "#D68B0E", marginTop: 2 }}>
                 {effectiveUnitPrice > 0
                   ? `${formatMoney(effectiveUnitPrice, product.currency)} / ${unit}`
                   : "Price on request"}
               </span>
-              <span style={{ display: "block", fontSize: 12, color: "#777383", marginTop: 2 }}>
+              <span style={{ display: "block", fontSize: 12, color: "#6E685F", marginTop: 2 }}>
                 MOQ: {minQty.toLocaleString("en-IN")} {pluralizeUnit(unit, minQty)}
               </span>
             </div>
@@ -543,7 +543,7 @@ export function DirectOrderRfqModal({
             <form className="sg-pdp-rfq-form" onSubmit={handleSubmit}>
               <div className="sg-pdp-rfq-field">
                 <label>Supplier</label>
-                <input type="text" value={supplierName} readOnly style={{ background: "#f8f8fb" }} />
+                <input type="text" value={supplierName} readOnly style={{ background: "#FDFCF8" }} />
               </div>
               <div className="sg-pdp-rfq-field">
                 <label>Order Quantity ({pluralizeUnit(unit, quantity)})</label>
@@ -609,7 +609,7 @@ export function KeyAttributesModal({
         <div className="sg-sheet-header">
           <div>
             <h3>Key attributes</h3>
-            <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "#777185" }}>
+            <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "#6E685F" }}>
               {attributes.length} product specifications
             </p>
           </div>
@@ -668,7 +668,7 @@ export function FactoryGalleryModal({
         <div className="sg-sheet-header">
           <div>
             <h3>{selected ? "Factory Photo" : "Factory Snippet"}</h3>
-            <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "#777185" }}>
+            <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "#6E685F" }}>
               {selected
                 ? "Supplier-uploaded factory image"
                 : `${media.length} factory ${media.length === 1 ? "photo" : "photos"}`}
@@ -825,7 +825,7 @@ export function SupplierAndReviewsModal({
         <div className="sg-sheet-header">
           <div>
             <h3>{profile?.name || fallbackOrgName}</h3>
-            <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "#777185" }}>
+            <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "#6E685F" }}>
               {profile?.businessType || "Manufacturer / Supplier"}
               {profile?.city ? ` · ${profile.city}` : ""}
               {profile?.country ? `, ${profile.country}` : ""}
@@ -861,7 +861,7 @@ export function SupplierAndReviewsModal({
               <div className="sg-pdp-card">
                 <div className="sg-pdp-spec-row">
                   <span className="sg-pdp-spec-label">Verification</span>
-                  <span className="sg-pdp-spec-value" style={{ color: "#16804a" }}>
+                  <span className="sg-pdp-spec-value" style={{ color: "#008F55" }}>
                     {profile?.verificationStatus === "APPROVED" ? "Verified Supplier" : "Registered"}
                   </span>
                 </div>
@@ -979,7 +979,7 @@ export function SupplierAndReviewsModal({
                         </span>
                       </div>
                       {rev.comment && (
-                        <p style={{ margin: 0, fontSize: 12.5, color: "#454052" }}>{rev.comment}</p>
+                        <p style={{ margin: 0, fontSize: 12.5, color: "#5C5852" }}>{rev.comment}</p>
                       )}
                       <span style={{ fontSize: 11, color: "#9ca3af" }}>
                         {new Date(rev.createdAt).toLocaleDateString()}
@@ -1003,7 +1003,7 @@ export function SupplierAndReviewsModal({
                         </span>
                       </div>
                       {rev.comment && (
-                        <p style={{ margin: 0, fontSize: 12.5, color: "#454052" }}>{rev.comment}</p>
+                        <p style={{ margin: 0, fontSize: 12.5, color: "#5C5852" }}>{rev.comment}</p>
                       )}
                     </div>
                   ))}
@@ -1014,7 +1014,7 @@ export function SupplierAndReviewsModal({
                 <div className="sg-pdp-card">
                   <h4 className="sg-pdp-section-h3">Write a Product Review</h4>
                   {reviewDone ? (
-                    <p style={{ margin: 0, fontSize: 12.5, color: "#15803d", fontWeight: 600 }}>
+                    <p style={{ margin: 0, fontSize: 12.5, color: "#008F55", fontWeight: 600 }}>
                       Thank you! Your verified review has been saved.
                     </p>
                   ) : (

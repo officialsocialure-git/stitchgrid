@@ -89,7 +89,7 @@ export function SampleDetailsModal({
     : isChecking
     ? "bg-blue-50 text-blue-700 border-blue-200"
     : isDispatched
-    ? "bg-purple-50 text-purple-700 border-purple-200"
+    ? "bg-[#F8E0C8] text-[#B87409] border-[#E9DCCB]"
     : "bg-amber-50 text-amber-800 border-amber-200";
 
   // Resolve stored supplier photo URLs against the backend origin.
@@ -213,7 +213,7 @@ export function SampleDetailsModal({
                     onClick={() => setActiveImageIndex(idx)}
                     className={`h-14 rounded-xl border overflow-hidden p-0.5 transition-all ${
                       activeImageIndex === idx
-                        ? "border-[#5B13EC] ring-2 ring-[#5B13EC]/20 shadow-xs"
+                        ? "border-[#D68B0E] ring-2 ring-[#D68B0E]/20 shadow-xs"
                         : "border-slate-200 bg-white hover:border-slate-300"
                     }`}
                   >
@@ -295,7 +295,7 @@ export function SampleDetailsModal({
                 onClick={() => setActiveTab(tabKey)}
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                   isActive
-                    ? "bg-[#5B13EC] text-white shadow-sm"
+                    ? "bg-[#D68B0E] text-white shadow-sm"
                     : "bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/80"
                 }`}
               >
@@ -337,7 +337,7 @@ export function SampleDetailsModal({
                 {techPackFile ? (
                   <a href={techPackFile.url} target="_blank" rel="noreferrer" className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="material-symbols-outlined text-[#5B13EC] text-[22px]">description</span>
+                      <span className="material-symbols-outlined text-[#D68B0E] text-[22px]">description</span>
                       <div className="truncate">
                         <span className="text-xs font-bold text-slate-900 block truncate">{techPackFile.filename || techPackFile.label}</span>
                         <span className="text-[11px] text-slate-500 font-mono">{techPackFile.size ? `${(techPackFile.size / 1024 / 1024).toFixed(1)} MB` : "Uploaded file"}</span>
@@ -383,9 +383,9 @@ export function SampleDetailsModal({
           <div className="space-y-2 animate-fade-in text-xs sm:text-sm">
             {(Array.isArray(sample.files) ? sample.files : Array.isArray(sample.parsedMeta?.files) ? sample.parsedMeta.files : []).length > 0 ? (
               (Array.isArray(sample.files) ? sample.files : sample.parsedMeta.files).map((file: any, index: number) => (
-                <a key={file.url || index} href={file.url} target="_blank" rel="noreferrer" className="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between hover:border-[#5B13EC]/40">
+                <a key={file.url || index} href={file.url} target="_blank" rel="noreferrer" className="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between hover:border-[#D68B0E]/40">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="material-symbols-outlined text-[#5B13EC]">description</span>
+                    <span className="material-symbols-outlined text-[#D68B0E]">description</span>
                     <div className="min-w-0">
                       <span className="text-xs font-bold text-slate-900 block truncate">{file.filename || file.label || "Sample attachment"}</span>
                       <span className="text-[11px] text-slate-500">{file.size ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : "Uploaded file"}</span>
@@ -469,7 +469,7 @@ export function SampleDetailsModal({
               className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 shadow-sm ${
                 isApproved
                   ? "bg-emerald-600 text-white cursor-default"
-                  : "bg-[#5B13EC] hover:bg-[#4d0ecf] text-white active:scale-98"
+                  : "bg-[#D68B0E] hover:bg-[#B87409] text-white active:scale-98"
               }`}
             >
               <span className="material-symbols-outlined text-[16px]">check</span>

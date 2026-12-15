@@ -14,6 +14,8 @@ import {
   type MarketplaceProduct,
 } from "./homeConfig";
 import { CartDrawerModal } from "./HomeModals";
+import { BuyerMobileHeader } from "./BuyerMobileHeader";
+import { BuyerMobileBottomNav } from "./BuyerMobileBottomNav";
 import {
   CATEGORY_MODULE_SCREENS,
   resolveCategoryScreenKey,
@@ -639,57 +641,12 @@ export default function BuyerCategoriesPage() {
     <div className="sg-cat-viewport">
       <div className="sg-cat-shell">
         {/* A. FIXED TOP BRAND HEADER */}
-        <header className="sg-home-header">
-          <button
-            type="button"
-            className="sg-brand-wordmark"
-            onClick={() => router.push(buildHomeUrl())}
-            aria-label="STITCHGRID Home"
-          >
-            <span className="sg-wordmark-stitch">STITCH</span>
-            <span className="sg-wordmark-grid">GRID</span>
-          </button>
-
-          <div className="sg-header-actions">
-            <button
-              type="button"
-              className="sg-header-icon-btn"
-              onClick={() => router.push(auth.isBuyer ? "/buyer/wishlist" : "/buyer/wishlist?guest=1")}
-              aria-label={`Saved Wishlist (${wishlistIds.length})`}
-            >
-              <svg viewBox="0 0 24 24" className="sg-header-svg" aria-hidden="true">
-                <path
-                  d="M12 20.6l-1.45-1.32C5.4 14.56 2 11.48 2 7.75 2 4.72 4.42 2.4 7.45 2.4c1.74 0 3.41.81 4.55 2.09C13.14 3.21 14.81 2.4 16.55 2.4 19.58 2.4 22 4.72 22 7.75c0 3.73-3.4 6.81-8.55 11.54L12 20.6z"
-                  fill={wishlistOpen ? "#5B13EC" : "none"}
-                  stroke={wishlistOpen ? "#5B13EC" : "#111827"}
-                  strokeWidth="1.9"
-                />
-              </svg>
-              {wishlistIds.length > 0 && <span className="sg-wishlist-dot" aria-hidden="true" />}
-            </button>
-
-            <button
-              type="button"
-              className="sg-header-icon-btn"
-              onClick={() => router.push(`/buyer/cart${guestMode ? "?guest=1" : ""}`)}
-              aria-label={`Cart (${cartItems.length})`}
-            >
-              <svg viewBox="0 0 24 24" className="sg-header-svg" aria-hidden="true">
-                <path
-                  d="M3 4h2.2l1.9 9.2a1.2 1.2 0 0 0 1.18.96h8.95a1.2 1.2 0 0 0 1.16-.9l1.45-5.76H6.1"
-                  fill="none"
-                  stroke="#111827"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle cx="9.2" cy="19.2" r="1.45" fill="#111827" />
-                <circle cx="17.2" cy="19.2" r="1.45" fill="#111827" />
-              </svg>
-              <span className="sg-cart-badge">{cartItems.length}</span>
-            </button>
-          </div>
-        </header>
+        <BuyerMobileHeader
+          cartCount={cartItems.length}
+          wishlistCount={wishlistIds.length}
+          guestMode={guestMode}
+          onLogoPress={() => router.push(buildHomeUrl())}
+        />
 
         {/* B. CATEGORY SUBHEADER */}
         <div className="sg-cat-subheader">
@@ -894,92 +851,12 @@ export default function BuyerCategoriesPage() {
         </div>
 
         {/* E. FIXED BOTTOM NAVIGATION */}
-        <nav className="sg-bottom-nav" aria-label="Primary navigation">
-          <button
-            type="button"
-            className="sg-nav-item"
-            onClick={() => router.push(buildHomeUrl())}
-          >
-            <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
-              <path
-                d="M12 3.2L3.5 10.2V20.5h5.8v-5.8h5.4v5.8h5.8V10.2L12 3.2Z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.85"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>Home</span>
-          </button>
-
-          <button
-            type="button"
-            className="sg-nav-item active"
-            onClick={() => handleSelectTab("all-categories")}
-          >
-            <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
-              <rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.4" fill="currentColor" />
-              <rect x="13.3" y="3.5" width="7.2" height="7.2" rx="1.4" fill="currentColor" />
-              <rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.4" fill="currentColor" />
-              <rect x="13.3" y="13.3" width="7.2" height="7.2" rx="1.4" fill="currentColor" />
-            </svg>
-            <span>Categories</span>
-          </button>
-
-          <button
-            type="button"
-            className="sg-nav-item"
-            onClick={() => router.push(auth.isAuthenticated ? "/orders" : "/login")}
-          >
-            <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
-              <path
-                d="M12 2.8L4 7.2v9.6l8 4.4 8-4.4V7.2l-8-4.4Zm0 0v8.6m0 0l8-4.2m-8 4.2L4 7.2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>Orders</span>
-          </button>
-
-          <button
-            type="button"
-            className="sg-nav-item"
-            onClick={() => router.push(auth.isAuthenticated ? "/messages" : "/login")}
-          >
-            <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
-              <path
-                d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H9l-5 4V5.5Z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <path d="M8 8.5h8M8 12h5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-            <span>Chats</span>
-          </button>
-
-          <button
-            type="button"
-            className="sg-nav-item"
-            onClick={() => router.push(auth.isAuthenticated ? "/settings" : "/login")}
-          >
-            <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
-              <circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.9" />
-              <path
-                d="M5 20a7 7 0 0 1 14 0"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span>Profile</span>
-          </button>
-        </nav>
+        <BuyerMobileBottomNav
+          activeTab="categories"
+          guestMode={guestMode}
+          onHomePress={() => router.push(buildHomeUrl())}
+          onCategoriesPress={() => handleSelectTab("all-categories")}
+        />
 
         {toast && (
           <div className={`sg-home-toast ${toast.tone}`} role="status">

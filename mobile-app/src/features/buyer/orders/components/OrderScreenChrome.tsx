@@ -13,9 +13,9 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 
-export const ORDERS_PURPLE = '#5B13EC';
-export const ORDERS_LIGHT_PURPLE = '#F4EFFC';
-export const ORDERS_GREEN = '#10B981';
+export const ORDERS_PURPLE = '#D68B0E';
+export const ORDERS_LIGHT_PURPLE = '#F8E0C8';
+export const ORDERS_GREEN = '#008F55';
 
 export type StepNodeState = 'done' | 'active' | 'pending' | 'warning';
 
@@ -44,7 +44,7 @@ export function OrderHeaderChrome({
           accessibilityRole="button"
           accessibilityLabel={`Back from ${title}`}
         >
-          <MaterialCommunityIcons name="arrow-left" size={22} color="#111827" />
+          <MaterialCommunityIcons name="arrow-left" size={22} color="#17181C" />
         </Pressable>
         <Text style={styles.subHeaderTitle} numberOfLines={1}>
           {title}
@@ -93,18 +93,18 @@ export function OrderFilterBar<T extends string>({
       </ScrollView>
 
       <View style={styles.searchBox}>
-        <MaterialCommunityIcons name="magnify" size={18} color="#6B7280" />
+        <MaterialCommunityIcons name="magnify" size={18} color="#5C5852" />
         <TextInput
           value={search}
           onChangeText={onChangeSearch}
           placeholder="Search by Order ID, Supplier..."
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor="#8F877D"
           style={styles.searchInput}
           returnKeyType="search"
         />
         {search.length > 0 ? (
           <Pressable onPress={() => onChangeSearch('')} hitSlop={8}>
-            <MaterialCommunityIcons name="close-circle" size={16} color="#9CA3AF" />
+            <MaterialCommunityIcons name="close-circle" size={16} color="#8F877D" />
           </Pressable>
         ) : null}
       </View>
@@ -186,7 +186,7 @@ export function OrderProductPreview({
         {imageUri ? (
           <Image source={{ uri: imageUri }} style={styles.productThumbImg} resizeMode="contain" />
         ) : (
-          <MaterialCommunityIcons name="tshirt-crew-outline" size={28} color="#9CA3AF" />
+          <MaterialCommunityIcons name="tshirt-crew-outline" size={28} color="#8F877D" />
         )}
       </View>
       <View style={styles.productInfo}>
@@ -196,7 +196,7 @@ export function OrderProductPreview({
         <Text style={styles.productQty}>{qtyLabel}</Text>
         <Text style={styles.productAmount}>{amountLabel}</Text>
       </View>
-      <MaterialCommunityIcons name="chevron-right" size={20} color="#6B7280" />
+      <MaterialCommunityIcons name="chevron-right" size={20} color="#5C5852" />
     </Pressable>
   );
 }
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1EEFA',
+    borderBottomColor: '#FDFCF8',
   },
   backBtn: {
     padding: 2,
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 18,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
     letterSpacing: -0.2,
   },
   filterBlock: {
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     gap: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
   },
   filterPillsRow: {
     flexDirection: 'row',
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   filterPill: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   filterPillText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#374151',
+    color: '#3F3D39',
   },
   filterPillTextActive: {
     color: '#FFFFFF',
@@ -282,8 +282,8 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#F9FAFB',
+    borderColor: '#E9DCCB',
+    backgroundColor: '#FDFCF8',
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 13,
-    color: '#111827',
+    color: '#17181C',
     padding: 0,
   },
   stepperWrap: {
@@ -313,14 +313,14 @@ const styles = StyleSheet.create({
   stepLineHalf: {
     flex: 1,
     height: 1.5,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#E9DCCB',
   },
   stepDot: {
     width: 18,
     height: 18,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: '#D1D5DB',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 10,
     lineHeight: 12.5,
-    color: '#4B5563',
+    color: '#3F3D39',
     fontWeight: '500',
     textAlign: 'center',
     paddingHorizontal: 2,
@@ -350,9 +350,9 @@ const styles = StyleSheet.create({
     width: 62,
     height: 62,
     borderRadius: 10,
-    backgroundColor: '#F8F7FC',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EFEBF8',
+    borderColor: '#FDFCF8',
     padding: 4,
     alignItems: 'center',
     justifyContent: 'center',
@@ -369,16 +369,16 @@ const styles = StyleSheet.create({
   productName: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   productQty: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#5C5852',
   },
   productAmount: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
     marginTop: 1,
   },
 });

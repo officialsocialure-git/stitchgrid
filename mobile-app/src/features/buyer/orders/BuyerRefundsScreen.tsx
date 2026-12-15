@@ -147,7 +147,7 @@ export default function BuyerRefundsScreen() {
         </ScrollView>
       ) : error ? (
         <View style={styles.stateBox}>
-          <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#9CA3AF" />
+          <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#8F877D" />
           <Text style={styles.stateTitle}>Unable to load refunds</Text>
           <Text style={styles.stateDesc}>{error}</Text>
           <Pressable onPress={() => void load(false)} style={styles.primaryBtn}>
@@ -156,7 +156,7 @@ export default function BuyerRefundsScreen() {
         </View>
       ) : filtered.length === 0 ? (
         <View style={styles.stateBox}>
-          <MaterialCommunityIcons name="cached" size={44} color="#C4B5FD" />
+          <MaterialCommunityIcons name="cached" size={44} color="#E9DCCB" />
           <Text style={styles.stateTitle}>No refunds found</Text>
           <Text style={styles.stateDesc}>
             Any refund requests or completed refunds for your orders will be tracked here.
@@ -210,7 +210,7 @@ export default function BuyerRefundsScreen() {
                       styles.statusPill,
                       {
                         backgroundColor: isCompleted
-                          ? '#DCFCE7'
+                          ? '#E8F6EF'
                           : isRejected
                             ? '#FEE2E2'
                             : '#FEF3C7',
@@ -222,7 +222,7 @@ export default function BuyerRefundsScreen() {
                         styles.statusPillText,
                         {
                           color: isCompleted
-                            ? '#15803D'
+                            ? '#008F55'
                             : isRejected
                               ? '#B91C1C'
                               : '#B45309',
@@ -279,14 +279,14 @@ export default function BuyerRefundsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F9FAFB' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   scroll: { flex: 1 },
   list: { padding: 14, paddingBottom: 24, gap: 12 },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     padding: 13,
     gap: 8,
   },
@@ -296,8 +296,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  poText: { fontSize: 14.5, fontWeight: '800', color: '#111827' },
-  supplierText: { fontSize: 12.5, color: '#4B5563', fontWeight: '500', marginTop: 1 },
+  poText: { fontSize: 14.5, fontWeight: '800', color: '#17181C' },
+  supplierText: { fontSize: 12.5, color: '#3F3D39', fontWeight: '500', marginTop: 1 },
   statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   statusPillText: { fontSize: 11, fontWeight: '700' },
   completedDateRow: {
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingVertical: 2,
   },
-  completedDateText: { fontSize: 12, fontWeight: '600', color: '#374151' },
+  completedDateText: { fontSize: 12, fontWeight: '600', color: '#3F3D39' },
   solidFullBtn: {
     height: 40,
     borderRadius: 10,
@@ -336,8 +336,8 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: '#FFFFFF',
   },
-  stateTitle: { fontSize: 17, fontWeight: '800', color: '#111827' },
-  stateDesc: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  stateTitle: { fontSize: 17, fontWeight: '800', color: '#17181C' },
+  stateDesc: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
   primaryBtn: {
     marginTop: 4,
     backgroundColor: ORDERS_PURPLE,

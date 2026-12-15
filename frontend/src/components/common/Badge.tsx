@@ -17,8 +17,8 @@ export function Badge({
   icon,
 }: BadgeProps) {
   const variants = {
-    primary: "bg-primary-fixed text-primary border-primary-fixed-dim",
-    success: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    primary: "bg-[#F8E0C8] text-[#17181C] border-[#E9DCCB]",
+    success: "bg-[#E8F6EF] text-[#008F55] border-[#B6E0CB]",
     warning: "bg-amber-50 text-amber-700 border-amber-200",
     error: "bg-rose-50 text-rose-700 border-rose-200",
     neutral: "bg-surface-container-high text-on-surface-variant border-outline-variant/40",

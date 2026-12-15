@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { Suspense, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { Badge } from "@/components/common/Badge";
@@ -8,6 +8,7 @@ import { Button } from "@/components/common/Button";
 import { marketplaceService } from "@/services/marketplace.service";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { PaymentSetupReminder } from "@/features/payments/PaymentSetupReminder";
+import { BuyerMobileOrdersView } from "@/components/orders/BuyerMobileOrdersView";
 
 interface LiveOrder {
   id: string;
@@ -123,7 +124,19 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-24 sm:pb-0">
+    <>
+      {!isSupplier && (
+        <Suspense fallback={<div className="md:hidden p-4 text-xs text-[#5C5852]">Loading orders...</div>}>
+          <BuyerMobileOrdersView />
+        </Suspense>
+      )}
+      <div
+        className={
+          !isSupplier
+            ? "hidden md:block space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-24 sm:pb-0"
+            : "space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-24 sm:pb-0"
+        }
+      >
       {isSupplier && <PaymentSetupReminder placement="orders" />}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 sm:pb-4 border-b border-surface-container-high">
         <div>
@@ -238,7 +251,7 @@ export default function OrdersPage() {
                 </div>
 
                 {/* Progress Bar */}
-                <div className="bg-[#f7f2ff] p-3.5 sm:p-4 rounded-2xl border border-purple-100">
+                <div className="bg-[#FDFCF8] p-3.5 sm:p-4 rounded-2xl border border-[#E9DCCB]">
                   <div className="flex items-center justify-between text-xs mb-1.5 font-mono">
                     <span className="text-primary font-bold">{po.currentMilestone}</span>
                     <span className="text-secondary">{po.progress}% Completed</span>
@@ -408,6 +421,7 @@ export default function OrdersPage() {
           })}
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

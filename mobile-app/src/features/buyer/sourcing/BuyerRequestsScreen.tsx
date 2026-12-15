@@ -224,7 +224,7 @@ export default function BuyerRequestsScreen() {
   return (
     <View style={styles.screen}>
       <LinearGradient
-        colors={['#FAF8FF', '#F3ECFF', '#EFE6FF']}
+        colors={['#FDFCF8', '#FDFCF8', '#FDFCF8']}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
         style={styles.fullFill}
@@ -252,7 +252,7 @@ export default function BuyerRequestsScreen() {
           {bannerUrl ? <Image source={{ uri: bannerUrl }} style={[styles.fullFill, styles.bannerBackgroundImage]} resizeMode="cover" /> : null}
           {bannerUrl ? (
             <LinearGradient
-              colors={['rgba(250,247,255,0.95)', 'rgba(250,247,255,0.78)', 'rgba(250,247,255,0.2)'] as const}
+              colors={['rgba(253, 252, 248,0.95)', 'rgba(253, 252, 248,0.78)', 'rgba(253, 252, 248,0.2)'] as const}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.fullFill}
@@ -281,9 +281,9 @@ export default function BuyerRequestsScreen() {
 
         <View style={styles.searchFilterRow}>
           <View style={styles.searchBox}>
-            <MaterialCommunityIcons name="magnify" size={20} color="#5F6775" />
-            <TextInput value={search} onChangeText={setSearch} placeholder="Search by RFQ ID, product or supplier..." placeholderTextColor="#7A8190" style={styles.searchInput} autoCapitalize="none" />
-            {!!search && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#929BA6" /></Pressable>}
+            <MaterialCommunityIcons name="magnify" size={20} color="#5C5852" />
+            <TextInput value={search} onChangeText={setSearch} placeholder="Search by RFQ ID, product or supplier..." placeholderTextColor="#6E685F" style={styles.searchInput} autoCapitalize="none" />
+            {!!search && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#6E685F" /></Pressable>}
           </View>
           <Pressable style={[styles.filterIconButton, (status !== 'ALL' || sort !== 'NEWEST') && styles.filterIconButtonActive]} onPress={() => setPicker('filters')} accessibilityRole="button" accessibilityLabel="Filter and sort requests">
             <MaterialCommunityIcons name="tune-variant" size={19} color={PURPLE} />
@@ -295,9 +295,9 @@ export default function BuyerRequestsScreen() {
         ListEmptyComponent=        {loading ? (
           <ListSkeleton count={3} variant="stacked" />
         ) : error ? (
-          <View style={styles.stateCard}><MaterialCommunityIcons name="cloud-alert-outline" size={30} color="#8B929C" /><Text style={styles.stateTitle}>Couldn't load requests</Text><Text style={styles.stateText}>{error}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
+          <View style={styles.stateCard}><MaterialCommunityIcons name="cloud-alert-outline" size={30} color="#6E685F" /><Text style={styles.stateTitle}>Couldn't load requests</Text><Text style={styles.stateText}>{error}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
         ) : (
-          <View style={styles.stateCard}><MaterialCommunityIcons name="file-document-outline" size={26} color="#9AA1AA" /><Text style={styles.stateTitle}>No requests found</Text><Text style={styles.stateText}>{search || status !== 'ALL' ? 'Try changing your search or filters.' : 'You have not posted any production requests yet.'}</Text></View>)}
+          <View style={styles.stateCard}><MaterialCommunityIcons name="file-document-outline" size={26} color="#8F877D" /><Text style={styles.stateTitle}>No requests found</Text><Text style={styles.stateText}>{search || status !== 'ALL' ? 'Try changing your search or filters.' : 'You have not posted any production requests yet.'}</Text></View>)}
         renderItem={({ item: rfq }) => {
           const label = statusOf(rfq);
           const count = rfq.quotations?.length || 0;
@@ -309,7 +309,7 @@ export default function BuyerRequestsScreen() {
                   <Image source={{ uri: rfq.sampleImageUrl.startsWith('http') ? rfq.sampleImageUrl : `${API_BASE_URL.replace('/api', '')}${rfq.sampleImageUrl.startsWith('/') ? '' : '/'}${rfq.sampleImageUrl}` }} style={styles.rfqThumbnail} resizeMode="cover" />
                 ) : (
                   <View style={styles.rfqImagePlaceholder}>
-                    <MaterialCommunityIcons name="tshirt-crew-outline" size={36} color="#A69AB8" />
+                    <MaterialCommunityIcons name="tshirt-crew-outline" size={36} color="#8F877D" />
                   </View>
                 )}
                 <View style={styles.rfqMainContent}>
@@ -320,30 +320,30 @@ export default function BuyerRequestsScreen() {
                     <View style={styles.cardTopRight}>
                       <Text style={[styles.statusPill, (label === 'Awarded' || label === 'Quotes Received') ? styles.greenPill : label === 'Open' ? styles.amberPill : styles.grayPill]}>{label}</Text>
                       <Pressable style={styles.moreButton} accessibilityRole="button" accessibilityLabel={`More actions for ${rfq.title}`} accessibilityState={{ expanded: menuId === rfq.id }} onPress={() => setMenuId(menuId === rfq.id ? null : rfq.id)}>
-                        <MaterialCommunityIcons name="dots-vertical" size={19} color="#4A4E5A" />
+                        <MaterialCommunityIcons name="dots-vertical" size={19} color="#3F3D39" />
                       </Pressable>
                     </View>
                   </View>
                   {menuId === rfq.id && (
                     <View style={styles.menuPopup}>
-                      <Pressable style={styles.menuAction} onPress={() => { setSelected(rfq); setMenuId(null); }}><MaterialCommunityIcons name="eye-outline" size={18} color="#4B5563" /><Text style={styles.menuText}>View Details</Text></Pressable>
+                      <Pressable style={styles.menuAction} onPress={() => { setSelected(rfq); setMenuId(null); }}><MaterialCommunityIcons name="eye-outline" size={18} color="#3F3D39" /><Text style={styles.menuText}>View Details</Text></Pressable>
                       <Pressable style={styles.menuAction} onPress={() => deleteRfq(rfq)}><MaterialCommunityIcons name="delete-outline" size={18} color="#D92D20" /><Text style={[styles.menuText,{color:'#D92D20'}]}>Delete Request</Text></Pressable>
                     </View>
                   )}
                   <Text style={styles.rfqTitle} numberOfLines={2}>{rfq.title}</Text>
                   <View style={styles.metaRow}>
                     <View style={styles.metaItem}>
-                      <MaterialCommunityIcons name="layers-outline" size={15} color="#6B7280" />
+                      <MaterialCommunityIcons name="layers-outline" size={15} color="#5C5852" />
                       <Text style={styles.metaText}>Qty: {Number(rfq.targetQuantity || 0).toLocaleString('en-IN')} {rfq.items?.[0]?.unit || 'pieces'}</Text>
                     </View>
                     <View style={styles.deliveryQuotesRow}>
                       <View style={styles.metaItem}>
-                        <MaterialCommunityIcons name="calendar-month-outline" size={15} color="#6B7280" />
+                        <MaterialCommunityIcons name="calendar-month-outline" size={15} color="#5C5852" />
                         <Text style={styles.metaText}>Delivery: {formatDate(rfq.targetDate)}</Text>
                       </View>
                       {count > 0 && (
                         <View style={styles.quoteMeta}>
-                          <MaterialCommunityIcons name="file-document-outline" size={15} color="#6B7280" />
+                          <MaterialCommunityIcons name="file-document-outline" size={15} color="#5C5852" />
                           <Text style={styles.quoteMetaText}>Quotes: {count}</Text>
                         </View>
                       )}
@@ -398,20 +398,20 @@ export default function BuyerRequestsScreen() {
             <View style={styles.dragHandle} />
             <View style={styles.pickerHeader}>
               <Text style={styles.pickerTitle}>Filter & Sort Requests</Text>
-              <Pressable onPress={() => setPicker(null)}><MaterialCommunityIcons name="close" size={23} color="#737B87" /></Pressable>
+              <Pressable onPress={() => setPicker(null)}><MaterialCommunityIcons name="close" size={23} color="#5C5852" /></Pressable>
             </View>
             <Text style={styles.filterGroupTitle}>STATUS</Text>
             {STATUSES.map(option => (
               <Pressable key={option.value} style={styles.optionRow} onPress={() => setStatus(option.value)}>
                 <Text style={[styles.optionText,status === option.value && styles.optionActive]}>{option.label}</Text>
-                <MaterialCommunityIcons name={status === option.value ? 'radiobox-marked' : 'radiobox-blank'} size={21} color={status === option.value ? PURPLE : '#A1A1AA'} />
+                <MaterialCommunityIcons name={status === option.value ? 'radiobox-marked' : 'radiobox-blank'} size={21} color={status === option.value ? PURPLE : '#8F877D'} />
               </Pressable>
             ))}
             <Text style={styles.filterGroupTitle}>SORT BY</Text>
             {SORTS.map(option => (
               <Pressable key={option.value} style={styles.optionRow} onPress={() => setSort(option.value)}>
                 <Text style={[styles.optionText,sort === option.value && styles.optionActive]}>{option.label}</Text>
-                <MaterialCommunityIcons name={sort === option.value ? 'radiobox-marked' : 'radiobox-blank'} size={21} color={sort === option.value ? PURPLE : '#A1A1AA'} />
+                <MaterialCommunityIcons name={sort === option.value ? 'radiobox-marked' : 'radiobox-blank'} size={21} color={sort === option.value ? PURPLE : '#8F877D'} />
               </Pressable>
             ))}
             <View style={styles.filterFooter}>
@@ -429,7 +429,7 @@ export default function BuyerRequestsScreen() {
       <Modal visible={!!selected} transparent animationType="slide" onRequestClose={() => setSelected(null)}>
         <View style={styles.detailBackdrop}>
           <View style={[styles.detailSheet,{paddingBottom:Math.max(insets.bottom,16)}]}>
-            <View style={styles.pickerHeader}><View style={{flex:1}}><Text style={styles.detailTitle}>{selected?.title || 'RFQ Details'}</Text><Text style={styles.detailSubtitle}>{selected ? rfqCode(selected.id) : ''} · Created {selected ? formatDate(selected.createdAt) : ''}</Text></View><Pressable onPress={() => setSelected(null)}><MaterialCommunityIcons name="close" size={21} color="#8A929E" /></Pressable></View>
+            <View style={styles.pickerHeader}><View style={{flex:1}}><Text style={styles.detailTitle}>{selected?.title || 'RFQ Details'}</Text><Text style={styles.detailSubtitle}>{selected ? rfqCode(selected.id) : ''} · Created {selected ? formatDate(selected.createdAt) : ''}</Text></View><Pressable onPress={() => setSelected(null)}><MaterialCommunityIcons name="close" size={21} color="#6E685F" /></Pressable></View>
             {selected && <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{gap:13,paddingTop:14}}>
               <View style={styles.detailStatus}><Text style={styles.rfqPill}>{rfqCode(selected.id)}</Text><Text style={[styles.statusPill,styles.greenPill]}>{statusOf(selected)}</Text></View>
               {selected.sampleImageUrl ? <Image source={{ uri: selected.sampleImageUrl.startsWith('http') ? selected.sampleImageUrl : `${API_BASE_URL.replace('/api', '')}${selected.sampleImageUrl}` }} style={styles.detailSampleImage} resizeMode="cover" /> : null}
@@ -452,7 +452,7 @@ export default function BuyerRequestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen:{flex:1,backgroundColor:'#F8F5FF'},
+  screen:{flex:1,backgroundColor:'#FDFCF8'},
   fullFill:{position:'absolute',top:0,left:0,right:0,bottom:0},
   header:{minHeight:58,backgroundColor:ui.surface,borderBottomWidth:1,borderBottomColor:ui.border,paddingHorizontal:14,paddingBottom:5,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6},
   headerIcon:{width:30,alignItems:'flex-start',justifyContent:'center'},
@@ -463,55 +463,55 @@ const styles = StyleSheet.create({
   badgeText:{fontSize: 12,fontWeight: '700',color:ui.surface},
   content:{paddingHorizontal:14,paddingTop:10,paddingBottom:24,gap:14,width:'100%',maxWidth:840,alignSelf:'center'},
   titleRow:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:9},
-  pageTitle:{fontSize:25,fontWeight:'800',color:'#111625',letterSpacing:-.6},
-  hubPill:{fontSize: 13,fontWeight: '700',color:ui.accent,backgroundColor:'#F3EDFF',paddingHorizontal:11,paddingVertical:6,borderRadius:15,overflow:'hidden'},
-  subtitle:{fontSize:13.5,lineHeight:19,color:'#3B4252',marginTop:5},
+  pageTitle:{fontSize:25,fontWeight:'800',color:'#17181C',letterSpacing:-.6},
+  hubPill:{fontSize: 13,fontWeight: '700',color:ui.accent,backgroundColor:'#FDFCF8',paddingHorizontal:11,paddingVertical:6,borderRadius:15,overflow:'hidden'},
+  subtitle:{fontSize:13.5,lineHeight:19,color:'#3F3D39',marginTop:5},
   bannerHero:{minHeight:148,borderRadius:20,overflow:'hidden',justifyContent:'center',paddingVertical:4,position:'relative'},
-  bannerHeroWithImage:{borderWidth:1,borderColor:'#E5D8FB',paddingHorizontal:14,paddingVertical:12},
+  bannerHeroWithImage:{borderWidth:1,borderColor:'#F8E0C8',paddingHorizontal:14,paddingVertical:12},
   bannerBackgroundImage:{borderRadius:20},
   bannerRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
   bannerHeroContent:{flex:1,minWidth:0,paddingRight:4,zIndex:1},
   bannerVisualCol:{width:134,height:122,alignItems:'center',justifyContent:'center',position:'relative',flexShrink:0},
   heroApparelImage:{width:136,height:122},
-  bannerUploadButton:{position:'absolute',top:0,right:0,zIndex:4,minHeight:26,paddingHorizontal:8,borderRadius:13,backgroundColor:'rgba(255,255,255,0.9)',borderWidth:1,borderColor:'#E2D4FA',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},
-  bannerUploadText:{fontSize:10.5,fontWeight:'700',color:'#5B20B6'},
+  bannerUploadButton:{position:'absolute',top:0,right:0,zIndex:4,minHeight:26,paddingHorizontal:8,borderRadius:13,backgroundColor:'rgba(255,255,255,0.9)',borderWidth:1,borderColor:'#F8E0C8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},
+  bannerUploadText:{fontSize:10.5,fontWeight:'700',color:'#D68B0E'},
   quoteMeta:{flexDirection:'row',alignItems:'center',gap:4,flexShrink:0},
-  quoteMetaText:{fontSize:12.5,fontWeight:'600',color:'#374151'},
-  postButton:{alignSelf:'flex-start',minHeight:46,paddingHorizontal:18,borderRadius:999,backgroundColor:'#5B0EE8',flexDirection:'row',alignItems:'center',gap:8,marginTop:14,shadowColor:'#4C09D0',shadowOpacity:0.25,shadowRadius:8,shadowOffset:{width:0,height:3},elevation:3,zIndex:1},
+  quoteMetaText:{fontSize:12.5,fontWeight:'600',color:'#3F3D39'},
+  postButton:{alignSelf:'flex-start',minHeight:46,paddingHorizontal:18,borderRadius:999,backgroundColor:'#D68B0E',flexDirection:'row',alignItems:'center',gap:8,marginTop:14,shadowColor:'#D68B0E',shadowOpacity:0.25,shadowRadius:8,shadowOffset:{width:0,height:3},elevation:3,zIndex:1},
   postButtonText:{fontSize:15,fontWeight:'700',color:ui.surface},
   requestHeroArt:{width:112,height:92,alignItems:'center',justifyContent:'center',position:'relative',marginRight:3},
-  heroArtCircle:{position:'absolute',width:100,height:82,borderRadius:50,backgroundColor:'#F0E7FF'},
-  heroClipboard:{position:'absolute',left:2,bottom:3,backgroundColor:'#F7F2FF',borderRadius:10,padding:3},
+  heroArtCircle:{position:'absolute',width:100,height:82,borderRadius:50,backgroundColor:'#FDFCF8'},
+  heroClipboard:{position:'absolute',left:2,bottom:3,backgroundColor:'#FDFCF8',borderRadius:10,padding:3},
   searchFilterRow:{flexDirection:'row',alignItems:'center',gap:10,marginTop:2},
-  searchBox:{flex:1,minWidth:0,height:46,backgroundColor:ui.surface,borderWidth:1,borderColor:'#E3DDF0',borderRadius:23,paddingHorizontal:14,flexDirection:'row',alignItems:'center',gap:8,shadowColor:'#2E1A5B',shadowOpacity:0.04,shadowRadius:6,shadowOffset:{width:0,height:2},elevation:1},
-  searchInput:{flex:1,minWidth:0,fontSize:13,color:'#1F2430',paddingVertical:8},
-  filterIconButton:{height:46,paddingHorizontal:15,backgroundColor:'#FAF8FF',borderWidth:1,borderColor:'#DDD2F7',borderRadius:23,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:6,shadowColor:'#2E1A5B',shadowOpacity:0.04,shadowRadius:6,shadowOffset:{width:0,height:2},elevation:1},
-  filterIconButtonActive:{backgroundColor:'#F2EAFE',borderColor:PURPLE},
-  filterIconLabel:{fontSize:13.5,fontWeight:'700',color:'#1B1F2E'},
+  searchBox:{flex:1,minWidth:0,height:46,backgroundColor:ui.surface,borderWidth:1,borderColor:'#E9DCCB',borderRadius:23,paddingHorizontal:14,flexDirection:'row',alignItems:'center',gap:8,shadowColor:'#17181C',shadowOpacity:0.04,shadowRadius:6,shadowOffset:{width:0,height:2},elevation:1},
+  searchInput:{flex:1,minWidth:0,fontSize:13,color:'#17181C',paddingVertical:8},
+  filterIconButton:{height:46,paddingHorizontal:15,backgroundColor:'#FDFCF8',borderWidth:1,borderColor:'#F8E0C8',borderRadius:23,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:6,shadowColor:'#17181C',shadowOpacity:0.04,shadowRadius:6,shadowOffset:{width:0,height:2},elevation:1},
+  filterIconButtonActive:{backgroundColor:'#FDFCF8',borderColor:PURPLE},
+  filterIconLabel:{fontSize:13.5,fontWeight:'700',color:'#17181C'},
   filterActiveDot:{position:'absolute',right:8,top:8,width:7,height:7,borderRadius:4,backgroundColor:PURPLE},
-  rfqCard:{backgroundColor:ui.surface,borderRadius:18,borderWidth:1,borderColor:'#EAE4F5',padding:11,gap:0,marginBottom:2,shadowColor:'#2E1A5B',shadowOpacity:.07,shadowRadius:10,shadowOffset:{width:0,height:3},elevation:2},
+  rfqCard:{backgroundColor:ui.surface,borderRadius:18,borderWidth:1,borderColor:'#F8E0C8',padding:11,gap:0,marginBottom:2,shadowColor:'#17181C',shadowOpacity:.07,shadowRadius:10,shadowOffset:{width:0,height:3},elevation:2},
   rfqMainRow:{flexDirection:'row',alignItems:'stretch',gap:11},
   rfqMainContent:{flex:1,minWidth:0,justifyContent:'space-between',gap:5},
-  rfqThumbnail:{width:104,height:132,borderRadius:14,backgroundColor:'#F2F0F7'},
-  rfqImagePlaceholder:{width:104,height:132,borderRadius:14,backgroundColor:'#F2F0F7',alignItems:'center',justifyContent:'center'},
-  detailSampleImage:{width:'100%',height:190,borderRadius:14,backgroundColor:'#F5F3F8'},
+  rfqThumbnail:{width:104,height:132,borderRadius:14,backgroundColor:'#FDFCF8'},
+  rfqImagePlaceholder:{width:104,height:132,borderRadius:14,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center'},
+  detailSampleImage:{width:'100%',height:190,borderRadius:14,backgroundColor:'#FDFCF8'},
   cardTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6},
   pillsRow:{flexDirection:'row',alignItems:'center',flexWrap:'nowrap',gap:4,flexShrink:1,minWidth:0},
   cardTopRight:{flexDirection:'row',alignItems:'center',gap:2,flexShrink:0},
-  rfqPill:{fontSize:11,fontWeight:'800',color:PURPLE,backgroundColor:'#EFE4FF',paddingHorizontal:10,paddingVertical:4,borderRadius:999,overflow:'hidden'},
+  rfqPill:{fontSize:11,fontWeight:'800',color:PURPLE,backgroundColor:'#FDFCF8',paddingHorizontal:10,paddingVertical:4,borderRadius:999,overflow:'hidden'},
   statusPill:{fontSize:11,fontWeight:'700',paddingHorizontal:10,paddingVertical:4,borderRadius:999,overflow:'hidden'},
   moreButton:{width:24,height:28,alignItems:'center',justifyContent:'center',flexShrink:0},
-  greenPill:{color:'#157A44',backgroundColor:'#E8F8EE'},
+  greenPill:{color:'#008F55',backgroundColor:'#E8F6EF'},
   amberPill:{color:'#8C5300',backgroundColor:'#FEF3D6'},
-  grayPill:{color:'#4B5563',backgroundColor:'#F1F2F6'},
-  rfqTitle:{fontSize:16.5,fontWeight:'800',color:'#141824',marginTop:4,marginBottom:2,lineHeight:21},
+  grayPill:{color:'#3F3D39',backgroundColor:'#E9DCCB'},
+  rfqTitle:{fontSize:16.5,fontWeight:'800',color:'#17181C',marginTop:4,marginBottom:2,lineHeight:21},
   metaRow:{flexDirection:'column',gap:5,marginTop:2},
   deliveryQuotesRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:6},
   metaItem:{flexDirection:'row',alignItems:'center',gap:5,flexShrink:1},
-  metaText:{fontSize:12.5,color:'#374151',flexShrink:1},
-  cardDivider:{height:1,backgroundColor:'#F0F1F3'},
+  metaText:{fontSize:12.5,color:'#3F3D39',flexShrink:1},
+  cardDivider:{height:1,backgroundColor:'#E9DCCB'},
   singleActionRow:{flexDirection:'row',justifyContent:'flex-end',marginTop:4},
-  viewDetailsPill:{minHeight:35,paddingHorizontal:14,borderRadius:999,borderWidth:1.3,borderColor:'#6317E8',backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5},
+  viewDetailsPill:{minHeight:35,paddingHorizontal:14,borderRadius:999,borderWidth:1.3,borderColor:'#D68B0E',backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5},
   bottomInfo:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:12},
   smallLabel:{fontSize: 12,color:ui.muted},
   infoStrong:{fontSize:14,fontWeight: '700',color:ui.ink,marginTop:3},
@@ -519,61 +519,61 @@ const styles = StyleSheet.create({
   quoteCount:{fontSize:17,fontWeight:'800',color:PURPLE,marginTop:2},
   linkText:{fontSize:13,fontWeight: '700',color:PURPLE,marginTop:3},
   actionsRow:{flexDirection:'row',alignItems:'center',gap:7,marginTop:4},
-  compareOutlinedButton:{flex:1,minWidth:0,minHeight:35,borderRadius:999,borderWidth:1.3,borderColor:'#6317E8',backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,paddingHorizontal:5},
+  compareOutlinedButton:{flex:1,minWidth:0,minHeight:35,borderRadius:999,borderWidth:1.3,borderColor:'#D68B0E',backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,paddingHorizontal:5},
   compareOutlinedText:{fontSize:9.5,fontWeight:'700',color:PURPLE,flexShrink:1},
-  viewQuotesSolidButton:{width:112,flexGrow:0,flexShrink:0,minHeight:35,borderRadius:999,backgroundColor:'#5B0EE8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,paddingHorizontal:7,shadowColor:'#4C09D0',shadowOpacity:0.2,shadowRadius:6,shadowOffset:{width:0,height:2},elevation:2},
+  viewQuotesSolidButton:{width:112,flexGrow:0,flexShrink:0,minHeight:35,borderRadius:999,backgroundColor:'#D68B0E',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,paddingHorizontal:7,shadowColor:'#D68B0E',shadowOpacity:0.2,shadowRadius:6,shadowOffset:{width:0,height:2},elevation:2},
   viewQuotesSolidText:{fontSize:9.5,fontWeight:'700',color:ui.surface,flexShrink:1},
-  compareButton:{flex:1,minHeight:42,borderRadius:999,backgroundColor:'#5B0EE8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:10,elevation:2},
+  compareButton:{flex:1,minHeight:42,borderRadius:999,backgroundColor:'#D68B0E',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:10,elevation:2},
   compareText:{fontSize:12.5,fontWeight:'700',color:ui.surface},
-  detailsButton:{flex:1,minHeight:40,borderRadius:999,borderWidth:1.3,borderColor:'#6317E8',backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:10},
-  completedDetailsButton:{flex:1,minHeight:40,borderRadius:999,borderWidth:1.3,borderColor:'#6317E8',backgroundColor:ui.surface,position:'relative',paddingHorizontal:16,justifyContent:'center'},
+  detailsButton:{flex:1,minHeight:40,borderRadius:999,borderWidth:1.3,borderColor:'#D68B0E',backgroundColor:ui.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:10},
+  completedDetailsButton:{flex:1,minHeight:40,borderRadius:999,borderWidth:1.3,borderColor:'#D68B0E',backgroundColor:ui.surface,position:'relative',paddingHorizontal:16,justifyContent:'center'},
   detailsText:{fontSize:12.5,fontWeight:'700',color:PURPLE},
   detailsArrow:{position:'absolute',right:14},
   menuPopup:{alignSelf:'flex-end',backgroundColor:ui.surface,borderWidth:1,borderColor:ui.border,borderRadius:12,padding:5,minWidth:155,elevation: 0,zIndex:5},
   menuAction:{minHeight:39,flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:8},
-  menuText:{fontSize:13,fontWeight:'700',color:'#404854'},
+  menuText:{fontSize:13,fontWeight:'700',color:'#3F3D39'},
   stateCard:{backgroundColor:ui.surface,borderRadius:16,borderWidth:1,borderColor:ui.border,padding:24,alignItems:'center',gap:9},
   stateTitle:{fontSize:16,fontWeight: '700',color:ui.ink},
-  stateText:{fontSize:13,color:'#737B87',textAlign:'center',lineHeight:19},
+  stateText:{fontSize:13,color:'#5C5852',textAlign:'center',lineHeight:19},
   retry:{backgroundColor:ui.accentSoft,paddingHorizontal:18,paddingVertical:10,borderRadius:11,marginTop:3},
   retryText:{fontSize:13,fontWeight: '700',color:PURPLE},
-  bottomNav:{minHeight:75,backgroundColor:ui.surface,borderTopWidth:1,borderTopColor:'#E6E8ED',paddingTop:7,paddingHorizontal:5,flexDirection:'row',alignItems:'center',justifyContent:'space-around'},
+  bottomNav:{minHeight:75,backgroundColor:ui.surface,borderTopWidth:1,borderTopColor:'#E9DCCB',paddingTop:7,paddingHorizontal:5,flexDirection:'row',alignItems:'center',justifyContent:'space-around'},
   navItem:{minWidth:57,minHeight:58,borderRadius:16,alignItems:'center',justifyContent:'center',paddingHorizontal:6,paddingVertical:4,gap:2},
   navItemActive:{backgroundColor:ui.accentSoft},
   navLabel:{fontSize:10,color:ui.muted,fontWeight:'600'},
   navLabelActive:{color:PURPLE,fontWeight: '700'},
-  pickerBackdrop:{flex:1,backgroundColor:'rgba(13,10,22,.45)',justifyContent:'flex-end'},
+  pickerBackdrop:{flex:1,backgroundColor:'rgba(23, 24, 28,.45)',justifyContent:'flex-end'},
   pickerSheet:{backgroundColor:ui.surface,borderTopLeftRadius:25,borderTopRightRadius:25,paddingHorizontal:20,paddingTop:12,paddingBottom:28},
-  dragHandle:{width:45,height:5,borderRadius:3,backgroundColor:'#D1D5DB',alignSelf:'center',marginBottom:17},
+  dragHandle:{width:45,height:5,borderRadius:3,backgroundColor:'#E9DCCB',alignSelf:'center',marginBottom:17},
   pickerHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
-  filterGroupTitle:{fontSize:11,fontWeight:'800',letterSpacing:1,color:'#8A8497',marginTop:18,marginBottom:4},
+  filterGroupTitle:{fontSize:11,fontWeight:'800',letterSpacing:1,color:'#6E685F',marginTop:18,marginBottom:4},
   filterFooter:{flexDirection:'row',gap:10,marginTop:18},
-  clearFiltersButton:{flex:1,minHeight:48,borderRadius:13,borderWidth:1,borderColor:'#D8D3E2',alignItems:'center',justifyContent:'center'},
-  clearFiltersText:{fontSize:14,fontWeight:'700',color:'#514B5D'},
+  clearFiltersButton:{flex:1,minHeight:48,borderRadius:13,borderWidth:1,borderColor:'#E9DCCB',alignItems:'center',justifyContent:'center'},
+  clearFiltersText:{fontSize:14,fontWeight:'700',color:'#3F3D39'},
   applyFiltersButton:{flex:1,minHeight:48,borderRadius:13,backgroundColor:PURPLE,alignItems:'center',justifyContent:'center'},
   applyFiltersText:{fontSize:14,fontWeight:'800',color:'#FFFFFF'},
   pickerTitle:{fontSize:18,fontWeight: '700',color:ui.ink},
-  optionRow:{minHeight:51,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:1,borderBottomColor:'#F0F1F3'},
-  optionText:{fontSize:14,color:'#4B5563'},
+  optionRow:{minHeight:51,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:1,borderBottomColor:'#E9DCCB'},
+  optionText:{fontSize:14,color:'#3F3D39'},
   optionActive:{color:PURPLE,fontWeight: '700'},
   detailBackdrop:{flex:1,backgroundColor:'rgba(0,0,0,.5)',justifyContent:'center',padding:12},
   detailSheet:{maxHeight:'92%',backgroundColor:ui.surface,borderRadius:20,padding:16,overflow:'hidden'},
-  detailTitle:{fontSize:18,fontWeight: '700',color:'#171B25'},
+  detailTitle:{fontSize:18,fontWeight: '700',color:'#17181C'},
   detailSubtitle:{fontSize: 12,color:ui.muted,marginTop:4},
   detailStatus:{flexDirection:'row',gap:8,alignItems:'center'},
   detailGrid:{flexDirection:'row',gap:9},
   detailStat:{flex:1,backgroundColor:ui.canvas,borderRadius:12,padding:11},
   detailLabel:{fontSize: 12,fontWeight: '700',color:ui.muted,letterSpacing:.4},
-  detailValue:{fontSize:13,color:'#303744',lineHeight:19,marginTop:6,backgroundColor:'#F8F9FB',borderRadius:11,padding:11},
-  itemRow:{padding:11,borderWidth:1,borderColor:'#E8E9ED',borderRadius:11,marginTop:7,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},
-  detailFooter:{flexDirection:'row',gap:9,paddingTop:12,borderTopWidth:1,borderTopColor:'#F0F1F3',marginTop:10},
-  closeDetail:{minHeight:45,paddingHorizontal:18,borderRadius:12,backgroundColor:'#F1F2F4',alignItems:'center',justifyContent:'center'},
-  closeDetailText:{fontSize:13,fontWeight: '700',color:'#505966'},
+  detailValue:{fontSize:13,color:'#17181C',lineHeight:19,marginTop:6,backgroundColor:'#FDFCF8',borderRadius:11,padding:11},
+  itemRow:{padding:11,borderWidth:1,borderColor:'#E9DCCB',borderRadius:11,marginTop:7,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},
+  detailFooter:{flexDirection:'row',gap:9,paddingTop:12,borderTopWidth:1,borderTopColor:'#E9DCCB',marginTop:10},
+  closeDetail:{minHeight:45,paddingHorizontal:18,borderRadius:12,backgroundColor:'#E9DCCB',alignItems:'center',justifyContent:'center'},
+  closeDetailText:{fontSize:13,fontWeight: '700',color:'#5C5852'},
   drawerLayer:{position:'absolute',left:0,right:0,zIndex:30,flexDirection:'row'},
   drawer:{width:'68%',maxWidth:320,backgroundColor:ui.surface,paddingTop:18,paddingHorizontal:14,elevation: 0,shadowColor:'#000',shadowOpacity: 0,shadowRadius:12,shadowOffset:{width:3,height:0}},
-  drawerBackdrop:{flex:1,backgroundColor:'rgba(13,10,22,.38)'},
+  drawerBackdrop:{flex:1,backgroundColor:'rgba(23, 24, 28,.38)'},
   drawerItem:{minHeight:49,borderRadius:12,marginBottom:3,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:14},
   drawerItemActive:{backgroundColor:PURPLE},
-  drawerText:{fontSize:15,fontWeight:'600',color:'#4B515B'},
+  drawerText:{fontSize:15,fontWeight:'600',color:'#3F3D39'},
   drawerTextActive:{color:ui.surface,fontWeight: '700'},
 });

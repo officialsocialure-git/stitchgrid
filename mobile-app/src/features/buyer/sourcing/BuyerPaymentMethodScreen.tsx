@@ -51,7 +51,7 @@ const PAYMENT_OPTIONS: {
     badge: 'Supported via PO Milestones',
     ctaLabel: 'Proceed to Request Quote',
     icon: 'credit-card-check-outline',
-    iconColor: '#059669',
+    iconColor: '#008F55',
   },
   {
     id: 'PARTIAL_COD',
@@ -71,7 +71,7 @@ const PAYMENT_OPTIONS: {
     badge: 'Direct COD Checkout Unsupported',
     ctaLabel: 'Request Quote (COD Preference)',
     icon: 'cash-multiple',
-    iconColor: '#0D9448',
+    iconColor: '#008F55',
     backendNote:
       'Direct consumer Cash on Delivery checkout is not supported on the current backend. Continuing submits your RFQ with COD noted.',
   },
@@ -375,7 +375,7 @@ export default function BuyerPaymentMethodScreen() {
                       <MaterialCommunityIcons
                         name="tshirt-crew-outline"
                         size={24}
-                        color="#9CA3AF"
+                        color="#8F877D"
                       />
                     )}
                   </View>
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
   },
   mutedText: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#5C5852',
   },
   errorText: {
     fontSize: 13.5,
@@ -516,7 +516,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 14.5,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
   },
   optionOuter: {
     marginTop: 4,
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
   optionCard: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     padding: 12,
     paddingTop: 15,
@@ -549,7 +549,7 @@ const styles = StyleSheet.create({
   optionCardSelected: {
     borderWidth: 1.5,
     borderColor: CHECKOUT_PURPLE,
-    backgroundColor: '#FCFAFF',
+    backgroundColor: '#FDFCF8',
   },
   optionTopRow: {
     flexDirection: 'row',
@@ -560,7 +560,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 8,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -571,32 +571,32 @@ const styles = StyleSheet.create({
   optionTitle: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   optionSubtitle: {
     marginTop: 1,
     fontSize: 11,
-    color: '#6B7280',
+    color: '#5C5852',
   },
   optionPriceCol: {
     alignItems: 'flex-end',
   },
   optionStrikePrice: {
     fontSize: 10.5,
-    color: '#9CA3AF',
+    color: '#8F877D',
     textDecorationLine: 'line-through',
   },
   optionPrice: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
   },
   radioOuter: {
     width: 19,
     height: 19,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: '#D1D5DB',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -616,8 +616,8 @@ const styles = StyleSheet.create({
   backendNoteText: {
     fontSize: 11,
     lineHeight: 15.5,
-    color: '#4B5563',
-    backgroundColor: '#F5F0FE',
+    color: '#3F3D39',
+    backgroundColor: '#FDFCF8',
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 7,
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
   addressCard: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     padding: 12,
     gap: 4,
@@ -661,12 +661,12 @@ const styles = StyleSheet.create({
   addrName: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   addrPhone: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#17181C',
     marginTop: 1,
   },
   deliveryBadgePill: {
@@ -687,13 +687,13 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 12.5,
     lineHeight: 17.5,
-    color: '#4B5563',
+    color: '#3F3D39',
   },
   missingAddrCard: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#DDD6FE',
-    backgroundColor: '#F5F0FE',
+    borderColor: '#F8E0C8',
+    backgroundColor: '#FDFCF8',
     padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
@@ -703,7 +703,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12.5,
     fontWeight: '600',
-    color: '#4B16B5',
+    color: '#D68B0E',
   },
   thumbsStrip: {
     flexDirection: 'row',
@@ -716,8 +716,8 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#F8F7FC',
+    borderColor: '#E9DCCB',
+    backgroundColor: '#FDFCF8',
     padding: 4,
     alignItems: 'center',
     justifyContent: 'center',
@@ -731,8 +731,8 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E9DDFE',
-    backgroundColor: '#F5F0FE',
+    borderColor: '#F8E0C8',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
@@ -753,7 +753,7 @@ const styles = StyleSheet.create({
   priceCard: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     padding: 14,
     gap: 7,
@@ -761,7 +761,7 @@ const styles = StyleSheet.create({
   priceCardHeading: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
     marginBottom: 2,
   },
   priceRow: {
@@ -771,12 +771,12 @@ const styles = StyleSheet.create({
   },
   priceLabel: {
     fontSize: 12.5,
-    color: '#4B5563',
+    color: '#3F3D39',
     fontWeight: '500',
   },
   priceValue: {
     fontSize: 12.5,
-    color: '#111827',
+    color: '#17181C',
     fontWeight: '600',
   },
   priceGreenValue: {
@@ -791,28 +791,28 @@ const styles = StyleSheet.create({
   },
   priceStrike: {
     fontSize: 11.5,
-    color: '#9CA3AF',
+    color: '#8F877D',
     textDecorationLine: 'line-through',
   },
   divider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#FDFCF8',
     marginVertical: 3,
   },
   netLabel: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
   },
   netValue: {
     fontSize: 15,
     fontWeight: '900',
-    color: '#111827',
+    color: '#17181C',
   },
   savingsBar: {
     marginTop: 4,
     borderRadius: 8,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E8F6EF',
     paddingHorizontal: 10,
     paddingVertical: 7,
     flexDirection: 'row',
@@ -825,7 +825,7 @@ const styles = StyleSheet.create({
     color: CHECKOUT_GREEN,
   },
   footerSocialStrip: {
-    backgroundColor: '#F5F0FE',
+    backgroundColor: '#FDFCF8',
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 14,
@@ -837,6 +837,6 @@ const styles = StyleSheet.create({
   footerSocialText: {
     fontSize: 11.5,
     fontWeight: '600',
-    color: '#4B5563',
+    color: '#3F3D39',
   },
 });

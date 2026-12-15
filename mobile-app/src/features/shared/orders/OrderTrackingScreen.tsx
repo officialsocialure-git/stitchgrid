@@ -57,10 +57,10 @@ const STAGE_SEQUENCE = [
 ];
 
 const stageStatus = (status: string) => {
-  if (status === 'COMPLETED') return { label: 'COMPLETED', background: '#E8F8F0', foreground: '#087653' };
-  if (status === 'IN_PROGRESS') return { label: 'IN PROGRESS', background: '#EFE7FF', foreground: PURPLE };
+  if (status === 'COMPLETED') return { label: 'COMPLETED', background: '#E8F6EF', foreground: '#008F55' };
+  if (status === 'IN_PROGRESS') return { label: 'IN PROGRESS', background: '#FDFCF8', foreground: PURPLE };
   if (status === 'BLOCKED') return { label: 'BLOCKED', background: '#FDECEC', foreground: '#B42318' };
-  return { label: 'PENDING', background: '#E3ECFC', foreground: '#52627A' };
+  return { label: 'PENDING', background: '#E3ECFC', foreground: '#5C5852' };
 };
 
 export default function BuyerOrderTrackingScreen() {
@@ -199,14 +199,14 @@ export default function BuyerOrderTrackingScreen() {
           <DetailSkeleton />
         ) : error ? (
           <View style={styles.stateCard}>
-            <MaterialCommunityIcons name="cloud-alert-outline" size={26} color="#8B929C" />
+            <MaterialCommunityIcons name="cloud-alert-outline" size={26} color="#6E685F" />
             <Text style={styles.stateTitle}>Couldn't load order tracking</Text>
             <Text style={styles.stateText}>{error}</Text>
             <Pressable style={styles.retryButton} onPress={() => void loadTracking()}><Text style={styles.retryText}>Try Again</Text></Pressable>
           </View>
         ) : !order ? (
           <View style={styles.stateCard}>
-            <MaterialCommunityIcons name="factory" size={34} color="#A0A6B0" />
+            <MaterialCommunityIcons name="factory" size={34} color="#8F877D" />
             <Text style={styles.stateTitle}>No production order found</Text>
             <Text style={styles.stateText}>Once a supplier quotation is accepted and a purchase order is issued, its production timeline will appear here.</Text>
             <Pressable style={styles.retryButton} onPress={() => navigate('orders')}><Text style={styles.retryText}>View My Orders</Text></Pressable>
@@ -220,7 +220,7 @@ export default function BuyerOrderTrackingScreen() {
               </View>
               <Text style={styles.pageTitle}>{isSupplier ? 'Factory Floor Milestone Tracker' : 'Order Tracking'}</Text>
               <Text style={styles.subtitle}>{order.supplier?.name || 'Supplier'} • {productDescription}</Text>
-              {isSupplier && <Pressable style={styles.requestButton} disabled={requestingReport} onPress={requestLineReport}>{requestingReport ? <ActivityIndicator color={PURPLE} /> : <MaterialCommunityIcons name="camera-outline" size={21} color="#17202D" />}<Text style={styles.requestButtonText}>{requestingReport ? 'Sending Request...' : 'Request Line Photo / QC Report'}</Text></Pressable>}
+              {isSupplier && <Pressable style={styles.requestButton} disabled={requestingReport} onPress={requestLineReport}>{requestingReport ? <ActivityIndicator color={PURPLE} /> : <MaterialCommunityIcons name="camera-outline" size={21} color="#17181C" />}<Text style={styles.requestButtonText}>{requestingReport ? 'Sending Request...' : 'Request Line Photo / QC Report'}</Text></Pressable>}
             </View>
 
             {!isSupplier && <View style={styles.paymentSummaryCard}>
@@ -282,7 +282,7 @@ export default function BuyerOrderTrackingScreen() {
                                   style={[styles.milestoneActionButton, milestone.status === 'IN_PROGRESS' && styles.milestoneCompleteButton]}
                                   onPress={() => updateMilestone(milestone, milestone.status === 'IN_PROGRESS' ? 'COMPLETED' : 'IN_PROGRESS')}
                                 >
-                                  <MaterialCommunityIcons name={milestone.status === 'IN_PROGRESS' ? 'check' : 'play'} size={20} color={milestone.status === 'IN_PROGRESS' ? '#FFFFFF' : '#17202D'} />
+                                  <MaterialCommunityIcons name={milestone.status === 'IN_PROGRESS' ? 'check' : 'play'} size={20} color={milestone.status === 'IN_PROGRESS' ? '#FFFFFF' : '#17181C'} />
                                   <Text style={[styles.milestoneActionText, milestone.status === 'IN_PROGRESS' && styles.milestoneCompleteText]}>{milestone.status === 'IN_PROGRESS' ? 'Mark Milestone Completed' : 'Start This Stage'}</Text>
                                 </Pressable>
                               )}
@@ -295,13 +295,13 @@ export default function BuyerOrderTrackingScreen() {
                 </View>
               ) : (
                 <View style={styles.emptyMilestones}>
-                  <MaterialCommunityIcons name="timeline-clock-outline" size={30} color="#929BA8" />
+                  <MaterialCommunityIcons name="timeline-clock-outline" size={30} color="#6E685F" />
                   <Text style={styles.stateTitle}>No production milestones active</Text>
                   <Text style={styles.stateText}>Milestones will appear here when they are created for this purchase order.</Text>
                 </View>
               )}
             </View>
-            <View style={styles.syncHint}><MaterialCommunityIcons name="sync" size={13} color="#7B8491" /><Text style={styles.syncHintText}>Updates automatically every 20 seconds • Pull down to refresh</Text></View>
+            <View style={styles.syncHint}><MaterialCommunityIcons name="sync" size={13} color="#6E685F" /><Text style={styles.syncHintText}>Updates automatically every 20 seconds • Pull down to refresh</Text></View>
           </>
         )}
       </ScrollView>
@@ -315,76 +315,76 @@ export default function BuyerOrderTrackingScreen() {
 
 const styles = StyleSheet.create({
   screen:{flex:1,backgroundColor:ui.canvas},
-  header:{minHeight:64,backgroundColor:ui.surface,borderBottomWidth:1,borderBottomColor:'#E9EAF0',paddingHorizontal:14,paddingBottom:7,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
+  header:{minHeight:64,backgroundColor:ui.surface,borderBottomWidth:1,borderBottomColor:'#E9DCCB',paddingHorizontal:14,paddingBottom:7,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
   headerIcon:{width:40,height:42,alignItems:'center',justifyContent:'center'},
   logo:{width:158,height:40,flex:1,marginHorizontal:5},
   headerActions:{flexDirection:'row',alignItems:'center',gap:8},
   headerCircle:{width:38,height:38,borderRadius:19,backgroundColor:ui.accentSoft,alignItems:'center',justifyContent:'center'},
   content:{padding:16,paddingBottom:24,gap:16,width:'100%',maxWidth:840,alignSelf:'center'},
-  pageHeading:{paddingBottom:18,borderBottomWidth:1,borderBottomColor:'#E3E6EC',gap:5},
+  pageHeading:{paddingBottom:18,borderBottomWidth:1,borderBottomColor:'#E9DCCB',gap:5},
   metaRow:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:9},
-  poNumber:{fontSize:13,fontWeight: '700',color:'#5314B8'},
-  liveBadge:{backgroundColor:'#EFE5FF',borderWidth:1,borderColor:'#D8C3F7',borderRadius:20,paddingHorizontal:11,paddingVertical:5},
-  liveText:{fontSize: 12,fontWeight: '700',letterSpacing:.3,color:'#5314B8'},
+  poNumber:{fontSize:13,fontWeight: '700',color:'#D68B0E'},
+  liveBadge:{backgroundColor:'#FDFCF8',borderWidth:1,borderColor:'#E9DCCB',borderRadius:20,paddingHorizontal:11,paddingVertical:5},
+  liveText:{fontSize: 12,fontWeight: '700',letterSpacing:.3,color:'#D68B0E'},
   pageTitle:{fontSize:22,fontWeight: '700',color:ui.ink,lineHeight:36},
   subtitle:{fontSize:14,color:ui.muted,lineHeight:22},
-  requestButton:{alignSelf:'flex-start',minHeight:45,borderWidth:1,borderColor:'#D6DAE1',borderRadius:12,paddingHorizontal:13,flexDirection:'row',alignItems:'center',gap:9,marginTop:12,backgroundColor:ui.surface},
+  requestButton:{alignSelf:'flex-start',minHeight:45,borderWidth:1,borderColor:'#E9DCCB',borderRadius:12,paddingHorizontal:13,flexDirection:'row',alignItems:'center',gap:9,marginTop:12,backgroundColor:ui.surface},
   requestButtonText:{fontSize:13,fontWeight: '700',color:ui.ink},
   milestoneActionRow:{borderTopWidth:1,borderTopColor:'#DDE3EF',marginTop:12,paddingTop:10,alignItems:'flex-end'},
-  milestoneActionButton:{minHeight:43,borderWidth:1,borderColor:'#CAD1DD',borderRadius:11,paddingHorizontal:13,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,backgroundColor:ui.surface},
+  milestoneActionButton:{minHeight:43,borderWidth:1,borderColor:'#E9DCCB',borderRadius:11,paddingHorizontal:13,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,backgroundColor:ui.surface},
   milestoneCompleteButton:{backgroundColor:PURPLE,borderColor:PURPLE},
   milestoneActionText:{fontSize:13,fontWeight: '700',color:ui.ink},
   milestoneCompleteText:{color:ui.surface},
-  paymentSummaryCard:{backgroundColor:ui.surface,borderRadius:17,borderWidth:1,borderColor:'#E6E1F0',padding:14,gap:10},
+  paymentSummaryCard:{backgroundColor:ui.surface,borderRadius:17,borderWidth:1,borderColor:'#E9DCCB',padding:14,gap:10},
   paymentSummaryHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
   paymentSummaryTitle:{fontSize:15,fontWeight:'800',color:ui.ink},
   paymentSummarySubtitle:{fontSize:11,color:ui.muted,marginTop:3},
   paymentSummaryLink:{fontSize:12,fontWeight:'800',color:PURPLE},
-  paymentSummaryRow:{minHeight:43,flexDirection:'row',alignItems:'center',borderTopWidth:1,borderTopColor:'#EEF0F4',paddingTop:8,gap:8},
+  paymentSummaryRow:{minHeight:43,flexDirection:'row',alignItems:'center',borderTopWidth:1,borderTopColor:'#E9DCCB',paddingTop:8,gap:8},
   paymentSummaryName:{fontSize:12,fontWeight:'700',color:ui.ink},
   paymentSummaryStatus:{fontSize:10,color:ui.muted,marginTop:3},
   paymentSummaryAmount:{fontSize:12,fontWeight:'800',color:ui.ink},
   paymentSummaryPayButton:{minHeight:40,backgroundColor:PURPLE,borderRadius:10,alignItems:'center',justifyContent:'center'},
   paymentSummaryPayText:{fontSize:12,fontWeight:'800',color:'#FFFFFF'},
-  timelineCard:{backgroundColor:ui.surface,borderRadius:23,borderWidth:1,borderColor:'#E6E8EE',paddingHorizontal:14,paddingVertical:20,elevation: 0},
+  timelineCard:{backgroundColor:ui.surface,borderRadius:23,borderWidth:1,borderColor:'#E9DCCB',paddingHorizontal:14,paddingVertical:20,elevation: 0},
   timeline:{gap:0},
   timelineRow:{flexDirection:'row',alignItems:'stretch'},
   markerColumn:{width:31,alignItems:'center'},
   marker:{width:29,height:29,borderRadius:15,backgroundColor:'#DDE9FA',borderWidth:1,borderColor:'#C9D9F0',alignItems:'center',justifyContent:'center',zIndex:2},
-  markerCompleted:{backgroundColor:'#16A36A',borderColor:'#16A36A'},
+  markerCompleted:{backgroundColor:'#008F55',borderColor:'#008F55'},
   markerActive:{backgroundColor:PURPLE,borderColor:PURPLE},
   markerBlocked:{backgroundColor:'#D92D20',borderColor:'#D92D20'},
-  markerNumber:{fontSize:13,fontWeight: '700',color:'#52627A'},
+  markerNumber:{fontSize:13,fontWeight: '700',color:'#5C5852'},
   connector:{width:3,flex:1,minHeight:20,backgroundColor:'#D5E4F8',marginTop:-1},
-  connectorCompleted:{backgroundColor:'#79D5AC'},
-  stageCard:{flex:1,backgroundColor:'#EFF3FF',borderWidth:1,borderColor:'#D5E0F3',borderRadius:16,padding:14,marginBottom:17,minHeight:126},
-  stageCardActive:{backgroundColor:'#F5F0FF',borderColor:'#B99BEF',borderWidth:1.5},
-  stageCardCompleted:{backgroundColor:'#F0FBF5',borderColor:'#BDEBD2'},
+  connectorCompleted:{backgroundColor:'#008F55'},
+  stageCard:{flex:1,backgroundColor:'#FDFCF8',borderWidth:1,borderColor:'#D5E0F3',borderRadius:16,padding:14,marginBottom:17,minHeight:126},
+  stageCardActive:{backgroundColor:'#FDFCF8',borderColor:'#D68B0E',borderWidth:1.5},
+  stageCardCompleted:{backgroundColor:'#E8F6EF',borderColor:'#B6E0CB'},
   stageCardBlocked:{backgroundColor:'#FFF5F4',borderColor:'#F2C6C2'},
   stageTitle:{fontSize:15,fontWeight: '700',color:ui.ink,lineHeight:21,marginBottom:8},
   stageMetaRow:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:9,marginBottom:8},
   statusBadge:{paddingHorizontal:10,paddingVertical:5,borderRadius:18},
   statusText:{fontSize: 12,fontWeight: '700'},
   stageDate:{fontSize: 13,color:ui.muted,letterSpacing:.5},
-  stageDescription:{fontSize:13,color:'#626D7B',lineHeight:20},
+  stageDescription:{fontSize:13,color:'#5C5852',lineHeight:20},
   stateCard:{backgroundColor:ui.surface,borderRadius:16,borderWidth:1,borderColor:ui.border,padding:24,alignItems:'center',gap:10,marginTop:10},
   stateTitle:{fontSize:16,fontWeight: '700',color:ui.ink,textAlign:'center'},
-  stateText:{fontSize:13,color:'#737B87',textAlign:'center',lineHeight:19},
+  stateText:{fontSize:13,color:'#5C5852',textAlign:'center',lineHeight:19},
   retryButton:{backgroundColor:ui.accentSoft,paddingHorizontal:18,paddingVertical:10,borderRadius:11,marginTop:3},
   retryText:{fontSize:13,fontWeight: '700',color:PURPLE},
   emptyMilestones:{alignItems:'center',paddingVertical:22,gap:10},
   syncHint:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5},
   syncHintText:{fontSize: 12,color:ui.muted,textAlign:'center'},
-  bottomNav:{minHeight:75,backgroundColor:ui.surface,borderTopWidth:1,borderTopColor:'#E6E8ED',paddingTop:7,paddingHorizontal:5,flexDirection:'row',alignItems:'center',justifyContent:'space-around'},
+  bottomNav:{minHeight:75,backgroundColor:ui.surface,borderTopWidth:1,borderTopColor:'#E9DCCB',paddingTop:7,paddingHorizontal:5,flexDirection:'row',alignItems:'center',justifyContent:'space-around'},
   navItem:{minWidth:57,minHeight:58,borderRadius:16,alignItems:'center',justifyContent:'center',paddingHorizontal:6,paddingVertical:4,gap:2},
   navItemActive:{backgroundColor:ui.accentSoft},
   navLabel:{fontSize:10,color:ui.muted,fontWeight:'600'},
   navLabelActive:{color:PURPLE,fontWeight: '700'},
   drawerLayer:{position:'absolute',left:0,right:0,zIndex:30,flexDirection:'row'},
   drawer:{width:'68%',maxWidth:320,backgroundColor:ui.surface,paddingTop:18,paddingHorizontal:14,elevation: 0,shadowColor:'#000',shadowOpacity: 0,shadowRadius:12,shadowOffset:{width:3,height:0}},
-  drawerBackdrop:{flex:1,backgroundColor:'rgba(13,10,22,.38)'},
+  drawerBackdrop:{flex:1,backgroundColor:'rgba(23, 24, 28,.38)'},
   drawerItem:{minHeight:49,borderRadius:12,marginBottom:3,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:14},
   drawerItemActive:{backgroundColor:PURPLE},
-  drawerText:{fontSize:15,fontWeight:'600',color:'#4B515B'},
+  drawerText:{fontSize:15,fontWeight:'600',color:'#3F3D39'},
   drawerTextActive:{color:ui.surface,fontWeight: '700'},
 });

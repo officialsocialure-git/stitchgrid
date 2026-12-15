@@ -130,7 +130,7 @@ export default function SupplierBusinessGalleryScreen() {
     <View key={item.id} style={[s.photoWrap, large && s.largePhoto]}>
       <Image source={{ uri: absoluteUrl(item.url) }} style={s.photo} resizeMode="cover" />
       <Pressable style={s.removeButton} onPress={() => remove(item)} disabled={busy}>
-        <MaterialCommunityIcons name="close" size={15} color="#344054" />
+        <MaterialCommunityIcons name="close" size={15} color="#3F3D39" />
       </Pressable>
     </View>
   );
@@ -183,36 +183,36 @@ export default function SupplierBusinessGalleryScreen() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: ui.canvas },
   content: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 22, gap: 10, width: '100%', maxWidth: 840, alignSelf: 'center' },
-  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#E7E7EF', marginBottom: 4 },
+  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#E9DCCB', marginBottom: 4 },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 11, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   activeTab: { borderBottomColor: PURPLE },
-  tabText: { color: '#778092', fontSize: 12, fontWeight: '700' },
+  tabText: { color: '#6E685F', fontSize: 12, fontWeight: '700' },
   activeTabText: { color: PURPLE },
-  label: { color: '#30394A', fontSize: 12, fontWeight: '800' },
-  logoBox: { minHeight: 104, backgroundColor: '#F3F4F8', borderRadius: 12, alignItems: 'center', justifyContent: 'center', position: 'relative', borderWidth: 1, borderColor: '#EAECF0' },
+  label: { color: '#17181C', fontSize: 12, fontWeight: '800' },
+  logoBox: { minHeight: 104, backgroundColor: '#FDFCF8', borderRadius: 12, alignItems: 'center', justifyContent: 'center', position: 'relative', borderWidth: 1, borderColor: '#E9DCCB' },
   logoImage: { width: 88, height: 78 },
   logoPlaceholder: { width: 82, height: 76, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   editButton: { position: 'absolute', right: 9, bottom: 9, width: 31, height: 31, borderRadius: 9, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', elevation: 2 },
-  coverBox: { height: 142, borderRadius: 12, overflow: 'hidden', backgroundColor: '#F3F4F8', position: 'relative', borderWidth: 1, borderColor: '#EAECF0' },
+  coverBox: { height: 142, borderRadius: 12, overflow: 'hidden', backgroundColor: '#FDFCF8', position: 'relative', borderWidth: 1, borderColor: '#E9DCCB' },
   coverImage: { width: '100%', height: '100%' },
   coverPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5 },
   galleryHeader: { marginTop: 2 },
-  imageSizeHint: { color: '#7B8493', fontSize: 10, lineHeight: 15, marginTop: -5, marginBottom: 2 },
+  imageSizeHint: { color: '#6E685F', fontSize: 10, lineHeight: 15, marginTop: -5, marginBottom: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  photoWrap: { width: '31.5%', aspectRatio: 1.18, borderRadius: 10, overflow: 'hidden', backgroundColor: '#EAECF0' },
+  photoWrap: { width: '31.5%', aspectRatio: 1.18, borderRadius: 10, overflow: 'hidden', backgroundColor: '#E9DCCB' },
   largePhoto: { width: '48%' },
   photo: { width: '100%', height: '100%' },
   removeButton: { position: 'absolute', top: 5, right: 5, width: 23, height: 23, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', elevation: 2 },
-  addTile: { width: '31.5%', aspectRatio: 1.18, borderRadius: 10, borderWidth: 1, borderColor: '#E4D9FF', backgroundColor: '#F7F3FF', alignItems: 'center', justifyContent: 'center', gap: 3 },
+  addTile: { width: '31.5%', aspectRatio: 1.18, borderRadius: 10, borderWidth: 1, borderColor: '#F8E0C8', backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center', gap: 3 },
   addText: { color: PURPLE, fontSize: 11, fontWeight: '800' },
   saveButton: { minHeight: 43, borderRadius: 10, backgroundColor: PURPLE, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2 },
   saveText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
   disabled: { opacity: 0.6 },
-  helper: { color: '#929BA9', fontSize: 9, lineHeight: 13, textAlign: 'center', paddingHorizontal: 8 },
-  sectionHeading: { color: '#253044', fontSize: 15, fontWeight: '800', paddingVertical: 8 },
+  helper: { color: '#6E685F', fontSize: 9, lineHeight: 13, textAlign: 'center', paddingHorizontal: 8 },
+  sectionHeading: { color: '#17181C', fontSize: 15, fontWeight: '800', paddingVertical: 8 },
   errorBox: { backgroundColor: '#FEF3F2', padding: 10, borderRadius: 9, gap: 6 },
   errorText: { color: '#B42318', fontSize: 11 },
   retry: { color: PURPLE, fontWeight: '800', fontSize: 11 },
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 9 },
-  muted: { color: '#8992A0', fontSize: 10 },
+  muted: { color: '#6E685F', fontSize: 10 },
 });

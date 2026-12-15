@@ -9,6 +9,7 @@ import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
 import { marketplaceService } from "@/services/marketplace.service";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
+import { BuyerMobileOffersView } from "@/components/rfq/BuyerMobileOffersView";
 
 interface QuoteItem {
   id: string;
@@ -213,7 +214,9 @@ function QuotationsContent() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <>
+      {isBuyer && <BuyerMobileOffersView organizationId={membership?.organizationId} />}
+      <div className={isBuyer ? "hidden md:block space-y-6 max-w-7xl mx-auto" : "space-y-6 max-w-7xl mx-auto"}>
       {/* RFQ Context Header */}
       <div className="p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -655,7 +658,8 @@ function QuotationsContent() {
           <p className="text-xs text-secondary">Please select a quotation first.</p>
         )}
       </Modal>
-    </div>
+      </div>
+    </>
   );
 }
 

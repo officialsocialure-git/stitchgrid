@@ -111,7 +111,7 @@ export default function WelcomeScreen() {
               accessibilityRole="button"
               accessibilityLabel="Already have an account? Login to continue"
             >
-              <MaterialCommunityIcons name="lock-outline" size={21} color="#5B0EE8" />
+              <MaterialCommunityIcons name="lock-outline" size={21} color="#D68B0E" />
               <View style={styles.secondaryBtnCopy}>
                 <Text style={styles.secondaryBtnText}>Already have an account?</Text>
               </View>
@@ -125,28 +125,28 @@ export default function WelcomeScreen() {
             >
               <Text style={styles.registerIntro}>New to STITCHGRID?</Text>
               <Text style={styles.registerLink}>Register Organization</Text>
-              <MaterialCommunityIcons name="arrow-right" size={22} color="#5B0EE8" />
+              <MaterialCommunityIcons name="arrow-right" size={22} color="#D68B0E" />
             </Pressable>
           </View>
 
           <View style={[styles.trustRow, compact && { marginTop: 18 }]}>
             <View style={styles.trustItem}>
               <View style={[styles.trustIconBox, styles.trustMint]}>
-                <MaterialCommunityIcons name="shield-check-outline" size={20} color="#10B981" />
+                <MaterialCommunityIcons name="shield-check-outline" size={20} color="#008F55" />
               </View>
               <Text style={styles.trustLabel}>Verified{'\n'}Suppliers</Text>
             </View>
             <View style={styles.trustDivider} />
             <View style={styles.trustItem}>
               <View style={[styles.trustIconBox, styles.trustLavender]}>
-                <MaterialCommunityIcons name="layers" size={20} color="#7C3AED" />
+                <MaterialCommunityIcons name="layers" size={20} color="#D68B0E" />
               </View>
               <Text style={styles.trustLabel}>Secure{'\n'}Transactions</Text>
             </View>
             <View style={styles.trustDivider} />
             <View style={styles.trustItem}>
               <View style={[styles.trustIconBox, styles.trustMint]}>
-                <MaterialCommunityIcons name="lan" size={20} color="#10B981" />
+                <MaterialCommunityIcons name="lan" size={20} color="#008F55" />
               </View>
               <Text style={styles.trustLabel}>End-to-End{'\n'}Manufacturing</Text>
             </View>
@@ -157,8 +157,8 @@ export default function WelcomeScreen() {
               <View style={[styles.avatarCircle, { backgroundColor: '#FDE68A' }]}>
                 <MaterialCommunityIcons name="account" size={15} color="#92400E" />
               </View>
-              <View style={[styles.avatarCircle, styles.avatarOverlap, { backgroundColor: '#DDD6FE' }]}>
-                <MaterialCommunityIcons name="account" size={15} color="#5B21B6" />
+              <View style={[styles.avatarCircle, styles.avatarOverlap, { backgroundColor: '#F8E0C8' }]}>
+                <MaterialCommunityIcons name="account" size={15} color="#D68B0E" />
               </View>
               <View style={[styles.avatarCircle, styles.avatarOverlap, { backgroundColor: '#BAE6FD' }]}>
                 <MaterialCommunityIcons name="account" size={15} color="#075985" />
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   collageStage: { position: 'relative', alignItems: 'center', justifyContent: 'center', marginVertical: 4 },
   sparkLeft: { position: 'absolute', left: 10, top: 8, zIndex: 4 },
   sparkRight: { position: 'absolute', right: 10, top: 10, zIndex: 4, alignItems: 'flex-end' },
-  sparkLine: { width: 12, height: 2.2, borderRadius: 2, backgroundColor: '#6D28D9' },
+  sparkLine: { width: 12, height: 2.2, borderRadius: 2, backgroundColor: '#D68B0E' },
   cardLeft: {
     position: 'absolute',
     left: 6,
@@ -193,10 +193,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 2.5,
     borderColor: '#FFFFFF',
-    backgroundColor: '#F3EEFF',
+    backgroundColor: '#FDFCF8',
     overflow: 'hidden',
     transform: [{ rotate: '-8deg' }],
-    shadowColor: '#2E1065',
+    shadowColor: '#17181C',
     shadowOpacity: 0.14,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
@@ -210,10 +210,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 2.5,
     borderColor: '#FFFFFF',
-    backgroundColor: '#F3EEFF',
+    backgroundColor: '#FDFCF8',
     overflow: 'hidden',
     transform: [{ rotate: '7deg' }],
-    shadowColor: '#2E1065',
+    shadowColor: '#17181C',
     shadowOpacity: 0.14,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
@@ -224,10 +224,10 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 3,
     borderColor: '#FFFFFF',
-    backgroundColor: '#F3EEFF',
+    backgroundColor: '#FDFCF8',
     overflow: 'hidden',
     transform: [{ rotate: '-1.5deg' }],
-    shadowColor: '#2E1065',
+    shadowColor: '#17181C',
     shadowOpacity: 0.2,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
@@ -236,23 +236,23 @@ const styles = StyleSheet.create({
   },
   cardImage: { width: '100%', height: '100%' },
   headlineBlock: { marginTop: 14, alignItems: 'center' },
-  headlineDark: { fontSize: 24, lineHeight: 30, fontWeight: '800', color: '#111625', textAlign: 'center', letterSpacing: -0.4 },
+  headlineDark: { fontSize: 24, lineHeight: 30, fontWeight: '800', color: '#17181C', textAlign: 'center', letterSpacing: -0.4 },
   headlinePurpleWrap: { alignItems: 'center' },
-  headlinePurple: { fontSize: 24, lineHeight: 30, fontWeight: '800', color: '#5B0EE8', textAlign: 'center', letterSpacing: -0.4 },
-  brushUnderline: { width: 128, height: 4, borderRadius: 999, backgroundColor: '#7C3AED', alignSelf: 'flex-end', marginRight: 6, marginTop: 2, transform: [{ rotate: '-1.2deg' }], opacity: 0.85 },
-  subtitle: { marginTop: 10, fontSize: 13.5, lineHeight: 20, color: '#4B5563', textAlign: 'center', maxWidth: 332 },
+  headlinePurple: { fontSize: 24, lineHeight: 30, fontWeight: '800', color: '#D68B0E', textAlign: 'center', letterSpacing: -0.4 },
+  brushUnderline: { width: 128, height: 4, borderRadius: 999, backgroundColor: '#D68B0E', alignSelf: 'flex-end', marginRight: 6, marginTop: 2, transform: [{ rotate: '-1.2deg' }], opacity: 0.85 },
+  subtitle: { marginTop: 10, fontSize: 13.5, lineHeight: 20, color: '#3F3D39', textAlign: 'center', maxWidth: 332 },
   actionsBlock: { width: '92%', alignSelf: 'center', marginTop: 22, gap: 12 },
   primaryBtn: {
     position: 'relative',
     width: '100%',
     minHeight: 58,
     borderRadius: 999,
-    backgroundColor: '#5B0EE8',
+    backgroundColor: '#D68B0E',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
     paddingVertical: 9,
-    shadowColor: '#4C1D95',
+    shadowColor: '#D68B0E',
     shadowOpacity: 0.28,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: 'rgba(255,255,255,0.88)',
     borderWidth: 1.5,
-    borderColor: '#6D28D9',
+    borderColor: '#D68B0E',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -277,26 +277,26 @@ const styles = StyleSheet.create({
   },
   secondaryBtnCompact: { minHeight: 54 },
   secondaryBtnCopy: { alignItems: 'center', justifyContent: 'center' },
-  secondaryBtnText: { fontSize: 15.5, lineHeight: 20, fontWeight: '800', color: '#5B0EE8' },
+  secondaryBtnText: { fontSize: 15.5, lineHeight: 20, fontWeight: '800', color: '#D68B0E' },
   registerLinkRow: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, flexWrap: 'wrap', paddingHorizontal: 2 },
-  registerIntro: { fontSize: 11.5, color: '#4B5563', fontWeight: '500' },
-  registerLink: { fontSize: 11.5, color: '#5B0EE8', fontWeight: '800' },
+  registerIntro: { fontSize: 11.5, color: '#3F3D39', fontWeight: '500' },
+  registerLink: { fontSize: 11.5, color: '#D68B0E', fontWeight: '800' },
   pressed: { opacity: 0.86, transform: [{ scale: 0.99 }] },
   trustRow: { width: '100%', marginTop: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   trustItem: { flex: 1, alignItems: 'center', gap: 6 },
   trustIconBox: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  trustMint: { backgroundColor: '#E6F9F0' },
-  trustLavender: { backgroundColor: '#F1EAFF' },
-  trustLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600', color: '#1F2937', textAlign: 'center' },
-  trustDivider: { width: 1, height: 34, backgroundColor: '#E5E7EB' },
+  trustMint: { backgroundColor: '#E8F6EF' },
+  trustLavender: { backgroundColor: '#FDFCF8' },
+  trustLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600', color: '#17181C', textAlign: 'center' },
+  trustDivider: { width: 1, height: 34, backgroundColor: '#E9DCCB' },
   socialPill: {
     marginTop: 18,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#F6F2FC',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EAE3F7',
+    borderColor: '#F8E0C8',
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 7,
@@ -304,8 +304,8 @@ const styles = StyleSheet.create({
   avatarRow: { flexDirection: 'row', alignItems: 'center' },
   avatarCircle: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   avatarOverlap: { marginLeft: -7 },
-  socialText: { fontSize: 13, fontWeight: '600', color: '#1F2937' },
-  socialCount: { fontWeight: '800', color: '#5B0EE8' },
+  socialText: { fontSize: 13, fontWeight: '600', color: '#17181C' },
+  socialCount: { fontWeight: '800', color: '#D68B0E' },
   footerRow: { marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  footerText: { fontSize: 12.5, fontWeight: '500', color: '#374151' },
+  footerText: { fontSize: 12.5, fontWeight: '500', color: '#3F3D39' },
 });

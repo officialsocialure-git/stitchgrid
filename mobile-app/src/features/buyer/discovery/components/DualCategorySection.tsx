@@ -80,7 +80,7 @@ const CategoryCircleItem = memo(function CategoryCircleItem({
           <MaterialCommunityIcons
             name="shape-outline"
             size={24}
-            color={highlighted ? ui.accent : '#6B7280'}
+            color={highlighted ? ui.accent : '#5C5852'}
           />
         )}
       </View>
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#EFEAF8',
+    borderColor: '#FDFCF8',
     gap: 8,
   },
   horizontalList: {
@@ -248,24 +248,24 @@ const styles = StyleSheet.create({
   circleFrame: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E8E2F4',
+    borderColor: '#F8E0C8',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 5,
     overflow: 'hidden',
-    shadowColor: '#2B1F51',
+    shadowColor: '#17181C',
     shadowOpacity: 0.06,
     shadowRadius: 5,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
   },
   allCategoriesFrame: {
-    backgroundColor: '#F4EFFC',
-    borderColor: '#7C3AED',
+    backgroundColor: '#FDFCF8',
+    borderColor: '#D68B0E',
     borderWidth: 1.5,
   },
   circleFrameActive: {
-    backgroundColor: '#F4EFFC',
+    backgroundColor: '#FDFCF8',
     borderColor: ui.accent,
     borderWidth: 2,
     shadowColor: ui.accent,
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 13.5,
     fontWeight: '600',
-    color: '#1F1B2E',
+    color: '#17181C',
     textAlign: 'center',
     letterSpacing: -0.1,
   },
@@ -302,16 +302,16 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   skeletonCircle: {
-    backgroundColor: '#F4EFFC',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EAE2FA',
+    borderColor: '#F8E0C8',
   },
   skeletonText: {
     marginTop: 6,
     width: 46,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#F1ECF9',
+    backgroundColor: '#FDFCF8',
   },
   errorContainer: {
     marginHorizontal: -12,

@@ -254,7 +254,7 @@ export default function OrdersPage() {
           <button
             onClick={exportCsv}
             disabled={!data.items.length}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#5B13EC] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#4C0EC9] disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#D68B0E] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#B87409] disabled:opacity-50"
           >
             <Download size={15} /> Export
           </button>
@@ -270,8 +270,8 @@ export default function OrdersPage() {
       {/* 4 KPI Summary Cards */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         {/* Card 1: Total Orders */}
-        <button type="button" onClick={() => { setTab("ALL"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "ALL" && orderStatus === "ALL"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "ALL" && orderStatus === "ALL" ? "border-[#5B13EC] ring-1 ring-[#5B13EC]" : "border-slate-200/80"}`}>
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg sm:h-12 sm:w-12 sm:rounded-2xl bg-[#F3EFFC] text-[#5B13EC]">
+        <button type="button" onClick={() => { setTab("ALL"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "ALL" && orderStatus === "ALL"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "ALL" && orderStatus === "ALL" ? "border-[#D68B0E] ring-1 ring-[#D68B0E]" : "border-slate-200/80"}`}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg sm:h-12 sm:w-12 sm:rounded-2xl bg-[#F8E0C8] text-[#D68B0E]">
             <Package size={22} />
           </span>
           <div className="min-w-0 flex-1">
@@ -289,7 +289,7 @@ export default function OrdersPage() {
         </button>
 
         {/* Card 2: In Progress */}
-        <button type="button" onClick={() => { setTab("IN_PROGRESS"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "IN_PROGRESS"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "IN_PROGRESS" ? "border-[#5B13EC] ring-1 ring-[#5B13EC]" : "border-slate-200/80"}`}>
+        <button type="button" onClick={() => { setTab("IN_PROGRESS"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "IN_PROGRESS"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "IN_PROGRESS" ? "border-[#D68B0E] ring-1 ring-[#D68B0E]" : "border-slate-200/80"}`}>
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg sm:h-12 sm:w-12 sm:rounded-2xl bg-[#FFFBEB] text-[#D97706]">
             <Clock3 size={22} />
           </span>
@@ -305,7 +305,7 @@ export default function OrdersPage() {
         </button>
 
         {/* Card 3: Dispatched */}
-        <button type="button" onClick={() => { setTab("DISPATCHED"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "DISPATCHED"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "DISPATCHED" ? "border-[#5B13EC] ring-1 ring-[#5B13EC]" : "border-slate-200/80"}`}>
+        <button type="button" onClick={() => { setTab("DISPATCHED"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "DISPATCHED"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "DISPATCHED" ? "border-[#D68B0E] ring-1 ring-[#D68B0E]" : "border-slate-200/80"}`}>
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg sm:h-12 sm:w-12 sm:rounded-2xl bg-[#EFF6FF] text-[#2563EB]">
             <Truck size={22} />
           </span>
@@ -321,8 +321,8 @@ export default function OrdersPage() {
         </button>
 
         {/* Card 4: Completed */}
-        <button type="button" onClick={() => { setTab("DELIVERED"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "DELIVERED"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "DELIVERED" ? "border-[#5B13EC] ring-1 ring-[#5B13EC]" : "border-slate-200/80"}`}>
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg sm:h-12 sm:w-12 sm:rounded-2xl bg-[#ECFDF5] text-[#059669]">
+        <button type="button" onClick={() => { setTab("DELIVERED"); setOrderStatus("ALL"); setPage(1); }} aria-pressed={tab === "DELIVERED"} className={`flex min-w-0 flex-row items-center gap-2 rounded-xl border bg-white p-2.5 text-left shadow-xs transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/30 sm:gap-4 sm:rounded-2xl sm:p-5 ${tab === "DELIVERED" ? "border-[#D68B0E] ring-1 ring-[#D68B0E]" : "border-slate-200/80"}`}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg sm:h-12 sm:w-12 sm:rounded-2xl bg-[#E8F6EF] text-[#008F55]">
             <CheckCircle2 size={22} />
           </span>
           <div className="min-w-0 flex-1">
@@ -352,7 +352,7 @@ export default function OrdersPage() {
                 }}
                 className={`inline-flex h-9 items-center gap-2 rounded-xl px-3.5 text-xs font-bold transition ${
                   active
-                    ? "bg-[#5B13EC] text-white shadow-xs"
+                    ? "bg-[#D68B0E] text-white shadow-xs"
                     : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
               >
@@ -367,7 +367,7 @@ export default function OrdersPage() {
         </div>
 
         {/* Mobile search and expandable filters */}
-        <div className="border-b border-slate-100 bg-[#FAF9FD] p-3 md:hidden">
+        <div className="border-b border-slate-100 bg-[#FDFCF8] p-3 md:hidden">
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
               <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -375,7 +375,7 @@ export default function OrdersPage() {
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setPage(1); }}
                 placeholder="Search PO, buyer or supplier..."
-                className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-10 pr-3 text-sm outline-none shadow-sm focus:border-[#5B13EC]"
+                className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-10 pr-3 text-sm outline-none shadow-sm focus:border-[#D68B0E]"
               />
             </div>
             <button
@@ -385,10 +385,10 @@ export default function OrdersPage() {
               aria-expanded={showMobileFilters}
               aria-controls="mobile-orders-filters"
               onClick={() => setShowMobileFilters((value) => !value)}
-              className={`relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border transition ${showMobileFilters ? "border-[#5B13EC] bg-[#F3EDFF] text-[#5B13EC]" : "border-slate-200 bg-white text-slate-700"}`}
+              className={`relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border transition ${showMobileFilters ? "border-[#D68B0E] bg-[#F8E0C8] text-[#D68B0E]" : "border-slate-200 bg-white text-slate-700"}`}
             >
               <SlidersHorizontal size={20} />
-              {(tab !== "ALL" || paymentStatus !== "ALL" || dateRange !== "ALL") && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#5B13EC] px-1 text-[10px] text-white">{Number(tab !== "ALL") + Number(paymentStatus !== "ALL") + Number(dateRange !== "ALL")}</span>}
+              {(tab !== "ALL" || paymentStatus !== "ALL" || dateRange !== "ALL") && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#D68B0E] px-1 text-[10px] text-white">{Number(tab !== "ALL") + Number(paymentStatus !== "ALL") + Number(dateRange !== "ALL")}</span>}
             </button>
             <button
               type="button"
@@ -396,7 +396,7 @@ export default function OrdersPage() {
               disabled={!data.items.length}
               aria-label="Export orders"
               title="Export orders"
-              className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#5B13EC] text-white shadow-sm transition hover:bg-[#4C0EC9] disabled:opacity-50"
+              className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#D68B0E] text-white shadow-sm transition hover:bg-[#B87409] disabled:opacity-50"
             >
               <Download size={18} />
             </button>
@@ -406,14 +406,14 @@ export default function OrdersPage() {
             <div id="mobile-orders-filters" className="mt-3 max-h-[min(62dvh,560px)] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-sm font-extrabold text-slate-900">Filters</h3>
-                <button type="button" onClick={reset} className="text-xs font-bold text-[#5B13EC]">Clear All</button>
+                <button type="button" onClick={reset} className="text-xs font-bold text-[#D68B0E]">Clear All</button>
               </div>
               <p className="mb-2.5 text-xs font-bold text-slate-800">Order Status</p>
               <div className="grid grid-cols-2 gap-2">
                 {tabs.map((t) => {
                   const active = tab === t.value;
                   return (
-                    <button key={t.value} type="button" onClick={() => { setTab(t.value); setOrderStatus("ALL"); setPage(1); }} className={`inline-flex min-h-10 items-center justify-start gap-2 rounded-xl border px-2.5 py-2 text-left text-[11px] font-bold transition ${active ? "border-[#5B13EC] bg-[#5B13EC] text-white shadow-sm" : "border-slate-200 bg-white text-slate-700"}`}>
+                    <button key={t.value} type="button" onClick={() => { setTab(t.value); setOrderStatus("ALL"); setPage(1); }} className={`inline-flex min-h-10 items-center justify-start gap-2 rounded-xl border px-2.5 py-2 text-left text-[11px] font-bold transition ${active ? "border-[#D68B0E] bg-[#D68B0E] text-white shadow-sm" : "border-slate-200 bg-white text-slate-700"}`}>
                       <t.icon size={15} className="shrink-0" /> <span className="min-w-0 flex-1">{t.label.replace(" Orders", "")}</span><span className={active ? "text-white/80" : "text-slate-400"}>({t.count})</span>
                     </button>
                   );
@@ -421,26 +421,26 @@ export default function OrdersPage() {
               </div>
               <div className="mt-4 grid grid-cols-1 gap-3">
                 <label className="block text-xs font-bold text-slate-700">Payment Status
-                  <select value={paymentStatus} onChange={(e) => { setPaymentStatus(e.target.value); setPage(1); }} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#5B13EC]">
+                  <select value={paymentStatus} onChange={(e) => { setPaymentStatus(e.target.value); setPage(1); }} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#D68B0E]">
                     <option value="ALL">All Payments</option><option value="PAID">Paid</option><option value="PENDING">Pending</option><option value="FAILED">Failed</option>
                   </select>
                 </label>
                 <label className="block text-xs font-bold text-slate-700">Date Range
-                  <select value={dateRange} onChange={(e) => { setDateRange(e.target.value); setPage(1); }} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#5B13EC]">
+                  <select value={dateRange} onChange={(e) => { setDateRange(e.target.value); setPage(1); }} className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#D68B0E]">
                     <option value="ALL">All Time</option><option value="7D">Last 7 days</option><option value="30D">Last 30 days</option><option value="90D">Last 90 days</option>
                   </select>
                 </label>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button type="button" onClick={reset} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700"><RefreshCw size={14} /> Reset</button>
-                <button type="button" onClick={() => setShowMobileFilters(false)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#5B13EC] text-xs font-bold text-white"><CheckCircle2 size={14} /> Apply Filters</button>
+                <button type="button" onClick={() => setShowMobileFilters(false)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#D68B0E] text-xs font-bold text-white"><CheckCircle2 size={14} /> Apply Filters</button>
               </div>
             </div>
           )}
         </div>
 
         {/* Desktop filter inputs */}
-        <div className="hidden md:grid grid-cols-1 gap-2.5 border-b border-slate-100 bg-[#FAF9FD] p-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_180px_180px_180px_auto]">
+        <div className="hidden md:grid grid-cols-1 gap-2.5 border-b border-slate-100 bg-[#FDFCF8] p-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_180px_180px_180px_auto]">
           <div className="relative">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -450,7 +450,7 @@ export default function OrdersPage() {
                 setPage(1);
               }}
               placeholder="Search by PO number, buyer or supplier..."
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-xs outline-none transition focus:border-[#5B13EC]"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-xs outline-none transition focus:border-[#D68B0E]"
             />
           </div>
 
@@ -522,7 +522,7 @@ export default function OrdersPage() {
           </div>
         ) : loading ? (
           <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-slate-500">
-            <LoaderCircle size={20} className="animate-spin text-[#5B13EC]" /> Loading purchase orders...
+            <LoaderCircle size={20} className="animate-spin text-[#D68B0E]" /> Loading purchase orders...
           </div>
         ) : data.items.length === 0 ? (
           <div className="p-12 text-center text-sm text-slate-500">No purchase orders found.</div>
@@ -541,7 +541,7 @@ export default function OrdersPage() {
                 <article key={order.id} className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-[#F8F6FC] text-[#5B13EC]">
+                      <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-[#FDFCF8] text-[#D68B0E]">
                         {productImage ? (
                           <img src={productImage} alt={order.items?.[0]?.name || "Order product"} className="h-full w-full object-cover" />
                         ) : (
@@ -551,8 +551,8 @@ export default function OrdersPage() {
                       <div className="min-w-0"><p className="truncate text-sm font-extrabold text-slate-900">{order.poNumber}</p><p className="mt-0.5 text-[10px] text-slate-400">{new Date(order.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</p></div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <button type="button" onClick={() => toggleSelect(order.id)} aria-label={selectedIds.includes(order.id) ? "Deselect order" : "Select order"} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-[#F3EDFF]">{selectedIds.includes(order.id) ? <CheckSquare size={17} className="text-[#5B13EC]" /> : <Square size={17} />}</button>
-                      <span className="rounded-full bg-[#EBE4FF] px-2.5 py-1 text-[10px] font-bold text-[#5B13EC]">{order.status.replaceAll("_", " ")}</span>
+                      <button type="button" onClick={() => toggleSelect(order.id)} aria-label={selectedIds.includes(order.id) ? "Deselect order" : "Select order"} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-[#F8E0C8]">{selectedIds.includes(order.id) ? <CheckSquare size={17} className="text-[#D68B0E]" /> : <Square size={17} />}</button>
+                      <span className="rounded-full bg-[#F8E0C8] px-2.5 py-1 text-[10px] font-bold text-[#D68B0E]">{order.status.replaceAll("_", " ")}</span>
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-3 border-y border-slate-100 py-3">
@@ -561,10 +561,10 @@ export default function OrdersPage() {
                     <div><p className="text-[10px] font-semibold text-slate-400">Order Value</p><p className="mt-0.5 text-sm font-extrabold text-slate-900">{formatMoney(order.totalAmount, order.currency)}</p></div>
                     <div><p className="text-[10px] font-semibold text-slate-400">Payment</p><span className={`mt-1 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${pBadge.color}`}>{pBadge.label}</span></div>
                   </div>
-                  <div className="mt-3"><div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-bold text-slate-600"><span>Progress · {progress.label}</span><span>{progress.percent}%</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#5B13EC] transition-all" style={{ width: `${progress.percent}%` }} /></div></div>
+                  <div className="mt-3"><div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-bold text-slate-600"><span>Progress · {progress.label}</span><span>{progress.percent}%</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#D68B0E] transition-all" style={{ width: `${progress.percent}%` }} /></div></div>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <button type="button" onClick={() => setActiveOrder(order)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700"><Eye size={14} /> View Details</button>
-                    <button type="button" onClick={() => setActiveOrder(order)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#5B13EC] text-xs font-bold text-white"><MapPin size={14} /> Track Order</button>
+                    <button type="button" onClick={() => setActiveOrder(order)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#D68B0E] text-xs font-bold text-white"><MapPin size={14} /> Track Order</button>
                   </div>
                 </article>
               );
@@ -572,12 +572,12 @@ export default function OrdersPage() {
           </div>
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[1100px] text-left text-xs">
-              <thead className="bg-[#FAF9FD] text-[11px] font-bold text-slate-600 border-b border-slate-100">
+              <thead className="bg-[#FDFCF8] text-[11px] font-bold text-slate-600 border-b border-slate-100">
                 <tr>
                   <th className="w-10 px-4 py-3.5 text-center">
                     <button onClick={toggleSelectAll} className="text-slate-400 hover:text-slate-600">
                       {selectedIds.length === data.items.length && data.items.length > 0 ? (
-                        <CheckSquare size={16} className="text-[#5B13EC]" />
+                        <CheckSquare size={16} className="text-[#D68B0E]" />
                       ) : (
                         <Square size={16} />
                       )}
@@ -603,7 +603,7 @@ export default function OrdersPage() {
                   return (
                     <tr
                       key={order.id}
-                      className={`transition hover:bg-[#FAF9FE] ${isChecked ? "bg-[#FAF8FF]" : ""}`}
+                      className={`transition hover:bg-[#FDFCF8] ${isChecked ? "bg-[#FDFCF8]" : ""}`}
                     >
                       {/* Checkbox */}
                       <td className="px-4 py-3.5 text-center">
@@ -612,7 +612,7 @@ export default function OrdersPage() {
                           className="text-slate-400 hover:text-slate-600"
                         >
                           {isChecked ? (
-                            <CheckSquare size={16} className="text-[#5B13EC]" />
+                            <CheckSquare size={16} className="text-[#D68B0E]" />
                           ) : (
                             <Square size={16} />
                           )}
@@ -630,7 +630,7 @@ export default function OrdersPage() {
                       {/* Buyer */}
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-2">
-                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#EBE4FF] text-[10px] font-bold text-[#5B13EC]">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#F8E0C8] text-[10px] font-bold text-[#D68B0E]">
                             {(order.buyer?.name || "B").slice(0, 1).toUpperCase()}
                           </span>
                           <span className="truncate max-w-[130px] font-semibold text-slate-800">
@@ -642,7 +642,7 @@ export default function OrdersPage() {
                       {/* Supplier */}
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-2">
-                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#EBE4FF] text-[10px] font-bold text-[#5B13EC]">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#F8E0C8] text-[10px] font-bold text-[#D68B0E]">
                             {(order.supplier?.name || "S").slice(0, 1).toUpperCase()}
                           </span>
                           <span className="truncate max-w-[130px] font-semibold text-slate-800">
@@ -674,7 +674,7 @@ export default function OrdersPage() {
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
                           <div
-                            className="h-full bg-[#5B13EC] rounded-full transition-all"
+                            className="h-full bg-[#D68B0E] rounded-full transition-all"
                             style={{ width: `${progress.percent}%` }}
                           />
                         </div>
@@ -682,7 +682,7 @@ export default function OrdersPage() {
 
                       {/* Status */}
                       <td className="px-4 py-3.5">
-                        <span className="inline-flex rounded-full bg-[#EBE4FF] px-2.5 py-1 text-[10px] font-bold text-[#5B13EC] uppercase tracking-wider">
+                        <span className="inline-flex rounded-full bg-[#F8E0C8] px-2.5 py-1 text-[10px] font-bold text-[#D68B0E] uppercase tracking-wider">
                           {order.status.replaceAll("_", " ")}
                         </span>
                       </td>
@@ -704,7 +704,7 @@ export default function OrdersPage() {
 
                           <button
                             onClick={() => setMenuId(menuId === order.id ? null : order.id)}
-                            className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-[#EBE4FF] hover:text-[#5B13EC] transition"
+                            className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-[#F8E0C8] hover:text-[#D68B0E] transition"
                           >
                             <MoreHorizontal size={17} />
                           </button>
@@ -757,7 +757,7 @@ export default function OrdersPage() {
                   onClick={() => setPage(pNum)}
                   className={`grid h-8 w-8 place-items-center rounded-lg text-xs font-bold transition ${
                     page === pNum
-                      ? "bg-[#5B13EC] text-white shadow-xs"
+                      ? "bg-[#D68B0E] text-white shadow-xs"
                       : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -830,11 +830,11 @@ export default function OrdersPage() {
                 </div>
                 <div>
                   <span className="text-slate-400 font-semibold uppercase">Status</span>
-                  <p className="font-bold text-[#5B13EC] mt-0.5">{activeOrder.status}</p>
+                  <p className="font-bold text-[#D68B0E] mt-0.5">{activeOrder.status}</p>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-[#FAF9FD] p-4">
+              <div className="rounded-xl border border-slate-200 bg-[#FDFCF8] p-4">
                 <h4 className="font-bold text-slate-900 mb-2">Delivery Address</h4>
                 <p className="text-[11px] font-semibold text-slate-500 mb-2">Status: <span className={activeOrder.deliveryAddressStatus === "CONFIRMED" ? "text-emerald-700" : activeOrder.deliveryAddressStatus === "REQUESTED" ? "text-amber-700" : "text-slate-500"}>{(activeOrder.deliveryAddressStatus || "NOT_REQUESTED").replaceAll("_", " ")}</span></p>
                 {activeOrder.deliveryAddressStatus === "CONFIRMED" ? <div className="space-y-1 text-slate-700"><p><strong>{activeOrder.deliveryRecipientName}</strong> · {activeOrder.deliveryPhone}</p><p>{activeOrder.deliveryAddressLine}</p><p>{[activeOrder.deliveryCity, activeOrder.deliveryState, activeOrder.deliveryPostalCode, activeOrder.deliveryCountry].filter(Boolean).join(", ")}</p>{activeOrder.deliveryLatitude != null && activeOrder.deliveryLongitude != null && <p className="text-[11px] text-slate-500">Map coordinates: {activeOrder.deliveryLatitude}, {activeOrder.deliveryLongitude}</p>}</div> : <p className="text-slate-400 italic">Buyer delivery address has not been submitted.</p>}
@@ -843,11 +843,11 @@ export default function OrdersPage() {
               <div>
                 <h4 className="font-bold text-slate-900 mb-2">Quality Check Reports</h4>
                 {activeOrder.qcReports?.length ? activeOrder.qcReports.map((report) => (
-                  <div key={report.id} className="mb-3 rounded-xl border border-slate-200 bg-[#FAF9FD] p-3 space-y-3">
-                    <div className="flex items-center justify-between gap-2"><span className="font-bold text-slate-900">{new Date(report.submittedAt).toLocaleString("en-IN")}</span><span className="rounded-full bg-[#EBE4FF] px-2 py-1 text-[10px] font-bold text-[#5B13EC]">{report.status.replaceAll("_", " ")}</span></div>
+                  <div key={report.id} className="mb-3 rounded-xl border border-slate-200 bg-[#FDFCF8] p-3 space-y-3">
+                    <div className="flex items-center justify-between gap-2"><span className="font-bold text-slate-900">{new Date(report.submittedAt).toLocaleString("en-IN")}</span><span className="rounded-full bg-[#F8E0C8] px-2 py-1 text-[10px] font-bold text-[#D68B0E]">{report.status.replaceAll("_", " ")}</span></div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">{[["Produced", report.totalQuantity], ["Inspected", report.inspectedQuantity], ["Passed", report.passedQuantity], ["Defective", report.defectiveQuantity]].map(([label, value]) => <div key={String(label)} className="rounded-lg bg-white p-2"><p className="text-[10px] text-slate-500">{label}</p><p className="text-base font-extrabold text-slate-900">{value}</p></div>)}</div>
                     <div><p className="text-[11px] font-bold text-slate-700 mb-1">Checklist</p><div className="grid grid-cols-2 gap-1 text-[11px]">{Object.entries(report.checklist || {}).map(([key, passed]) => <span key={key} className={passed ? "text-emerald-700" : "text-rose-700"}>{passed ? "✓" : "✕"} {key.replace(/[A-Z]/g, (letter) => " " + letter.toLowerCase())}</span>)}</div></div>
-                    <div className="flex flex-wrap gap-2">{[...(report.photos || []), ...(report.defectivePhotos || [])].map((url, index) => <a key={url + index} href={url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[#5B13EC] underline">{index < (report.photos || []).length ? "QC Photo " + (index + 1) : "Defect Photo " + (index - (report.photos || []).length + 1)}</a>)}</div>
+                    <div className="flex flex-wrap gap-2">{[...(report.photos || []), ...(report.defectivePhotos || [])].map((url, index) => <a key={url + index} href={url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[#D68B0E] underline">{index < (report.photos || []).length ? "QC Photo " + (index + 1) : "Defect Photo " + (index - (report.photos || []).length + 1)}</a>)}</div>
                     {report.remarks && <p className="text-[11px] text-slate-600">Supplier remarks: {report.remarks}</p>}
                     {report.buyerFeedback && <p className="rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800">Buyer feedback: {report.buyerFeedback}</p>}
                   </div>
@@ -861,10 +861,10 @@ export default function OrdersPage() {
                     {activeOrder.milestones.map((m, idx) => (
                       <div
                         key={m.id || idx}
-                        className="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 bg-[#FAF9FD]"
+                        className="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 bg-[#FDFCF8]"
                       >
                         <span className="font-medium text-slate-800">{m.title}</span>
-                        <span className="inline-flex rounded-full bg-[#EBE4FF] px-2 py-0.5 text-[10px] font-bold text-[#5B13EC]">
+                        <span className="inline-flex rounded-full bg-[#F8E0C8] px-2 py-0.5 text-[10px] font-bold text-[#D68B0E]">
                           {m.status}
                         </span>
                       </div>
@@ -884,10 +884,10 @@ export default function OrdersPage() {
                       try { meta = sample.notes ? JSON.parse(sample.notes) : {}; }
                       catch { meta = { description: sample.notes || "" }; }
                       return (
-                        <div key={sample.id || idx} className="rounded-xl border border-slate-200 bg-[#FAF9FD] p-3 space-y-2">
+                        <div key={sample.id || idx} className="rounded-xl border border-slate-200 bg-[#FDFCF8] p-3 space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-bold text-slate-900">{meta.sampleName || activeOrder.items?.[0]?.name || "Apparel Sample"}</span>
-                            <span className="rounded-full bg-[#EBE4FF] px-2 py-1 text-[10px] font-bold text-[#5B13EC]">{sample.status}</span>
+                            <span className="rounded-full bg-[#F8E0C8] px-2 py-1 text-[10px] font-bold text-[#D68B0E]">{sample.status}</span>
                           </div>
                           <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600">
                             <span>Type: <strong className="text-slate-800">{meta.sampleType || "Final Sample"}</strong></span>
@@ -913,7 +913,7 @@ export default function OrdersPage() {
             <div className="mt-6 flex justify-end border-t border-slate-100 pt-4">
               <button
                 onClick={() => setActiveOrder(null)}
-                className="rounded-xl bg-[#5B13EC] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#4C0EC9]"
+                className="rounded-xl bg-[#D68B0E] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#B87409]"
               >
                 Close
               </button>

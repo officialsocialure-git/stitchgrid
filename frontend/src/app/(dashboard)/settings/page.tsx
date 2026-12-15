@@ -144,7 +144,7 @@ export default function SettingsPage() {
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
                 placeholder="e.g. Acme Textiles Pvt Ltd"
-                className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#5B13EC]"
+                className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#D68B0E]"
               />
             </div>
 
@@ -157,7 +157,7 @@ export default function SettingsPage() {
                 value={taxId}
                 onChange={(e) => setTaxId(e.target.value)}
                 placeholder="e.g. 29AAAAA0000A1Z5"
-                className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm font-mono focus:outline-none focus:border-[#5B13EC]"
+                className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm font-mono focus:outline-none focus:border-[#D68B0E]"
               />
             </div>
           </div>
@@ -172,7 +172,7 @@ export default function SettingsPage() {
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="e.g. Mumbai, Tirupur, Noida"
-                className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#5B13EC]"
+                className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#D68B0E]"
               />
             </div>
 
@@ -198,7 +198,7 @@ export default function SettingsPage() {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="e.g. Plot 42, Apparel Park, Phase 2"
-              className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#5B13EC]"
+              className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#D68B0E]"
             />
           </div>
 
@@ -217,7 +217,7 @@ export default function SettingsPage() {
                       value={yearsInBusiness}
                       onChange={(e) => setYearsInBusiness(e.target.value)}
                       placeholder="e.g. 12"
-                      className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#5B13EC]"
+                      className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#D68B0E]"
                     />
                   </div>
 
@@ -231,7 +231,7 @@ export default function SettingsPage() {
                       value={productionCapacity}
                       onChange={(e) => setProductionCapacity(e.target.value)}
                       placeholder="e.g. 50000"
-                      className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#5B13EC]"
+                      className="w-full h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#D68B0E]"
                     />
                   </div>
                 </div>
@@ -246,7 +246,7 @@ export default function SettingsPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe your machinery, specialized garment categories, dyeing facilities, etc."
-                  className="w-full p-3 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#5B13EC]"
+                  className="w-full p-3 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#D68B0E]"
                 />
               </div>
 
@@ -266,7 +266,7 @@ export default function SettingsPage() {
                       }
                     }}
                     placeholder="e.g. Knits, Denim, Hoodies, Shirts"
-                    className="flex-1 h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#5B13EC]"
+                    className="flex-1 h-10 px-3.5 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-[#D68B0E]"
                   />
                   <Button type="button" variant="outline" size="sm" onClick={handleAddCategory}>
                     Add
@@ -276,13 +276,13 @@ export default function SettingsPage() {
                   {categories.map((cat) => (
                     <span
                       key={cat}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-[#5B13EC] border border-purple-200"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F8E0C8] text-[#D68B0E] border border-[#E9DCCB]"
                     >
                       {cat}
                       <button
                         type="button"
                         onClick={() => handleRemoveCategory(cat)}
-                        className="text-purple-400 hover:text-purple-700 font-bold"
+                        className="text-[#D68B0E] hover:text-[#B87409] font-bold"
                       >
                         ×
                       </button>

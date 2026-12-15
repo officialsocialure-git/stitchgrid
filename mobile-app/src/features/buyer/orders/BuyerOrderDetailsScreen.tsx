@@ -153,7 +153,7 @@ export default function BuyerOrderDetailsScreen() {
       <View style={[styles.headerBar, { paddingTop: insets.top }]}>
         <View style={styles.headerInner}>
           <Pressable onPress={() => router.back()} hitSlop={10} style={styles.backBtn}>
-            <MaterialCommunityIcons name="arrow-left" size={22} color="#111827" />
+            <MaterialCommunityIcons name="arrow-left" size={22} color="#17181C" />
           </Pressable>
           <Text style={styles.headerTitle}>Order Details</Text>
           <View style={styles.headerActions}>
@@ -185,7 +185,7 @@ export default function BuyerOrderDetailsScreen() {
         </ScrollView>
       ) : error || !order ? (
         <View style={styles.stateBox}>
-          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#9CA3AF" />
+          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#8F877D" />
           <Text style={styles.stateTitle}>Unable to load order details</Text>
           <Text style={styles.stateDesc}>{error || 'Purchase order not found.'}</Text>
           <Pressable onPress={() => void load(false)} style={styles.primaryBtn}>
@@ -218,7 +218,7 @@ export default function BuyerOrderDetailsScreen() {
               style={[
                 styles.statusBadge,
                 {
-                  backgroundColor: order.status === 'CANCELLED' ? '#FEE2E2' : '#DCFCE7',
+                  backgroundColor: order.status === 'CANCELLED' ? '#FEE2E2' : '#E8F6EF',
                 },
               ]}
             >
@@ -231,7 +231,7 @@ export default function BuyerOrderDetailsScreen() {
               <Text
                 style={[
                   styles.statusBadgeText,
-                  { color: order.status === 'CANCELLED' ? '#B91C1C' : '#15803D' },
+                  { color: order.status === 'CANCELLED' ? '#B91C1C' : '#008F55' },
                 ]}
               >
                 {order.status.replaceAll('_', ' ')}
@@ -262,7 +262,7 @@ export default function BuyerOrderDetailsScreen() {
                 ) : null}
               </View>
             </View>
-            <MaterialCommunityIcons name="chevron-right" size={20} color="#6B7280" />
+            <MaterialCommunityIcons name="chevron-right" size={20} color="#5C5852" />
           </Pressable>
 
           {/* Products Card */}
@@ -274,7 +274,7 @@ export default function BuyerOrderDetailsScreen() {
                   {photoUri ? (
                     <Image source={{ uri: photoUri }} style={styles.productThumb} resizeMode="contain" />
                   ) : (
-                    <MaterialCommunityIcons name="tshirt-crew-outline" size={24} color="#9CA3AF" />
+                    <MaterialCommunityIcons name="tshirt-crew-outline" size={24} color="#8F877D" />
                   )}
                 </View>
                 <View style={{ flex: 1 }}>
@@ -333,7 +333,7 @@ export default function BuyerOrderDetailsScreen() {
                       <Text
                         style={[
                           styles.timelineTitle,
-                          step.state === 'pending' && { color: '#9CA3AF', fontWeight: '500' },
+                          step.state === 'pending' && { color: '#8F877D', fontWeight: '500' },
                         ]}
                       >
                         {step.title}
@@ -377,13 +377,13 @@ export default function BuyerOrderDetailsScreen() {
                     <View
                       style={[
                         styles.msPill,
-                        { backgroundColor: paid ? '#DCFCE7' : due ? '#FEE2E2' : '#F3F4F6' },
+                        { backgroundColor: paid ? '#E8F6EF' : due ? '#FEE2E2' : '#FDFCF8' },
                       ]}
                     >
                       <Text
                         style={[
                           styles.msPillText,
-                          { color: paid ? '#15803D' : due ? '#B91C1C' : '#4B5563' },
+                          { color: paid ? '#008F55' : due ? '#B91C1C' : '#3F3D39' },
                         ]}
                       >
                         {paid ? 'Paid' : due ? 'Due' : ms.status}
@@ -432,11 +432,11 @@ export default function BuyerOrderDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F9FAFB' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   headerBar: {
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#F1EFF6',
+    borderBottomColor: '#FDFCF8',
   },
   headerInner: {
     height: 50,
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   backBtn: { padding: 2 },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: '#111827' },
+  headerTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: '#17181C' },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headerIconBtn: {
     width: 34,
@@ -464,8 +464,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 2,
   },
-  poNumber: { fontSize: 18, fontWeight: '900', color: '#111827' },
-  placedOn: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  poNumber: { fontSize: 18, fontWeight: '900', color: '#17181C' },
+  placedOn: { fontSize: 12, color: '#5C5852', marginTop: 2 },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -480,7 +480,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -494,19 +494,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  supplierName: { fontSize: 14.5, fontWeight: '800', color: '#111827' },
+  supplierName: { fontSize: 14.5, fontWeight: '800', color: '#17181C' },
   verifiedRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  verifiedText: { fontSize: 11.5, fontWeight: '700', color: '#047857' },
-  cityText: { fontSize: 11.5, color: '#6B7280' },
+  verifiedText: { fontSize: 11.5, fontWeight: '700', color: '#008F55' },
+  cityText: { fontSize: 11.5, color: '#5C5852' },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     padding: 14,
     gap: 10,
   },
-  cardHeading: { fontSize: 15, fontWeight: '800', color: '#111827' },
+  cardHeading: { fontSize: 15, fontWeight: '800', color: '#17181C' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   linkText: { fontSize: 12.5, fontWeight: '700', color: ORDERS_PURPLE },
   productItemRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -514,26 +514,26 @@ const styles = StyleSheet.create({
     width: 58,
     height: 58,
     borderRadius: 10,
-    backgroundColor: '#F8F7FC',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EFEBF8',
+    borderColor: '#FDFCF8',
     padding: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
   productThumb: { width: '100%', height: '100%' },
-  productTitle: { fontSize: 13.5, fontWeight: '700', color: '#111827' },
-  productQty: { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  productPrice: { fontSize: 14.5, fontWeight: '800', color: '#111827' },
+  productTitle: { fontSize: 13.5, fontWeight: '700', color: '#17181C' },
+  productQty: { fontSize: 12, color: '#5C5852', marginTop: 2 },
+  productPrice: { fontSize: 14.5, fontWeight: '800', color: '#17181C' },
   totalBar: {
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: '#FDFCF8',
     paddingTop: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  totalLabel: { fontSize: 13.5, fontWeight: '700', color: '#4B5563' },
+  totalLabel: { fontSize: 13.5, fontWeight: '700', color: '#3F3D39' },
   totalAmount: { fontSize: 16, fontWeight: '900', color: ORDERS_PURPLE },
   timelineList: { gap: 2, marginTop: 2 },
   timelineRow: { flexDirection: 'row', minHeight: 52 },
@@ -543,30 +543,30 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: '#D1D5DB',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   timelineInnerDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#FFFFFF' },
-  timelineConnector: { width: 2, flex: 1, backgroundColor: '#E5E7EB', marginVertical: 2 },
+  timelineConnector: { width: 2, flex: 1, backgroundColor: '#E9DCCB', marginVertical: 2 },
   timelineCopy: { flex: 1, paddingLeft: 10, paddingBottom: 12, gap: 2 },
-  timelineTitle: { fontSize: 13.5, fontWeight: '700', color: '#111827' },
-  timelineSub: { fontSize: 11.5, color: '#6B7280' },
+  timelineTitle: { fontSize: 13.5, fontWeight: '700', color: '#17181C' },
+  timelineSub: { fontSize: 11.5, color: '#5C5852' },
   milestoneRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
     gap: 10,
   },
-  milestoneTitle: { fontSize: 13, fontWeight: '700', color: '#111827' },
-  milestoneMeta: { fontSize: 11.5, color: '#6B7280', marginTop: 1 },
+  milestoneTitle: { fontSize: 13, fontWeight: '700', color: '#17181C' },
+  milestoneMeta: { fontSize: 11.5, color: '#5C5852', marginTop: 1 },
   msPill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   msPillText: { fontSize: 11, fontWeight: '700' },
-  emptySubText: { fontSize: 12.5, color: '#6B7280', lineHeight: 18 },
+  emptySubText: { fontSize: 12.5, color: '#5C5852', lineHeight: 18 },
   payNowFullBtn: {
     height: 42,
     borderRadius: 10,
@@ -577,16 +577,16 @@ const styles = StyleSheet.create({
   },
   payNowFullText: { fontSize: 13.5, fontWeight: '700', color: '#FFFFFF' },
   infoPair: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  infoLabel: { fontSize: 12.5, color: '#6B7280', fontWeight: '500' },
-  infoValue: { fontSize: 12.5, color: '#111827', fontWeight: '700' },
+  infoLabel: { fontSize: 12.5, color: '#5C5852', fontWeight: '500' },
+  infoValue: { fontSize: 12.5, color: '#17181C', fontWeight: '700' },
   addressBox: {
     borderRadius: 10,
     backgroundColor: ORDERS_LIGHT_PURPLE,
     padding: 11,
     gap: 3,
   },
-  addrName: { fontSize: 12.5, fontWeight: '700', color: '#111827' },
-  addrLine: { fontSize: 12, color: '#4B5563', lineHeight: 17 },
+  addrName: { fontSize: 12.5, fontWeight: '700', color: '#17181C' },
+  addrLine: { fontSize: 12, color: '#3F3D39', lineHeight: 17 },
   bottomActionsRow: { gap: 8, marginTop: 4 },
   outlineFullBtn: {
     height: 42,
@@ -614,8 +614,8 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: '#FFFFFF',
   },
-  stateTitle: { fontSize: 17, fontWeight: '800', color: '#111827' },
-  stateDesc: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  stateTitle: { fontSize: 17, fontWeight: '800', color: '#17181C' },
+  stateDesc: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
   primaryBtn: {
     marginTop: 4,
     backgroundColor: ORDERS_PURPLE,

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View, type ViewStyle } from 'react-native';
 
-const BASE = '#E9E5F0';
+const BASE = '#E9DCCB';
 
 export function SkeletonBlock({ width = '100%', height = 14, radius = 8, style }: {
   width?: number | `${number}%`;
@@ -69,9 +69,9 @@ export function DetailSkeleton() {
 
 const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingBottom: 20 },
-  productCard: { width: '47.5%', gap: 9, padding: 9, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F0EDF4' },
+  productCard: { width: '47.5%', gap: 9, padding: 9, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9DCCB' },
   list: { gap: 12, paddingBottom: 16 },
-  listCard: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F0EDF4' },
+  listCard: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9DCCB' },
   stacked: { flexDirection: 'column' },
   listCopy: { flex: 1, gap: 9, justifyContent: 'center' },
   inline: { flexDirection: 'row', gap: 9, alignItems: 'center' },

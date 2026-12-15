@@ -369,7 +369,7 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
         <View style={s.grid}>
           {items.map(item => <Pressable key={item.id} style={s.productCard} onPress={() => openEdit(item)} disabled={busy}>
             <View style={s.productImageWrap}>
-              {item.imageUrl ? <Image source={{ uri: imageUrl(item.imageUrl) }} style={s.productImage}/> : <MaterialCommunityIcons name="image-outline" size={36} color="#A7A0B5"/>}
+              {item.imageUrl ? <Image source={{ uri: imageUrl(item.imageUrl) }} style={s.productImage}/> : <MaterialCommunityIcons name="image-outline" size={36} color="#8F877D"/>}
               <View style={s.productActions}>
                 <Pressable style={s.actionButton} onPress={() => openEdit(item)} disabled={busy} accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`}><MaterialCommunityIcons name="pencil-outline" size={16} color={purple}/></Pressable>
                 <Pressable style={s.actionButton} onPress={() => remove(item)} disabled={busy} accessibilityRole="button" accessibilityLabel={`Delete ${item.name}`}><MaterialCommunityIcons name="delete-outline" size={16} color="#B42318"/></Pressable>
@@ -381,7 +381,7 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
             <Text style={s.productPrice}>₹{Number(item.unitPrice || 0).toLocaleString('en-IN')} / {businessCategory === 'Trims' ? String(item.trimDetails?.priceUnit || 'Piece').toLowerCase() : 'piece'}</Text>
           </Pressable>)}
         </View>
-        {!items.length && <View style={s.empty}><MaterialCommunityIcons name="image-multiple-outline" size={38} color="#A7A0B5"/><Text style={s.muted}>No products added yet.</Text><Text style={s.emptyHint}>Tap Add Product to publish your first listing.</Text></View>}
+        {!items.length && <View style={s.empty}><MaterialCommunityIcons name="image-multiple-outline" size={38} color="#8F877D"/><Text style={s.muted}>No products added yet.</Text><Text style={s.emptyHint}>Tap Add Product to publish your first listing.</Text></View>}
       </ScrollView>}
     <AppBottomNav role="SUPPLIER" activeSection="profile" onNavigate={section => {
       if (section === 'home') router.replace('/workspace?role=SUPPLIER' as any);
@@ -393,7 +393,7 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
         <View style={s.formHeader}>
           <View style={s.brandMark}><MaterialCommunityIcons name={businessCategory === 'Trims' ? 'tag-outline' : 'hanger'} size={20} color={purple}/></View>
           <View style={{ flex: 1 }}><Text style={s.brandText}>STITCHGRID</Text><Text style={s.brandSub}>Add {businessCategory === 'Trims' ? 'Trim' : 'New Product'}</Text></View>
-          <Pressable onPress={() => setFormOpen(false)} style={s.closeForm}><MaterialCommunityIcons name="close" size={24} color="#1B1730"/></Pressable>
+          <Pressable onPress={() => setFormOpen(false)} style={s.closeForm}><MaterialCommunityIcons name="close" size={24} color="#17181C"/></Pressable>
         </View>
         <ScrollView contentContainerStyle={s.formContent} keyboardShouldPersistTaps="handled">
           <View style={s.formTitleRow}><Text style={s.formTitle}>Add {businessCategory === 'Trims' ? 'Trim' : 'New Product'}</Text><Text style={s.stepText}>Step 1 of 2</Text></View>
@@ -413,7 +413,7 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
                 <Text style={s.photoLabel}>Additional Photos (Up to 8)</Text>
                 <Text style={s.photoSizeHint}>Size: 1200 × 1200 px  •  1:1 square</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.additionalPhotoRow}>
-                  {extraPhotos.map((uri, index) => <View key={`${index}-${uri.slice(0, 16)}`} style={s.extraPhotoBox}><Image source={{ uri: imageUrl(uri) }} style={s.extraPhoto}/><Pressable style={s.photoRemove} onPress={() => setExtraPhotos(current => current.filter((_, i) => i !== index))}><MaterialCommunityIcons name="delete-outline" size={14} color="#344054"/></Pressable></View>)}
+                  {extraPhotos.map((uri, index) => <View key={`${index}-${uri.slice(0, 16)}`} style={s.extraPhotoBox}><Image source={{ uri: imageUrl(uri) }} style={s.extraPhoto}/><Pressable style={s.photoRemove} onPress={() => setExtraPhotos(current => current.filter((_, i) => i !== index))}><MaterialCommunityIcons name="delete-outline" size={14} color="#3F3D39"/></Pressable></View>)}
                   {extraPhotos.length < 8 && <Pressable style={s.addPhotoBox} onPress={() => void pickAdditionalPhotos()}><MaterialCommunityIcons name="plus-circle-outline" size={22} color={purple}/><Text style={s.addPhotoText}>Add Photos</Text></Pressable>}
                 </ScrollView>
               </View>
@@ -429,8 +429,8 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
                 <Text style={s.fieldLabel}>Subcategory <Text style={s.required}>*</Text></Text>
                 {categoryOptions.length ? <>
                   <Pressable style={s.dropdownField} onPress={() => setSubCategoryOpen(value => !value)}>
-                    <Text numberOfLines={1} style={[s.dropdownValue, !subCategory && { color: '#9892A5' }]}>{subCategory || (businessCategory === 'Trims' ? 'Select trims category' : businessCategory === 'Sampling' ? 'Select sample type' : 'Select garment subcategory')}</Text>
-                    <MaterialCommunityIcons name={subCategoryOpen ? 'chevron-up' : 'chevron-down'} size={19} color="#625B72"/>
+                    <Text numberOfLines={1} style={[s.dropdownValue, !subCategory && { color: '#6E685F' }]}>{subCategory || (businessCategory === 'Trims' ? 'Select trims category' : businessCategory === 'Sampling' ? 'Select sample type' : 'Select garment subcategory')}</Text>
+                    <MaterialCommunityIcons name={subCategoryOpen ? 'chevron-up' : 'chevron-down'} size={19} color="#5C5852"/>
                   </Pressable>
                   {subCategoryOpen && <View style={s.dropdownOptions}>{categoryOptions.map(option => <Pressable key={option} style={s.dropdownOption} onPress={() => { setSubCategory(option); if (option !== 'Other') setTrimCustomType(''); setSubCategoryOpen(false); }}><Text style={[s.dropdownOptionText, subCategory === option && { color: purple, fontWeight: '900' }]}>{option}</Text>{subCategory === option && <MaterialCommunityIcons name="check" size={17} color={purple}/>}</Pressable>)}</View>}
                   {businessCategory === 'Trims' && subCategory === 'Other' && <TextInput value={trimCustomType} onChangeText={setTrimCustomType} placeholder="Enter custom trims category" style={s.input}/>}
@@ -449,14 +449,14 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
               <Text style={s.tierBadge}>Tier {index + 1}</Text>
               <View style={s.tierField}><Text style={s.tierLabel}>Minimum Quantity (MOQ)</Text><View style={s.tierInputWrap}><TextInput value={tier.minQuantity} onChangeText={value => updateTier(tier.key, 'minQuantity', value)} keyboardType="number-pad" placeholder="100" style={s.tierInput}/><Text style={s.piecesSuffix}>{businessCategory === 'Trims' ? trimUnit.toLowerCase() + 's' : 'pieces'}</Text></View></View>
               <View style={s.tierField}><Text style={s.tierLabel}>Price per {businessCategory === 'Trims' ? trimUnit : 'Piece'} (₹)</Text><TextInput value={tier.unitPrice} onChangeText={value => updateTier(tier.key, 'unitPrice', value)} keyboardType="decimal-pad" placeholder="1,696.43" style={s.tierInput}/></View>
-              {priceTiers.length > 1 && <Pressable style={s.removeTier} onPress={() => setPriceTiers(current => current.filter(row => row.key !== tier.key))}><MaterialCommunityIcons name="delete-outline" size={18} color="#667085"/></Pressable>}
+              {priceTiers.length > 1 && <Pressable style={s.removeTier} onPress={() => setPriceTiers(current => current.filter(row => row.key !== tier.key))}><MaterialCommunityIcons name="delete-outline" size={18} color="#5C5852"/></Pressable>}
             </View>)}
             {priceTiers.length < 5 && <Pressable style={s.addTierButton} onPress={() => setPriceTiers(current => [...current, newTier()])}><MaterialCommunityIcons name="plus-circle-outline" size={21} color={purple}/><Text style={s.addTierText}>Add Another Price Tier</Text><Text style={s.tierLimit}>(Up to 5 tiers)</Text></Pressable>}
           </View>
 
           <View style={s.sectionCard}>
             <View style={s.sectionHeading}><View style={s.stepCircle}><MaterialCommunityIcons name="tag-outline" size={17} color={purple}/></View><View style={{flex:1}}><Text style={s.sectionTitle}>Product Offer</Text><Text style={s.sectionSubtitle}>Optional promotion for this product. You can add or change it later.</Text></View><Text style={s.requiredBadge}>Optional</Text></View>
-            <Pressable style={s.negotiableToggle} onPress={() => setOfferEnabled(value => !value)}><MaterialCommunityIcons name={offerEnabled ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={offerEnabled ? purple : '#858095'}/><Text style={s.deliveryNegotiableText}>Enable Product Offer</Text></Pressable>
+            <Pressable style={s.negotiableToggle} onPress={() => setOfferEnabled(value => !value)}><MaterialCommunityIcons name={offerEnabled ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={offerEnabled ? purple : '#6E685F'}/><Text style={s.deliveryNegotiableText}>Enable Product Offer</Text></Pressable>
             {offerEnabled && <>
               <Text style={s.fieldLabel}>Discount Type</Text><View style={s.sizeOptions}>{[{label:'Percentage (%)',value:'PERCENTAGE'},{label:'Fixed Amount (₹)',value:'FIXED'}].map(option=><Pressable key={option.value} onPress={() => setOfferDiscountType(option.value as 'PERCENTAGE'|'FIXED')} style={[s.sizeChip,offerDiscountType===option.value&&s.sizeChipActive]}><Text style={[s.sizeChipText,offerDiscountType===option.value&&s.sizeChipTextActive]}>{option.label}</Text></Pressable>)}</View>
               <Text style={s.fieldLabel}>Discount Value *</Text><TextInput value={offerDiscountValue} onChangeText={value=>setOfferDiscountValue(value.replace(/[^0-9.]/g,''))} keyboardType="decimal-pad" placeholder={offerDiscountType==='PERCENTAGE'?'e.g. 10':'e.g. 25'} style={s.input}/>
@@ -477,16 +477,16 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
             <Text style={s.fieldLabel}>Available Colours (comma separated)</Text><TextInput value={trimColors} onChangeText={setTrimColors} placeholder="Black, Silver, Gold" style={s.input}/>
           </View> : <View style={s.sectionCard}>
             <View style={s.sizeHeading}><MaterialCommunityIcons name="tape-measure" size={21} color={purple}/><View style={{ flex: 1 }}><Text style={s.sectionTitle}>Size</Text><Text style={s.sectionSubtitle}>Select the available sizes for this product.</Text></View></View>
-            <View style={s.sizeOptions}>{standardSizes.map(size=>{const active=selectedSizes.includes(size);return <Pressable key={size} onPress={()=>toggleSize(size)} style={[s.sizeChip,active&&s.sizeChipActive]}><MaterialCommunityIcons name={active?'checkbox-marked':'checkbox-blank-outline'} size={17} color={active?purple:'#858095'}/><Text style={[s.sizeChipText,active&&s.sizeChipTextActive]}>{size}</Text></Pressable>;})}{selectedSizes.filter(size=>!standardSizes.includes(size)).map(size=><Pressable key={size} onPress={()=>toggleSize(size)} style={[s.sizeChip,s.sizeChipActive]}><MaterialCommunityIcons name="checkbox-marked" size={17} color={purple}/><Text style={s.sizeChipTextActive}>{size}</Text></Pressable>)}</View>
+            <View style={s.sizeOptions}>{standardSizes.map(size=>{const active=selectedSizes.includes(size);return <Pressable key={size} onPress={()=>toggleSize(size)} style={[s.sizeChip,active&&s.sizeChipActive]}><MaterialCommunityIcons name={active?'checkbox-marked':'checkbox-blank-outline'} size={17} color={active?purple:'#6E685F'}/><Text style={[s.sizeChipText,active&&s.sizeChipTextActive]}>{size}</Text></Pressable>;})}{selectedSizes.filter(size=>!standardSizes.includes(size)).map(size=><Pressable key={size} onPress={()=>toggleSize(size)} style={[s.sizeChip,s.sizeChipActive]}><MaterialCommunityIcons name="checkbox-marked" size={17} color={purple}/><Text style={s.sizeChipTextActive}>{size}</Text></Pressable>)}</View>
             <View style={s.customSizeRow}><TextInput value={customSize} onChangeText={setCustomSize} onSubmitEditing={addCustomSize} returnKeyType="done" placeholder="Add custom size (e.g. 5XL, Free Size)" style={[s.input,s.customSizeInput]}/><Pressable onPress={addCustomSize} style={s.addCustomSizeButton} disabled={!customSize.trim()}><MaterialCommunityIcons name="plus" size={19} color="#fff"/><Text style={s.addCustomSizeText}>Add</Text></Pressable></View>
           </View>}
 
           {businessCategory === 'Trims' && <View style={s.sectionCard}>
             <View style={s.sizeHeading}><MaterialCommunityIcons name="cog-outline" size={21} color={purple}/><View style={{flex:1}}><Text style={s.sectionTitle}>Customization & Availability</Text><Text style={s.sectionSubtitle}>Set trim customization options, stock and sample details.</Text></View></View>
-            {[['Custom Colours',trimCustomColours,setTrimCustomColours],['Custom Size',trimCustomSize,setTrimCustomSize],['Custom Logo / Branding',trimCustomLogo,setTrimCustomLogo],['Printing / Embossing',trimPrinting,setTrimPrinting],['Private Label Support',trimPrivateLabel,setTrimPrivateLabel]].map(([label,value,setter]:any)=><Pressable key={label} onPress={()=>setter((current:boolean)=>!current)} style={s.negotiableToggle}><MaterialCommunityIcons name={value?'checkbox-marked':'checkbox-blank-outline'} size={19} color={value?purple:'#858095'}/><Text style={s.deliveryNegotiableText}>{label}</Text></Pressable>)}
+            {[['Custom Colours',trimCustomColours,setTrimCustomColours],['Custom Size',trimCustomSize,setTrimCustomSize],['Custom Logo / Branding',trimCustomLogo,setTrimCustomLogo],['Printing / Embossing',trimPrinting,setTrimPrinting],['Private Label Support',trimPrivateLabel,setTrimPrivateLabel]].map(([label,value,setter]:any)=><Pressable key={label} onPress={()=>setter((current:boolean)=>!current)} style={s.negotiableToggle}><MaterialCommunityIcons name={value?'checkbox-marked':'checkbox-blank-outline'} size={19} color={value?purple:'#6E685F'}/><Text style={s.deliveryNegotiableText}>{label}</Text></Pressable>)}
             <Text style={s.fieldLabel}>Stock Availability</Text><View style={s.sizeOptions}>{[{label:'Ready Stock',value:'READY_STOCK'},{label:'Made to Order',value:'MADE_TO_ORDER'}].map(option=><Pressable key={option.value} onPress={()=>setTrimStockType(option.value as 'READY_STOCK'|'MADE_TO_ORDER')} style={[s.sizeChip,trimStockType===option.value&&s.sizeChipActive]}><Text style={[s.sizeChipText,trimStockType===option.value&&s.sizeChipTextActive]}>{option.label}</Text></Pressable>)}</View>
             <Text style={s.fieldLabel}>Available Quantity ({trimUnit})</Text><TextInput value={trimAvailableQuantity} onChangeText={value=>setTrimAvailableQuantity(value.replace(/[^0-9.]/g,''))} keyboardType="decimal-pad" placeholder="e.g. 5000" style={s.input}/>
-            <Pressable onPress={()=>setTrimSampleAvailable(value=>!value)} style={s.negotiableToggle}><MaterialCommunityIcons name={trimSampleAvailable?'checkbox-marked':'checkbox-blank-outline'} size={19} color={trimSampleAvailable?purple:'#858095'}/><Text style={s.deliveryNegotiableText}>Sample Available</Text></Pressable>
+            <Pressable onPress={()=>setTrimSampleAvailable(value=>!value)} style={s.negotiableToggle}><MaterialCommunityIcons name={trimSampleAvailable?'checkbox-marked':'checkbox-blank-outline'} size={19} color={trimSampleAvailable?purple:'#6E685F'}/><Text style={s.deliveryNegotiableText}>Sample Available</Text></Pressable>
             {trimSampleAvailable && <TextInput value={trimSamplePrice} onChangeText={value=>setTrimSamplePrice(value.replace(/[^0-9.]/g,''))} keyboardType="decimal-pad" placeholder="Sample price (optional)" style={s.input}/>}
             <Text style={s.fieldLabel}>Production Lead Time</Text><TextInput value={trimLeadTime} onChangeText={setTrimLeadTime} placeholder="e.g. 7–10 days" style={s.input}/>
             <Text style={s.fieldLabel}>Packaging Details</Text><TextInput value={trimPackaging} onChangeText={setTrimPackaging} placeholder="e.g. 100 pieces per packet" style={s.input}/>
@@ -505,7 +505,7 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
             {customAttributes.map((attribute, index) => <View key={attribute.key} style={s.attributeRow}>
               <View style={s.attributeHeading}>
                 <Text style={s.tierBadge}>Attribute {index + 1}</Text>
-                {customAttributes.length > 1 && <Pressable onPress={() => setCustomAttributes(current => current.filter(row => row.key !== attribute.key))} style={s.removeTier}><MaterialCommunityIcons name="delete-outline" size={18} color="#667085"/></Pressable>}
+                {customAttributes.length > 1 && <Pressable onPress={() => setCustomAttributes(current => current.filter(row => row.key !== attribute.key))} style={s.removeTier}><MaterialCommunityIcons name="delete-outline" size={18} color="#5C5852"/></Pressable>}
               </View>
               <View style={s.attributeFields}>
                 <View style={s.attributeField}><Text style={s.tierLabel}>Attribute Name</Text><TextInput value={attribute.name} onChangeText={value => updateCustomAttribute(attribute.key, 'name', value)} placeholder="e.g. Fabric Finish" maxLength={80} style={s.input}/></View>
@@ -529,13 +529,13 @@ export default function SupplierProductsPortfolioScreen({ categoryOverride }: { 
             <TextInput value={deliveryDestination} onChangeText={setDeliveryDestination} placeholder="IN" autoCapitalize="characters" maxLength={3} style={s.input}/>
             <Text style={s.helperText}>Add up to 4 quantity-based lead-time tiers. Leave this section empty if delivery is arranged case by case.</Text>
             {deliveryTiers.map((tier, index) => <View key={tier.key} style={s.deliveryTierCard}>
-              <View style={s.attributeHeading}><Text style={s.tierBadge}>Tier {index + 1}</Text>{deliveryTiers.length > 1 && <Pressable style={s.removeTier} onPress={() => setDeliveryTiers(current => current.filter(row => row.key !== tier.key))}><MaterialCommunityIcons name="delete-outline" size={18} color="#667085"/></Pressable>}</View>
+              <View style={s.attributeHeading}><Text style={s.tierBadge}>Tier {index + 1}</Text>{deliveryTiers.length > 1 && <Pressable style={s.removeTier} onPress={() => setDeliveryTiers(current => current.filter(row => row.key !== tier.key))}><MaterialCommunityIcons name="delete-outline" size={18} color="#5C5852"/></Pressable>}</View>
               <View style={s.attributeFields}>
                 <View style={s.attributeField}><Text style={s.tierLabel}>Minimum Quantity</Text><TextInput value={tier.minQuantity} onChangeText={value => updateDeliveryTier(tier.key, 'minQuantity', value)} keyboardType="number-pad" placeholder="e.g. 1" style={s.input}/></View>
-                <View style={s.attributeField}><Text style={s.tierLabel}>Lead Time (Days)</Text><TextInput value={tier.leadTimeDays} onChangeText={value => updateDeliveryTier(tier.key, 'leadTimeDays', value)} keyboardType="number-pad" placeholder={tier.negotiable ? 'Negotiable' : 'e.g. 7'} editable={!tier.negotiable} style={[s.input, tier.negotiable && { backgroundColor: '#F4F1F8', color: '#8A8497' }]}/></View>
+                <View style={s.attributeField}><Text style={s.tierLabel}>Lead Time (Days)</Text><TextInput value={tier.leadTimeDays} onChangeText={value => updateDeliveryTier(tier.key, 'leadTimeDays', value)} keyboardType="number-pad" placeholder={tier.negotiable ? 'Negotiable' : 'e.g. 7'} editable={!tier.negotiable} style={[s.input, tier.negotiable && { backgroundColor: '#FDFCF8', color: '#6E685F' }]}/></View>
               </View>
               <Pressable style={s.negotiableToggle} onPress={() => setDeliveryTiers(current => current.map(row => row.key === tier.key ? { ...row, negotiable: !row.negotiable, leadTimeDays: '' } : row))}>
-                <MaterialCommunityIcons name={tier.negotiable ? 'checkbox-marked' : 'checkbox-blank-outline'} size={18} color={tier.negotiable ? purple : '#858095'}/>
+                <MaterialCommunityIcons name={tier.negotiable ? 'checkbox-marked' : 'checkbox-blank-outline'} size={18} color={tier.negotiable ? purple : '#6E685F'}/>
                 <Text style={s.deliveryNegotiableText}>Lead time to be negotiated</Text>
               </Pressable>
             </View>)}
@@ -605,117 +605,117 @@ const s = StyleSheet.create({
   content: { padding: 14, paddingBottom: 28, gap: 12, maxWidth: 900, width: '100%', alignSelf: 'center' },
   addButton: { height: 44, borderRadius: 12, backgroundColor: purple, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, alignSelf: 'center', paddingHorizontal: 22 },
   addButtonText: { color: '#fff', fontSize: 14, fontWeight: '900' },
-  hint: { color: '#7B7689', fontSize: 12, textAlign: 'center' },
+  hint: { color: '#5C5852', fontSize: 12, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   productCard: { width: '48%', backgroundColor: 'transparent', borderWidth: 0, padding: 0, gap: 5 },
-  productImageWrap: { height: 140, borderRadius: 6, backgroundColor: '#F1EFF5', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  productImageWrap: { height: 140, borderRadius: 6, backgroundColor: '#FDFCF8', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   productImage: { width: '100%', height: '100%', resizeMode: 'cover' },
   productActions: { position: 'absolute', top: 6, right: 6, flexDirection: 'row', gap: 5 },
   actionButton: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  productName: { color: '#18152B', fontSize: 13, fontWeight: '900' },
-  productMeta: { color: '#777185', fontSize: 11 },
-  productPrice: { color: '#24113F', fontSize: 12, fontWeight: '900' },
+  productName: { color: '#17181C', fontSize: 13, fontWeight: '900' },
+  productMeta: { color: '#5C5852', fontSize: 11 },
+  productPrice: { color: '#17181C', fontSize: 12, fontWeight: '900' },
   empty: { alignItems: 'center', padding: 34, gap: 8 },
-  emptyHint: { color: '#9892A5', fontSize: 11 },
-  muted: { color: '#777185', fontSize: 12 },
+  emptyHint: { color: '#6E685F', fontSize: 11 },
+  muted: { color: '#5C5852', fontSize: 12 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
 
-  formScreen: { flex: 1, backgroundColor: '#F8F6FF' },
-  formHeader: { minHeight: 66, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 8, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E8E2F4', flexDirection: 'row', alignItems: 'center', gap: 8 },
-  brandMark: { width: 34, height: 34, borderRadius: 10, backgroundColor: '#F1E9FF', alignItems: 'center', justifyContent: 'center' },
+  formScreen: { flex: 1, backgroundColor: '#FDFCF8' },
+  formHeader: { minHeight: 66, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 8, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F8E0C8', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brandMark: { width: 34, height: 34, borderRadius: 10, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
   brandText: { color: purple, fontSize: 15, fontWeight: '900', letterSpacing: -0.4 },
-  brandSub: { color: '#27213D', fontSize: 11, fontWeight: '800' },
+  brandSub: { color: '#17181C', fontSize: 11, fontWeight: '800' },
   draftButton: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: purple, borderRadius: 20, paddingHorizontal: 9, paddingVertical: 7 },
   draftText: { color: purple, fontSize: 10, fontWeight: '900' },
   closeForm: { padding: 4 },
   formContent: { padding: 13, paddingBottom: 24, gap: 12 },
   formTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 2 },
-  formTitle: { color: '#171329', fontSize: 21, fontWeight: '900' },
+  formTitle: { color: '#17181C', fontSize: 21, fontWeight: '900' },
   stepText: { color: purple, fontSize: 11, fontWeight: '800' },
-  sectionCard: { backgroundColor: '#fff', borderRadius: 17, padding: 13, borderWidth: 1, borderColor: '#E6DFF3', gap: 9, shadowColor: '#6B35C9', shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
+  sectionCard: { backgroundColor: '#fff', borderRadius: 17, padding: 13, borderWidth: 1, borderColor: '#F8E0C8', gap: 9, shadowColor: '#D68B0E', shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 3 },
   stepCircle: { width: 31, height: 31, borderRadius: 16, backgroundColor: purple, alignItems: 'center', justifyContent: 'center' },
   stepNumber: { color: '#fff', fontWeight: '900', fontSize: 15 },
-  sectionTitle: { color: '#171329', fontSize: 15, fontWeight: '900' },
-  sectionSubtitle: { color: '#777185', fontSize: 10, marginTop: 2 },
-  requiredBadge: { color: purple, backgroundColor: '#F0E7FF', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, fontSize: 9, fontWeight: '900' },
-  fieldLabel: { color: '#211B35', fontSize: 12, fontWeight: '900' },
+  sectionTitle: { color: '#17181C', fontSize: 15, fontWeight: '900' },
+  sectionSubtitle: { color: '#5C5852', fontSize: 10, marginTop: 2 },
+  requiredBadge: { color: purple, backgroundColor: '#FDFCF8', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, fontSize: 9, fontWeight: '900' },
+  fieldLabel: { color: '#17181C', fontSize: 12, fontWeight: '900' },
   required: { color: '#E04444' },
   photoColumns: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  photoLabel: { color: '#343047', fontSize: 10, fontWeight: '800', marginBottom: 6 },
-  photoSizeHint: { color: '#5B13EC', backgroundColor: '#F1EAFF', fontSize: 9, lineHeight: 13, fontWeight: '800', paddingHorizontal: 5, paddingVertical: 4, borderRadius: 5, marginTop: -2, marginBottom: 7, overflow: 'hidden' },
-  mainPhotoBox: { height: 128, borderWidth: 1, borderColor: '#CBB5FF', borderRadius: 11, overflow: 'hidden', backgroundColor: '#F8F5FF' },
+  photoLabel: { color: '#17181C', fontSize: 10, fontWeight: '800', marginBottom: 6 },
+  photoSizeHint: { color: '#D68B0E', backgroundColor: '#FDFCF8', fontSize: 9, lineHeight: 13, fontWeight: '800', paddingHorizontal: 5, paddingVertical: 4, borderRadius: 5, marginTop: -2, marginBottom: 7, overflow: 'hidden' },
+  mainPhotoBox: { height: 128, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 11, overflow: 'hidden', backgroundColor: '#FDFCF8' },
   mainPhoto: { width: '100%', height: '100%', resizeMode: 'cover' },
   photoPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5 },
   photoAction: { color: purple, fontSize: 10, fontWeight: '900' },
   mainTag: { position: 'absolute', top: 6, left: 6, backgroundColor: purple, borderRadius: 5, paddingHorizontal: 6, paddingVertical: 3 },
   mainTagText: { color: '#fff', fontSize: 8, fontWeight: '900' },
   additionalPhotoRow: { gap: 6, paddingRight: 2 },
-  extraPhotoBox: { width: 65, height: 128, borderRadius: 9, overflow: 'hidden', backgroundColor: '#F1EFF5', borderWidth: 1, borderColor: '#E5E0ED' },
+  extraPhotoBox: { width: 65, height: 128, borderRadius: 9, overflow: 'hidden', backgroundColor: '#FDFCF8', borderWidth: 1, borderColor: '#E9DCCB' },
   extraPhoto: { width: '100%', height: '100%', resizeMode: 'cover' },
   photoRemove: { position: 'absolute', top: 4, right: 4, width: 21, height: 21, borderRadius: 11, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  addPhotoBox: { width: 70, height: 128, borderRadius: 9, borderWidth: 1, borderStyle: 'dashed', borderColor: '#B99AFF', backgroundColor: '#FBF9FF', alignItems: 'center', justifyContent: 'center', gap: 5 },
+  addPhotoBox: { width: 70, height: 128, borderRadius: 9, borderWidth: 1, borderStyle: 'dashed', borderColor: '#D68B0E', backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center', gap: 5 },
   addPhotoText: { color: purple, fontSize: 9, fontWeight: '900', textAlign: 'center' },
-  input: { minHeight: 42, borderWidth: 1, borderColor: '#D8D2E5', borderRadius: 9, paddingHorizontal: 10, paddingVertical: 9, backgroundColor: '#fff', color: '#201B31', fontSize: 12 },
+  input: { minHeight: 42, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 9, paddingHorizontal: 10, paddingVertical: 9, backgroundColor: '#fff', color: '#17181C', fontSize: 12 },
   fieldRow: { flexDirection: 'row', gap: 9 },
-  readonlyField: { minHeight: 42, borderWidth: 1, borderColor: '#D8D2E5', borderRadius: 9, backgroundColor: '#FAF9FC', paddingHorizontal: 9, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  readonlyText: { color: '#343047', fontSize: 11, fontWeight: '800' },
-  dropdownField: { minHeight: 42, borderWidth: 1, borderColor: '#D8D2E5', borderRadius: 9, backgroundColor: '#fff', paddingHorizontal: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5 },
-  dropdownValue: { flex: 1, color: '#343047', fontSize: 10, fontWeight: '800' },
-  dropdownOptions: { maxHeight: 180, borderWidth: 1, borderColor: '#E3DDEE', borderRadius: 9, backgroundColor: '#fff', marginTop: 4, overflow: 'hidden' },
-  dropdownOption: { minHeight: 36, paddingHorizontal: 10, paddingVertical: 7, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#ECE8F2', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  dropdownOptionText: { color: '#504B60', fontSize: 11, fontWeight: '700' },
+  readonlyField: { minHeight: 42, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 9, backgroundColor: '#FDFCF8', paddingHorizontal: 9, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  readonlyText: { color: '#17181C', fontSize: 11, fontWeight: '800' },
+  dropdownField: { minHeight: 42, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 9, backgroundColor: '#fff', paddingHorizontal: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5 },
+  dropdownValue: { flex: 1, color: '#17181C', fontSize: 10, fontWeight: '800' },
+  dropdownOptions: { maxHeight: 180, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 9, backgroundColor: '#fff', marginTop: 4, overflow: 'hidden' },
+  dropdownOption: { minHeight: 36, paddingHorizontal: 10, paddingVertical: 7, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E9DCCB', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  dropdownOptionText: { color: '#3F3D39', fontSize: 11, fontWeight: '700' },
   descriptionInput: { minHeight: 76, textAlignVertical: 'top' },
   pricingTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  helperText: { color: '#777185', fontSize: 10, marginTop: -5, marginLeft: 27 },
+  helperText: { color: '#5C5852', fontSize: 10, marginTop: -5, marginLeft: 27 },
   tierRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginTop: 4 },
-  tierBadge: { color: purple, backgroundColor: '#F0E7FF', borderRadius: 7, paddingHorizontal: 7, paddingVertical: 8, fontSize: 9, fontWeight: '900', overflow: 'hidden' },
+  tierBadge: { color: purple, backgroundColor: '#FDFCF8', borderRadius: 7, paddingHorizontal: 7, paddingVertical: 8, fontSize: 9, fontWeight: '900', overflow: 'hidden' },
   tierField: { flex: 1, gap: 4 },
-  tierLabel: { color: '#3B354C', fontSize: 9, fontWeight: '800' },
-  tierInputWrap: { minHeight: 40, borderWidth: 1, borderColor: '#D8D2E5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', overflow: 'hidden' },
-  tierInput: { minHeight: 40, borderWidth: 1, borderColor: '#D8D2E5', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7, backgroundColor: '#fff', color: '#201B31', fontSize: 11, flex: 1 },
-  piecesSuffix: { color: '#504B60', backgroundColor: '#F1EFF6', paddingHorizontal: 7, paddingVertical: 11, fontSize: 9 },
-  removeTier: { width: 30, height: 40, borderRadius: 8, borderWidth: 1, borderColor: '#E5E0ED', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
-  addTierButton: { minHeight: 48, borderWidth: 1, borderStyle: 'dashed', borderColor: '#B99AFF', borderRadius: 10, backgroundColor: '#FBF9FF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap', padding: 7 },
+  tierLabel: { color: '#17181C', fontSize: 9, fontWeight: '800' },
+  tierInputWrap: { minHeight: 40, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 8, flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', overflow: 'hidden' },
+  tierInput: { minHeight: 40, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7, backgroundColor: '#fff', color: '#17181C', fontSize: 11, flex: 1 },
+  piecesSuffix: { color: '#3F3D39', backgroundColor: '#FDFCF8', paddingHorizontal: 7, paddingVertical: 11, fontSize: 9 },
+  removeTier: { width: 30, height: 40, borderRadius: 8, borderWidth: 1, borderColor: '#E9DCCB', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
+  addTierButton: { minHeight: 48, borderWidth: 1, borderStyle: 'dashed', borderColor: '#D68B0E', borderRadius: 10, backgroundColor: '#FDFCF8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap', padding: 7 },
   addTierText: { color: purple, fontSize: 11, fontWeight: '900' },
   sizeHeading: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   sizeOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  sizeChip: { minWidth: 58, minHeight: 40, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E2DDED', backgroundColor: '#FAF9FD', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  sizeChipActive: { borderColor: purple, backgroundColor: '#F2EAFF' },
-  sizeChipText: { color: '#383348', fontSize: 12, fontWeight: '800' },
+  sizeChip: { minWidth: 58, minHeight: 40, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E9DCCB', backgroundColor: '#FDFCF8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  sizeChipActive: { borderColor: purple, backgroundColor: '#FDFCF8' },
+  sizeChipText: { color: '#17181C', fontSize: 12, fontWeight: '800' },
   sizeChipTextActive: { color: purple, fontSize: 12, fontWeight: '900' },
   customSizeRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
   customSizeInput: { flex: 1 },
   addCustomSizeButton: { minWidth: 72, borderRadius: 9, backgroundColor: purple, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 10 },
   addCustomSizeText: { color: '#fff', fontSize: 11, fontWeight: '900' },
-  attributeRow: { borderWidth: 1, borderColor: '#ECE7F4', borderRadius: 10, padding: 9, gap: 8, backgroundColor: '#FCFBFF' },
+  attributeRow: { borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 10, padding: 9, gap: 8, backgroundColor: '#FDFCF8' },
   attributeHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   attributeFields: { flexDirection: 'row', gap: 8 },
   attributeField: { flex: 1, gap: 5 },
-  tierLimit: { color: '#777185', fontSize: 9 },
-  deliveryTierCard: { borderWidth: 1, borderColor: '#ECE7F4', borderRadius: 10, padding: 9, gap: 8, backgroundColor: '#FCFBFF' },
+  tierLimit: { color: '#5C5852', fontSize: 9 },
+  deliveryTierCard: { borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 10, padding: 9, gap: 8, backgroundColor: '#FDFCF8' },
   negotiableToggle: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 3 },
-  deliveryNegotiableText: { color: '#504B60', fontSize: 10, fontWeight: '700' },
+  deliveryNegotiableText: { color: '#3F3D39', fontSize: 10, fontWeight: '700' },
   a1UploadBlock: { gap: 8, marginTop: 4 },
   a1HeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   a1RemoveButton: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 5, paddingVertical: 3 },
   a1RemoveText: { color: '#B42318', fontSize: 9, fontWeight: '800' },
-  a1HeroUpload: { width: '100%', aspectRatio: 1, minHeight: 130, borderWidth: 1, borderColor: '#B99AFF', borderStyle: 'dashed', borderRadius: 12, backgroundColor: '#FBF9FF', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  a1HeroUpload: { width: '100%', aspectRatio: 1, minHeight: 130, borderWidth: 1, borderColor: '#D68B0E', borderStyle: 'dashed', borderRadius: 12, backgroundColor: '#FDFCF8', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   a1HeroPreview: { width: '100%', height: '100%' },
   a1UploadPlaceholder: { alignItems: 'center', justifyContent: 'center', gap: 5 },
-  a1SizeHint: { color: '#777185', fontSize: 9 },
-  a1ImageEdit: { position: 'absolute', right: 8, bottom: 8, backgroundColor: 'rgba(25,18,45,0.78)', borderRadius: 16, paddingHorizontal: 9, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  a1SizeHint: { color: '#5C5852', fontSize: 9 },
+  a1ImageEdit: { position: 'absolute', right: 8, bottom: 8, backgroundColor: 'rgba(23, 24, 28,0.78)', borderRadius: 16, paddingHorizontal: 9, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
   a1ImageEditText: { color: '#fff', fontSize: 9, fontWeight: '900' },
-  a1TileEditor: { borderWidth: 1, borderColor: '#ECE7F4', borderRadius: 11, padding: 10, gap: 7, backgroundColor: '#FCFBFF' },
-  a1TileSize: { color: '#777185', fontSize: 9, fontWeight: '800' },
-  a1TileUpload: { width: '100%', aspectRatio: 3 / 2, minHeight: 105, borderWidth: 1, borderStyle: 'dashed', borderColor: '#C9B4F4', borderRadius: 9, backgroundColor: '#F8F5FF', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  a1TileEditor: { borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 11, padding: 10, gap: 7, backgroundColor: '#FDFCF8' },
+  a1TileSize: { color: '#5C5852', fontSize: 9, fontWeight: '800' },
+  a1TileUpload: { width: '100%', aspectRatio: 3 / 2, minHeight: 105, borderWidth: 1, borderStyle: 'dashed', borderColor: '#E9DCCB', borderRadius: 9, backgroundColor: '#FDFCF8', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   a1TilePreview: { width: '100%', height: '100%' },
   a1TilePlaceholder: { alignItems: 'center', justifyContent: 'center', gap: 5 },
-  a1AddPhotoButton: { minHeight: 42, borderWidth: 1, borderStyle: 'dashed', borderColor: '#B99AFF', borderRadius: 10, backgroundColor: '#FBF9FF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
+  a1AddPhotoButton: { minHeight: 42, borderWidth: 1, borderStyle: 'dashed', borderColor: '#D68B0E', borderRadius: 10, backgroundColor: '#FDFCF8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
   a1AddPhotoText: { color: purple, fontSize: 11, fontWeight: '900' },
-  formFooter: { minHeight: 65, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 13, paddingBottom: 8, paddingTop: 7, borderTopWidth: 1, borderTopColor: '#E6E0EF', backgroundColor: '#fff' },
+  formFooter: { minHeight: 65, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 13, paddingBottom: 8, paddingTop: 7, borderTopWidth: 1, borderTopColor: '#E9DCCB', backgroundColor: '#fff' },
   backButton: { flex: 0.8, height: 44, borderWidth: 1, borderColor: purple, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  backButtonText: { color: '#211B35', fontSize: 13, fontWeight: '900' },
+  backButtonText: { color: '#17181C', fontSize: 13, fontWeight: '900' },
   saveButton: { flex: 1.2, height: 44, borderRadius: 23, backgroundColor: purple, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
   saveButtonText: { color: '#fff', fontSize: 13, fontWeight: '900' },
 });

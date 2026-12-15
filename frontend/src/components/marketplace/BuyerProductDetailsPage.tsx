@@ -16,6 +16,7 @@ import {
   type ProductOffer,
 } from "./homeConfig";
 import { CartDrawerModal } from "./HomeModals";
+import { BuyerMobileHeader } from "./BuyerMobileHeader";
 import {
   DirectOrderRfqModal,
   FactoryGalleryModal,
@@ -1002,58 +1003,12 @@ export default function BuyerProductDetailsPage({ productId }: { productId: stri
   return (
     <div className="sg-home-viewport">
       <div className="sg-home-shell sg-pdp-shell">
-        {/* 2. STICKY HEADER */}
-        <header className="sg-home-header">
-          <button
-            type="button"
-            className="sg-brand-wordmark"
-            onClick={() => router.push(`/buyer/products${guestSuffix}`)}
-            aria-label="STITCHGRID Home"
-          >
-            <span className="sg-wordmark-stitch">STITCH</span>
-            <span className="sg-wordmark-grid">GRID</span>
-          </button>
-
-          <div className="sg-header-actions">
-            <button
-              type="button"
-              className="sg-header-icon-btn"
-              onClick={() => setWishlistOpen(true)}
-              aria-label={`Saved Wishlist (${wishlistIds.length})`}
-            >
-              <svg viewBox="0 0 24 24" className="sg-header-svg" aria-hidden="true">
-                <path
-                  d="M12 20.6l-1.45-1.32C5.4 14.56 2 11.48 2 7.75 2 4.72 4.42 2.4 7.45 2.4c1.74 0 3.41.81 4.55 2.09C13.14 3.21 14.81 2.4 16.55 2.4 19.58 2.4 22 4.72 22 7.75c0 3.73-3.4 6.81-8.55 11.54L12 20.6z"
-                  fill={wishlistOpen ? "#5B13EC" : "none"}
-                  stroke={wishlistOpen ? "#5B13EC" : "#111827"}
-                  strokeWidth="1.9"
-                />
-              </svg>
-              {wishlistIds.length > 0 && <span className="sg-wishlist-dot" aria-hidden="true" />}
-            </button>
-
-            <button
-              type="button"
-              className="sg-header-icon-btn"
-              onClick={() => router.push(`/buyer/cart${guestSuffix}`)}
-              aria-label={`Cart (${cartItems.length})`}
-            >
-              <svg viewBox="0 0 24 24" className="sg-header-svg" aria-hidden="true">
-                <path
-                  d="M3 4h2.2l1.9 9.2a1.2 1.2 0 0 0 1.18.96h8.95a1.2 1.2 0 0 0 1.16-.9l1.45-5.76H6.1"
-                  fill="none"
-                  stroke="#111827"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle cx="9.2" cy="19.2" r="1.45" fill="#111827" />
-                <circle cx="17.2" cy="19.2" r="1.45" fill="#111827" />
-              </svg>
-              <span className="sg-cart-badge">{cartItems.length}</span>
-            </button>
-          </div>
-        </header>
+        {/* 2. STICKY SHARED HEADER */}
+        <BuyerMobileHeader
+          cartCount={cartItems.length}
+          wishlistCount={wishlistIds.length}
+          guestMode={!auth.isBuyer || guestSuffix === "?guest=1"}
+        />
 
         {/* BODY CONTENT */}
         {loading ? (
@@ -1110,7 +1065,7 @@ export default function BuyerProductDetailsPage({ productId }: { productId: stri
                     <path
                       d="M12 20.6l-1.45-1.32C5.4 14.56 2 11.48 2 7.75 2 4.72 4.42 2.4 7.45 2.4c1.74 0 3.41.81 4.55 2.09C13.14 3.21 14.81 2.4 16.55 2.4 19.58 2.4 22 4.72 22 7.75c0 3.73-3.4 6.81-8.55 11.54L12 20.6z"
                       fill={isWishlisted ? "#E11D48" : "none"}
-                      stroke={isWishlisted ? "#E11D48" : "#17152A"}
+                      stroke={isWishlisted ? "#E11D48" : "#17181C"}
                       strokeWidth="1.9"
                     />
                   </svg>
@@ -1748,7 +1703,7 @@ export default function BuyerProductDetailsPage({ productId }: { productId: stri
                   )}
                 </>
               ) : (
-                <p style={{ margin: 0, fontSize: 12, color: "#8a8498" }}>
+                <p style={{ margin: 0, fontSize: 12, color: "#6E685F" }}>
                   No related products are available yet.
                 </p>
               )}
@@ -1822,7 +1777,7 @@ export default function BuyerProductDetailsPage({ productId }: { productId: stri
               onClick={() => setVariantModalOpen(true)}
               disabled={cartBusy}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 19, color: cartDone ? "#15803d" : "#5b13ec" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: 19, color: cartDone ? "#008F55" : "#D68B0E" }}>
                 {cartDone ? "check_circle" : "add_shopping_cart"}
               </span>
               <span>{cartDone ? "Added" : cartBusy ? "Adding..." : "Add to Cart"}</span>

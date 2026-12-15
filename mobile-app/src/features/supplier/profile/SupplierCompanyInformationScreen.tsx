@@ -44,7 +44,7 @@ function Field({ label, value, onChangeText, placeholder, required, keyboardType
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="#98A2B3"
+          placeholderTextColor="#8F877D"
           keyboardType={keyboardType || 'default'}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
@@ -54,7 +54,7 @@ function Field({ label, value, onChangeText, placeholder, required, keyboardType
           maxLength={maxLength}
           style={[s.input, valid && s.validInput]}
         />
-        {valid ? <MaterialCommunityIcons name="check-circle" size={18} color="#20A464" style={s.validIcon} /> : null}
+        {valid ? <MaterialCommunityIcons name="check-circle" size={18} color="#008F55" style={s.validIcon} /> : null}
       </View>
     </View>
   );
@@ -185,7 +185,7 @@ export default function SupplierCompanyInformationScreen() {
                 value={description}
                 onChangeText={setDescription}
                 placeholder="Introduce your company, experience, manufacturing strengths, quality standards and what makes your factory different."
-                placeholderTextColor="#98A2B3"
+                placeholderTextColor="#8F877D"
                 multiline
                 textAlignVertical="top"
                 maxLength={4000}
@@ -199,11 +199,11 @@ export default function SupplierCompanyInformationScreen() {
               <Text style={s.label}>Country<Text style={s.required}> *</Text></Text>
               <Pressable style={s.countryInput} onPress={() => setCountryPickerOpen(true)} accessibilityRole="button" accessibilityLabel="Select country">
                 <Text style={s.countryValue}>{country || 'Select country'}</Text>
-                <MaterialCommunityIcons name="chevron-down" size={20} color="#667085" />
+                <MaterialCommunityIcons name="chevron-down" size={20} color="#5C5852" />
               </Pressable>
             </View>
             {!!error && <Text style={s.error}>{error}</Text>}
-            {!!success && <View style={s.success}><MaterialCommunityIcons name="check-circle" size={17} color="#16804A" /><Text style={s.successText}>{success}</Text></View>}
+            {!!success && <View style={s.success}><MaterialCommunityIcons name="check-circle" size={17} color="#008F55" /><Text style={s.successText}>{success}</Text></View>}
             <Pressable disabled={saving} onPress={() => void save()} style={({ pressed }) => [s.saveButton, (saving || pressed) && s.savePressed]}>
               {saving ? <ActivityIndicator color="#FFFFFF" /> : <MaterialCommunityIcons name="content-save-outline" size={18} color="#FFFFFF" />}
               <Text style={s.saveText}>{saving ? 'Saving Changes…' : 'Save Changes'}</Text>
@@ -237,31 +237,31 @@ export default function SupplierCompanyInformationScreen() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: ui.canvas },
   content: { paddingHorizontal: 13, paddingTop: 18, paddingBottom: 24, gap: 12, width: '100%', maxWidth: 840, alignSelf: 'center' },
-  sectionHeading: { color: '#202B3C', fontSize: 14, fontWeight: '800' },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E6E8EF', padding: 12, gap: 13 },
+  sectionHeading: { color: '#17181C', fontSize: 14, fontWeight: '800' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E9DCCB', padding: 12, gap: 13 },
   field: { gap: 5 },
-  label: { color: '#424D5E', fontSize: 11, fontWeight: '700' },
+  label: { color: '#3F3D39', fontSize: 11, fontWeight: '700' },
   required: { color: '#E5484D' },
   inputWrap: { position: 'relative', justifyContent: 'center' },
-  input: { minHeight: 42, borderWidth: 1, borderColor: '#E1E5EC', borderRadius: 9, paddingHorizontal: 11, paddingRight: 35, color: '#202B3C', fontSize: 13, backgroundColor: '#FFFFFF' },
-  multilineInput: { minHeight: 130, borderWidth: 1, borderColor: '#E1E5EC', borderRadius: 9, paddingHorizontal: 11, paddingVertical: 10, color: '#202B3C', fontSize: 13, backgroundColor: '#FFFFFF', lineHeight: 20 },
-  characterCount: { alignSelf: 'flex-end', color: '#98A2B3', fontSize: 10 },
-  validInput: { borderColor: '#B6E5CC' },
+  input: { minHeight: 42, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 9, paddingHorizontal: 11, paddingRight: 35, color: '#17181C', fontSize: 13, backgroundColor: '#FFFFFF' },
+  multilineInput: { minHeight: 130, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 9, paddingHorizontal: 11, paddingVertical: 10, color: '#17181C', fontSize: 13, backgroundColor: '#FFFFFF', lineHeight: 20 },
+  characterCount: { alignSelf: 'flex-end', color: '#8F877D', fontSize: 10 },
+  validInput: { borderColor: '#B6E0CB' },
   validIcon: { position: 'absolute', right: 10 },
-  countryInput: { minHeight: 42, borderWidth: 1, borderColor: '#E1E5EC', borderRadius: 9, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  countryValue: { color: '#202B3C', fontSize: 13 },
+  countryInput: { minHeight: 42, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 9, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  countryValue: { color: '#17181C', fontSize: 13 },
   saveButton: { minHeight: 44, marginTop: 8, borderRadius: 9, backgroundColor: ui.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   savePressed: { opacity: 0.7 },
   saveText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
-  muted: { color: '#7A8494', fontSize: 12 },
+  muted: { color: '#6E685F', fontSize: 12 },
   error: { color: '#B42318', fontSize: 12, lineHeight: 17 },
-  success: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#ECFDF3', padding: 10, borderRadius: 9 },
-  successText: { color: '#167447', fontSize: 11, fontWeight: '700', flex: 1 },
+  success: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#E8F6EF', padding: 10, borderRadius: 9 },
+  successText: { color: '#008F55', fontSize: 11, fontWeight: '700', flex: 1 },
   modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16,24,40,0.42)' },
   countrySheet: { maxHeight: '70%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18 },
-  sheetTitle: { color: '#202B3C', fontSize: 15, fontWeight: '800', paddingBottom: 12 },
-  countryOption: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#F0F1F4' },
-  countryOptionText: { color: '#344054', fontSize: 13 },
+  sheetTitle: { color: '#17181C', fontSize: 15, fontWeight: '800', paddingBottom: 12 },
+  countryOption: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
+  countryOptionText: { color: '#3F3D39', fontSize: 13 },
   selectedCountry: { color: ui.accent, fontWeight: '800' },
 });

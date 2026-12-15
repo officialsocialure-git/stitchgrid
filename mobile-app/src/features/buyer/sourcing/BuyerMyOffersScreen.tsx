@@ -276,7 +276,7 @@ export default function BuyerMyOffersScreen() {
         <View style={styles.supplierRow}>
           {imageUrl
             ? <Image source={{ uri: imageUrl }} style={styles.supplierImage} resizeMode="cover" />
-            : <View style={styles.supplierImageFallback}><MaterialCommunityIcons name="factory" size={26} color="#9A8AB7" /></View>}
+            : <View style={styles.supplierImageFallback}><MaterialCommunityIcons name="factory" size={26} color="#8F877D" /></View>}
 
           <View style={styles.supplierInfo}>
             <View style={styles.supplierNameRow}>
@@ -301,7 +301,7 @@ export default function BuyerMyOffersScreen() {
             <MaterialCommunityIcons
               name={isSelected ? 'radiobox-marked' : 'radiobox-blank'}
               size={22}
-              color={isSelected ? PURPLE : '#9CA3AF'}
+              color={isSelected ? PURPLE : '#8F877D'}
               style={styles.radioIconTop}
             />
             <View style={styles.priceColumn}>
@@ -316,17 +316,17 @@ export default function BuyerMyOffersScreen() {
 
         <View style={styles.quoteMetaRow}>
           <View style={styles.quoteMetaItem}>
-            <MaterialCommunityIcons name="truck-outline" size={16} color="#4B5563" />
+            <MaterialCommunityIcons name="truck-outline" size={16} color="#3F3D39" />
             <Text style={styles.quoteMetaText}>Bulk: {quote.leadTimeDays} Days</Text>
           </View>
           <View style={styles.quoteMetaItem}>
-            <MaterialCommunityIcons name="cube-outline" size={16} color="#4B5563" />
+            <MaterialCommunityIcons name="cube-outline" size={16} color="#3F3D39" />
             <Text style={styles.quoteMetaText}>Sample: {quote.sampleLeadDays ? `${quote.sampleLeadDays} Days` : 'Not specified'}</Text>
           </View>
         </View>
 
         {quote.status === 'ACCEPTED'
-          ? <View style={styles.acceptedBanner}><MaterialCommunityIcons name="check-circle" size={16} color="#14804A" /><Text style={styles.acceptedText}>Accepted • Purchase Order Issued</Text></View>
+          ? <View style={styles.acceptedBanner}><MaterialCommunityIcons name="check-circle" size={16} color="#008F55" /><Text style={styles.acceptedText}>Accepted • Purchase Order Issued</Text></View>
           : quote.status === 'REJECTED'
             ? <View style={styles.rejectedBanner}><Text style={styles.rejectedText}>Not selected</Text></View>
             : quote.status === 'WITHDRAWN'
@@ -349,14 +349,14 @@ export default function BuyerMyOffersScreen() {
           <ListSkeleton count={3} variant="stacked" />
         ) : error ? (
           <View style={styles.stateCard}>
-            <MaterialCommunityIcons name="cloud-alert-outline" size={30} color="#8B929C" />
+            <MaterialCommunityIcons name="cloud-alert-outline" size={30} color="#6E685F" />
             <Text style={styles.stateTitle}>Couldn't load supplier quotes</Text>
             <Text style={styles.stateText}>{error}</Text>
             <Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable>
           </View>
         ) : !activeRfq ? (
           <View style={styles.stateCard}>
-            <MaterialCommunityIcons name="file-document-outline" size={32} color="#9AA1AA" />
+            <MaterialCommunityIcons name="file-document-outline" size={32} color="#8F877D" />
             <Text style={styles.stateTitle}>No requests available</Text>
             <Text style={styles.stateText}>Post a buyer request to receive supplier quotations.</Text>
             <Pressable style={styles.primaryButton} onPress={() => navigate('requests')}><Text style={styles.primaryButtonText}>Go to My Requests</Text></Pressable>
@@ -365,14 +365,14 @@ export default function BuyerMyOffersScreen() {
           <>
             <View style={styles.titleRow}>
               <Pressable style={styles.backButton} onPress={() => navigate('requests')} accessibilityRole="button" accessibilityLabel="Back to My Requests">
-                <MaterialCommunityIcons name="arrow-left" size={23} color="#202633" />
+                <MaterialCommunityIcons name="arrow-left" size={23} color="#17181C" />
               </Pressable>
               <Pressable style={styles.titleContent} onPress={() => setRfqPickerOpen(true)}>
                 <Text numberOfLines={1} style={styles.pageTitle}>Supplier Quotes ({rfqCode(activeRfq.id)})</Text>
                 <Text numberOfLines={1} style={styles.pageSubtitle}>{activeRfq.title} • Qty: {Number(activeRfq.targetQuantity || 0).toLocaleString('en-IN')} {activeRfq.items?.[0]?.unit || 'pcs'}</Text>
               </Pressable>
               <Pressable style={styles.shareButton} onPress={() => void shareQuotes()} accessibilityRole="button" accessibilityLabel="Share supplier quotes">
-                <MaterialCommunityIcons name="share-variant" size={21} color="#303747" />
+                <MaterialCommunityIcons name="share-variant" size={21} color="#17181C" />
               </Pressable>
             </View>
 
@@ -393,7 +393,7 @@ export default function BuyerMyOffersScreen() {
             <View style={styles.productSummary}>
               {activeRfq.sampleImageUrl
                 ? <Image source={{ uri: resolveMediaUrl(activeRfq.sampleImageUrl) }} style={styles.productImage} resizeMode="contain" />
-                : <View style={styles.productImageFallback}><MaterialCommunityIcons name="tshirt-crew-outline" size={28} color="#9A8AB7" /></View>}
+                : <View style={styles.productImageFallback}><MaterialCommunityIcons name="tshirt-crew-outline" size={28} color="#8F877D" /></View>}
               <View style={styles.productInfo}>
                 <Text style={styles.productTitle}>{activeRfq.items?.[0]?.name || activeRfq.title}</Text>
                 {!!activeRfq.fabricSpec && <Text numberOfLines={2} style={styles.productSpec}>Fabric: {activeRfq.fabricSpec}</Text>}
@@ -403,7 +403,7 @@ export default function BuyerMyOffersScreen() {
 
             {visibleQuotes.length === 0 ? (
               <View style={styles.stateCard}>
-                <MaterialCommunityIcons name="compare-horizontal" size={31} color="#9AA1AA" />
+                <MaterialCommunityIcons name="compare-horizontal" size={31} color="#8F877D" />
                 <Text style={styles.stateTitle}>{activeTab === 'COMPARE' ? 'No active quotes to compare' : 'No quotations received'}</Text>
                 <Text style={styles.stateText}>Supplier quotations for this RFQ will appear here as soon as they are submitted.</Text>
               </View>
@@ -444,15 +444,15 @@ export default function BuyerMyOffersScreen() {
         <View style={[styles.quoteDetailScreen, { paddingTop: Math.max(insets.top, 10), paddingBottom: Math.max(insets.bottom, 12) }]}>
           <View style={styles.quoteDetailTopBar}>
             <Pressable style={styles.backButton} onPress={() => setDetailQuote(null)} accessibilityRole="button" accessibilityLabel="Back to quotes">
-              <MaterialCommunityIcons name="arrow-left" size={23} color="#141824" />
+              <MaterialCommunityIcons name="arrow-left" size={23} color="#17181C" />
             </Pressable>
             <Text style={styles.quoteDetailHeaderTitle}>Quote Detail</Text>
             <View style={styles.quoteDetailTopActions}>
               <Pressable style={styles.shareButton} onPress={() => void shareQuotes()} accessibilityRole="button" accessibilityLabel="Share quote">
-                <MaterialCommunityIcons name="share-variant" size={21} color="#1F2430" />
+                <MaterialCommunityIcons name="share-variant" size={21} color="#17181C" />
               </Pressable>
               <Pressable style={styles.shareButton} onPress={() => navigate('suppliers')} accessibilityRole="button" accessibilityLabel="Browse suppliers">
-                <MaterialCommunityIcons name="heart-outline" size={22} color="#1F2430" />
+                <MaterialCommunityIcons name="heart-outline" size={22} color="#17181C" />
               </Pressable>
             </View>
           </View>
@@ -462,7 +462,7 @@ export default function BuyerMyOffersScreen() {
               <View style={styles.detailSupplierCard}>
                 {supplierImage(detailQuote)
                   ? <Image source={{ uri: supplierImage(detailQuote) }} style={styles.detailSupplierImg} resizeMode="cover" />
-                  : <View style={styles.detailSupplierImgFallback}><MaterialCommunityIcons name="factory" size={28} color="#9A8AB7" /></View>}
+                  : <View style={styles.detailSupplierImgFallback}><MaterialCommunityIcons name="factory" size={28} color="#8F877D" /></View>}
                 <View style={styles.detailSupplierMeta}>
                   <View style={styles.supplierNameRow}>
                     <Text numberOfLines={1} style={styles.detailSupplierName}>{detailQuote.supplier?.name || 'Supplier'}</Text>
@@ -497,14 +497,14 @@ export default function BuyerMyOffersScreen() {
 
               <View style={styles.quoteSummaryCard}>
                 <LinearGradient
-                  colors={['#FFFFFF', '#F3ECFF']}
+                  colors={['#FFFFFF', '#FDFCF8']}
                   start={{ x: 0.25, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.fullFill}
                 />
                 {activeRfq?.sampleImageUrl
                   ? <Image source={{ uri: resolveMediaUrl(activeRfq.sampleImageUrl) }} style={styles.summaryProductImg} resizeMode="contain" />
-                  : <View style={styles.summaryProductImgFallback}><MaterialCommunityIcons name="tshirt-crew-outline" size={26} color="#9A8AB7" /></View>}
+                  : <View style={styles.summaryProductImgFallback}><MaterialCommunityIcons name="tshirt-crew-outline" size={26} color="#8F877D" /></View>}
                 <View style={styles.summaryProductTextCol}>
                   <Text numberOfLines={1} style={styles.summaryProductTitle}>{activeRfq?.items?.[0]?.name || detailQuote.rfqTitle || activeRfq?.title || 'Garment Order'}</Text>
                   <Text style={styles.summaryProductQty}>Qty: {Number(activeRfq?.targetQuantity || detailQuote.items?.[0]?.quantity || 0).toLocaleString('en-IN')} {activeRfq?.items?.[0]?.unit || 'pcs'}</Text>
@@ -521,35 +521,35 @@ export default function BuyerMyOffersScreen() {
               <View style={styles.specRowsContainer}>
                 <View style={styles.specRow}>
                   <View style={styles.specLabelWrap}>
-                    <MaterialCommunityIcons name="calendar-blank-outline" size={18} color="#4B5563" />
+                    <MaterialCommunityIcons name="calendar-blank-outline" size={18} color="#3F3D39" />
                     <Text style={styles.specLabel}>Bulk Production</Text>
                   </View>
                   <Text style={styles.specValue}>{detailQuote.leadTimeDays} Days</Text>
                 </View>
                 <View style={styles.specRow}>
                   <View style={styles.specLabelWrap}>
-                    <MaterialCommunityIcons name="cube-outline" size={18} color="#4B5563" />
+                    <MaterialCommunityIcons name="cube-outline" size={18} color="#3F3D39" />
                     <Text style={styles.specLabel}>Pre-Prod Sample</Text>
                   </View>
                   <Text style={styles.specValue}>{detailQuote.sampleLeadDays ? `${detailQuote.sampleLeadDays} Days` : 'Not specified'}</Text>
                 </View>
                 <View style={styles.specRow}>
                   <View style={styles.specLabelWrap}>
-                    <MaterialCommunityIcons name="layers-outline" size={18} color="#4B5563" />
+                    <MaterialCommunityIcons name="layers-outline" size={18} color="#3F3D39" />
                     <Text style={styles.specLabel}>Fabric Spec</Text>
                   </View>
                   <Text numberOfLines={2} style={styles.specValue}>{detailQuote.rfqFabricSpec || activeRfq?.fabricSpec || 'As per RFQ'}</Text>
                 </View>
                 <View style={styles.specRow}>
                   <View style={styles.specLabelWrap}>
-                    <MaterialCommunityIcons name="file-document-outline" size={18} color="#4B5563" />
+                    <MaterialCommunityIcons name="file-document-outline" size={18} color="#3F3D39" />
                     <Text style={styles.specLabel}>Payment Terms</Text>
                   </View>
                   <Text numberOfLines={2} style={styles.specValue}>{detailQuote.terms || 'Standard terms'}</Text>
                 </View>
                 <View style={styles.specRow}>
                   <View style={styles.specLabelWrap}>
-                    <MaterialCommunityIcons name="package-variant-closed" size={18} color="#4B5563" />
+                    <MaterialCommunityIcons name="package-variant-closed" size={18} color="#3F3D39" />
                     <Text style={styles.specLabel}>Minimum Order</Text>
                   </View>
                   <Text style={styles.specValue}>{detailQuote.moq ? `${Number(detailQuote.moq).toLocaleString('en-IN')} pcs` : 'Not specified'}</Text>
@@ -557,7 +557,7 @@ export default function BuyerMyOffersScreen() {
                 {Number(detailQuote.sampleCost || 0) > 0 && (
                   <View style={styles.specRow}>
                     <View style={styles.specLabelWrap}>
-                      <MaterialCommunityIcons name="cash-multiple" size={18} color="#4B5563" />
+                      <MaterialCommunityIcons name="cash-multiple" size={18} color="#3F3D39" />
                       <Text style={styles.specLabel}>Sample Cost</Text>
                     </View>
                     <Text style={styles.specValue}>{money(detailQuote.sampleCost, detailQuote.currency)}</Text>
@@ -566,7 +566,7 @@ export default function BuyerMyOffersScreen() {
                 {!!detailQuote.validityUntil && (
                   <View style={styles.specRow}>
                     <View style={styles.specLabelWrap}>
-                      <MaterialCommunityIcons name="clock-outline" size={18} color="#4B5563" />
+                      <MaterialCommunityIcons name="clock-outline" size={18} color="#3F3D39" />
                       <Text style={styles.specLabel}>Quote Valid Until</Text>
                     </View>
                     <Text style={styles.specValue}>{dateLabel(detailQuote.validityUntil)}</Text>
@@ -623,7 +623,7 @@ export default function BuyerMyOffersScreen() {
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>Select Buyer Request</Text>
-              <Pressable onPress={() => setRfqPickerOpen(false)} style={styles.closeButton}><MaterialCommunityIcons name="close" size={22} color="#626B79" /></Pressable>
+              <Pressable onPress={() => setRfqPickerOpen(false)} style={styles.closeButton}><MaterialCommunityIcons name="close" size={22} color="#5C5852" /></Pressable>
             </View>
             <FlatList
               data={rfqs}
@@ -649,131 +649,131 @@ export default function BuyerMyOffersScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F7F5FC' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   fullFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   content: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 18, gap: 11, width: '100%', maxWidth: 840, alignSelf: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 50 },
   backButton: { width: 34, height: 40, alignItems: 'center', justifyContent: 'center' },
   titleContent: { flex: 1, minWidth: 0, justifyContent: 'center' },
-  pageTitle: { fontSize: 17.5, fontWeight: '800', color: '#111625' },
-  pageSubtitle: { fontSize: 12.5, color: '#5F6775', marginTop: 2 },
+  pageTitle: { fontSize: 17.5, fontWeight: '800', color: '#17181C' },
+  pageSubtitle: { fontSize: 12.5, color: '#5C5852', marginTop: 2 },
   shareButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  tabs: { minHeight: 44, flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 999, borderWidth: 1, borderColor: '#E4DFEE', padding: 3, gap: 3, shadowColor: '#2E1A5B', shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  tabs: { minHeight: 44, flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 999, borderWidth: 1, borderColor: '#E9DCCB', padding: 3, gap: 3, shadowColor: '#17181C', shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
   tab: { flex: 1, minHeight: 36, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  tabActive: { backgroundColor: '#5B0EE8' },
-  tabText: { fontSize: 13, fontWeight: '700', color: '#1F2430' },
+  tabActive: { backgroundColor: '#D68B0E' },
+  tabText: { fontSize: 13, fontWeight: '700', color: '#17181C' },
   tabTextActive: { color: '#FFFFFF' },
   productSummary: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4, minHeight: 68 },
   productImage: { width: 56, height: 58, borderRadius: 10, backgroundColor: '#FFFFFF' },
-  productImageFallback: { width: 56, height: 58, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EAE5F5', alignItems: 'center', justifyContent: 'center' },
+  productImageFallback: { width: 56, height: 58, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9DCCB', alignItems: 'center', justifyContent: 'center' },
   productInfo: { flex: 1, minWidth: 0, gap: 2 },
-  productTitle: { fontSize: 15, fontWeight: '800', color: '#141824' },
-  productSpec: { fontSize: 12, color: '#454E5C', lineHeight: 16 },
-  productDelivery: { fontSize: 11.5, color: '#727B88' },
+  productTitle: { fontSize: 15, fontWeight: '800', color: '#17181C' },
+  productSpec: { fontSize: 12, color: '#3F3D39', lineHeight: 16 },
+  productDelivery: { fontSize: 11.5, color: '#5C5852' },
   quotesListWrap: { gap: 14, paddingTop: 4 },
-  quoteCard: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E4DFEE', borderRadius: 16, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 11, gap: 8, shadowColor: '#211638', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2, position: 'relative' },
-  quoteCardSelected: { borderColor: '#7C3AED', borderWidth: 1.5, backgroundColor: '#FFFFFF', shadowColor: '#5B0EE8', shadowOpacity: 0.14, shadowRadius: 10, elevation: 4 },
-  bestBadgeFloating: { position: 'absolute', top: -11, left: 14, backgroundColor: '#5B0EE8', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3, zIndex: 2 },
-  bestBadge: { backgroundColor: '#5B0EE8', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4 },
+  quoteCard: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 16, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 11, gap: 8, shadowColor: '#17181C', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2, position: 'relative' },
+  quoteCardSelected: { borderColor: '#D68B0E', borderWidth: 1.5, backgroundColor: '#FFFFFF', shadowColor: '#D68B0E', shadowOpacity: 0.14, shadowRadius: 10, elevation: 4 },
+  bestBadgeFloating: { position: 'absolute', top: -11, left: 14, backgroundColor: '#D68B0E', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3, zIndex: 2 },
+  bestBadge: { backgroundColor: '#D68B0E', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4 },
   bestBadgeText: { color: '#FFFFFF', fontSize: 10.5, fontWeight: '800' },
   supplierRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  supplierImage: { width: 70, height: 54, borderRadius: 8, backgroundColor: '#F0F1F4' },
-  supplierImageFallback: { width: 70, height: 54, borderRadius: 8, backgroundColor: '#F0F1F4', alignItems: 'center', justifyContent: 'center' },
+  supplierImage: { width: 70, height: 54, borderRadius: 8, backgroundColor: '#E9DCCB' },
+  supplierImageFallback: { width: 70, height: 54, borderRadius: 8, backgroundColor: '#E9DCCB', alignItems: 'center', justifyContent: 'center' },
   supplierInfo: { flex: 1, minWidth: 0, gap: 2 },
   supplierNameRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  supplierName: { flexShrink: 1, fontSize: 13.5, fontWeight: '800', color: '#141824' },
-  supplierLocation: { fontSize: 11.5, color: '#5E6775' },
+  supplierName: { flexShrink: 1, fontSize: 13.5, fontWeight: '800', color: '#17181C' },
+  supplierLocation: { fontSize: 11.5, color: '#5C5852' },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 3, minHeight: 16 },
   ratingText: { fontSize: 11.5, fontWeight: '800', color: '#A16C08' },
-  reviewCount: { fontSize: 11, color: '#6B7280' },
+  reviewCount: { fontSize: 11, color: '#5C5852' },
   priceAndRadioCol: { alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, minWidth: 96 },
   radioIconTop: { marginBottom: 2 },
   priceColumn: { alignItems: 'flex-end' },
   unitPriceInline: { flexDirection: 'row', alignItems: 'baseline' },
-  unitPrice: { fontSize: 17, fontWeight: '900', color: '#141824' },
-  perPiece: { fontSize: 11, fontWeight: '600', color: '#5E6775' },
-  totalPrice: { fontSize: 10.5, color: '#5E6775', fontWeight: '600', marginTop: 1 },
-  quoteMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#F1EEF7' },
+  unitPrice: { fontSize: 17, fontWeight: '900', color: '#17181C' },
+  perPiece: { fontSize: 11, fontWeight: '600', color: '#5C5852' },
+  totalPrice: { fontSize: 10.5, color: '#5C5852', fontWeight: '600', marginTop: 1 },
+  quoteMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#FDFCF8' },
   quoteMetaItem: { flexDirection: 'row', alignItems: 'center', gap: 5, flex: 1 },
-  quoteMetaText: { fontSize: 11.5, color: '#2F3644', fontWeight: '500' },
-  acceptedBanner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#EAF8F0', borderRadius: 9, paddingVertical: 7 },
-  acceptedText: { fontSize: 11, color: '#147A48', fontWeight: '700' },
+  quoteMetaText: { fontSize: 11.5, color: '#17181C', fontWeight: '500' },
+  acceptedBanner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#E8F6EF', borderRadius: 9, paddingVertical: 7 },
+  acceptedText: { fontSize: 11, color: '#008F55', fontWeight: '700' },
   rejectedBanner: { backgroundColor: '#FFF0F0', borderRadius: 8, padding: 7 },
   rejectedText: { fontSize: 11, color: '#B42318', fontWeight: '700', textAlign: 'center' },
-  withdrawnBanner: { backgroundColor: '#F2F3F5', borderRadius: 8, padding: 7 },
-  withdrawnText: { fontSize: 11, color: '#606977', fontWeight: '700', textAlign: 'center' },
-  actionFooterShell: { backgroundColor: '#F7F5FC', paddingHorizontal: 15, paddingTop: 6, paddingBottom: 10, gap: 8, borderTopWidth: 1, borderTopColor: '#ECE8F4' },
-  selectedCountText: { fontSize: 13, fontWeight: '800', color: '#141824' },
+  withdrawnBanner: { backgroundColor: '#E9DCCB', borderRadius: 8, padding: 7 },
+  withdrawnText: { fontSize: 11, color: '#5C5852', fontWeight: '700', textAlign: 'center' },
+  actionFooterShell: { backgroundColor: '#FDFCF8', paddingHorizontal: 15, paddingTop: 6, paddingBottom: 10, gap: 8, borderTopWidth: 1, borderTopColor: '#E9DCCB' },
+  selectedCountText: { fontSize: 13, fontWeight: '800', color: '#17181C' },
   actionFooter: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  viewDetailsButton: { flex: 1, minHeight: 44, borderRadius: 999, borderWidth: 1.4, borderColor: '#6317E8', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  viewDetailsButton: { flex: 1, minHeight: 44, borderRadius: 999, borderWidth: 1.4, borderColor: '#D68B0E', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   viewDetailsText: { fontSize: 13.5, fontWeight: '700', color: PURPLE },
-  acceptButton: { flex: 1, minHeight: 44, borderRadius: 999, backgroundColor: '#5B0EE8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 10, shadowColor: '#4C09D0', shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  acceptButton: { flex: 1, minHeight: 44, borderRadius: 999, backgroundColor: '#D68B0E', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 10, shadowColor: '#D68B0E', shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   acceptButtonText: { fontSize: 13.5, fontWeight: '700', color: '#FFFFFF' },
   disabledButton: { opacity: 0.45 },
   quoteDetailScreen: { flex: 1, backgroundColor: '#FFFFFF' },
-  quoteDetailTopBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F1EEF7' },
-  quoteDetailHeaderTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: '#141824', marginLeft: 4 },
+  quoteDetailTopBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#FDFCF8' },
+  quoteDetailHeaderTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: '#17181C', marginLeft: 4 },
   quoteDetailTopActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   quoteDetailScroll: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 24, gap: 14 },
   detailSupplierCard: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  detailSupplierImg: { width: 80, height: 58, borderRadius: 10, backgroundColor: '#F0F1F4' },
-  detailSupplierImgFallback: { width: 80, height: 58, borderRadius: 10, backgroundColor: '#F0F1F4', alignItems: 'center', justifyContent: 'center' },
+  detailSupplierImg: { width: 80, height: 58, borderRadius: 10, backgroundColor: '#E9DCCB' },
+  detailSupplierImgFallback: { width: 80, height: 58, borderRadius: 10, backgroundColor: '#E9DCCB', alignItems: 'center', justifyContent: 'center' },
   detailSupplierMeta: { flex: 1, minWidth: 0, gap: 2 },
-  detailSupplierName: { flexShrink: 1, fontSize: 14.5, fontWeight: '800', color: '#141824' },
-  detailSupplierLoc: { fontSize: 12, color: '#5E6775' },
+  detailSupplierName: { flexShrink: 1, fontSize: 14.5, fontWeight: '800', color: '#17181C' },
+  detailSupplierLoc: { fontSize: 12, color: '#5C5852' },
   detailSupplierRightCol: { alignItems: 'flex-end', gap: 6 },
-  viewSupplierBtn: { borderRadius: 999, borderWidth: 1.2, borderColor: '#6317E8', paddingHorizontal: 12, paddingVertical: 5, backgroundColor: '#FFFFFF' },
+  viewSupplierBtn: { borderRadius: 999, borderWidth: 1.2, borderColor: '#D68B0E', paddingHorizontal: 12, paddingVertical: 5, backgroundColor: '#FFFFFF' },
   viewSupplierBtnText: { fontSize: 11.5, fontWeight: '700', color: PURPLE },
-  quoteSummaryHeading: { fontSize: 15, fontWeight: '800', color: '#141824', marginTop: 4 },
-  quoteSummaryCard: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, borderWidth: 1, borderColor: '#EAE4F5', padding: 12, overflow: 'hidden', position: 'relative' },
-  summaryProductImg: { width: 54, height: 54, borderRadius: 10, backgroundColor: '#F5F4F8' },
-  summaryProductImgFallback: { width: 54, height: 54, borderRadius: 10, backgroundColor: '#F5F4F8', alignItems: 'center', justifyContent: 'center' },
+  quoteSummaryHeading: { fontSize: 15, fontWeight: '800', color: '#17181C', marginTop: 4 },
+  quoteSummaryCard: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, borderWidth: 1, borderColor: '#F8E0C8', padding: 12, overflow: 'hidden', position: 'relative' },
+  summaryProductImg: { width: 54, height: 54, borderRadius: 10, backgroundColor: '#FDFCF8' },
+  summaryProductImgFallback: { width: 54, height: 54, borderRadius: 10, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
   summaryProductTextCol: { flex: 1, minWidth: 0, gap: 3 },
-  summaryProductTitle: { fontSize: 15, fontWeight: '800', color: '#141824' },
-  summaryProductQty: { fontSize: 12, color: '#4B5563' },
+  summaryProductTitle: { fontSize: 15, fontWeight: '800', color: '#17181C' },
+  summaryProductQty: { fontSize: 12, color: '#3F3D39' },
   summaryPriceCol: { alignItems: 'flex-end' },
-  summaryUnitPrice: { fontSize: 18, fontWeight: '900', color: '#5B0EE8' },
-  summaryPerPiece: { fontSize: 11.5, fontWeight: '700', color: '#5B0EE8' },
-  summaryTotalPrice: { fontSize: 11, fontWeight: '600', color: '#5B0EE8', marginTop: 2 },
-  specRowsContainer: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#F0EDF6', paddingHorizontal: 12 },
-  specRow: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: '#F2EFF8', paddingVertical: 8 },
+  summaryUnitPrice: { fontSize: 18, fontWeight: '900', color: '#D68B0E' },
+  summaryPerPiece: { fontSize: 11.5, fontWeight: '700', color: '#D68B0E' },
+  summaryTotalPrice: { fontSize: 11, fontWeight: '600', color: '#D68B0E', marginTop: 2 },
+  specRowsContainer: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#FDFCF8', paddingHorizontal: 12 },
+  specRow: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: '#FDFCF8', paddingVertical: 8 },
   specLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  specLabel: { fontSize: 13, color: '#4B5563', fontWeight: '500' },
-  specValue: { flex: 1, textAlign: 'right', fontSize: 13, color: '#141824', fontWeight: '700' },
-  detailBottomActions: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#F1EEF7', backgroundColor: '#FFFFFF' },
-  backToQuotesBtn: { flex: 1, minHeight: 46, borderRadius: 999, borderWidth: 1.3, borderColor: '#6317E8', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  specLabel: { fontSize: 13, color: '#3F3D39', fontWeight: '500' },
+  specValue: { flex: 1, textAlign: 'right', fontSize: 13, color: '#17181C', fontWeight: '700' },
+  detailBottomActions: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#FDFCF8', backgroundColor: '#FFFFFF' },
+  backToQuotesBtn: { flex: 1, minHeight: 46, borderRadius: 999, borderWidth: 1.3, borderColor: '#D68B0E', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   backToQuotesText: { fontSize: 13.5, fontWeight: '700', color: PURPLE },
-  acceptThisQuoteBtn: { flex: 1.3, minHeight: 46, borderRadius: 999, backgroundColor: '#5B0EE8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 12 },
+  acceptThisQuoteBtn: { flex: 1.3, minHeight: 46, borderRadius: 999, backgroundColor: '#D68B0E', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 12 },
   acceptThisQuoteText: { fontSize: 13.5, fontWeight: '700', color: '#FFFFFF' },
-  stateCard: { backgroundColor: '#FFFFFF', borderRadius: 15, borderWidth: 1, borderColor: '#E6E2EB', padding: 23, alignItems: 'center', gap: 9 },
-  stateTitle: { fontSize: 15, fontWeight: '800', color: '#202633', textAlign: 'center' },
-  stateText: { fontSize: 12.5, color: '#737B87', textAlign: 'center', lineHeight: 18 },
+  stateCard: { backgroundColor: '#FFFFFF', borderRadius: 15, borderWidth: 1, borderColor: '#E9DCCB', padding: 23, alignItems: 'center', gap: 9 },
+  stateTitle: { fontSize: 15, fontWeight: '800', color: '#17181C', textAlign: 'center' },
+  stateText: { fontSize: 12.5, color: '#5C5852', textAlign: 'center', lineHeight: 18 },
   retry: { backgroundColor: ui.accentSoft, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10, marginTop: 3 },
   retryText: { fontSize: 13, fontWeight: '700', color: PURPLE },
   primaryButton: { marginTop: 8, backgroundColor: PURPLE, borderRadius: 11, paddingHorizontal: 18, paddingVertical: 11 },
   primaryButtonText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(13,10,22,.48)', justifyContent: 'flex-end' },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(23, 24, 28,.48)', justifyContent: 'flex-end' },
   detailSheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 18, paddingTop: 11, paddingBottom: 18, maxHeight: '88%' },
   pickerSheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 18, paddingTop: 11, paddingBottom: 25, maxHeight: '78%' },
-  sheetHandle: { width: 43, height: 5, borderRadius: 3, backgroundColor: '#D2D5DB', alignSelf: 'center', marginBottom: 15 },
+  sheetHandle: { width: 43, height: 5, borderRadius: 3, backgroundColor: '#E9DCCB', alignSelf: 'center', marginBottom: 15 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  sheetTitle: { fontSize: 17, fontWeight: '800', color: '#202633' },
-  sheetSubtitle: { fontSize: 12, color: '#6D7582', marginTop: 3 },
+  sheetTitle: { fontSize: 17, fontWeight: '800', color: '#17181C' },
+  sheetSubtitle: { fontSize: 12, color: '#5C5852', marginTop: 3 },
   closeButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   detailContent: { paddingBottom: 12, gap: 0 },
-  detailPriceBox: { backgroundColor: '#F3ECFF', borderRadius: 13, padding: 13, marginBottom: 9 },
-  detailLabel: { fontSize: 11, color: '#707987', fontWeight: '600' },
-  detailTotal: { fontSize: 23, color: '#4F0AC7', fontWeight: '900', marginTop: 3 },
-  detailRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: '#F0EDF3' },
-  detailValue: { flexShrink: 1, textAlign: 'right', fontSize: 12, color: '#202633', fontWeight: '700' },
+  detailPriceBox: { backgroundColor: '#FDFCF8', borderRadius: 13, padding: 13, marginBottom: 9 },
+  detailLabel: { fontSize: 11, color: '#5C5852', fontWeight: '600' },
+  detailTotal: { fontSize: 23, color: '#D68B0E', fontWeight: '900', marginTop: 3 },
+  detailRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
+  detailValue: { flexShrink: 1, textAlign: 'right', fontSize: 12, color: '#17181C', fontWeight: '700' },
   detailBlock: { paddingVertical: 12, gap: 8 },
-  lineItem: { backgroundColor: '#F8F7FA', borderRadius: 9, padding: 10, gap: 3 },
-  lineItemTitle: { fontSize: 12, color: '#252B36', fontWeight: '700' },
-  lineItemMeta: { fontSize: 11, color: '#697382' },
-  termsText: { fontSize: 12, color: '#333B48', lineHeight: 18 },
-  sheetDoneButton: { minHeight: 43, borderRadius: 11, backgroundColor: '#5700D8', alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  lineItem: { backgroundColor: '#FDFCF8', borderRadius: 9, padding: 10, gap: 3 },
+  lineItemTitle: { fontSize: 12, color: '#17181C', fontWeight: '700' },
+  lineItemMeta: { fontSize: 11, color: '#5C5852' },
+  termsText: { fontSize: 12, color: '#17181C', lineHeight: 18 },
+  sheetDoneButton: { minHeight: 43, borderRadius: 11, backgroundColor: '#D68B0E', alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   sheetDoneText: { fontSize: 13, fontWeight: '800', color: '#FFFFFF' },
-  pickerOption: { minHeight: 58, borderBottomWidth: 1, borderBottomColor: '#F0F1F3', flexDirection: 'row', alignItems: 'center', gap: 12 },
-  pickerOptionTitle: { fontSize: 13, fontWeight: '700', color: '#303744' },
+  pickerOption: { minHeight: 58, borderBottomWidth: 1, borderBottomColor: '#E9DCCB', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pickerOptionTitle: { fontSize: 13, fontWeight: '700', color: '#17181C' },
   pickerOptionMeta: { fontSize: 11, color: ui.muted, marginTop: 3 },
 });

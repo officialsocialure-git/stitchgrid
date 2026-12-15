@@ -121,7 +121,7 @@ export function RequestSampleModal({
               value={selectedOrderId}
               onChange={handleOrderChange}
               required
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
             >
               {orders.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -143,7 +143,7 @@ export function RequestSampleModal({
             value={sampleName}
             onChange={(e) => setSampleName(e.target.value)}
             placeholder="e.g. Heavyweight Hoodie, Polo T-Shirt, Joggers"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
           />
         </div>
 
@@ -156,7 +156,7 @@ export function RequestSampleModal({
             <select
               value={sampleType}
               onChange={(e) => setSampleType(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
             >
               <option value="Final Sample">Final Sample (PP / Pre-Production)</option>
               <option value="First Sample">First Sample (Proto)</option>
@@ -175,7 +175,7 @@ export function RequestSampleModal({
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
               placeholder="e.g. 5 pcs, 3 sets"
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
             />
           </div>
         </div>
@@ -190,7 +190,7 @@ export function RequestSampleModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g. Verify 400 GSM French Terry fabric weight, color fastness, neck rib elasticity, and bio-wash feel..."
-            className="w-full p-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+            className="w-full p-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
           />
         </div>
 
@@ -206,7 +206,7 @@ export function RequestSampleModal({
           <button
             type="submit"
             disabled={submitting || orders.length === 0}
-            className="px-5 py-2.5 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5"
+            className="px-5 py-2.5 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5"
           >
             {submitting ? (
               <>

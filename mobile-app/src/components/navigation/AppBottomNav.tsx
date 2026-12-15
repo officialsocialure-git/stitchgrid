@@ -100,7 +100,7 @@ export const AppBottomNav = memo(function AppBottomNav({ role, activeSection, on
                   <MaterialCommunityIcons
                     name={selected ? tab.selectedIcon : tab.icon}
                     size={25}
-                    color={selected ? ui.accent : '#252B36'}
+                    color={selected ? ui.accent : '#17181C'}
                     accessible={false}
                   />
                   {(tab.section === 'profile' || tab.section === 'business-profile') && profileBadgeCount > 0 ? (
@@ -124,10 +124,10 @@ export const AppBottomNav = memo(function AppBottomNav({ role, activeSection, on
 const styles = StyleSheet.create({
   shell: {
     backgroundColor: '#FFFFFF',
-    borderTopColor: '#E8E8EE',
+    borderTopColor: '#E9DCCB',
     borderTopWidth: 1,
     width: '100%',
-    shadowColor: '#111827',
+    shadowColor: '#17181C',
     shadowOffset: { width: 0, height: -3 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   iconWrap: { position: 'relative', width: 32, height: 29, alignItems: 'center', justifyContent: 'center' },
   profileBadge: { position: 'absolute', top: -5, right: -10, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: ui.accent, borderWidth: 1.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   profileBadgeText: { color: '#FFFFFF', fontSize: 9, lineHeight: 12, fontWeight: '800', textAlign: 'center' },
-  label: { color: '#303746', fontSize: 12, lineHeight: 16, fontWeight: '500', textAlign: 'center' },
+  label: { color: '#17181C', fontSize: 12, lineHeight: 16, fontWeight: '500', textAlign: 'center' },
   selectedLabel: { color: ui.accent, fontWeight: '700' },
   pressed: { opacity: 0.62 },
 });

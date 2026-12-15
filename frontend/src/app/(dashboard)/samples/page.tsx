@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { Suspense, useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useNotifications } from "@/hooks/useNotifications";
 import { marketplaceService } from "@/services/marketplace.service";
 import { SampleDetailsModal } from "@/components/samples/SampleDetailsModal";
 import { RequestSampleModal } from "@/components/samples/RequestSampleModal";
+import { BuyerMobileSamplesView } from "@/components/samples/BuyerMobileSamplesView";
 import {
   SupplierSamplesView,
   SupplierSampleItem,
@@ -379,7 +380,11 @@ export default function SamplesPage() {
   const tabs: FilterTab[] = ["All", "New Samples", "Checking", "Approved", "Changes Needed"];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <>
+      <Suspense fallback={<div className="md:hidden p-4 text-xs text-[#5C5852]">Loading samples...</div>}>
+        <BuyerMobileSamplesView onOpenRequestModal={() => setIsRequestModalOpen(true)} />
+      </Suspense>
+      <div className="hidden md:block space-y-6 max-w-7xl mx-auto pb-12">
       {/* Success Notification Banner */}
       {actionSuccessMsg && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between shadow-xs animate-fade-in">
@@ -413,7 +418,7 @@ export default function SamplesPage() {
         <button
           type="button"
           onClick={() => setIsRequestModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-98"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-98"
         >
           <span className="material-symbols-outlined text-[20px]">add</span>
           <span>Request Sample</span>
@@ -432,7 +437,7 @@ export default function SamplesPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by sample name, supplier or order ID..."
-              className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+              className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
             />
             {searchQuery && (
               <button
@@ -456,12 +461,12 @@ export default function SamplesPage() {
             }}
             className={`relative h-11 w-11 shrink-0 rounded-xl border flex items-center justify-center transition-colors ${
               activeTab !== "All"
-                ? "bg-purple-100 border-purple-200 text-[#5B13EC]"
-                : "bg-white border-slate-200 text-[#5B13EC] hover:bg-purple-50"
+                ? "bg-[#F8E0C8] border-[#E9DCCB] text-[#D68B0E]"
+                : "bg-white border-slate-200 text-[#D68B0E] hover:bg-[#F8E0C8]"
             }`}
           >
             <span className="material-symbols-outlined text-[22px]">tune</span>
-            {activeTab !== "All" && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#5B13EC] border-2 border-white" />}
+            {activeTab !== "All" && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#D68B0E] border-2 border-white" />}
           </button>
         </div>
 
@@ -471,7 +476,7 @@ export default function SamplesPage() {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="w-full h-11 pl-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all cursor-pointer"
+              className="w-full h-11 pl-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all cursor-pointer"
             >
               <option value="All">Sample Type (All)</option>
               <option value="Final">Final Sample</option>
@@ -489,7 +494,7 @@ export default function SamplesPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as "newest" | "oldest")}
-              className="w-full h-11 pl-8 pr-8 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all cursor-pointer"
+              className="w-full h-11 pl-8 pr-8 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all cursor-pointer"
             >
               <option value="newest">Newest First</option>
               <option value="oldest">Oldest First</option>
@@ -536,12 +541,12 @@ export default function SamplesPage() {
                 <label
                   key={tab}
                   className={`flex min-h-14 cursor-pointer items-center justify-between gap-3 px-3 py-3 rounded-xl transition-colors ${
-                    draftActiveTab === tab ? "bg-purple-50 text-[#5B13EC]" : "text-slate-800 hover:bg-slate-50"
+                    draftActiveTab === tab ? "bg-[#F8E0C8] text-[#D68B0E]" : "text-slate-800 hover:bg-slate-50"
                   }`}
                 >
                   <span className="text-sm font-semibold">
                     {tab}
-                    <span className={`ml-1.5 text-xs ${draftActiveTab === tab ? "text-[#5B13EC]" : "text-slate-500"}`}>
+                    <span className={`ml-1.5 text-xs ${draftActiveTab === tab ? "text-[#D68B0E]" : "text-slate-500"}`}>
                       ({counts[tab]})
                     </span>
                   </span>
@@ -551,7 +556,7 @@ export default function SamplesPage() {
                     value={tab}
                     checked={draftActiveTab === tab}
                     onChange={() => setDraftActiveTab(tab)}
-                    className="h-4 w-4 accent-[#5B13EC]"
+                    className="h-4 w-4 accent-[#D68B0E]"
                   />
                 </label>
               ))}
@@ -571,7 +576,7 @@ export default function SamplesPage() {
                   setActiveTab(draftActiveTab);
                   setIsStatusFilterOpen(false);
                 }}
-                className="h-12 rounded-xl bg-[#5B13EC] text-sm font-bold text-white shadow-sm hover:bg-[#4d0ecf]"
+                className="h-12 rounded-xl bg-[#D68B0E] text-sm font-bold text-white shadow-sm hover:bg-[#B87409]"
               >
                 Apply
               </button>
@@ -583,12 +588,12 @@ export default function SamplesPage() {
       {/* Samples List Content */}
       {loading ? (
         <div className="p-16 text-center flex flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-slate-200">
-          <div className="w-9 h-9 border-3 border-[#5B13EC]/20 border-t-[#5B13EC] rounded-full animate-spin" />
+          <div className="w-9 h-9 border-3 border-[#D68B0E]/20 border-t-[#D68B0E] rounded-full animate-spin" />
           <span className="text-xs font-semibold text-slate-500">Loading samples from database...</span>
         </div>
       ) : filteredSamples.length === 0 ? (
         <div className="p-16 text-center bg-white rounded-2xl border border-slate-200 flex flex-col items-center justify-center">
-          <div className="w-14 h-14 rounded-2xl bg-purple-50 text-[#5B13EC] flex items-center justify-center mb-3">
+          <div className="w-14 h-14 rounded-2xl bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center mb-3">
             <span className="material-symbols-outlined text-[30px]">checkroom</span>
           </div>
           <h3 className="text-base font-bold text-slate-900">No samples found</h3>
@@ -600,7 +605,7 @@ export default function SamplesPage() {
           <button
             type="button"
             onClick={() => setIsRequestModalOpen(true)}
-            className="mt-4 px-4 py-2 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
+            className="mt-4 px-4 py-2 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
           >
             <span className="material-symbols-outlined text-[16px]">add</span>
             <span>Request Sample</span>
@@ -636,7 +641,7 @@ export default function SamplesPage() {
             return (
               <div
                 key={s.id}
-                className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-purple-200 transition-all flex flex-col md:flex-row md:items-center justify-between gap-5"
+                className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-[#E9DCCB] transition-all flex flex-col md:flex-row md:items-center justify-between gap-5"
               >
                 {/* Column 1: Sample Name, Supplier, Order ID (Without Product Photo as requested) */}
                 <div className="flex-1 min-w-0 space-y-1.5">
@@ -684,7 +689,7 @@ export default function SamplesPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenDetails(s)}
-                      className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:border-[#5B13EC] hover:text-[#5B13EC] text-slate-700 text-xs sm:text-sm font-semibold transition-all shadow-2xs"
+                      className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:border-[#D68B0E] hover:text-[#D68B0E] text-slate-700 text-xs sm:text-sm font-semibold transition-all shadow-2xs"
                     >
                       View Details
                     </button>
@@ -695,7 +700,7 @@ export default function SamplesPage() {
                         <button
                           type="button"
                           onClick={() => handleDispatch(s.id)}
-                          className="px-5 py-2 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-98 flex items-center gap-1.5"
+                          className="px-5 py-2 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-98 flex items-center gap-1.5"
                         >
                           <span className="material-symbols-outlined text-[16px]">local_shipping</span>
                           <span>Dispatch Sample</span>
@@ -708,7 +713,7 @@ export default function SamplesPage() {
                           <button
                             type="button"
                             onClick={() => handleApprove(s.id)}
-                            className="px-5 py-2 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-98"
+                            className="px-5 py-2 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-98"
                           >
                             Approve
                           </button>
@@ -721,7 +726,7 @@ export default function SamplesPage() {
                             onClick={() => handleOpenQuickRevision(s.id)}
                             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-2xs ${
                               isChangesNeeded
-                                ? "bg-[#5B13EC] hover:bg-[#4d0ecf] text-white"
+                                ? "bg-[#D68B0E] hover:bg-[#B87409] text-white"
                                 : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                             }`}
                           >
@@ -744,7 +749,7 @@ export default function SamplesPage() {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#5B13EC]">sync</span>
+                <span className="material-symbols-outlined text-[#D68B0E]">sync</span>
                 <span>Ask for Changes</span>
               </h3>
               <button
@@ -765,7 +770,7 @@ export default function SamplesPage() {
               value={quickRevisionFeedback}
               onChange={(e) => setQuickRevisionFeedback(e.target.value)}
               placeholder="e.g. Neck rib elasticity is loose, adjust fabric wash tone, check seam tolerance..."
-              className="w-full p-3 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC]"
+              className="w-full p-3 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E]"
             />
 
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -780,7 +785,7 @@ export default function SamplesPage() {
                 type="button"
                 disabled={submittingRevision || !quickRevisionFeedback.trim()}
                 onClick={submitQuickRevision}
-                className="px-5 py-2 text-xs font-bold bg-[#5B13EC] hover:bg-[#4d0ecf] text-white rounded-xl shadow-sm disabled:opacity-50"
+                className="px-5 py-2 text-xs font-bold bg-[#D68B0E] hover:bg-[#B87409] text-white rounded-xl shadow-sm disabled:opacity-50"
               >
                 {submittingRevision ? "Submitting..." : "Send Feedback"}
               </button>
@@ -802,13 +807,14 @@ export default function SamplesPage() {
           onAskChanges={handleAskChanges}
         />
       )}
+      </div>
 
-      {/* Request Sample Modal */}
+      {/* Request Sample Modal (shared across mobile & desktop) */}
       <RequestSampleModal
         isOpen={isRequestModalOpen}
         onClose={() => setIsRequestModalOpen(false)}
         onSuccess={loadSamples}
       />
-    </div>
+    </>
   );
 }

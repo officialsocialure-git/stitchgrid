@@ -198,7 +198,7 @@ export default function BuyerToPayScreen() {
         </ScrollView>
       ) : error ? (
         <View style={styles.stateBox}>
-          <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#9CA3AF" />
+          <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#8F877D" />
           <Text style={styles.stateTitle}>Unable to load payments</Text>
           <Text style={styles.stateDesc}>{error}</Text>
           <Pressable onPress={() => void load(false)} style={styles.primaryBtn}>
@@ -207,7 +207,7 @@ export default function BuyerToPayScreen() {
         </View>
       ) : filtered.length === 0 ? (
         <View style={styles.stateBox}>
-          <MaterialCommunityIcons name="credit-card-check-outline" size={44} color="#C4B5FD" />
+          <MaterialCommunityIcons name="credit-card-check-outline" size={44} color="#E9DCCB" />
           <Text style={styles.stateTitle}>No pending payments</Text>
           <Text style={styles.stateDesc}>
             Orders awaiting sample, production, or final milestone payments appear here.
@@ -300,14 +300,14 @@ export default function BuyerToPayScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F9FAFB' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   scroll: { flex: 1 },
   list: { padding: 14, paddingBottom: 24, gap: 12 },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     padding: 13,
     gap: 8,
   },
@@ -317,8 +317,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  poText: { fontSize: 14.5, fontWeight: '800', color: '#111827' },
-  supplierText: { fontSize: 12.5, color: '#4B5563', fontWeight: '500', marginTop: 1 },
+  poText: { fontSize: 14.5, fontWeight: '800', color: '#17181C' },
+  supplierText: { fontSize: 12.5, color: '#3F3D39', fontWeight: '500', marginTop: 1 },
   duePill: {
     backgroundColor: '#FEE2E2',
     borderRadius: 999,
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   duePillText: { fontSize: 11, fontWeight: '700', color: '#B91C1C' },
   actionsRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
   samplePaymentNote: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5 },
-  samplePaymentNoteText: { color: '#5B13EC', fontSize: 11.5, fontWeight: '600' },
+  samplePaymentNoteText: { color: '#D68B0E', fontSize: 11.5, fontWeight: '600' },
   solidBtn: {
     flex: 1,
     height: 40,
@@ -343,12 +343,12 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  outlineBtnText: { fontSize: 13, fontWeight: '700', color: '#1F2937' },
+  outlineBtnText: { fontSize: 13, fontWeight: '700', color: '#17181C' },
   stateBox: {
     flex: 1,
     alignItems: 'center',
@@ -357,8 +357,8 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: '#FFFFFF',
   },
-  stateTitle: { fontSize: 17, fontWeight: '800', color: '#111827' },
-  stateDesc: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  stateTitle: { fontSize: 17, fontWeight: '800', color: '#17181C' },
+  stateDesc: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
   primaryBtn: {
     marginTop: 4,
     backgroundColor: ORDERS_PURPLE,

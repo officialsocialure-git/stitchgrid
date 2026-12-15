@@ -121,7 +121,7 @@ export function Topbar() {
           <button
             type="button"
             onClick={() => setNotificationsOpen((open) => !open)}
-            className="w-10 h-10 rounded-full bg-[#f4effc] text-[#5B13EC] relative flex items-center justify-center border border-purple-100/60 shadow-2xs hover:bg-purple-100 transition-colors"
+            className="w-10 h-10 rounded-full bg-[#F8E0C8] text-[#D68B0E] relative flex items-center justify-center border border-[#E9DCCB]/60 shadow-2xs hover:bg-[#F8E0C8] transition-colors"
             title="Notifications"
             aria-label="Open notifications"
           >
@@ -133,7 +133,7 @@ export function Topbar() {
           <button
             type="button"
             onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-            className="w-10 h-10 rounded-full bg-[#f4effc] text-[#5B13EC] flex items-center justify-center border border-purple-100/60 shadow-2xs hover:bg-purple-100 transition-colors"
+            className="w-10 h-10 rounded-full bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center border border-[#E9DCCB]/60 shadow-2xs hover:bg-[#F8E0C8] transition-colors"
             title="Profile Menu"
           >
             <span className="material-symbols-outlined text-[20px]">person</span>
@@ -150,7 +150,7 @@ export function Topbar() {
                 <Link
                   href="/settings"
                   onClick={() => setProfileMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-800 hover:bg-purple-50 transition-colors"
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-800 hover:bg-[#F8E0C8] transition-colors"
                 >
                   <span className="material-symbols-outlined text-[19px] text-gray-500">person</span>
                   <span>My Profile</span>
@@ -158,7 +158,7 @@ export function Topbar() {
                 <Link
                   href="/settings"
                   onClick={() => setProfileMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-800 hover:bg-purple-50 transition-colors"
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-800 hover:bg-[#F8E0C8] transition-colors"
                 >
                   <span className="material-symbols-outlined text-[19px] text-gray-500">settings</span>
                   <span>Account Settings</span>
@@ -200,7 +200,7 @@ export function Topbar() {
           {/* User Profile Info */}
           <div className="flex items-center gap-2.5">
             {/* Avatar */}
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#f4effc] text-[#5B13EC] font-bold text-xs sm:text-sm flex items-center justify-center border border-purple-100 shadow-2xs select-none">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F8E0C8] text-[#D68B0E] font-bold text-xs sm:text-sm flex items-center justify-center border border-[#E9DCCB] shadow-2xs select-none">
               {initial}
             </div>
 
@@ -236,10 +236,10 @@ export function Topbar() {
             {notifications.length === 0 ? (
               <p className="p-5 text-sm text-slate-500 text-center">You are all caught up.</p>
             ) : notifications.slice(0, 8).map((notification) => (
-              <button key={notification.id} type="button" onClick={() => openNotification(notification)} className={`w-full text-left px-4 py-3 border-b border-slate-100 hover:bg-purple-50 transition-colors ${notification.readAt ? "bg-white" : "bg-purple-50/70"}`}>
+              <button key={notification.id} type="button" onClick={() => openNotification(notification)} className={`w-full text-left px-4 py-3 border-b border-slate-100 hover:bg-[#F8E0C8] transition-colors ${notification.readAt ? "bg-white" : "bg-[#F8E0C8]/70"}`}>
                 <span className="flex items-center justify-between gap-3">
                   <span className="text-sm font-bold text-slate-900">{notification.title}</span>
-                  {!notification.readAt && <span className="w-2 h-2 rounded-full bg-[#5B13EC] shrink-0" />}
+                  {!notification.readAt && <span className="w-2 h-2 rounded-full bg-[#D68B0E] shrink-0" />}
                 </span>
                 <span className="block mt-1 text-xs text-slate-600">{notification.body}</span>
                 <span className="block mt-1 text-[10px] text-slate-400">{new Date(notification.createdAt).toLocaleString()}</span>
@@ -269,7 +269,7 @@ export function Topbar() {
                   className={cn(
                     "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium leading-[1.4] transition-all",
                     isActive
-                      ? "bg-[#5B13EC] text-white shadow-xs font-semibold"
+                      ? "bg-[#D68B0E] text-white shadow-xs font-semibold"
                       : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
                   )}
                 >
@@ -283,7 +283,7 @@ export function Topbar() {
                   </span>
                   <span>{item.name}</span>
                   {isBuyer && item.name === "Samples" && notifications.filter((notification) => notification.title === "Sample received" && !notification.readAt).length > 0 && (
-                    <span className="ml-auto min-w-5 h-5 px-1 rounded-full bg-[#5B13EC] text-white text-[10px] font-extrabold flex items-center justify-center">
+                    <span className="ml-auto min-w-5 h-5 px-1 rounded-full bg-[#D68B0E] text-white text-[10px] font-extrabold flex items-center justify-center">
                       {notifications.filter((notification) => notification.title === "Sample received" && !notification.readAt).length}
                     </span>
                   )}

@@ -155,7 +155,7 @@ export default function SupplierReelsScreen() {
           <Text style={s.uploadTitle}>Upload Reel</Text>
           <Text style={s.helper}>Direct video upload · 15–60 seconds · MP4, MOV or WEBM · Max 30 MB</Text>
           <Text style={s.label}>COLLECTION NAME</Text>
-          <TextInput value={title} onChangeText={setTitle} placeholder="e.g. Banarasi Silk Collection" placeholderTextColor="#98A2B3" style={s.input} maxLength={120} />
+          <TextInput value={title} onChangeText={setTitle} placeholder="e.g. Banarasi Silk Collection" placeholderTextColor="#8F877D" style={s.input} maxLength={120} />
           <View style={s.productHeader}><Text style={s.label}>LINK PRODUCTS (OPTIONAL)</Text><Text style={s.count}>{selectedProducts.length}/20</Text></View>
           {products.length ? products.slice(0, 30).map(item => {
             const checked = selectedProducts.includes(item.id);
@@ -183,7 +183,7 @@ export default function SupplierReelsScreen() {
             <Pressable onPress={() => openEdit(reel)} hitSlop={10} style={s.deleteButton}><MaterialCommunityIcons name="pencil-outline" size={19} color={PURPLE} /></Pressable>
             <Pressable onPress={() => deleteReel(reel)} hitSlop={10} style={s.deleteButton}><MaterialCommunityIcons name="trash-can-outline" size={20} color="#B42318" /></Pressable>
           </View>
-        )) : <View style={s.empty}><MaterialCommunityIcons name="movie-open-outline" size={28} color="#A6A0B4" /><Text style={s.emptyTitle}>No Reels uploaded yet</Text><Text style={s.helper}>Your approved Reels will appear in Viral Trends on the buyer homepage.</Text></View>}
+        )) : <View style={s.empty}><MaterialCommunityIcons name="movie-open-outline" size={28} color="#8F877D" /><Text style={s.emptyTitle}>No Reels uploaded yet</Text><Text style={s.helper}>Your approved Reels will appear in Viral Trends on the buyer homepage.</Text></View>}
       </ScrollView>
       <AppBottomNav role="SUPPLIER" activeSection="profile" onNavigate={navigate} />
       <Modal visible={!!editingReel} transparent animationType="slide" onRequestClose={() => setEditingReel(null)}>
@@ -191,7 +191,7 @@ export default function SupplierReelsScreen() {
           <View style={s.editSheet}>
             <View style={s.listHeader}>
               <Text style={s.listTitle}>Edit Reel Details</Text>
-              <Pressable onPress={() => setEditingReel(null)}><MaterialCommunityIcons name="close" size={23} color="#7B8493" /></Pressable>
+              <Pressable onPress={() => setEditingReel(null)}><MaterialCommunityIcons name="close" size={23} color="#6E685F" /></Pressable>
             </View>
             <Text style={s.label}>COLLECTION NAME</Text>
             <TextInput value={editTitle} onChangeText={setEditTitle} style={s.input} maxLength={120} placeholder="Collection name" />
@@ -222,16 +222,16 @@ const s = StyleSheet.create({
   content: { padding: 18, paddingBottom: 28, gap: 12 },
   heading: { fontSize: 22, fontWeight: '800', color: ui.ink },
   subheading: { fontSize: 14, lineHeight: 21, color: ui.muted, marginBottom: 6 },
-  uploadCard: { backgroundColor: '#F8F3FF', borderWidth: 1, borderColor: '#E7DDF8', borderRadius: 18, padding: 16, gap: 10 },
-  uploadIcon: { width: 54, height: 54, borderRadius: 16, backgroundColor: '#EEE5FF', alignItems: 'center', justifyContent: 'center' },
+  uploadCard: { backgroundColor: '#FDFCF8', borderWidth: 1, borderColor: '#F8E0C8', borderRadius: 18, padding: 16, gap: 10 },
+  uploadIcon: { width: 54, height: 54, borderRadius: 16, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
   uploadTitle: { fontSize: 18, fontWeight: '800', color: ui.ink },
   helper: { fontSize: 12, lineHeight: 18, color: ui.muted },
-  label: { fontSize: 11, fontWeight: '800', color: '#667085', letterSpacing: .5 },
-  input: { height: 48, borderRadius: 12, borderWidth: 1, borderColor: '#D9D2E6', backgroundColor: '#fff', paddingHorizontal: 12, color: ui.ink },
+  label: { fontSize: 11, fontWeight: '800', color: '#5C5852', letterSpacing: .5 },
+  input: { height: 48, borderRadius: 12, borderWidth: 1, borderColor: '#E9DCCB', backgroundColor: '#fff', paddingHorizontal: 12, color: ui.ink },
   productHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 5 },
   count: { fontSize: 12, color: ui.muted, fontWeight: '700' },
-  productRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: '#E8E3EF', paddingVertical: 6 },
-  checkbox: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: '#A99CBD', alignItems: 'center', justifyContent: 'center' },
+  productRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: '#E9DCCB', paddingVertical: 6 },
+  checkbox: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: '#8F877D', alignItems: 'center', justifyContent: 'center' },
   checkboxChecked: { backgroundColor: PURPLE, borderColor: PURPLE },
   productName: { fontSize: 13, fontWeight: '700', color: ui.ink },
   productType: { fontSize: 11, color: ui.muted, marginTop: 2 },
@@ -240,16 +240,16 @@ const s = StyleSheet.create({
   listHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 },
   listTitle: { fontSize: 18, fontWeight: '800', color: ui.ink },
   reelRow: { backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: ui.border, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 11 },
-  videoIcon: { width: 48, height: 58, borderRadius: 10, backgroundColor: '#F2ECFC', alignItems: 'center', justifyContent: 'center' },
+  videoIcon: { width: 48, height: 58, borderRadius: 10, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
   reelTitle: { fontSize: 14, fontWeight: '800', color: ui.ink },
   reelMeta: { fontSize: 11, color: ui.muted, marginTop: 3 },
   status: { fontSize: 10, fontWeight: '800', alignSelf: 'flex-start', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4, marginTop: 5 },
-  approved: { backgroundColor: '#E8F8EF', color: '#16804A' },
+  approved: { backgroundColor: '#E8F6EF', color: '#008F55' },
   pending: { backgroundColor: '#FFF4D6', color: '#936200' },
   rejected: { backgroundColor: '#FDECEC', color: '#B42318' },
   moderationNote: { color: '#B42318', fontSize: 11, marginTop: 4 },
   deleteButton: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(18, 12, 28, .48)', justifyContent: 'flex-end' },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(23, 24, 28, .48)', justifyContent: 'flex-end' },
   editSheet: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 30, gap: 12, maxHeight: '85%' },
   empty: { backgroundColor: '#fff', borderRadius: 16, padding: 22, alignItems: 'center', gap: 8, borderWidth: 1, borderColor: ui.border },
   emptyTitle: { fontSize: 15, fontWeight: '800', color: ui.ink },

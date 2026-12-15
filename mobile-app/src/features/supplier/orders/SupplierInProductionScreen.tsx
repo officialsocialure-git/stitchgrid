@@ -46,9 +46,9 @@ function stagePillMeta(status: string) {
     return { label: 'QC Review', bg: '#FEF3C7', fg: '#92400E' };
   }
   if (SUPPLIER_SAMPLING_STATUSES.has(status)) {
-    return { label: 'Sampling', bg: '#EDE9FE', fg: SUPPLIER_PURPLE };
+    return { label: 'Sampling', bg: '#FDFCF8', fg: SUPPLIER_PURPLE };
   }
-  return { label: 'In Production', bg: '#F3EEFC', fg: SUPPLIER_PURPLE };
+  return { label: 'In Production', bg: '#FDFCF8', fg: SUPPLIER_PURPLE };
 }
 
 export default function SupplierInProductionScreen() {
@@ -249,7 +249,7 @@ export default function SupplierInProductionScreen() {
         </ScrollView>
       ) : error && !orders.length ? (
         <View style={s.state}>
-          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#9CA3AF" />
+          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#8F877D" />
           <Text style={s.stateTitle}>Unable to load In Production orders</Text>
           <Text style={s.stateSub}>{error}</Text>
           <Pressable style={s.retryBtn} onPress={() => void load(false)}>
@@ -292,7 +292,7 @@ export default function SupplierInProductionScreen() {
           }
           ListEmptyComponent={
             <View style={s.emptyCard}>
-              <MaterialCommunityIcons name="factory" size={38} color="#9CA3AF" />
+              <MaterialCommunityIcons name="factory" size={38} color="#8F877D" />
               <Text style={s.emptyTitle}>No orders in this stage</Text>
               <Text style={s.emptySub}>
                 Orders in sampling, active production, or quality inspection will appear here.
@@ -348,7 +348,7 @@ export default function SupplierInProductionScreen() {
                         <MaterialCommunityIcons
                           name="tshirt-crew-outline"
                           size={30}
-                          color="#9E82D9"
+                          color="#D68B0E"
                         />
                       )}
                     </View>
@@ -369,7 +369,7 @@ export default function SupplierInProductionScreen() {
                         Product: {summary.title} | Qty: {summary.totalQty.toLocaleString('en-IN')} pcs
                       </Text>
                       <View style={s.targetRow}>
-                        <MaterialCommunityIcons name="calendar-outline" size={14} color="#6B7280" />
+                        <MaterialCommunityIcons name="calendar-outline" size={14} color="#5C5852" />
                         <Text style={s.metaLine}>
                           Target Delivery: {formatSupplierDate(order.expectedDate)}
                         </Text>
@@ -394,7 +394,7 @@ export default function SupplierInProductionScreen() {
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={s.stageBoxTitle}>Sample</Text>
-                        <Text style={[s.stageBoxState, sampleDone ? { color: '#059669' } : { color: SUPPLIER_PURPLE }]}>
+                        <Text style={[s.stageBoxState, sampleDone ? { color: '#008F55' } : { color: SUPPLIER_PURPLE }]}>
                           {sampleDone ? 'Approved' : 'In Progress'}
                         </Text>
                       </View>
@@ -415,7 +415,7 @@ export default function SupplierInProductionScreen() {
                             ? { backgroundColor: SUPPLIER_GREEN }
                             : prodActive
                               ? { backgroundColor: SUPPLIER_PURPLE }
-                              : { backgroundColor: '#9CA3AF' },
+                              : { backgroundColor: '#8F877D' },
                         ]}
                       >
                         <MaterialCommunityIcons
@@ -430,10 +430,10 @@ export default function SupplierInProductionScreen() {
                           style={[
                             s.stageBoxState,
                             prodDone
-                              ? { color: '#059669' }
+                              ? { color: '#008F55' }
                               : prodActive
                                 ? { color: SUPPLIER_PURPLE }
-                                : { color: '#6B7280' },
+                                : { color: '#5C5852' },
                           ]}
                         >
                           {prodDone ? 'Completed' : prodActive ? 'In Progress' : 'Pending'}
@@ -447,7 +447,7 @@ export default function SupplierInProductionScreen() {
                       <View
                         style={[
                           s.stageIconDot,
-                          qcActive ? { backgroundColor: SUPPLIER_PURPLE } : { backgroundColor: '#9CA3AF' },
+                          qcActive ? { backgroundColor: SUPPLIER_PURPLE } : { backgroundColor: '#8F877D' },
                         ]}
                       >
                         <MaterialCommunityIcons name="shield-check-outline" size={12} color="#FFFFFF" />
@@ -457,7 +457,7 @@ export default function SupplierInProductionScreen() {
                         <Text
                           style={[
                             s.stageBoxState,
-                            qcActive ? { color: SUPPLIER_PURPLE } : { color: '#6B7280' },
+                            qcActive ? { color: SUPPLIER_PURPLE } : { color: '#5C5852' },
                           ]}
                         >
                           {qcActive ? 'In Review' : 'Pending'}
@@ -502,7 +502,7 @@ export default function SupplierInProductionScreen() {
                             <Text
                               style={[
                                 s.milestoneState,
-                                item.paid ? { color: '#059669' } : { color: '#6B7280' },
+                                item.paid ? { color: '#008F55' } : { color: '#5C5852' },
                               ]}
                             >
                               {item.paid ? 'Paid' : 'Pending'}
@@ -588,7 +588,7 @@ export default function SupplierInProductionScreen() {
               style={s.paymentModalClose}
               hitSlop={8}
             >
-              <MaterialCommunityIcons name="close" size={22} color="#596273" />
+              <MaterialCommunityIcons name="close" size={22} color="#5C5852" />
             </Pressable>
 
             <View style={s.paymentModalIcon}>
@@ -648,7 +648,7 @@ export default function SupplierInProductionScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F6F4FA' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   scroll: { flex: 1 },
   content: {
     padding: 14,
@@ -662,10 +662,10 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 14,
     gap: 12,
-    shadowColor: '#1E1B4B',
+    shadowColor: '#17181C',
     shadowOpacity: 0.03,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
@@ -676,9 +676,9 @@ const s = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 12,
-    backgroundColor: '#F4F4F8',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EEEAF5',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -687,10 +687,10 @@ const s = StyleSheet.create({
   thumbImg: { width: '100%', height: '100%' },
   infoCol: { flex: 1, minWidth: 0, gap: 3 },
   poRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  poText: { fontSize: 16, fontWeight: '800', color: '#111827', flex: 1 },
+  poText: { fontSize: 16, fontWeight: '800', color: '#17181C', flex: 1 },
   stagePill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
   stagePillText: { fontSize: 11.5, fontWeight: '700' },
-  metaLine: { fontSize: 12.5, color: '#4B5563' },
+  metaLine: { fontSize: 12.5, color: '#3F3D39' },
   targetRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 1 },
 
   stageRow: {
@@ -707,9 +707,9 @@ const s = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  stageBoxGreen: { backgroundColor: '#ECFDF5', borderColor: '#BBF7D0' },
-  stageBoxPurple: { backgroundColor: '#F5F1FE', borderColor: '#D8C7FC' },
-  stageBoxMuted: { backgroundColor: '#F9FAFB', borderColor: '#E5E7EB' },
+  stageBoxGreen: { backgroundColor: '#E8F6EF', borderColor: '#B6E0CB' },
+  stageBoxPurple: { backgroundColor: '#FDFCF8', borderColor: '#F8E0C8' },
+  stageBoxMuted: { backgroundColor: '#FDFCF8', borderColor: '#E9DCCB' },
   stageIconDot: {
     width: 22,
     height: 22,
@@ -717,24 +717,24 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stageBoxTitle: { fontSize: 11.5, fontWeight: '700', color: '#111827' },
+  stageBoxTitle: { fontSize: 11.5, fontWeight: '700', color: '#17181C' },
   stageBoxState: { fontSize: 10.5, fontWeight: '600' },
-  stageLine: { width: 10, height: 1.5, backgroundColor: '#D1D5DB' },
+  stageLine: { width: 10, height: 1.5, backgroundColor: '#E9DCCB' },
 
   progressSection: { gap: 6 },
   progressHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sectionLabel: { fontSize: 13, fontWeight: '700', color: '#111827' },
-  progressPct: { fontSize: 13, fontWeight: '800', color: '#111827' },
+  sectionLabel: { fontSize: 13, fontWeight: '700', color: '#17181C' },
+  progressPct: { fontSize: 13, fontWeight: '800', color: '#17181C' },
   progressTrack: {
     height: 7,
     borderRadius: 99,
-    backgroundColor: '#EFEAF9',
+    backgroundColor: '#FDFCF8',
     overflow: 'hidden',
   },
   progressFill: { height: 7, borderRadius: 99, backgroundColor: SUPPLIER_PURPLE },
 
   milestonesSection: { gap: 8, paddingTop: 2 },
-  milestoneCount: { fontSize: 12.5, fontWeight: '700', color: '#111827' },
+  milestoneCount: { fontSize: 12.5, fontWeight: '700', color: '#17181C' },
   milestoneItemsRow: { flexDirection: 'row', gap: 6 },
   milestoneItem: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: 5 },
   milestonePendingCircle: {
@@ -742,10 +742,10 @@ const s = StyleSheet.create({
     height: 15,
     borderRadius: 8,
     borderWidth: 1.5,
-    borderColor: '#9CA3AF',
+    borderColor: '#8F877D',
     marginTop: 2,
   },
-  milestoneName: { fontSize: 11, fontWeight: '600', color: '#1F2937', lineHeight: 14 },
+  milestoneName: { fontSize: 11, fontWeight: '600', color: '#17181C', lineHeight: 14 },
   milestoneState: { fontSize: 10.5, fontWeight: '600', marginTop: 1 },
 
   actionsGrid: { gap: 8, marginTop: 2 },
@@ -756,7 +756,7 @@ const s = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#C4B5FD',
+    borderColor: '#E9DCCB',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -815,7 +815,7 @@ const s = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#F1F2F6',
+    backgroundColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1,
@@ -824,7 +824,7 @@ const s = StyleSheet.create({
     width: 92,
     height: 92,
     borderRadius: 46,
-    backgroundColor: '#F2EAFE',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 18,
@@ -839,7 +839,7 @@ const s = StyleSheet.create({
     borderRadius: 15,
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
-    borderColor: '#D8C7FC',
+    borderColor: '#F8E0C8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -847,7 +847,7 @@ const s = StyleSheet.create({
     fontSize: 22,
     lineHeight: 28,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
     textAlign: 'center',
   },
   paymentModalDescription: {
@@ -855,7 +855,7 @@ const s = StyleSheet.create({
     marginBottom: 24,
     fontSize: 15,
     lineHeight: 22,
-    color: '#596273',
+    color: '#5C5852',
     textAlign: 'center',
   },
   paymentModalPrimary: {
@@ -879,19 +879,19 @@ const s = StyleSheet.create({
     minHeight: 48,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: '#C8C4D8',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 12,
   },
   paymentModalCancelText: {
-    color: '#596273',
+    color: '#5C5852',
     fontSize: 15,
     fontWeight: '700',
   },
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 10 },
-  stateTitle: { fontSize: 16, fontWeight: '800', color: '#111827' },
-  stateSub: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  stateTitle: { fontSize: 16, fontWeight: '800', color: '#17181C' },
+  stateSub: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
   retryBtn: {
     marginTop: 4,
     paddingHorizontal: 20,
@@ -904,11 +904,11 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 28,
     alignItems: 'center',
     gap: 8,
   },
-  emptyTitle: { fontSize: 15.5, fontWeight: '800', color: '#111827' },
-  emptySub: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  emptyTitle: { fontSize: 15.5, fontWeight: '800', color: '#17181C' },
+  emptySub: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
 });

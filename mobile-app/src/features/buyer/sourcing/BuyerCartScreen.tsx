@@ -390,7 +390,7 @@ export default function BuyerCartScreen() {
         </View>
       ) : !items.length ? (
         <View style={styles.centerBox}>
-          <MaterialCommunityIcons name="cart-outline" size={64} color="#C4B5FD" />
+          <MaterialCommunityIcons name="cart-outline" size={64} color="#E9DCCB" />
           <Text style={styles.emptyTitle}>Your cart is empty</Text>
           <Text style={styles.emptySubtitle}>
             Explore garments, fabrics, and trims from verified STITCHGRID suppliers.
@@ -454,7 +454,7 @@ export default function BuyerCartScreen() {
                         <MaterialCommunityIcons
                           name="tshirt-crew-outline"
                           size={34}
-                          color="#9CA3AF"
+                          color="#8F877D"
                         />
                       )}
                     </Pressable>
@@ -487,7 +487,7 @@ export default function BuyerCartScreen() {
                             accessibilityRole="button"
                             accessibilityLabel={`Remove ${p.name}`}
                           >
-                            <MaterialCommunityIcons name="close" size={18} color="#374151" />
+                            <MaterialCommunityIcons name="close" size={18} color="#3F3D39" />
                           </Pressable>
                         </View>
                       </View>
@@ -507,7 +507,7 @@ export default function BuyerCartScreen() {
                             style={styles.qtyStepBtn}
                             hitSlop={4}
                           >
-                            <MaterialCommunityIcons name="minus" size={14} color="#374151" />
+                            <MaterialCommunityIcons name="minus" size={14} color="#3F3D39" />
                           </Pressable>
                           <Pressable onPress={() => openEdit(row)}>
                             <Text style={styles.qtyValueText}>
@@ -649,7 +649,7 @@ export default function BuyerCartScreen() {
             <View style={styles.editHeader}>
               <Text style={styles.editTitle}>Edit Variants & Quantity</Text>
               <Pressable onPress={() => setEditRow(null)} hitSlop={10}>
-                <MaterialCommunityIcons name="close" size={22} color="#171B2A" />
+                <MaterialCommunityIcons name="close" size={22} color="#17181C" />
               </Pressable>
             </View>
 
@@ -668,7 +668,7 @@ export default function BuyerCartScreen() {
                       resizeMode="contain"
                     />
                   ) : (
-                    <MaterialCommunityIcons name="image-outline" size={26} color="#9CA3AF" />
+                    <MaterialCommunityIcons name="image-outline" size={26} color="#8F877D" />
                   )}
                 </View>
                 <View style={{ flex: 1, gap: 4 }}>
@@ -711,7 +711,7 @@ export default function BuyerCartScreen() {
                       style={styles.editCounterButton}
                       onPress={() => setEditLineQuantity(index, line.quantity - 1)}
                     >
-                      <MaterialCommunityIcons name="minus" size={16} color="#252239" />
+                      <MaterialCommunityIcons name="minus" size={16} color="#17181C" />
                     </Pressable>
                     <TextInput
                       value={String(line.quantity || 0)}
@@ -780,7 +780,7 @@ export default function BuyerCartScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#FDFCF8',
   },
   scroll: {
     flex: 1,
@@ -801,12 +801,12 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
   },
   emptySubtitle: {
     fontSize: 13,
     lineHeight: 19,
-    color: '#6B7280',
+    color: '#5C5852',
     textAlign: 'center',
   },
   errorText: {
@@ -830,7 +830,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     overflow: 'hidden',
   },
   cardTopBody: {
@@ -842,9 +842,9 @@ const styles = StyleSheet.create({
     width: 84,
     height: 88,
     borderRadius: 10,
-    backgroundColor: '#F8F7FC',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EFEBF8',
+    borderColor: '#FDFCF8',
     padding: 4,
     alignItems: 'center',
     justifyContent: 'center',
@@ -870,7 +870,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 18,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   cardActionIcons: {
     flexDirection: 'row',
@@ -881,7 +881,7 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: '#F3EBFF',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -890,7 +890,7 @@ const styles = StyleSheet.create({
   },
   categorySubtitle: {
     fontSize: 11.5,
-    color: '#6B7280',
+    color: '#5C5852',
     fontWeight: '500',
   },
   qtyControlRow: {
@@ -902,15 +902,15 @@ const styles = StyleSheet.create({
   qtyPrefix: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   qtyPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F5F0FE',
+    backgroundColor: '#FDFCF8',
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E6DCFA',
+    borderColor: '#F8E0C8',
     height: 28,
     paddingHorizontal: 3,
     gap: 8,
@@ -926,13 +926,13 @@ const styles = StyleSheet.create({
   qtyValueText: {
     fontSize: 12.5,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
     minWidth: 20,
     textAlign: 'center',
   },
   unitLabel: {
     fontSize: 11,
-    color: '#6B7280',
+    color: '#5C5852',
     fontWeight: '500',
   },
   priceLineRow: {
@@ -948,16 +948,16 @@ const styles = StyleSheet.create({
   },
   strikePriceText: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#8F877D',
     textDecorationLine: 'line-through',
   },
   cardFooterStrip: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FAF8FE',
+    backgroundColor: '#FDFCF8',
     borderTopWidth: 1,
-    borderTopColor: '#F1EFF6',
+    borderTopColor: '#FDFCF8',
     paddingHorizontal: 12,
     paddingVertical: 8,
     gap: 8,
@@ -970,20 +970,20 @@ const styles = StyleSheet.create({
   cardFooterText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#374151',
+    color: '#3F3D39',
   },
   priceDetailsCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     padding: 14,
     gap: 8,
   },
   priceDetailsHeading: {
     fontSize: 14.5,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
     marginBottom: 2,
   },
   priceRow: {
@@ -993,17 +993,17 @@ const styles = StyleSheet.create({
   },
   priceRowLabel: {
     fontSize: 13,
-    color: '#4B5563',
+    color: '#3F3D39',
     fontWeight: '500',
   },
   priceRowValue: {
     fontSize: 13,
-    color: '#111827',
+    color: '#17181C',
     fontWeight: '600',
   },
   priceRowValueBold: {
     fontSize: 13,
-    color: '#111827',
+    color: '#17181C',
     fontWeight: '700',
   },
   priceRowDiscount: {
@@ -1013,22 +1013,22 @@ const styles = StyleSheet.create({
   },
   priceDivider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#FDFCF8',
     marginVertical: 4,
   },
   priceTotalLabel: {
     fontSize: 14.5,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
   },
   priceTotalValue: {
     fontSize: 15.5,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
   },
   savingsPill: {
     marginTop: 4,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E8F6EF',
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 7,
@@ -1044,7 +1044,7 @@ const styles = StyleSheet.create({
   stickyBottomBar: {
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: '#E9DCCB',
     paddingHorizontal: 16,
     paddingTop: 10,
     flexDirection: 'row',
@@ -1058,7 +1058,7 @@ const styles = StyleSheet.create({
   stickyTotalAmount: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#111827',
+    color: '#17181C',
   },
   viewDetailsLink: {
     fontSize: 12,
@@ -1102,7 +1102,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#E9DCCB',
     alignSelf: 'center',
     marginBottom: 12,
   },
@@ -1111,13 +1111,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
     paddingBottom: 10,
   },
   editTitle: {
     fontSize: 17.5,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
   },
   editProductRow: {
     flexDirection: 'row',
@@ -1125,15 +1125,15 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
   },
   editProductPhoto: {
     width: 64,
     height: 64,
     borderRadius: 10,
-    backgroundColor: '#F8F7FC',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EDE9FE',
+    borderColor: '#FDFCF8',
     padding: 4,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1141,11 +1141,11 @@ const styles = StyleSheet.create({
   editProductName: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   editProductMeta: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#5C5852',
   },
   editScroll: {
     flexGrow: 0,
@@ -1158,7 +1158,7 @@ const styles = StyleSheet.create({
   editSectionTitle: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#1F2937',
+    color: '#17181C',
   },
   editLine: {
     minHeight: 52,
@@ -1166,22 +1166,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
     paddingVertical: 6,
   },
   editLineTitle: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   editLineHint: {
     fontSize: 11,
-    color: '#6B7280',
+    color: '#5C5852',
   },
   editHelper: {
     fontSize: 11.5,
-    color: '#5B4B7C',
-    backgroundColor: '#F5F0FE',
+    color: '#5C5852',
+    backgroundColor: '#FDFCF8',
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -1190,7 +1190,7 @@ const styles = StyleSheet.create({
     height: 36,
     minWidth: 116,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     borderRadius: 9,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1202,7 +1202,7 @@ const styles = StyleSheet.create({
     height: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#FDFCF8',
     borderRadius: 7,
   },
   editCounterInput: {
@@ -1211,13 +1211,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 14,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
   },
   editTotals: {
     marginTop: 8,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: '#F5F0FE',
+    backgroundColor: '#FDFCF8',
     gap: 6,
   },
   editTotalRow: {
@@ -1228,7 +1228,7 @@ const styles = StyleSheet.create({
   editTotalLabel: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#374151',
+    color: '#3F3D39',
   },
   editTotalValue: {
     fontSize: 13.5,
@@ -1249,7 +1249,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 46,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#E9DCCB',
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1257,7 +1257,7 @@ const styles = StyleSheet.create({
   cancelButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#374151',
+    color: '#3F3D39',
   },
   updateButton: {
     flex: 1,

@@ -36,7 +36,11 @@ import {
   type FilterTab,
 } from "./HomeModals";
 import { AdvancedFiltersModal } from "./AdvancedFiltersModal";
+import { DesktopBuyerHome } from "./DesktopBuyerHome";
+import { BuyerMobileHeader } from "./BuyerMobileHeader";
+import { BuyerMobileBottomNav } from "./BuyerMobileBottomNav";
 import "@/app/guest-marketplace.css";
+import "@/app/desktop-home.css";
 
 const PAGE_LIMIT = 20;
 
@@ -52,28 +56,35 @@ type AuthSnapshot = {
   isAuthenticated: boolean;
   isBuyer: boolean;
   buyerOrgId: string;
+  userDisplayName: string;
 };
 
 function readAuthSnapshot(): AuthSnapshot {
   if (typeof window === "undefined") {
-    return { isAuthenticated: false, isBuyer: false, buyerOrgId: "" };
+    return { isAuthenticated: false, isBuyer: false, buyerOrgId: "", userDisplayName: "" };
   }
   const token = localStorage.getItem("sg_token");
   if (!token) {
-    return { isAuthenticated: false, isBuyer: false, buyerOrgId: "" };
+    return { isAuthenticated: false, isBuyer: false, buyerOrgId: "", userDisplayName: "" };
   }
   try {
     const rawMem = localStorage.getItem("sg_membership");
     const membership = rawMem ? JSON.parse(rawMem) : null;
+    const rawUser = localStorage.getItem("sg_user");
+    const user = rawUser ? JSON.parse(rawUser) : null;
     const role = String(membership?.role || "").toUpperCase();
     const orgId = String(membership?.organizationId || membership?.organization?.id || "");
+    const displayName = String(
+      membership?.organization?.name || user?.fullName || "Account"
+    ).trim();
     return {
       isAuthenticated: true,
       isBuyer: role === "BUYER" && Boolean(orgId),
       buyerOrgId: orgId,
+      userDisplayName: displayName,
     };
   } catch {
-    return { isAuthenticated: true, isBuyer: false, buyerOrgId: "" };
+    return { isAuthenticated: true, isBuyer: false, buyerOrgId: "", userDisplayName: "Account" };
   }
 }
 
@@ -87,7 +98,9 @@ export default function GuestMarketplace() {
     isAuthenticated: false,
     isBuyer: false,
     buyerOrgId: "",
+    userDisplayName: "",
   });
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const urlMode = searchParams.get("mode") || "";
   const urlLabel = searchParams.get("label") || "";
@@ -177,6 +190,28 @@ export default function GuestMarketplace() {
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [cartItems, setCartItems] = useState<CartEntry[]>([]);
   const [cartSubmitting, setCartSubmitting] = useState(false);
+
+  // Sync unread conversation message count when authenticated
+  useEffect(() => {
+    if (!auth.isAuthenticated || !auth.isBuyer) {
+      setUnreadCount(0);
+      return;
+    }
+    let cancelled = false;
+    api
+      .get<Array<{ unreadCount?: number }>>("/conversations")
+      .then((convs) => {
+        if (cancelled || !Array.isArray(convs)) return;
+        const totalUnread = convs.reduce((sum, conv) => sum + (Number(conv?.unreadCount) || 0), 0);
+        setUnreadCount(totalUnread);
+      })
+      .catch(() => {
+        if (!cancelled) setUnreadCount(0);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [auth.isAuthenticated, auth.isBuyer]);
 
   // Toast feedback
   const [toast, setToast] = useState<{ text: string; tone: "ok" | "err" } | null>(null);
@@ -441,17 +476,20 @@ export default function GuestMarketplace() {
       const qs = new URLSearchParams();
       const isAll = cat.slug === "all-categories" || cat.filterType === "NONE";
       const businessCategory =
-        cat.filterType === "BUSINESS_CATEGORY"
+        String(cat.businessCategory || "") ||
+        (cat.filterType === "BUSINESS_CATEGORY"
           ? String(cat.filterValue || cat.name)
           : cat.categoryGroup === "PRODUCT_GARMENT"
             ? "Garments"
-            : "";
-      const gender = cat.filterType === "GENDER" ? String(cat.filterValue || "") : "";
+            : "");
+      const gender = String(cat.gender || (cat.filterType === "GENDER" ? cat.filterValue || "" : ""));
+      const subcategory = cat.filterType === "SUBCATEGORY" ? String(cat.filterValue || "") : "";
 
       if (!isAll) qs.set("mode", "category");
       if (!isAll) qs.set("categorySlug", cat.slug);
       if (businessCategory) qs.set("businessCategory", businessCategory);
       if (gender) qs.set("gender", gender);
+      if (subcategory) qs.set("category", subcategory);
       if (!isAll) qs.set("label", cat.name);
 
       if (!auth.isAuthenticated || searchParams.get("guest") === "1") {
@@ -469,6 +507,7 @@ export default function GuestMarketplace() {
         ...INITIAL_FILTER_STATE,
         businessCategory,
         gender,
+        subcategory,
       });
       router.push(`/buyer/products?${qs.toString()}`);
     },
@@ -850,9 +889,74 @@ export default function GuestMarketplace() {
     else if (tab === "profile") router.push("/settings");
   };
 
+  const guestSuffix = !auth.isAuthenticated || searchParams.get("guest") === "1" ? "?guest=1" : "";
+
   return (
-    <div className="sg-home-viewport">
-      <div className="sg-home-shell">
+    <>
+      {!isCategoryPlpMode && (
+        <DesktopBuyerHome
+          auth={auth}
+          guestSuffix={guestSuffix}
+          supplierCategories={supplierCategories}
+          productCategories={productCategories}
+          selectedDualSlug={selectedDualSlug}
+          banners={banners}
+          creators={creators}
+          creatorsLoading={creatorsLoading}
+          creatorsError={creatorsError}
+          products={products}
+          displayedProducts={displayedProducts}
+          totalProducts={totalProducts}
+          productsLoading={productsLoading}
+          productsError={productsError}
+          loadingMore={loadingMore}
+          searchInput={searchInput}
+          debouncedQuery={debouncedQuery}
+          suggestions={suggestions}
+          showSuggestions={showSuggestions}
+          imageSearchItems={imageSearchItems}
+          imageSearchKeywords={imageSearchKeywords}
+          imageSearchBusy={imageSearchBusy}
+          wishlistIds={wishlistIds}
+          cartItems={cartItems}
+          quickFilter={quickFilter}
+          activeFilterCount={activeFilterCount}
+          unreadCount={unreadCount}
+          userDisplayName={auth.userDisplayName}
+          onSetSearchInput={(val) => {
+            setImageSearchItems(null);
+            setSearchInput(val);
+          }}
+          onSetShowSuggestions={setShowSuggestions}
+          onClearSearch={() => {
+            setSearchInput("");
+            setDebouncedQuery("");
+            setSuggestions([]);
+          }}
+          onTriggerImageSearch={() => fileInputRef.current?.click()}
+          onSelectSuggestion={(s) => {
+            setSearchInput(s);
+            setDebouncedQuery(s);
+            setShowSuggestions(false);
+          }}
+          onSelectCategory={handleSelectDualCategory}
+          onPressBanner={handlePressBanner}
+          onPressCreator={handlePressCreator}
+          onPressViewAllCreators={() => setTrendingAllOpen(true)}
+          onRetryCreators={loadCreators}
+          onOpenProduct={handleOpenProduct}
+          onToggleWishlist={(id) => void toggleWishlist(id)}
+          onOpenSortModal={() => setSortOpen(true)}
+          onOpenFilterModal={() => openFiltersAtTab("Price")}
+          onClearAllFilters={clearAllFilters}
+          onLoadMoreProducts={() => void fetchProducts(page + 1, true)}
+          onRetryProducts={() => void fetchProducts(1, false)}
+          onShowToast={showToast}
+        />
+      )}
+
+      <div className={`sg-home-viewport ${!isCategoryPlpMode ? "sg-mobile-tablet-home" : ""}`}>
+        <div className="sg-home-shell">
         {/* Hidden gallery picker for Image Search */}
         <input
           ref={fileInputRef}
@@ -864,9 +968,24 @@ export default function GuestMarketplace() {
           tabIndex={-1}
         />
 
-        {/* 1. HEADER */}
-        {isCategoryPlpMode ? (
-          <header className="sg-plp-header">
+        {/* 1. SHARED MOBILE HEADER */}
+        <BuyerMobileHeader
+          cartCount={cartItems.length}
+          wishlistCount={wishlistIds.length}
+          wishlistActive={wishlistOnly}
+          guestMode={guestSuffix === "?guest=1"}
+          onLogoPress={() => {
+            if (isCategoryPlpMode) {
+              router.push(`/buyer/products${guestSuffix}`);
+            } else {
+              clearAllFilters();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }}
+        />
+
+        {isCategoryPlpMode && (
+          <div className="sg-plp-header">
             <button
               type="button"
               className="sg-plp-back-btn"
@@ -874,8 +993,6 @@ export default function GuestMarketplace() {
                 if (window.history.length > 1) {
                   router.back();
                 } else {
-                  const guestSuffix =
-                    !auth.isAuthenticated || searchParams.get("guest") === "1" ? "?guest=1" : "";
                   router.push(`/buyer/categories${guestSuffix}`);
                 }
               }}
@@ -906,68 +1023,7 @@ export default function GuestMarketplace() {
                 <path d="M16.5 16.5L21 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </button>
-          </header>
-        ) : (
-          <header className="sg-home-header">
-            <button
-              type="button"
-              className="sg-brand-wordmark"
-              onClick={() => {
-                clearAllFilters();
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-              aria-label="STITCHGRID Home"
-            >
-              <span className="sg-wordmark-stitch">STITCH</span>
-              <span className="sg-wordmark-grid">GRID</span>
-            </button>
-
-            <div className="sg-header-actions">
-              <button
-                type="button"
-                className={`sg-header-icon-btn ${wishlistOnly ? "is-active" : ""}`}
-                onClick={() => router.push(auth.isBuyer ? "/buyer/wishlist" : "/buyer/wishlist?guest=1")}
-                aria-label="Wishlist"
-              >
-                <svg viewBox="0 0 24 24" className="sg-header-svg" aria-hidden="true">
-                  <path
-                    d="M12 20.6l-1.45-1.32C5.4 14.56 2 11.48 2 7.75 2 4.72 4.42 2.4 7.45 2.4c1.74 0 3.41.81 4.55 2.09C13.14 3.21 14.81 2.4 16.55 2.4 19.58 2.4 22 4.72 22 7.75c0 3.73-3.4 6.81-8.55 11.54L12 20.6z"
-                    fill={wishlistOnly ? "#5B13EC" : "none"}
-                    stroke={wishlistOnly ? "#5B13EC" : "#111827"}
-                    strokeWidth="1.9"
-                  />
-                </svg>
-                {wishlistIds.length > 0 && (
-                  <span className="sg-wishlist-dot" aria-hidden="true" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                className="sg-header-icon-btn"
-                onClick={() => {
-                  const guestSuffix =
-                    !auth.isAuthenticated || searchParams.get("guest") === "1" ? "?guest=1" : "";
-                  router.push(`/buyer/cart${guestSuffix}`);
-                }}
-                aria-label={`Cart (${cartItems.length})`}
-              >
-                <svg viewBox="0 0 24 24" className="sg-header-svg" aria-hidden="true">
-                  <path
-                    d="M3 4h2.2l1.9 9.2a1.2 1.2 0 0 0 1.18.96h8.95a1.2 1.2 0 0 0 1.16-.9l1.45-5.76H6.1"
-                    fill="none"
-                    stroke="#111827"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <circle cx="9.2" cy="19.2" r="1.45" fill="#111827" />
-                  <circle cx="17.2" cy="19.2" r="1.45" fill="#111827" />
-                </svg>
-                <span className="sg-cart-badge">{cartItems.length}</span>
-              </button>
-            </div>
-          </header>
+          </div>
         )}
 
         {/* MAIN FEED */}
@@ -1046,14 +1102,14 @@ export default function GuestMarketplace() {
                   height="15"
                   rx="2.6"
                   fill="none"
-                  stroke="#17133B"
+                  stroke="#17181C"
                   strokeWidth="1.9"
                 />
-                <circle cx="8" cy="8.2" r="1.35" fill="#17133B" />
+                <circle cx="8" cy="8.2" r="1.35" fill="#17181C" />
                 <path
                   d="M4.5 15.5l3.6-3.6 2.7 2.5 2.4-2.2 2.9 3.3"
                   fill="none"
-                  stroke="#17133B"
+                  stroke="#17181C"
                   strokeWidth="1.7"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1063,10 +1119,10 @@ export default function GuestMarketplace() {
                   cy="17.8"
                   r="3.2"
                   fill="#FFFFFF"
-                  stroke="#17133B"
+                  stroke="#17181C"
                   strokeWidth="1.8"
                 />
-                <path d="M20.4 20.2l2 2" stroke="#17133B" strokeWidth="1.9" strokeLinecap="round" />
+                <path d="M20.4 20.2l2 2" stroke="#17181C" strokeWidth="1.9" strokeLinecap="round" />
               </svg>
             </button>
           </section>
@@ -1603,95 +1659,21 @@ export default function GuestMarketplace() {
           </section>
         </main>
 
-        {/* 8. FIXED BOTTOM NAVIGATION */}
-        <nav className="sg-bottom-nav" aria-label="Primary navigation">
-          <button
-            type="button"
-            className="sg-nav-item active"
-            onClick={() => handleBottomNav("home")}
-          >
-            <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
-              <path d="M12 3L3 10.2V21h6.2v-6h5.6v6H21V10.2L12 3Z" fill="currentColor" />
-            </svg>
-            <span>Home</span>
-          </button>
-
-          <button
-            type="button"
-            className="sg-nav-item"
-            onClick={() => handleBottomNav("categories")}
-          >
-            <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
-              <rect x="3.5" y="3.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" strokeWidth="1.9" />
-              <rect x="13.5" y="3.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" strokeWidth="1.9" />
-              <rect x="3.5" y="13.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" strokeWidth="1.9" />
-              <rect x="13.5" y="13.5" width="7" height="7" rx="1.4" fill="none" stroke="currentColor" strokeWidth="1.9" />
-            </svg>
-            <span>Categories</span>
-          </button>
-
-          <button
-            type="button"
-            className="sg-nav-item"
-            onClick={() => handleBottomNav("orders")}
-          >
-            <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
-              <path
-                d="M12 2.8L4 7.2v9.6l8 4.4 8-4.4V7.2l-8-4.4Zm0 0v8.6m0 0l8-4.2m-8 4.2L4 7.2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>Orders</span>
-          </button>
-
-          <button
-            type="button"
-            className="sg-nav-item"
-            onClick={() => handleBottomNav("chats")}
-          >
-            <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
-              <path
-                d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H9l-5 4V5.5Z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <path d="M8 8.5h8M8 12h5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-            <span>Chats</span>
-          </button>
-
-          <button
-            type="button"
-            className="sg-nav-item"
-            onClick={() => handleBottomNav("profile")}
-          >
-            <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
-              <circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.9" />
-              <path
-                d="M5 20a7 7 0 0 1 14 0"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span>Profile</span>
-          </button>
-        </nav>
-
-        {/* TOAST */}
-        {toast && (
-          <div className={`sg-home-toast ${toast.tone}`} role="status">
-            {toast.text}
-          </div>
-        )}
+        {/* 8. SHARED FIXED BOTTOM NAVIGATION */}
+        <BuyerMobileBottomNav
+          activeTab={isCategoryPlpMode ? "categories" : "home"}
+          guestMode={guestSuffix === "?guest=1"}
+          onHomePress={() => handleBottomNav("home")}
+          onCategoriesPress={() => handleBottomNav("categories")}
+        />
       </div>
+
+      {/* TOAST */}
+      {toast && (
+        <div className={`sg-home-toast ${toast.tone}`} role="status">
+          {toast.text}
+        </div>
+      )}
 
       {/* MODALS */}
       <SortModal
@@ -1760,6 +1742,7 @@ export default function GuestMarketplace() {
         onSelectCreator={(c) => void handlePressCreator(c)}
         onClose={() => setTrendingAllOpen(false)}
       />
-    </div>
+      </div>
+    </>
   );
 }

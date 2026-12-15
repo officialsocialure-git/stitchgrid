@@ -146,7 +146,7 @@ export default function BuyerToReviewScreen() {
         </ScrollView>
       ) : error ? (
         <View style={styles.stateBox}>
-          <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#9CA3AF" />
+          <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#8F877D" />
           <Text style={styles.stateTitle}>Unable to load orders</Text>
           <Text style={styles.stateDesc}>{error}</Text>
           <Pressable onPress={() => void load(false)} style={styles.primaryBtn}>
@@ -155,7 +155,7 @@ export default function BuyerToReviewScreen() {
         </View>
       ) : filtered.length === 0 ? (
         <View style={styles.stateBox}>
-          <MaterialCommunityIcons name="star-check-outline" size={44} color="#C4B5FD" />
+          <MaterialCommunityIcons name="star-check-outline" size={44} color="#E9DCCB" />
           <Text style={styles.stateTitle}>
             {activeTab === 'PENDING' ? 'No pending reviews' : 'No submitted reviews yet'}
           </Text>
@@ -275,7 +275,7 @@ export default function BuyerToReviewScreen() {
                 <Text style={styles.modalSub}>#{reviewOrder?.poNumber}</Text>
               </View>
               <Pressable onPress={() => setReviewOrder(null)} hitSlop={10}>
-                <MaterialCommunityIcons name="close" size={22} color="#6B7280" />
+                <MaterialCommunityIcons name="close" size={22} color="#5C5852" />
               </Pressable>
             </View>
 
@@ -286,7 +286,7 @@ export default function BuyerToReviewScreen() {
                   <MaterialCommunityIcons
                     name={val <= rating ? 'star' : 'star-outline'}
                     size={32}
-                    color={val <= rating ? '#F59E0B' : '#9CA3AF'}
+                    color={val <= rating ? '#F59E0B' : '#8F877D'}
                   />
                 </Pressable>
               ))}
@@ -296,7 +296,7 @@ export default function BuyerToReviewScreen() {
               value={comment}
               onChangeText={setComment}
               placeholder="Share feedback on garment quality, communication, and delivery..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#8F877D"
               multiline
               textAlignVertical="top"
               style={styles.commentInput}
@@ -323,14 +323,14 @@ export default function BuyerToReviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F9FAFB' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   scroll: { flex: 1 },
   list: { padding: 14, paddingBottom: 24, gap: 12 },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     padding: 13,
     gap: 8,
   },
@@ -340,19 +340,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  poText: { fontSize: 14.5, fontWeight: '800', color: '#111827' },
-  supplierText: { fontSize: 12.5, color: '#4B5563', fontWeight: '500', marginTop: 1 },
+  poText: { fontSize: 14.5, fontWeight: '800', color: '#17181C' },
+  supplierText: { fontSize: 12.5, color: '#3F3D39', fontWeight: '500', marginTop: 1 },
   deliveredPill: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#E8F6EF',
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  deliveredPillText: { fontSize: 11, fontWeight: '700', color: '#15803D' },
+  deliveredPillText: { fontSize: 11, fontWeight: '700', color: '#008F55' },
   ratePrompt: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
     textAlign: 'center',
     marginTop: 2,
   },
@@ -378,15 +378,15 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   reviewedBadge: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  reviewedText: { fontSize: 12.5, fontWeight: '700', color: '#047857' },
+  reviewedText: { fontSize: 12.5, fontWeight: '700', color: '#008F55' },
   outlineSmallBtn: {
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#E9DCCB',
     paddingHorizontal: 14,
     paddingVertical: 7,
   },
-  outlineSmallText: { fontSize: 12, fontWeight: '700', color: '#1F2937' },
+  outlineSmallText: { fontSize: 12, fontWeight: '700', color: '#17181C' },
   stateBox: {
     flex: 1,
     alignItems: 'center',
@@ -395,8 +395,8 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: '#FFFFFF',
   },
-  stateTitle: { fontSize: 17, fontWeight: '800', color: '#111827' },
-  stateDesc: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  stateTitle: { fontSize: 17, fontWeight: '800', color: '#17181C' },
+  stateDesc: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
   primaryBtn: {
     marginTop: 4,
     backgroundColor: ORDERS_PURPLE,
@@ -422,19 +422,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  modalTitle: { fontSize: 17, fontWeight: '800', color: '#111827' },
-  modalSub: { fontSize: 12, color: '#6B7280', marginTop: 1 },
-  modalPrompt: { fontSize: 13, fontWeight: '600', color: '#374151', textAlign: 'center' },
+  modalTitle: { fontSize: 17, fontWeight: '800', color: '#17181C' },
+  modalSub: { fontSize: 12, color: '#5C5852', marginTop: 1 },
+  modalPrompt: { fontSize: 13, fontWeight: '600', color: '#3F3D39', textAlign: 'center' },
   modalStarsRow: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
   commentInput: {
     minHeight: 88,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#F9FAFB',
+    borderColor: '#E9DCCB',
+    backgroundColor: '#FDFCF8',
     padding: 12,
     fontSize: 13.5,
-    color: '#111827',
+    color: '#17181C',
   },
   submitReviewBtn: {
     height: 46,

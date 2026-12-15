@@ -96,7 +96,7 @@ export function CompleteProfileModal({
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="e.g. Tirupur, Surat, Noida"
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
             />
           </div>
 
@@ -110,7 +110,7 @@ export function CompleteProfileModal({
               value={capacity}
               onChange={(e) => setCapacity(e.target.value)}
               placeholder="e.g. 50,000 pcs / month"
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
             />
           </div>
         </div>
@@ -125,7 +125,7 @@ export function CompleteProfileModal({
               value={years}
               onChange={(e) => setYears(e.target.value)}
               placeholder="e.g. 10"
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
             />
           </div>
 
@@ -138,7 +138,7 @@ export function CompleteProfileModal({
               value={certifications}
               onChange={(e) => setCertifications(e.target.value)}
               placeholder="e.g. OEKO-TEX, SEDEX, BSCI"
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
             />
           </div>
         </div>
@@ -154,7 +154,7 @@ export function CompleteProfileModal({
           <button
             type="submit"
             disabled={submitting}
-            className="px-5 py-2.5 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 disabled:opacity-50"
           >
             {submitting && (
               <span className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />

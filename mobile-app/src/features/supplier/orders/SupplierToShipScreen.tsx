@@ -199,7 +199,7 @@ export default function SupplierToShipScreen() {
         </ScrollView>
       ) : error && !orders.length ? (
         <View style={s.state}>
-          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#9CA3AF" />
+          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#8F877D" />
           <Text style={s.stateTitle}>Unable to load To Ship Orders</Text>
           <Text style={s.stateSub}>{error}</Text>
           <Pressable style={s.retryBtn} onPress={() => void load(false)}>
@@ -255,7 +255,7 @@ export default function SupplierToShipScreen() {
           }
           ListEmptyComponent={
             <View style={s.emptyCard}>
-              <MaterialCommunityIcons name="truck-outline" size={38} color="#9CA3AF" />
+              <MaterialCommunityIcons name="truck-outline" size={38} color="#8F877D" />
               <Text style={s.emptyTitle}>No orders ready to ship</Text>
               <Text style={s.emptySub}>
                 Orders whose quality checks have been approved by the buyer will appear here for dispatch.
@@ -299,7 +299,7 @@ export default function SupplierToShipScreen() {
                         <MaterialCommunityIcons
                           name="tshirt-crew-outline"
                           size={30}
-                          color="#9E82D9"
+                          color="#D68B0E"
                         />
                       )}
                     </View>
@@ -325,20 +325,20 @@ export default function SupplierToShipScreen() {
                       style={s.kvRow}
                     >
                       <View style={s.kvLeft}>
-                        <MaterialCommunityIcons name="account-outline" size={16} color="#4B5563" />
+                        <MaterialCommunityIcons name="account-outline" size={16} color="#3F3D39" />
                         <Text style={s.kvLabel}>Buyer</Text>
                       </View>
                       <View style={s.kvRight}>
                         <Text style={s.kvValue} numberOfLines={1}>
                           {order.buyer?.name || 'Enterprise Buyer'}
                         </Text>
-                        <MaterialCommunityIcons name="chevron-right" size={16} color="#6B7280" />
+                        <MaterialCommunityIcons name="chevron-right" size={16} color="#5C5852" />
                       </View>
                     </Pressable>
 
                     <View style={s.kvRow}>
                       <View style={s.kvLeft}>
-                        <MaterialCommunityIcons name="truck-fast-outline" size={16} color="#4B5563" />
+                        <MaterialCommunityIcons name="truck-fast-outline" size={16} color="#3F3D39" />
                         <Text style={s.kvLabel}>Dispatch Status</Text>
                       </View>
                       <View style={s.greenBadge}>
@@ -348,12 +348,12 @@ export default function SupplierToShipScreen() {
 
                     <View style={s.kvRow}>
                       <View style={s.kvLeft}>
-                        <MaterialCommunityIcons name="map-marker-outline" size={16} color="#4B5563" />
+                        <MaterialCommunityIcons name="map-marker-outline" size={16} color="#3F3D39" />
                         <Text style={s.kvLabel}>Delivery Address</Text>
                       </View>
                       {addressConfirmed ? (
                         <View style={s.greenBadge}>
-                          <MaterialCommunityIcons name="check-circle" size={13} color="#059669" />
+                          <MaterialCommunityIcons name="check-circle" size={13} color="#008F55" />
                           <Text style={s.greenBadgeText}>Address Confirmed</Text>
                         </View>
                       ) : (
@@ -368,7 +368,7 @@ export default function SupplierToShipScreen() {
 
                     <View style={[s.kvRow, { borderBottomWidth: 0 }]}>
                       <View style={s.kvLeft}>
-                        <MaterialCommunityIcons name="calendar-outline" size={16} color="#4B5563" />
+                        <MaterialCommunityIcons name="calendar-outline" size={16} color="#3F3D39" />
                         <Text style={s.kvLabel}>Target Dispatch Date</Text>
                       </View>
                       <Text style={s.kvDate}>
@@ -438,7 +438,7 @@ export default function SupplierToShipScreen() {
             <View style={s.sheetHeader}>
               <Text style={s.sheetTitle}>Sort To Ship Orders</Text>
               <Pressable onPress={() => setFilterOpen(false)}>
-                <MaterialCommunityIcons name="close" size={22} color="#6B7280" />
+                <MaterialCommunityIcons name="close" size={22} color="#5C5852" />
               </Pressable>
             </View>
             {(
@@ -462,7 +462,7 @@ export default function SupplierToShipScreen() {
                   <MaterialCommunityIcons
                     name={selected ? 'radiobox-marked' : 'radiobox-blank'}
                     size={21}
-                    color={selected ? SUPPLIER_PURPLE : '#9CA3AF'}
+                    color={selected ? SUPPLIER_PURPLE : '#8F877D'}
                   />
                 </Pressable>
               );
@@ -486,7 +486,7 @@ export default function SupplierToShipScreen() {
                 Delivery Address · PO #{addressOrder?.poNumber}
               </Text>
               <Pressable onPress={() => setAddressOrder(null)}>
-                <MaterialCommunityIcons name="close" size={22} color="#6B7280" />
+                <MaterialCommunityIcons name="close" size={22} color="#5C5852" />
               </Pressable>
             </View>
             {addressOrder?.deliveryAddressStatus === 'CONFIRMED' ? (
@@ -570,7 +570,7 @@ export default function SupplierToShipScreen() {
             <View style={s.sheetHeader}>
               <Text style={s.sheetTitle}>Dispatch Shipment · PO #{dispatchOrder?.poNumber}</Text>
               <Pressable onPress={() => setDispatchOrder(null)}>
-                <MaterialCommunityIcons name="close" size={22} color="#6B7280" />
+                <MaterialCommunityIcons name="close" size={22} color="#5C5852" />
               </Pressable>
             </View>
 
@@ -610,7 +610,7 @@ export default function SupplierToShipScreen() {
                   value={courierDraft}
                   onChangeText={setCourierDraft}
                   placeholder="e.g. BlueDart, Delhivery, SafeExpress"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#8F877D"
                   style={s.modalInput}
                 />
                 <Text style={s.inputLabel}>Tracking / AWB Number (Optional)</Text>
@@ -618,7 +618,7 @@ export default function SupplierToShipScreen() {
                   value={trackingDraft}
                   onChangeText={setTrackingDraft}
                   placeholder="Enter tracking number"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#8F877D"
                   style={s.modalInput}
                 />
                 <Text style={s.inputLabel}>Dispatch Note (Optional)</Text>
@@ -626,7 +626,7 @@ export default function SupplierToShipScreen() {
                   value={noteDraft}
                   onChangeText={setNoteDraft}
                   placeholder="Packing cartons, challan or invoice reference"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#8F877D"
                   style={s.modalInput}
                 />
                 <Pressable
@@ -650,7 +650,7 @@ export default function SupplierToShipScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F6F4FA' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   scroll: { flex: 1 },
   content: {
     padding: 14,
@@ -664,18 +664,18 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 14,
     gap: 11,
-    shadowColor: '#1E1B4B',
+    shadowColor: '#17181C',
     shadowOpacity: 0.03,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
   },
   cardTopHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  poTitle: { fontSize: 16, fontWeight: '800', color: '#111827' },
-  placedDate: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  poTitle: { fontSize: 16, fontWeight: '800', color: '#17181C' },
+  placedDate: { fontSize: 12, color: '#5C5852', marginTop: 2 },
   toShipPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -692,9 +692,9 @@ const s = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 12,
-    backgroundColor: '#F5F5F8',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EEEAF5',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -702,13 +702,13 @@ const s = StyleSheet.create({
   },
   thumbImg: { width: '100%', height: '100%' },
   productInfoCol: { flex: 1, minWidth: 0, gap: 2 },
-  productName: { fontSize: 15, fontWeight: '700', color: '#111827' },
-  productSub: { fontSize: 12.5, color: '#6B7280' },
-  amountText: { fontSize: 16, fontWeight: '800', color: '#111827' },
+  productName: { fontSize: 15, fontWeight: '700', color: '#17181C' },
+  productSub: { fontSize: 12.5, color: '#5C5852' },
+  amountText: { fontSize: 16, fontWeight: '800', color: '#17181C' },
 
   kvTable: {
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: '#FDFCF8',
     paddingTop: 4,
   },
   kvRow: {
@@ -717,24 +717,24 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
     paddingVertical: 5,
     gap: 8,
   },
   kvLeft: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  kvLabel: { fontSize: 12.5, color: '#4B5563' },
+  kvLabel: { fontSize: 12.5, color: '#3F3D39' },
   kvRight: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1 },
-  kvValue: { fontSize: 13, fontWeight: '700', color: '#111827' },
+  kvValue: { fontSize: 13, fontWeight: '700', color: '#17181C' },
   greenBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#E8F6EF',
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 20,
   },
-  greenBadgeText: { fontSize: 11.5, fontWeight: '700', color: '#15803D' },
+  greenBadgeText: { fontSize: 11.5, fontWeight: '700', color: '#008F55' },
   amberBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -745,7 +745,7 @@ const s = StyleSheet.create({
     borderRadius: 20,
   },
   amberBadgeText: { fontSize: 11.5, fontWeight: '700', color: '#92400E' },
-  kvDate: { fontSize: 12.5, fontWeight: '700', color: '#111827' },
+  kvDate: { fontSize: 12.5, fontWeight: '700', color: '#17181C' },
   kvDays: { color: SUPPLIER_PURPLE, fontWeight: '700' },
 
   actionsRow: { flexDirection: 'row', gap: 8, marginTop: 2 },
@@ -755,7 +755,7 @@ const s = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#C4B5FD',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
@@ -777,8 +777,8 @@ const s = StyleSheet.create({
   solidBtnText: { fontSize: 11.5, fontWeight: '700', color: '#FFFFFF', textAlign: 'center', flexShrink: 1 },
 
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 10 },
-  stateTitle: { fontSize: 16, fontWeight: '800', color: '#111827' },
-  stateSub: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  stateTitle: { fontSize: 16, fontWeight: '800', color: '#17181C' },
+  stateSub: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
   retryBtn: {
     marginTop: 4,
     paddingHorizontal: 20,
@@ -791,13 +791,13 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 28,
     alignItems: 'center',
     gap: 8,
   },
-  emptyTitle: { fontSize: 15.5, fontWeight: '800', color: '#111827' },
-  emptySub: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  emptyTitle: { fontSize: 15.5, fontWeight: '800', color: '#17181C' },
+  emptySub: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
 
   modalBackdrop: {
     flex: 1,
@@ -816,7 +816,7 @@ const s = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#E9DCCB',
     alignSelf: 'center',
     marginBottom: 12,
   },
@@ -826,30 +826,30 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
   },
-  sheetTitle: { fontSize: 16, fontWeight: '800', color: '#111827', flex: 1 },
+  sheetTitle: { fontSize: 16, fontWeight: '800', color: '#17181C', flex: 1 },
   optionRow: {
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
   },
-  optionText: { fontSize: 14, color: '#374151', fontWeight: '600' },
+  optionText: { fontSize: 14, color: '#3F3D39', fontWeight: '600' },
   optionTextActive: { color: SUPPLIER_PURPLE, fontWeight: '700' },
   addrConfirmedBox: {
     marginTop: 12,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#E8F6EF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
+    borderColor: '#B6E0CB',
     padding: 14,
     gap: 6,
   },
-  addrRecipient: { fontSize: 14, fontWeight: '800', color: '#065F46' },
-  addrLines: { fontSize: 13, color: '#047857', lineHeight: 19 },
+  addrRecipient: { fontSize: 14, fontWeight: '800', color: '#008F55' },
+  addrLines: { fontSize: 13, color: '#008F55', lineHeight: 19 },
   addrPendingBox: {
     marginTop: 12,
     backgroundColor: '#FFFBEB',
@@ -861,14 +861,14 @@ const s = StyleSheet.create({
   },
   addrPendingTitle: { fontSize: 14, fontWeight: '800', color: '#92400E' },
   addrPendingSub: { fontSize: 12.5, color: '#92400E', lineHeight: 18 },
-  inputLabel: { fontSize: 12.5, fontWeight: '700', color: '#374151' },
+  inputLabel: { fontSize: 12.5, fontWeight: '700', color: '#3F3D39' },
   modalInput: {
     minHeight: 44,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     borderRadius: 10,
     paddingHorizontal: 12,
-    color: '#111827',
+    color: '#17181C',
     fontSize: 13.5,
   },
   modalPrimaryBtn: {

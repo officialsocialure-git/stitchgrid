@@ -85,7 +85,7 @@ export default function AdminTrendyCollectionsPage() {
   };
 
   return <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6">
-    <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#4B0FCB] via-[#6415E8] to-[#8538F5] px-5 py-6 shadow-[0_10px_28px_rgba(91,19,236,0.18)] sm:px-7 sm:py-8">
+    <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#B87409] via-[#D68B0E] to-[#D68B0E] px-5 py-6 shadow-[0_10px_28px_rgba(214, 139, 14,0.18)] sm:px-7 sm:py-8">
       <div className="flex items-center gap-3">
         <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/15 text-white ring-1 ring-white/20 sm:h-14 sm:w-14">
           <ImageIcon size={25}/>
@@ -101,14 +101,14 @@ export default function AdminTrendyCollectionsPage() {
       <div className="flex items-center gap-2">
         <div className="relative min-w-0 flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16}/>
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search supplier..." className="h-12 w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#5B13EC]"/>
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search supplier..." className="h-12 w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#D68B0E]"/>
         </div>
         <button
           type="button"
           onClick={() => setFilterOpen(open => !open)}
           aria-label="Filter collections by status"
           aria-expanded={filterOpen}
-          className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl border transition ${filterOpen || tab !== "PENDING" ? "border-[#5B13EC] bg-[#F3EDFF] text-[#5B13EC]" : "border-slate-200 bg-white text-slate-600 hover:border-[#5B13EC] hover:text-[#5B13EC]"}`}
+          className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl border transition ${filterOpen || tab !== "PENDING" ? "border-[#D68B0E] bg-[#F8E0C8] text-[#D68B0E]" : "border-slate-200 bg-white text-slate-600 hover:border-[#D68B0E] hover:text-[#D68B0E]"}`}
         >
           <SlidersHorizontal size={20}/>
         </button>
@@ -125,7 +125,7 @@ export default function AdminTrendyCollectionsPage() {
                 key={value}
                 type="button"
                 onClick={() => { setTab(value); setFilterOpen(false); }}
-                className={`rounded-lg px-3 py-2.5 text-xs font-bold transition ${tab === value ? "bg-[#5B13EC] text-white" : "bg-slate-100 text-slate-600 hover:bg-violet-50 hover:text-[#5B13EC]"}`}
+                className={`rounded-lg px-3 py-2.5 text-xs font-bold transition ${tab === value ? "bg-[#D68B0E] text-white" : "bg-slate-100 text-slate-600 hover:bg-[#F8E0C8] hover:text-[#D68B0E]"}`}
               >{value}</button>
             ))}
           </div>
@@ -138,7 +138,7 @@ export default function AdminTrendyCollectionsPage() {
 
     {loading ? <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-slate-500"><LoaderCircle className="animate-spin"/> Loading collections...</div> : visible.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center"><ImageIcon className="mx-auto text-slate-300" size={32}/><p className="mt-3 text-sm font-semibold text-slate-600">No collections found</p><p className="mt-1 text-xs text-slate-400">Supplier submissions will appear here for review.</p></div> :
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{visible.map(item => <article key={item.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="relative bg-[#F8F7FB] p-3">
+        <div className="relative bg-[#FDFCF8] p-3">
           <div className="grid grid-cols-2 gap-2">
             {(Array.isArray(item.images) && item.images.length ? item.images : [item.imageUrl]).map((src, index) => (
               <button

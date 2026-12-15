@@ -104,7 +104,7 @@ export default function SupplierAccountSettingsScreen() {
               <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Enter mobile number" placeholderTextColor={ui.muted} style={s.input} />
             </View>
             {!!error && <Text style={s.error}>{error}</Text>}
-            {!!success && <View style={s.success}><MaterialCommunityIcons name="check-circle" size={18} color="#16804A" /><Text style={s.successText}>{success}</Text></View>}
+            {!!success && <View style={s.success}><MaterialCommunityIcons name="check-circle" size={18} color="#008F55" /><Text style={s.successText}>{success}</Text></View>}
             <Pressable onPress={() => void save()} disabled={saving} style={[s.save, saving && { opacity: 0.65 }]}>
               {saving ? <ActivityIndicator color="#fff" /> : <MaterialCommunityIcons name="content-save-outline" size={20} color="#fff" />}
               <Text style={s.saveText}>{saving ? 'Saving...' : 'Save Changes'}</Text>
@@ -127,15 +127,15 @@ const s = StyleSheet.create({
   card: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: ui.border, padding: 17, gap: 17 },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: ui.ink },
   field: { gap: 7 },
-  label: { fontSize: 12, fontWeight: '700', color: '#596273', letterSpacing: 0.5 },
-  input: { minHeight: 50, borderWidth: 1, borderColor: '#E1E4EA', borderRadius: 12, paddingHorizontal: 13, fontSize: 14, color: ui.ink, backgroundColor: ui.surface },
-  readOnly: { backgroundColor: '#F2F3F6', color: ui.muted },
+  label: { fontSize: 12, fontWeight: '700', color: '#5C5852', letterSpacing: 0.5 },
+  input: { minHeight: 50, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 12, paddingHorizontal: 13, fontSize: 14, color: ui.ink, backgroundColor: ui.surface },
+  readOnly: { backgroundColor: '#FDFCF8', color: ui.muted },
   helper: { color: ui.muted, fontSize: 12 },
   save: { minHeight: 49, borderRadius: 13, backgroundColor: PURPLE, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
   saveText: { color: ui.surface, fontSize: 14, fontWeight: '700' },
   error: { color: '#B42318', fontSize: 13 },
-  success: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#ECFDF3', padding: 11, borderRadius: 11 },
-  successText: { flex: 1, color: '#167447', fontSize: 13, fontWeight: '600' },
+  success: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#E8F6EF', padding: 11, borderRadius: 11 },
+  successText: { flex: 1, color: '#008F55', fontSize: 13, fontWeight: '600' },
   state: { minHeight: 200, alignItems: 'center', justifyContent: 'center', gap: 10 },
   muted: { fontSize: 13, color: ui.muted },
 });

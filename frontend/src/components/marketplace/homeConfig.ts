@@ -7,6 +7,8 @@ export type MarketplaceCategory = {
   categoryGroup: "SUPPLIER_SOURCING" | "PRODUCT_GARMENT";
   filterType: "ALL" | "BUSINESS_CATEGORY" | "SUBCATEGORY" | "GENDER" | "KEYWORD" | "NONE";
   filterValue?: string | null;
+  businessCategory?: string | null;
+  gender?: string | null;
   imageRef?: string | null;
   displayOrder: number;
 };
@@ -411,6 +413,7 @@ export function writeGuestWishlistIds(ids: string[]): string[] {
   if (typeof window !== "undefined") {
     if (unique.length) localStorage.setItem(GUEST_WISHLIST_KEY, JSON.stringify(unique));
     else localStorage.removeItem(GUEST_WISHLIST_KEY);
+    window.dispatchEvent(new CustomEvent("sg-wishlist-updated"));
   }
   return unique;
 }
@@ -430,6 +433,7 @@ export function writeGuestCartEntries(items: CartEntry[]): CartEntry[] {
   if (typeof window !== "undefined") {
     if (items.length) localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items));
     else localStorage.removeItem(GUEST_CART_KEY);
+    window.dispatchEvent(new CustomEvent("sg-cart-updated"));
   }
   return items;
 }

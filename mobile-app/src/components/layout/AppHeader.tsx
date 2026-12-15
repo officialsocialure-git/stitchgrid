@@ -286,7 +286,7 @@ export function AppHeader({
                 accessibilityRole="button"
                 accessibilityLabel="Open wishlist"
               >
-                <MaterialCommunityIcons name="heart-outline" size={24} color="#111827" />
+                <MaterialCommunityIcons name="heart-outline" size={24} color="#17181C" />
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -298,7 +298,7 @@ export function AppHeader({
                 accessibilityRole="button"
                 accessibilityLabel="Shopping cart"
               >
-                <MaterialCommunityIcons name="cart-outline" size={24} color="#111827" />
+                <MaterialCommunityIcons name="cart-outline" size={24} color="#17181C" />
                 <View pointerEvents="none" style={styles.cartCountBadge}>
                   <Text style={styles.cartCountBadgeText}>{buyerCartCount > 99 ? '99+' : buyerCartCount}</Text>
                 </View>
@@ -327,7 +327,7 @@ export function AppHeader({
               <MaterialCommunityIcons
                 name={isMenuOpen ? 'close' : 'menu'}
                 size={22}
-                color="#111827"
+                color="#17181C"
               />
             </Pressable>
           ) : (
@@ -378,7 +378,7 @@ export function AppHeader({
                 accessibilityRole="button"
                 accessibilityLabel={displayUnread > 0 ? `Notifications, ${displayUnread} unread` : 'Notifications'}
               >
-                <MaterialCommunityIcons name="bell-outline" size={25} color="#111827" />
+                <MaterialCommunityIcons name="bell-outline" size={25} color="#17181C" />
                 {displayUnread > 0 && (
                   <View style={styles.badge}>
                     <Text style={styles.badgeText}>
@@ -396,7 +396,7 @@ export function AppHeader({
                 accessibilityRole="button"
                 accessibilityLabel="Profile and Settings"
               >
-                <MaterialCommunityIcons name="account-outline" size={25} color="#111827" />
+                <MaterialCommunityIcons name="account-outline" size={25} color="#17181C" />
               </Pressable>
 
 
@@ -436,12 +436,12 @@ export function AppHeader({
           <Pressable style={styles.accountMenuBackdrop} onPress={() => setAccountMenuOpen(false)} />
           <View style={[styles.accountMenu, { top: Math.max(insets.top, 8) + 58 }]}>
             <Pressable style={styles.accountMenuItem} onPress={() => openAccountMenuItem(role === 'SUPPLIER' ? 'business-profile' : 'organization-settings')}>
-              <MaterialCommunityIcons name="account-outline" size={21} color="#667085" />
+              <MaterialCommunityIcons name="account-outline" size={21} color="#5C5852" />
               <Text style={styles.accountMenuText}>My Profile</Text>
             </Pressable>
             <View style={styles.accountMenuDivider} />
             <Pressable style={styles.accountMenuItem} onPress={() => openAccountMenuItem('account-settings')}>
-              <MaterialCommunityIcons name="cog-outline" size={21} color="#667085" />
+              <MaterialCommunityIcons name="cog-outline" size={21} color="#5C5852" />
               <Text style={styles.accountMenuText}>Account Settings</Text>
             </Pressable>
             <View style={styles.accountMenuDivider} />
@@ -477,7 +477,7 @@ export function AppHeader({
                   {role === 'SUPPLIER' ? 'Manufacturer Workspace' : 'Buyer Brand Workspace'}
                 </Text>
                 <Pressable onPress={closeMenu} accessibilityRole="button" accessibilityLabel="Close navigation menu" style={styles.drawerClose}>
-                  <MaterialCommunityIcons name="close" size={20} color="#68727F" />
+                  <MaterialCommunityIcons name="close" size={20} color="#5C5852" />
                 </Pressable>
               </View>
 
@@ -495,7 +495,7 @@ export function AppHeader({
                     <MaterialCommunityIcons
                       name={iconName}
                       size={20}
-                      color={isActive ? '#FFFFFF' : '#556170'}
+                      color={isActive ? '#FFFFFF' : '#5C5852'}
                       style={{ marginRight: 12 }}
                     />
                     <Text
@@ -571,7 +571,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   supplierBrandDark: {
-    color: '#111827',
+    color: '#17181C',
   },
   supplierBrandPurple: {
     color: ui.accent,
@@ -627,17 +627,17 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   buyerBrandDark: {
-    color: '#17133B',
+    color: '#17181C',
   },
   buyerBrandPurple: {
-    color: '#5B13EC',
+    color: '#D68B0E',
   },
   buyerBrandTagline: {
     marginTop: -1,
     fontSize: 7,
     fontWeight: '500',
     letterSpacing: 0.15,
-    color: '#596273',
+    color: '#5C5852',
   },
   buyerHomeLogo: {
     width: 190,
@@ -675,7 +675,7 @@ const styles = StyleSheet.create({
   titleText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1C2430',
+    color: '#17181C',
   },
   rightContainer: {
     flexDirection: 'row',
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
     borderWidth: 1,
-    borderColor: '#ECE5F9',
+    borderColor: '#F8E0C8',
   },
   cartCountBadge: {
     position: 'absolute',
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
     height: 17,
     paddingHorizontal: 4,
     borderRadius: 9,
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#D68B0E',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
     alignItems: 'center',
@@ -746,14 +746,14 @@ const styles = StyleSheet.create({
   accountMenuBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'transparent' },
   accountMenu: {
     position: 'absolute', right: 14, width: '85%', maxWidth: 250, backgroundColor: ui.surface,
-    borderRadius: 20, borderWidth: 1, borderColor: '#E9EBF0', paddingVertical: 8,
-    paddingHorizontal: 8, shadowColor: '#1E1B4B', shadowOffset: { width: 0, height: 8 },
+    borderRadius: 20, borderWidth: 1, borderColor: '#E9DCCB', paddingVertical: 8,
+    paddingHorizontal: 8, shadowColor: '#17181C', shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0, shadowRadius: 18, elevation: 0,
   },
   accountMenuItem: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 12 },
   accountMenuText: { color: ui.ink, fontSize: 15, fontWeight: '600' },
   accountMenuLogout: { color: '#DC2626' },
-  accountMenuDivider: { height: 1, backgroundColor: '#EEF0F3', marginHorizontal: 8 },
+  accountMenuDivider: { height: 1, backgroundColor: '#E9DCCB', marginHorizontal: 8 },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.45)',
@@ -773,10 +773,10 @@ const styles = StyleSheet.create({
     backgroundColor: ui.surface,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E9EBF0',
+    borderColor: '#E9DCCB',
     paddingVertical: 14,
     paddingHorizontal: 10,
-    shadowColor: '#1E1B4B',
+    shadowColor: '#17181C',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0,
     shadowRadius: 20,
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
   },
   drawerDivider: {
     height: 1,
-    backgroundColor: '#F0F2F6',
+    backgroundColor: '#E9DCCB',
     marginVertical: 6,
     marginHorizontal: 6,
   },
@@ -830,7 +830,7 @@ const styles = StyleSheet.create({
   drawerItemText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#384250',
+    color: '#3F3D39',
   },
   drawerItemTextActive: {
     color: ui.surface,

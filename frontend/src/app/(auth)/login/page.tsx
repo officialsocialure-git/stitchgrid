@@ -488,7 +488,7 @@ export default function LoginPage() {
                 type="button"
                 disabled={googleLoading}
                 onClick={() => executeGoogleLogin("sumit@gmail.com", "Sumit")}
-                className="w-full p-3 rounded-xl border border-gray-200 hover:border-purple-300 flex items-center justify-between"
+                className="w-full p-3 rounded-xl border border-gray-200 hover:border-[#E9DCCB] flex items-center justify-between"
               >
                 <span className="text-sm font-semibold text-gray-900">Continue with Google Account</span>
                 <span className="material-symbols-outlined text-gray-400 text-[18px]">chevron_right</span>
@@ -510,7 +510,7 @@ export default function LoginPage() {
                     placeholder="Your Name (Optional)"
                     className="w-full h-10 px-3 rounded-lg border border-gray-300 bg-white text-sm"
                   />
-                  <button type="submit" className="px-4 py-2 text-xs font-semibold text-white bg-[#5b0ee8] rounded-md">
+                  <button type="submit" className="px-4 py-2 text-xs font-semibold text-white bg-[#D68B0E] rounded-md">
                     Continue
                   </button>
                 </form>
@@ -527,10 +527,10 @@ export default function LoginPage() {
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4"
         >
-          <div className="w-full max-w-[420px] bg-white rounded-2xl shadow-xl border border-[#e7dff4] p-6 flex flex-col">
+          <div className="w-full max-w-[420px] bg-white rounded-2xl shadow-xl border border-[#E9DCCB] p-6 flex flex-col">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#5b0ee8]">lock_reset</span>
+                <span className="material-symbols-outlined text-[#D68B0E]">lock_reset</span>
                 <h3 className="text-base font-bold text-gray-900">Reset Account Password</h3>
               </div>
               <button
@@ -576,7 +576,7 @@ export default function LoginPage() {
                   value={forgotIdentifier}
                   onChange={(e) => setForgotIdentifier(e.target.value)}
                   placeholder="name@company.com or +91 9876543210"
-                  className="w-full h-11 px-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#5b0ee8]"
+                  className="w-full h-11 px-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#D68B0E]"
                 />
               </div>
 
@@ -594,7 +594,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={forgotLoading}
-                  className="px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#5b0ee8] hover:bg-[#4e0bc9] rounded-xl transition-all shadow-sm disabled:opacity-60"
+                  className="px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#D68B0E] hover:bg-[#B87409] rounded-xl transition-all shadow-sm disabled:opacity-60"
                 >
                   {forgotLoading ? "Submitting..." : "Continue"}
                 </button>

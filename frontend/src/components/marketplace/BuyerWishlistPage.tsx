@@ -4,6 +4,8 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/services/api";
 import { computePriceInfo, readGuestWishlistIds, resolveMediaUrl, writeGuestWishlistIds, type MarketplaceProduct } from "@/components/marketplace/homeConfig";
+import { BuyerMobileHeader } from "@/components/marketplace/BuyerMobileHeader";
+import { BuyerMobileBottomNav } from "@/components/marketplace/BuyerMobileBottomNav";
 
 type WishlistProduct = MarketplaceProduct & { supplierProfile?: { organization?: { name?: string | null; city?: string | null; country?: string | null; verificationStatus?: string | null } | null } | null };
 type SortKey = "recent" | "name" | "price-low" | "price-high";
@@ -80,19 +82,12 @@ export default function BuyerWishlistPage() {
     } finally { setRemovingId(""); }
   };
 
-  const navigate = (section: string) => {
-    const suffix = guestMode ? "?guest=1" : "";
-    if (section === "home") router.push("/buyer/products" + suffix);
-    else if (section === "categories") router.push("/buyer/categories" + suffix);
-    else if (section === "orders") router.push(guestMode ? "/login" : "/orders");
-    else if (section === "chats") router.push(guestMode ? "/login" : "/messages");
-    else router.push(guestMode ? "/login" : "/settings");
-  };
-
   const goBack = () => { if (window.history.length > 1) router.back(); else router.push(guestMode ? "/buyer/products?guest=1" : "/buyer/products"); };
 
   return (
-    <main className="sg-wishlist-page">
+    <div className="sg-home-viewport sg-wishlist-viewport">
+      <main className="sg-home-shell sg-wishlist-shell sg-wishlist-page">
+      <BuyerMobileHeader fullWidth wishlistCount={items.length} guestMode={guestMode} />
       <header className="sg-wishlist-heading">
         <button type="button" className="sg-wishlist-back" onClick={goBack} aria-label="Go back"><Icon name="back" size={31}/></button>
         <h1>My Wishlist</h1>
@@ -146,16 +141,11 @@ export default function BuyerWishlistPage() {
               </article>;
             })}
           </div> :
-          <div className="sg-wishlist-empty"><span className="material-symbols-outlined">favorite_border</span><h3>Your wishlist is empty</h3><p>Save products you like and they’ll appear here.</p><button type="button" onClick={() => router.push(guestMode ? "/buyer/products?guest=1" : "/buyer/products")}>Explore Products</button></div>
+          <div className="sg-wishlist-empty"><span className="material-symbols-outlined">favorite_border</span><h3>Your wishlist is empty</h3><p>Save products from the marketplace and they’ll appear here.</p><button type="button" onClick={() => router.push(guestMode ? "/buyer/products?guest=1" : "/buyer/products")}>Explore Products</button></div>
         }
       </section>
-      <nav className="sg-wishlist-bottom-nav" aria-label="Buyer navigation">
-        <button type="button" onClick={() => navigate("home")}><Icon name="home" size={29}/><span>Home</span></button>
-        <button type="button" onClick={() => navigate("categories")}><Icon name="grid" size={29}/><span>Categories</span></button>
-        <button type="button" onClick={() => navigate("orders")}><Icon name="box" size={29}/><span>Orders</span></button>
-        <button type="button" onClick={() => navigate("chats")}><Icon name="chat" size={29}/><span>Chats</span></button>
-        <button type="button" onClick={() => navigate("profile")}><Icon name="user" size={29}/><span>Profile</span></button>
-      </nav>
-    </main>
+      <BuyerMobileBottomNav activeTab="none" guestMode={guestMode} fullWidth />
+      </main>
+    </div>
   );
 }

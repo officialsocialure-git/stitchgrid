@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
+import { BuyerMobileHeader } from "./BuyerMobileHeader";
 
 const STEPS: { id: 1 | 2 | 3; label: string }[] = [
   { id: 1, label: "Cart" },
@@ -12,12 +13,12 @@ const STEPS: { id: 1 | 2 | 3; label: string }[] = [
 export function CheckoutStepperHeader({
   title,
   currentStep,
-  variant = "flow",
+  variant: _variant = "flow",
   onBack,
   rightLabel,
   rightDisabled = false,
   onRightPress,
-  onSearchPress,
+  onSearchPress: _onSearchPress,
   onWishlistPress,
   guestMode = false,
 }: {
@@ -49,63 +50,11 @@ export function CheckoutStepperHeader({
 
   return (
     <header className="sg-ck-header-wrap">
-      {variant === "cart" ? (
-        <div className="sg-ck-brand-row">
-          <button
-            type="button"
-            className="sg-brand-wordmark"
-            onClick={() => router.push(`/buyer/products${suffix}`)}
-            aria-label="STITCHGRID Home"
-          >
-            <span className="sg-wordmark-stitch">STITCH</span>
-            <span className="sg-wordmark-grid">GRID</span>
-          </button>
-
-          <div className="sg-ck-brand-actions">
-            <button
-              type="button"
-              className="sg-ck-icon-circle"
-              onClick={() =>
-                onSearchPress ? onSearchPress() : router.push(`/buyer/products${suffix}`)
-              }
-              aria-label="Search marketplace"
-            >
-              <span className="material-symbols-outlined">search</span>
-            </button>
-            <button
-              type="button"
-              className="sg-ck-icon-circle"
-              onClick={() =>
-                onWishlistPress ? onWishlistPress() : router.push(`/buyer/products${suffix}`)
-              }
-              aria-label="Saved wishlist"
-            >
-              <span className="material-symbols-outlined">favorite_border</span>
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="sg-ck-flow-brand-row">
-          <button
-            type="button"
-            className="sg-ck-back-btn"
-            onClick={handleBack}
-            aria-label="Go back"
-          >
-            <span className="material-symbols-outlined">arrow_back</span>
-          </button>
-          <button
-            type="button"
-            className="sg-brand-wordmark"
-            style={{ fontSize: 17 }}
-            onClick={() => router.push(`/buyer/products${suffix}`)}
-            aria-label="STITCHGRID Home"
-          >
-            <span className="sg-wordmark-stitch">STITCH</span>
-            <span className="sg-wordmark-grid">GRID</span>
-          </button>
-        </div>
-      )}
+      <BuyerMobileHeader
+        guestMode={guestMode}
+        onWishlistPress={onWishlistPress}
+        className="sg-ck-shared-top-header"
+      />
 
       <div className="sg-ck-title-row">
         <button

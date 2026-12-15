@@ -17,7 +17,7 @@ import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import { getSupplierProfileCompletion } from '@/features/supplier/profile/utils/supplierProfileCompletion';
 
 const PURPLE = ui.accent;
-const BG = '#F7F7FA';
+const BG = '#FDFCF8';
 const HERO_RACK_IMAGE = require('../../../../assets/banners/supplier-hero-rack.jpg');
 
 type Membership = { organizationId?: string; organization?: { id?: string; name?: string }; role?: string };
@@ -59,12 +59,12 @@ function getSupplierQuote(rfq: Rfq | null | undefined, supplierOrgId: string) {
 
 function statusFor(rfq: Rfq, supplierOrgId: string) {
   const ownQuote = getSupplierQuote(rfq, supplierOrgId);
-  if (rfq.status === 'AWARDED' && ownQuote?.status === 'ACCEPTED') return { label: 'Awarded', color: '#16804A', bg: '#EAF9F1' };
-  if (rfq.status === 'AWARDED' && ownQuote) return { label: 'Not Selected', color: '#68727F', bg: '#F1F3F6' };
-  if (rfq.status === 'AWARDED') return { label: 'Closed', color: '#68727F', bg: '#F1F3F6' };
+  if (rfq.status === 'AWARDED' && ownQuote?.status === 'ACCEPTED') return { label: 'Awarded', color: '#008F55', bg: '#E8F6EF' };
+  if (rfq.status === 'AWARDED' && ownQuote) return { label: 'Not Selected', color: '#5C5852', bg: '#E9DCCB' };
+  if (rfq.status === 'AWARDED') return { label: 'Closed', color: '#5C5852', bg: '#E9DCCB' };
   if (getSupplierQuote(rfq, supplierOrgId)) return { label: 'In Review', color: '#2563B8', bg: '#EDF5FF' };
-  if (rfq.status === 'OPEN') return { label: 'New RFQ', color: PURPLE, bg: '#F2EAFF' };
-  return { label: rfq.status || 'Open', color: '#68727F', bg: '#F1F3F6' };
+  if (rfq.status === 'OPEN') return { label: 'New RFQ', color: PURPLE, bg: '#FDFCF8' };
+  return { label: rfq.status || 'Open', color: '#5C5852', bg: '#E9DCCB' };
 }
 
 function matchesRange(value: string | undefined, range: string) {
@@ -82,7 +82,7 @@ function matchesRange(value: string | undefined, range: string) {
 function StatCard({ icon, value, label, tone, onPress }: { icon: any; value: number | string; label: string; tone: 'purple' | 'amber' | 'green' | 'blue'; onPress?: () => void }) {
   const toneStyle = tone === 'purple' ? styles.stat_purple : tone === 'amber' ? styles.stat_amber : tone === 'green' ? styles.stat_green : styles.stat_blue;
   const iconStyle = tone === 'purple' ? styles.statIcon_purple : tone === 'amber' ? styles.statIcon_amber : tone === 'green' ? styles.statIcon_green : styles.statIcon_blue;
-  const accentColor = tone === 'purple' ? PURPLE : tone === 'amber' ? '#D97706' : tone === 'green' ? '#15803D' : '#2563EB';
+  const accentColor = tone === 'purple' ? PURPLE : tone === 'amber' ? '#D97706' : tone === 'green' ? '#008F55' : '#2563EB';
   return (
     <Pressable style={[styles.statCard, toneStyle]} onPress={onPress}>
       <View style={[styles.statIcon, iconStyle]}>
@@ -344,12 +344,12 @@ export default function SupplierDashboard() {
           <Pressable style={styles.accountMenuBackdrop} onPress={() => setProfileMenuOpen(false)} />
           <View style={[styles.accountMenu, { top: Math.max(insets.top, 8) + 58 }]}>
             <Pressable style={styles.accountMenuItem} onPress={() => openAccountMenuItem('profile')}>
-              <MaterialCommunityIcons name="account-outline" size={20} color="#667085" />
+              <MaterialCommunityIcons name="account-outline" size={20} color="#5C5852" />
               <Text style={styles.accountMenuText}>My Profile</Text>
             </Pressable>
             <View style={styles.accountMenuDivider} />
             <Pressable style={styles.accountMenuItem} onPress={() => openAccountMenuItem('account-settings')}>
-              <MaterialCommunityIcons name="cog-outline" size={20} color="#667085" />
+              <MaterialCommunityIcons name="cog-outline" size={20} color="#5C5852" />
               <Text style={styles.accountMenuText}>Account Settings</Text>
             </Pressable>
             <View style={styles.accountMenuDivider} />
@@ -370,7 +370,7 @@ export default function SupplierDashboard() {
           <DashboardSkeleton />
         ) : error ? (
           <View style={styles.stateCard}>
-            <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#8B929C" />
+            <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#6E685F" />
             <Text style={styles.stateTitle}>Couldn't load dashboard</Text>
             <Text style={styles.stateText}>{error}</Text>
             <Pressable style={styles.retryButton} onPress={() => void loadDashboard()}><Text style={styles.retryText}>Try Again</Text></Pressable>
@@ -417,7 +417,7 @@ export default function SupplierDashboard() {
               <Text style={styles.sectionTitle}>Business Overview</Text>
               <Pressable style={styles.rangeButton} onPress={() => setRangeOpen(true)}>
                 <Text style={styles.rangeText}>{range}</Text>
-                <MaterialCommunityIcons name="chevron-down" size={18} color="#6B7280" />
+                <MaterialCommunityIcons name="chevron-down" size={18} color="#5C5852" />
               </Pressable>
             </View>
             <View style={styles.statsGrid}>
@@ -435,7 +435,7 @@ export default function SupplierDashboard() {
               </Pressable>
             </View>
             {displayRfqs.length === 0 ? (
-              <View style={styles.emptyCard}><MaterialCommunityIcons name="inbox-outline" size={32} color="#A1A1AA" /><Text style={styles.emptyTitle}>No Buyer Requests Found</Text><Text style={styles.emptyText}>New RFQs shared with your supplier network will appear here.</Text></View>
+              <View style={styles.emptyCard}><MaterialCommunityIcons name="inbox-outline" size={32} color="#8F877D" /><Text style={styles.emptyTitle}>No Buyer Requests Found</Text><Text style={styles.emptyText}>New RFQs shared with your supplier network will appear here.</Text></View>
             ) : displayRfqs.map(rfq => {
               const status = statusFor(rfq, orgId);
               const alreadyQuoted = Boolean(getSupplierQuote(rfq, orgId));
@@ -445,7 +445,7 @@ export default function SupplierDashboard() {
                   <View style={styles.rfqProductRow}>
                     {rfq.sampleImageUrl
                       ? <Image source={{ uri: rfqImageUrl(rfq.sampleImageUrl) }} style={styles.rfqProductImage} resizeMode="contain" />
-                      : <View style={styles.rfqProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={38} color="#A78ACD" /></View>}
+                      : <View style={styles.rfqProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={38} color="#D68B0E" /></View>}
                     <View style={styles.rfqProductInfo}>
                       <View style={styles.rfqTop}>
                         <Text style={styles.rfqCode}>{rfqCode(rfq.id)}</Text>
@@ -457,12 +457,12 @@ export default function SupplierDashboard() {
                       <Text numberOfLines={1} style={styles.buyerText}>Buyer: <Text style={styles.buyerName}>{rfq.buyer?.name || 'Enterprise Buyer'}</Text></Text>
                       <View style={styles.rfqMeta}>
                         <View style={styles.metaItem}>
-                          <MaterialCommunityIcons name="cube-outline" size={13} color="#6B7280" />
+                          <MaterialCommunityIcons name="cube-outline" size={13} color="#5C5852" />
                           <Text numberOfLines={1} adjustsFontSizeToFit style={styles.metaText}>Qty: <Text style={styles.metaStrong}>{Number(rfq.targetQuantity || rfq.items?.[0]?.quantity || 0).toLocaleString('en-IN')} {rfq.items?.[0]?.unit || 'pcs'}</Text></Text>
                         </View>
                         <View style={styles.metaDivider} />
                         <View style={styles.metaItem}>
-                          <MaterialCommunityIcons name="calendar-month-outline" size={13} color="#6B7280" />
+                          <MaterialCommunityIcons name="calendar-month-outline" size={13} color="#5C5852" />
                           <Text numberOfLines={1} adjustsFontSizeToFit style={styles.metaText}>Delivery: <Text style={styles.metaStrong}>{dateLabel(rfq.targetDate)}</Text></Text>
                         </View>
                       </View>
@@ -497,7 +497,7 @@ export default function SupplierDashboard() {
             <ScrollView showsVerticalScrollIndicator={false}>
               {menuItems.map((item, index) => (
                 <Pressable key={item.label} style={[styles.drawerItem, index === 0 && styles.drawerItemActive]} onPress={() => navigate(item.section)}>
-                  <MaterialCommunityIcons name={item.icon as any} size={23} color={index === 0 ? '#FFFFFF' : '#9AA1AA'} />
+                  <MaterialCommunityIcons name={item.icon as any} size={23} color={index === 0 ? '#FFFFFF' : '#8F877D'} />
                   <Text style={[styles.drawerText, index === 0 && styles.drawerTextActive]}>{item.label}</Text>
                 </Pressable>
               ))}
@@ -509,7 +509,7 @@ export default function SupplierDashboard() {
 
       <Modal visible={!!selectedRfq && !quoteOpen} transparent animationType="slide" onRequestClose={() => setSelectedRfq(null)}>
         <View style={styles.modalBackdrop}><View style={styles.detailsSheet}>
-          <View style={styles.modalHeader}><View style={{ flex: 1 }}><Text style={styles.modalTitle}>{selectedRfq?.title || selectedRfq?.garmentType || 'RFQ Details'}</Text><Text style={styles.modalSub}>Request ID: #{selectedRfq ? rfqCode(selectedRfq.id) : ''} · Created {dateLabel(selectedRfq?.createdAt)}</Text></View><Pressable onPress={() => setSelectedRfq(null)}><MaterialCommunityIcons name="close" size={26} color="#68727F" /></Pressable></View>
+          <View style={styles.modalHeader}><View style={{ flex: 1 }}><Text style={styles.modalTitle}>{selectedRfq?.title || selectedRfq?.garmentType || 'RFQ Details'}</Text><Text style={styles.modalSub}>Request ID: #{selectedRfq ? rfqCode(selectedRfq.id) : ''} · Created {dateLabel(selectedRfq?.createdAt)}</Text></View><Pressable onPress={() => setSelectedRfq(null)}><MaterialCommunityIcons name="close" size={26} color="#5C5852" /></Pressable></View>
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={styles.detailBanner}><Text style={styles.rfqCode}>#{selectedRfq ? rfqCode(selectedRfq.id) : ''}</Text><Text style={styles.statusText}>{statusFor(selectedRfq || { id: '' }, orgId).label}</Text><Text style={styles.detailCategory}>Category: {selectedRfq?.garmentType || 'Garment'}</Text></View>
             <View style={styles.detailGrid}>
@@ -528,7 +528,7 @@ export default function SupplierDashboard() {
       <Modal visible={quoteOpen} transparent animationType="slide" onRequestClose={() => { setQuoteOpen(false); setSelectedRfq(null); }}>
         <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={[styles.formSheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-            <View style={styles.modalHeader}><Text style={styles.modalTitle}>Submit Quotation</Text><Pressable onPress={() => { setQuoteOpen(false); setSelectedRfq(null); }}><MaterialCommunityIcons name="close" size={26} color="#68727F" /></Pressable></View>
+            <View style={styles.modalHeader}><Text style={styles.modalTitle}>Submit Quotation</Text><Pressable onPress={() => { setQuoteOpen(false); setSelectedRfq(null); }}><MaterialCommunityIcons name="close" size={26} color="#5C5852" /></Pressable></View>
             <ScrollView style={styles.formScroll} contentContainerStyle={styles.formFields} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false}>
               <Text style={styles.formHint}>{selectedRfq?.title || 'RFQ'} · {Number(selectedRfq?.targetQuantity || 0).toLocaleString('en-IN')} pcs</Text>
               <Text style={styles.inputLabel}>TOTAL QUOTE AMOUNT (INR)</Text><TextInput accessibilityLabel="Total quote amount in rupees" value={quoteAmount} onChangeText={setQuoteAmount} keyboardType="decimal-pad" placeholder="e.g. 185000" placeholderTextColor={ui.muted} style={styles.input} />
@@ -542,7 +542,7 @@ export default function SupplierDashboard() {
       <Modal visible={catalogOpen} transparent animationType="slide" onRequestClose={() => setCatalogOpen(false)}>
         <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={[styles.formSheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-            <View style={styles.modalHeader}><Text style={styles.modalTitle}>Update Catalogue</Text><Pressable onPress={() => setCatalogOpen(false)}><MaterialCommunityIcons name="close" size={26} color="#68727F" /></Pressable></View>
+            <View style={styles.modalHeader}><Text style={styles.modalTitle}>Update Catalogue</Text><Pressable onPress={() => setCatalogOpen(false)}><MaterialCommunityIcons name="close" size={26} color="#5C5852" /></Pressable></View>
             <ScrollView style={styles.formScroll} contentContainerStyle={styles.formFields} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false}>
               <Text style={styles.formHint}>{catalogItems.length} catalogue item(s) currently listed</Text>
               <Text style={styles.inputLabel}>PRODUCT / ITEM NAME</Text><TextInput accessibilityLabel="Product or item name" value={catalogName} onChangeText={setCatalogName} placeholder="e.g. Cotton T-Shirt" placeholderTextColor={ui.muted} style={styles.input} />
@@ -574,67 +574,67 @@ const styles = StyleSheet.create({
   fullFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   content: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 20, gap: 13, width: '100%', maxWidth: 840, alignSelf: 'center' },
   heroWrap: { gap: 8 },
-  hero: { minHeight: 212, borderRadius: 18, paddingHorizontal: 18, paddingVertical: 16, backgroundColor: '#6615E3', flexDirection: 'row', alignItems: 'center', overflow: 'hidden', position: 'relative', shadowColor: '#4B08C6', shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  hero: { minHeight: 212, borderRadius: 18, paddingHorizontal: 18, paddingVertical: 16, backgroundColor: '#D68B0E', flexDirection: 'row', alignItems: 'center', overflow: 'hidden', position: 'relative', shadowColor: '#D68B0E', shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
   heroRackImage: { position: 'absolute', right: -4, top: 0, bottom: 0, width: '56%', height: '100%' },
   heroCopy: { flex: 1, maxWidth: '58%', zIndex: 2 },
   heroTitle: { color: '#FFFFFF', fontSize: 19, lineHeight: 23, fontWeight: '800', letterSpacing: -0.4 },
   heroSubtitle: { color: 'rgba(255,255,255,0.92)', fontSize: 11.5, lineHeight: 16, marginTop: 6 },
-  catalogButton: { alignSelf: 'flex-start', minHeight: 38, paddingHorizontal: 15, borderRadius: 999, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12, shadowColor: '#1B0747', shadowOpacity: 0.14, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  catalogButtonText: { color: '#141824', fontSize: 12.5, fontWeight: '700' },
+  catalogButton: { alignSelf: 'flex-start', minHeight: 38, paddingHorizontal: 15, borderRadius: 999, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12, shadowColor: '#17181C', shadowOpacity: 0.14, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  catalogButtonText: { color: '#17181C', fontSize: 12.5, fontWeight: '700' },
   heroDotsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  heroDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D5CEE5' },
+  heroDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#E9DCCB' },
   heroDotActive: { backgroundColor: PURPLE },
-  profileCard: { borderRadius: 16, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#EDE9F5', paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 13, shadowColor: '#2E1A5B', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  progressOuter: { width: 58, height: 58, borderRadius: 29, borderWidth: 5, borderColor: '#E9DFFF', borderTopColor: PURPLE, borderRightColor: PURPLE, borderBottomColor: PURPLE, alignItems: 'center', justifyContent: 'center' },
+  profileCard: { borderRadius: 16, backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E9DCCB', paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 13, shadowColor: '#17181C', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  progressOuter: { width: 58, height: 58, borderRadius: 29, borderWidth: 5, borderColor: '#F8E0C8', borderTopColor: PURPLE, borderRightColor: PURPLE, borderBottomColor: PURPLE, alignItems: 'center', justifyContent: 'center' },
   progressInner: { width: 46, height: 46, borderRadius: 23, backgroundColor: ui.surface, alignItems: 'center', justifyContent: 'center' },
-  progressText: { color: '#141824', fontSize: 14.5, fontWeight: '800' },
-  profileTitle: { color: '#141824', fontSize: 15, fontWeight: '800' },
-  profileSubtitle: { color: '#5F6775', fontSize: 12, lineHeight: 17, marginTop: 2 },
+  progressText: { color: '#17181C', fontSize: 14.5, fontWeight: '800' },
+  profileTitle: { color: '#17181C', fontSize: 15, fontWeight: '800' },
+  profileSubtitle: { color: '#5C5852', fontSize: 12, lineHeight: 17, marginTop: 2 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 2 },
-  sectionTitle: { color: '#141824', fontSize: 17, fontWeight: '800' },
-  rangeButton: { minHeight: 34, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: '#E3E5EC', backgroundColor: ui.surface, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  rangeText: { color: '#2E3440', fontSize: 12.5, fontWeight: '700' },
+  sectionTitle: { color: '#17181C', fontSize: 17, fontWeight: '800' },
+  rangeButton: { minHeight: 34, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: '#E9DCCB', backgroundColor: ui.surface, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  rangeText: { color: '#17181C', fontSize: 12.5, fontWeight: '700' },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  statCard: { width: '48.3%', minHeight: 74, borderRadius: 16, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 9, shadowColor: '#2E1A5B', shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
-  stat_purple: { backgroundColor: '#F6F1FE', borderColor: '#EDE5FB' },
+  statCard: { width: '48.3%', minHeight: 74, borderRadius: 16, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 9, shadowColor: '#17181C', shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  stat_purple: { backgroundColor: '#FDFCF8', borderColor: '#F8E0C8' },
   stat_amber: { backgroundColor: '#FFFDF3', borderColor: '#F8ECC4' },
-  stat_green: { backgroundColor: '#F2FBF5', borderColor: '#D3F0DE' },
+  stat_green: { backgroundColor: '#E8F6EF', borderColor: '#E8F6EF' },
   stat_blue: { backgroundColor: '#F2F7FF', borderColor: '#D8E8FC' },
-  statIcon_purple: { backgroundColor: '#ECE0FD' },
+  statIcon_purple: { backgroundColor: '#F8E0C8' },
   statIcon_amber: { backgroundColor: '#FEF3CC' },
-  statIcon_green: { backgroundColor: '#DCF6E6' },
+  statIcon_green: { backgroundColor: '#E8F6EF' },
   statIcon_blue: { backgroundColor: '#DFECFF' },
   statIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  statValue: { color: '#141824', fontSize: 20, fontWeight: '800', lineHeight: 24 },
-  statLabel: { color: '#4B5563', fontSize: 11.5, lineHeight: 15, fontWeight: '500' },
+  statValue: { color: '#17181C', fontSize: 20, fontWeight: '800', lineHeight: 24 },
+  statLabel: { color: '#3F3D39', fontSize: 11.5, lineHeight: 15, fontWeight: '500' },
   viewAll: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   viewAllText: { color: PURPLE, fontSize: 13, fontWeight: '700' },
-  rfqCard: { backgroundColor: ui.surface, borderRadius: 18, borderWidth: 1, borderColor: '#EAE5F2', padding: 11, shadowColor: '#2E1A5B', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  rfqCard: { backgroundColor: ui.surface, borderRadius: 18, borderWidth: 1, borderColor: '#E9DCCB', padding: 11, shadowColor: '#17181C', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   rfqProductRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  rfqProductImage: { width: 126, height: 144, borderRadius: 12, backgroundColor: '#F3F4F6' },
-  rfqProductPlaceholder: { width: 126, height: 144, borderRadius: 12, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' },
+  rfqProductImage: { width: 126, height: 144, borderRadius: 12, backgroundColor: '#FDFCF8' },
+  rfqProductPlaceholder: { width: 126, height: 144, borderRadius: 12, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
   rfqProductInfo: { flex: 1, minWidth: 0, justifyContent: 'space-between', gap: 3 },
   rfqActions: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
   rfqActionsEnd: { justifyContent: 'flex-end' },
   rfqActionButton: { flex: 1, minHeight: 34, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 8 },
-  viewDetailsButton: { borderWidth: 1.2, borderColor: '#6317E8', backgroundColor: '#FFFFFF' },
+  viewDetailsButton: { borderWidth: 1.2, borderColor: '#D68B0E', backgroundColor: '#FFFFFF' },
   viewDetailsRight: { flex: 0, minWidth: 104, paddingHorizontal: 16 },
   viewDetailsText: { color: PURPLE, fontSize: 11.5, fontWeight: '700' },
   rfqTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   rfqCode: { color: PURPLE, fontSize: 13, fontWeight: '800' },
   statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3.5 },
   statusText: { fontSize: 11, fontWeight: '700' },
-  rfqTitle: { color: '#141824', fontSize: 15, fontWeight: '800', marginTop: 1 },
-  buyerText: { color: '#6B7280', fontSize: 11.5 },
-  buyerName: { color: '#1F2937', fontWeight: '700' },
+  rfqTitle: { color: '#17181C', fontSize: 15, fontWeight: '800', marginTop: 1 },
+  buyerText: { color: '#5C5852', fontSize: 11.5 },
+  buyerName: { color: '#17181C', fontWeight: '700' },
   rfqMeta: { paddingVertical: 3, flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 5 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1, minWidth: 0 },
-  metaDivider: { width: 1, height: 11, backgroundColor: '#E5E7EB' },
-  metaText: { color: '#4B5563', fontSize: 10.5, flexShrink: 1 },
-  metaStrong: { color: '#141824', fontWeight: '700' },
-  detailsButton: { minHeight: 42, borderRadius: 999, borderWidth: 1.3, borderColor: '#6317E8', alignItems: 'center', justifyContent: 'center' },
-  detailsButtonText: { color: '#4B5563', fontSize: 13, fontWeight: '700' },
-  sendQuoteButton: { backgroundColor: '#5B0EE8', borderColor: '#5B0EE8' },
+  metaDivider: { width: 1, height: 11, backgroundColor: '#E9DCCB' },
+  metaText: { color: '#3F3D39', fontSize: 10.5, flexShrink: 1 },
+  metaStrong: { color: '#17181C', fontWeight: '700' },
+  detailsButton: { minHeight: 42, borderRadius: 999, borderWidth: 1.3, borderColor: '#D68B0E', alignItems: 'center', justifyContent: 'center' },
+  detailsButtonText: { color: '#3F3D39', fontSize: 13, fontWeight: '700' },
+  sendQuoteButton: { backgroundColor: '#D68B0E', borderColor: '#D68B0E' },
   sendQuoteText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '700' },
   secondaryDetails: { alignItems: 'center', paddingVertical: 4 },
   secondaryDetailsText: { color: PURPLE, fontSize: 13, fontWeight: '700' },
@@ -649,19 +649,19 @@ const styles = StyleSheet.create({
   warningText: { color: '#8A5A12', fontSize: 13, lineHeight: 18, marginTop: 2 },
   retryButton: { backgroundColor: ui.accentSoft, borderRadius: 12, paddingHorizontal: 19, paddingVertical: 11 },
   retryText: { color: PURPLE, fontSize: 13, fontWeight: '700' },
-  bottomNav: { minHeight: 75, backgroundColor: ui.surface, borderTopWidth: 1, borderTopColor: '#E6E8ED', paddingTop: 6, paddingHorizontal: 3, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
+  bottomNav: { minHeight: 75, backgroundColor: ui.surface, borderTopWidth: 1, borderTopColor: '#E9DCCB', paddingTop: 6, paddingHorizontal: 3, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
   tabItem: { flex: 1, minHeight: 61, borderRadius: 17, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
   tabActive: { backgroundColor: ui.accentSoft, marginHorizontal: 3 },
   tabLabel: { color: ui.muted, fontSize: 10, fontWeight: '600' },
   tabLabelActive: { color: PURPLE, fontWeight: '700' },
   drawerLayer: { position: 'absolute', left: 0, right: 0, zIndex: 10, flexDirection: 'row' },
   drawer: { width: '66%', maxWidth: 320, backgroundColor: ui.surface, paddingTop: 18, paddingHorizontal: 14, elevation: 0 },
-  drawerBackdrop: { flex: 1, backgroundColor: 'rgba(13,10,22,.38)' },
+  drawerBackdrop: { flex: 1, backgroundColor: 'rgba(23, 24, 28,.38)' },
   drawerItem: { minHeight: 52, borderRadius: 13, marginBottom: 4, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 14 },
   drawerItemActive: { backgroundColor: PURPLE },
-  drawerText: { color: '#4B515B', fontSize: 15, fontWeight: '600' },
+  drawerText: { color: '#3F3D39', fontSize: 15, fontWeight: '600' },
   drawerTextActive: { color: ui.surface, fontWeight: '700' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(13,10,22,.52)', justifyContent: 'flex-end' },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(23, 24, 28,.52)', justifyContent: 'flex-end' },
   detailsSheet: { maxHeight: '92%', backgroundColor: ui.surface, borderTopLeftRadius: 25, borderTopRightRadius: 25, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 25, gap: 13 },
   formSheet: { backgroundColor: ui.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16, gap: 8, maxHeight: '88%' },
   formScroll: { flexShrink: 1 },
@@ -669,37 +669,37 @@ const styles = StyleSheet.create({
   modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   modalTitle: { flex: 1, color: ui.ink, fontSize: 21, fontWeight: '700' },
   modalSub: { color: ui.muted, fontSize: 13, lineHeight: 20, marginTop: 4 },
-  detailBanner: { backgroundColor: '#F8F4FF', borderWidth: 1, borderColor: '#E9DDFB', borderRadius: 16, padding: 14, gap: 7 },
-  detailCategory: { color: '#4B5563', fontSize: 14, fontWeight: '700' },
+  detailBanner: { backgroundColor: '#FDFCF8', borderWidth: 1, borderColor: '#F8E0C8', borderRadius: 16, padding: 14, gap: 7 },
+  detailCategory: { color: '#3F3D39', fontSize: 14, fontWeight: '700' },
   detailGrid: { flexDirection: 'row', gap: 10 },
-  detailBox: { flex: 1, backgroundColor: '#F8F9FB', borderWidth: 1, borderColor: ui.border, borderRadius: 15, padding: 13, marginTop: 3 },
+  detailBox: { flex: 1, backgroundColor: '#FDFCF8', borderWidth: 1, borderColor: ui.border, borderRadius: 15, padding: 13, marginTop: 3 },
   detailLabel: { color: ui.muted, fontSize: 12, fontWeight: '700', letterSpacing: .6 },
   detailValue: { color: ui.ink, fontSize: 16, fontWeight: '700', marginTop: 5 },
   detailPrice: { color: PURPLE, fontSize: 17, fontWeight: '700', marginTop: 5 },
   detailHeading: { color: ui.muted, fontSize: 13, fontWeight: '700', letterSpacing: .5, marginTop: 7 },
-  description: { color: '#4B5563', fontSize: 14, lineHeight: 21, backgroundColor: '#F8F9FB', borderRadius: 13, padding: 13 },
+  description: { color: '#3F3D39', fontSize: 14, lineHeight: 21, backgroundColor: '#FDFCF8', borderRadius: 13, padding: 13 },
   quoteRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: ui.border, borderRadius: 14, padding: 13 },
   quoteName: { color: ui.ink, fontSize: 14, fontWeight: '700' },
   quoteMeta: { color: ui.muted, fontSize: 13, marginTop: 5 },
   quoteAmount: { color: PURPLE, fontSize: 15, fontWeight: '700', textAlign: 'right' },
-  quoteStatus: { color: '#16804A', fontSize: 12, fontWeight: '700', textAlign: 'right', marginTop: 4 },
+  quoteStatus: { color: '#008F55', fontSize: 12, fontWeight: '700', textAlign: 'right', marginTop: 4 },
   modalFooter: { flexDirection: 'row', gap: 10, paddingTop: 10, borderTopWidth: 1, borderColor: ui.border },
   closeButton: { flex: 1, minHeight: 50, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: ui.border },
-  closeText: { color: '#596273', fontSize: 14, fontWeight: '700' },
+  closeText: { color: '#5C5852', fontSize: 14, fontWeight: '700' },
   modalPrimary: { flex: 1, minHeight: 50, borderRadius: 13, backgroundColor: PURPLE, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
   modalPrimaryText: { color: ui.surface, fontSize: 15, fontWeight: '700' },
   formHint: { color: ui.muted, fontSize: 13, lineHeight: 20 },
-  inputLabel: { color: '#596273', fontSize: 12, fontWeight: '700', letterSpacing: .5, marginTop: 5 },
-  input: { minHeight: 51, borderWidth: 1, borderColor: '#E1E4EA', borderRadius: 12, paddingHorizontal: 14, fontSize: 15, color: ui.ink, backgroundColor: ui.surface },
+  inputLabel: { color: '#5C5852', fontSize: 12, fontWeight: '700', letterSpacing: .5, marginTop: 5 },
+  input: { minHeight: 51, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 12, paddingHorizontal: 14, fontSize: 15, color: ui.ink, backgroundColor: ui.surface },
   accountMenuRoot: { flex: 1 },
   accountMenuBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(15, 23, 42, 0.08)' },
-  accountMenu: { position: 'absolute', right: 16, width: '85%', maxWidth: 238, backgroundColor: ui.surface, borderRadius: 20, paddingVertical: 5, paddingHorizontal: 7, elevation: 0, shadowColor: ui.ink, shadowOpacity: 0, shadowRadius: 18, shadowOffset: { width: 0, height: 7 }, borderWidth: 1, borderColor: '#EEF0F4' },
+  accountMenu: { position: 'absolute', right: 16, width: '85%', maxWidth: 238, backgroundColor: ui.surface, borderRadius: 20, paddingVertical: 5, paddingHorizontal: 7, elevation: 0, shadowColor: ui.ink, shadowOpacity: 0, shadowRadius: 18, shadowOffset: { width: 0, height: 7 }, borderWidth: 1, borderColor: '#E9DCCB' },
   accountMenuItem: { minHeight: 47, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 10 },
-  accountMenuText: { color: '#303846', fontSize: 13, fontWeight: '600' },
+  accountMenuText: { color: '#17181C', fontSize: 13, fontWeight: '600' },
   accountMenuLogout: { color: '#DC2626' },
-  accountMenuDivider: { height: 1, backgroundColor: '#F0F1F4', marginHorizontal: 8 },
-  rangeBackdrop: { flex: 1, backgroundColor: 'rgba(13,10,22,.38)', justifyContent: 'center', padding: 25 },
+  accountMenuDivider: { height: 1, backgroundColor: '#E9DCCB', marginHorizontal: 8 },
+  rangeBackdrop: { flex: 1, backgroundColor: 'rgba(23, 24, 28,.38)', justifyContent: 'center', padding: 25 },
   rangeSheet: { backgroundColor: ui.surface, borderRadius: 20, padding: 20, gap: 8 },
-  rangeOption: { minHeight: 49, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#F0F1F3' },
-  rangeOptionText: { color: '#3F4854', fontSize: 15, fontWeight: '700' },
+  rangeOption: { minHeight: 49, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
+  rangeOptionText: { color: '#3F3D39', fontSize: 15, fontWeight: '700' },
 });

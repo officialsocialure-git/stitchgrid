@@ -622,7 +622,7 @@ function RegisterContent() {
                       <select
                         value={establishmentYear}
                         onChange={(e) => setEstablishmentYear(Number(e.target.value))}
-                        className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#dcd6e7] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#5b0ee8] appearance-none cursor-pointer"
+                        className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#E9DCCB] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#D68B0E] appearance-none cursor-pointer"
                       >
                         {ESTABLISHMENT_YEARS.map((y) => (
                           <option key={y} value={y}>
@@ -658,7 +658,7 @@ function RegisterContent() {
                       <select
                         value={serviceableRegion}
                         onChange={(e) => setServiceableRegion(e.target.value)}
-                        className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#dcd6e7] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#5b0ee8] appearance-none cursor-pointer"
+                        className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#E9DCCB] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#D68B0E] appearance-none cursor-pointer"
                       >
                         {SERVICEABLE_REGIONS.map((r) => (
                           <option key={r} value={r}>
@@ -698,8 +698,8 @@ function RegisterContent() {
                         }}
                         className={`min-h-[48px] rounded-xl border px-3 py-2 text-xs font-bold flex items-center gap-2 transition-all ${
                           active
-                            ? "border-[#5b0ee8] bg-[#f2ecff] text-[#5b0ee8]"
-                            : "border-slate-200 bg-white text-slate-700 hover:border-[#5b0ee8]"
+                            ? "border-[#D68B0E] bg-[#F8E0C8] text-[#D68B0E]"
+                            : "border-slate-200 bg-white text-slate-700 hover:border-[#D68B0E]"
                         }`}
                       >
                         <span className="material-symbols-outlined text-[19px]">
@@ -719,8 +719,8 @@ function RegisterContent() {
                   Select specific products / services for each category.
                 </p>
                 {selectedCategories.map((category) => (
-                  <div key={category} className="mb-2.5 rounded-xl border border-[#e1d8f4] overflow-hidden">
-                    <div className="bg-[#f2ecff] px-3.5 py-2.5 text-xs font-bold text-[#111625]">
+                  <div key={category} className="mb-2.5 rounded-xl border border-[#E9DCCB] overflow-hidden">
+                    <div className="bg-[#F8E0C8] px-3.5 py-2.5 text-xs font-bold text-[#17181C]">
                       {category}
                     </div>
                     <div className="p-2.5 flex flex-wrap gap-1.5 bg-white">
@@ -733,8 +733,8 @@ function RegisterContent() {
                             onClick={() => toggleCapability(cap)}
                             className={`px-2.5 py-1.5 rounded-full border text-xs font-medium ${
                               active
-                                ? "border-[#c7b2f5] bg-[#eee8ff] text-[#5b0ee8] font-bold"
-                                : "border-[#e3ddf0] bg-white text-slate-600"
+                                ? "border-[#E9DCCB] bg-[#F8E0C8] text-[#D68B0E] font-bold"
+                                : "border-[#E9DCCB] bg-white text-slate-600"
                             }`}
                           >
                             {cap}
@@ -759,7 +759,7 @@ function RegisterContent() {
                         onClick={() => toggleProcess(proc)}
                         className={`min-h-[48px] flex items-center gap-2 px-3 rounded-xl border text-xs font-semibold text-left transition-all ${
                           isChecked
-                            ? "bg-[#f3f0ff] border-[#5b0ee8] text-[#5b0ee8]"
+                            ? "bg-[#F8E0C8] border-[#D68B0E] text-[#D68B0E]"
                             : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"
                         }`}
                       >
@@ -793,7 +793,7 @@ function RegisterContent() {
                     <select
                       value={moq}
                       onChange={(e) => setMoq(e.target.value)}
-                      className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#dcd6e7] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#5b0ee8] appearance-none cursor-pointer"
+                      className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#E9DCCB] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#D68B0E] appearance-none cursor-pointer"
                     >
                       {PIECE_MOQ_OPTIONS.map((m) => (
                         <option key={m} value={m}>
@@ -813,7 +813,7 @@ function RegisterContent() {
                     <select
                       value={fabricMoq}
                       onChange={(e) => setFabricMoq(e.target.value)}
-                      className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#dcd6e7] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#5b0ee8] appearance-none cursor-pointer"
+                      className="w-full h-[50px] px-3.5 pr-9 rounded-xl border border-[#E9DCCB] bg-white text-sm text-slate-900 focus:outline-none focus:border-[#D68B0E] appearance-none cursor-pointer"
                     >
                       <option value="">Select Fabric MOQ</option>
                       {FABRIC_MOQ_OPTIONS.map((m) => (

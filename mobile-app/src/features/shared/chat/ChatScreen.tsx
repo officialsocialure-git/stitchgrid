@@ -71,7 +71,7 @@ const MemoConversationCard = memo(function ConversationCard({
           <View style={s.nameWrap}>
             <Text numberOfLines={1} style={s.chatName}>{org.name}</Text>
             {org.verificationStatus === 'APPROVED' && (
-              <MaterialCommunityIcons name="check-decagram" size={18} color="#6417CF" />
+              <MaterialCommunityIcons name="check-decagram" size={18} color="#D68B0E" />
             )}
           </View>
           <View style={[s.categoryPill, category === 'ORDERS' ? s.orderPill : category === 'SAMPLES' ? s.samplePill : s.inquiryPill]}>
@@ -101,7 +101,7 @@ const MemoMessageRow = memo(function MessageRow({ item, mine }: { item: Msg; min
       <View style={[s.bubble, mine ? s.mine : s.theirs]}>
         {!mine && <Text style={s.sender}>{item.sender?.fullName || 'Supplier'}</Text>}
         <Text style={[s.msgText, mine && { color: '#FFFFFF' }]}>{item.body}</Text>
-        <Text style={[s.msgTime, mine && { color: '#E5D5FF' }]}>{clock(item.createdAt)}</Text>
+        <Text style={[s.msgTime, mine && { color: '#F8E0C8' }]}>{clock(item.createdAt)}</Text>
       </View>
     </View>
   );
@@ -277,9 +277,9 @@ export default function BuyerChatScreen() {
           </View>
           <View style={s.searchRow}>
             <View style={s.searchBox}>
-              <MaterialCommunityIcons name="magnify" size={23} color="#737D8D" />
-              <TextInput value={search} onChangeText={setSearch} placeholder="Search chats, suppliers, orders..." placeholderTextColor="#8B93A1" style={s.searchInput} returnKeyType="search" />
-              {!!search && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#8B93A1" /></Pressable>}
+              <MaterialCommunityIcons name="magnify" size={23} color="#5C5852" />
+              <TextInput value={search} onChangeText={setSearch} placeholder="Search chats, suppliers, orders..." placeholderTextColor="#6E685F" style={s.searchInput} returnKeyType="search" />
+              {!!search && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#6E685F" /></Pressable>}
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Toggle unread chat filter" onPress={() => setUnreadOnly(value => !value)} style={[s.filterButton, unreadOnly && s.filterButtonActive]}>
               <MaterialCommunityIcons name="tune-variant" size={23} color={unreadOnly ? '#FFFFFF' : P} />
@@ -290,7 +290,7 @@ export default function BuyerChatScreen() {
           loading ? <ListSkeleton count={4} />
             : error ? <View style={s.state}><Text style={s.error}>{error}</Text><Pressable style={s.retry} onPress={() => void loadConvs()}><Text style={s.retryText}>Try again</Text></Pressable></View>
             : <View style={s.emptyState}>
-              <View style={s.emptyIllustration}><MaterialCommunityIcons name="chat-processing-outline" size={64} color="#8B5CF6" /></View>
+              <View style={s.emptyIllustration}><MaterialCommunityIcons name="chat-processing-outline" size={64} color="#D68B0E" /></View>
               <Text style={s.emptyTitle}>{convs.length ? 'No matching conversations' : 'No Conversations Yet'}</Text>
               <Text style={s.emptyDescription}>{convs.length ? 'Try a different search or turn off the unread filter.' : 'Start a conversation with suppliers to negotiate quotes and track orders.'}</Text>
             </View>
@@ -313,7 +313,7 @@ export default function BuyerChatScreen() {
         scrollEventThrottle={100}
         onScroll={({ nativeEvent }) => { const { contentOffset, contentSize, layoutMeasurement } = nativeEvent; stickToBottom.current = contentSize.height - contentOffset.y - layoutMeasurement.height < 90; }}
         onContentSizeChange={() => { if (stickToBottom.current) list.current?.scrollToEnd({ animated: false }); }}
-        ListEmptyComponent={<View style={s.state}><MaterialCommunityIcons name="forum-outline" size={34} color="#A0A7B2" /><Text style={s.muted}>Send a message to start communicating.</Text></View>}
+        ListEmptyComponent={<View style={s.state}><MaterialCommunityIcons name="forum-outline" size={34} color="#8F877D" /><Text style={s.muted}>Send a message to start communicating.</Text></View>}
       />
       {!!threadError && <Text style={s.threadError}>{threadError}</Text>}
       <View style={s.composer}>
@@ -326,49 +326,49 @@ export default function BuyerChatScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F7F8FC' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   inbox: { flex: 1 },
   inboxScroll: { flex: 1 },
   inboxContent: { paddingHorizontal: 14, paddingTop: 15, paddingBottom: 18, flexGrow: 1 },
   headingBlock: { marginBottom: 17 },
-  title: { fontSize: 25, lineHeight: 31, fontWeight: '800', color: '#101828' },
+  title: { fontSize: 25, lineHeight: 31, fontWeight: '800', color: '#17181C' },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 17 },
-  searchBox: { flex: 1, minWidth: 0, height: 54, backgroundColor: '#FFFFFF', borderRadius: 28, borderWidth: 1, borderColor: '#ECECF2', paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 10, elevation: 1 },
-  searchInput: { flex: 1, minWidth: 0, paddingVertical: 0, fontSize: 14, color: '#202939' },
-  filterButton: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#ECECF2', alignItems: 'center', justifyContent: 'center', elevation: 1 },
+  searchBox: { flex: 1, minWidth: 0, height: 54, backgroundColor: '#FFFFFF', borderRadius: 28, borderWidth: 1, borderColor: '#E9DCCB', paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 10, elevation: 1 },
+  searchInput: { flex: 1, minWidth: 0, paddingVertical: 0, fontSize: 14, color: '#17181C' },
+  filterButton: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9DCCB', alignItems: 'center', justifyContent: 'center', elevation: 1 },
   filterButtonActive: { backgroundColor: P, borderColor: P },
   chatList: { gap: 8 },
-  chatCard: { minHeight: 103, borderRadius: 19, borderWidth: 1, borderColor: '#ECECF2', backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 12, elevation: 1 },
-  avatar: { width: 70, height: 70, borderRadius: 17, backgroundColor: '#F1E8FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  chatCard: { minHeight: 103, borderRadius: 19, borderWidth: 1, borderColor: '#E9DCCB', backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 12, elevation: 1 },
+  avatar: { width: 70, height: 70, borderRadius: 17, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   avatarImage: { width: '100%', height: '100%' },
   chatBody: { flex: 1, minWidth: 0, gap: 7 },
   chatTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   nameWrap: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  chatName: { flexShrink: 1, fontSize: 15, fontWeight: '800', color: '#151A33' },
+  chatName: { flexShrink: 1, fontSize: 15, fontWeight: '800', color: '#17181C' },
   categoryPill: { borderRadius: 15, paddingHorizontal: 10, paddingVertical: 5 },
   inquiryPill: { backgroundColor: '#E1F0FF' },
-  orderPill: { backgroundColor: '#E2F7E9' },
+  orderPill: { backgroundColor: '#E8F6EF' },
   samplePill: { backgroundColor: '#FFF0DB' },
   categoryText: { fontSize: 11, fontWeight: '800' },
   inquiryText: { color: '#165B91' },
-  orderText: { color: '#16734A' },
+  orderText: { color: '#008F55' },
   sampleText: { color: '#A85A0A' },
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  preview: { flex: 1, minWidth: 0, fontSize: 13, color: '#687386' },
-  chatTime: { fontSize: 11, color: '#788293' },
+  preview: { flex: 1, minWidth: 0, fontSize: 13, color: '#5C5852' },
+  chatTime: { fontSize: 11, color: '#6E685F' },
   bottomMeta: { minHeight: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  city: { flex: 1, fontSize: 11, color: '#8A93A2' },
-  unreadBadge: { minWidth: 21, height: 21, paddingHorizontal: 6, borderRadius: 11, backgroundColor: '#16A765', alignItems: 'center', justifyContent: 'center' },
+  city: { flex: 1, fontSize: 11, color: '#6E685F' },
+  unreadBadge: { minWidth: 21, height: 21, paddingHorizontal: 6, borderRadius: 11, backgroundColor: '#008F55', alignItems: 'center', justifyContent: 'center' },
   unreadText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
   state: { minHeight: 190, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
-  muted: { fontSize: 13, color: '#7A8493', textAlign: 'center', lineHeight: 19 },
+  muted: { fontSize: 13, color: '#6E685F', textAlign: 'center', lineHeight: 19 },
   emptyState: { flex: 1, minHeight: 420, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 36, gap: 14 },
-  emptyIllustration: { width: 170, height: 170, borderRadius: 85, backgroundColor: '#F3ECFF', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  emptyTitle: { fontSize: 21, lineHeight: 27, fontWeight: '800', color: '#172033', textAlign: 'center' },
-  emptyDescription: { maxWidth: 310, fontSize: 15, lineHeight: 23, color: '#737D8D', textAlign: 'center' },
+  emptyIllustration: { width: 170, height: 170, borderRadius: 85, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  emptyTitle: { fontSize: 21, lineHeight: 27, fontWeight: '800', color: '#17181C', textAlign: 'center' },
+  emptyDescription: { maxWidth: 310, fontSize: 15, lineHeight: 23, color: '#5C5852', textAlign: 'center' },
   findSuppliersButton: { minHeight: 54, minWidth: 220, paddingHorizontal: 24, borderRadius: 28, backgroundColor: P, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 12, elevation: 3 },
   findSuppliersText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
-  empty: { fontSize: 16, fontWeight: '800', color: '#273244' },
+  empty: { fontSize: 16, fontWeight: '800', color: '#17181C' },
   error: { fontSize: 13, color: '#B42318', textAlign: 'center' },
   retry: { backgroundColor: ui.accentSoft, paddingHorizontal: 17, paddingVertical: 10, borderRadius: 11 },
   retryText: { fontSize: 13, fontWeight: '700', color: P },
@@ -380,12 +380,12 @@ const s = StyleSheet.create({
   bubble: { maxWidth: '94%', minWidth: 110, paddingHorizontal: 14, paddingTop: 13, paddingBottom: 9, borderRadius: 21 },
   mine: { backgroundColor: P, borderBottomRightRadius: 7 },
   theirs: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: ui.border, borderBottomLeftRadius: 7 },
-  sender: { fontSize: 13, fontWeight: '700', color: '#5B13C8', marginBottom: 5 },
+  sender: { fontSize: 13, fontWeight: '700', color: '#D68B0E', marginBottom: 5 },
   msgText: { fontSize: 15, lineHeight: 23, color: ui.ink },
   msgTime: { fontSize: 10, color: ui.muted, textAlign: 'right', marginTop: 7 },
   threadError: { color: '#B42318', fontSize: 12, paddingHorizontal: 14, paddingBottom: 5 },
   composer: { minHeight: 68, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: ui.border, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  input: { flex: 1, minHeight: 50, maxHeight: 110, borderWidth: 1, borderColor: '#E4E5E9', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: ui.ink, backgroundColor: '#FFFFFF' },
+  input: { flex: 1, minHeight: 50, maxHeight: 110, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, color: ui.ink, backgroundColor: '#FFFFFF' },
   send: { width: 53, height: 53, borderRadius: 27, backgroundColor: P, alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.55 },
 });

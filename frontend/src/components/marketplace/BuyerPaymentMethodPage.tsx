@@ -13,6 +13,8 @@ import {
   type CartItemDisplayRow,
 } from "@/services/buyerCheckout.service";
 import { CheckoutStepperHeader } from "./CheckoutStepperHeader";
+import { DesktopCheckoutShell } from "./DesktopCheckoutShell";
+import { BuyerMobileBottomNav } from "./BuyerMobileBottomNav";
 import "@/app/guest-marketplace.css";
 import "@/app/checkout.css";
 
@@ -35,7 +37,7 @@ const PAYMENT_OPTIONS: {
     badge: "Supported via PO Milestones",
     ctaLabel: "Proceed to Request Quote",
     icon: "credit_score",
-    iconColor: "#059669",
+    iconColor: "#008F55",
   },
   {
     id: "PARTIAL_COD",
@@ -44,7 +46,7 @@ const PAYMENT_OPTIONS: {
     badge: "Supplier Quotation Term",
     ctaLabel: "Request Quote (Partial COD)",
     icon: "shield",
-    iconColor: "#5B13EC",
+    iconColor: "#D68B0E",
     backendNote:
       "Partial COD is agreed per supplier quotation via milestone split plans. Continuing creates supplier RFQs.",
   },
@@ -55,7 +57,7 @@ const PAYMENT_OPTIONS: {
     badge: "Direct COD Checkout Unsupported",
     ctaLabel: "Request Quote (COD Preference)",
     icon: "payments",
-    iconColor: "#0D9448",
+    iconColor: "#008F55",
     backendNote:
       "Direct consumer Cash on Delivery checkout is not supported on the current backend. Continuing submits your RFQ with COD noted.",
   },
@@ -132,9 +134,286 @@ export default function BuyerPaymentMethodPage() {
     router.push(`/buyer/cart-rfq?${qs.toString()}`);
   };
 
+  const firstItem = items[0];
+  const firstPhoto = firstItem
+    ? resolveCartImageUrl(
+        firstItem.catalogItem.imageUrl || firstItem.catalogItem.images?.[0]?.imageUrl || ""
+      )
+    : "";
+
   return (
-    <div className="sg-home-viewport">
-      <div className="sg-home-shell sg-ck-shell no-footer">
+    <>
+      <DesktopCheckoutShell
+        title="Payment Method"
+        currentStep={3}
+        guestMode={guestMode}
+        cartCountOverride={items.length}
+      >
+        {loading ? (
+          <div className="sg-ck-dk-grid">
+            <div className="sg-ck-dk-card h-80 animate-pulse" />
+            <div className="sg-ck-dk-card h-80 animate-pulse" />
+          </div>
+        ) : error ? (
+          <div className="sg-ck-dk-card p-10 text-center">
+            <p className="text-sm font-medium text-[#B91C1C]">{error}</p>
+            <button
+              type="button"
+              className="mt-4 sg-ck-dk-primary-btn max-w-[180px]"
+              onClick={() => void loadData()}
+            >
+              Try Again
+            </button>
+          </div>
+        ) : (
+          <div className="sg-ck-dk-grid">
+            {/* Left Column: Payment Options */}
+            <div className="sg-ck-dk-card p-5 space-y-4">
+              {notice && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+                  {notice}
+                </div>
+              )}
+
+              <h2 className="text-[16px] font-extrabold text-[#17181C]">Payment Options</h2>
+
+              <div className="space-y-4 pt-1">
+                {PAYMENT_OPTIONS.map((option) => {
+                  const isSelected = selectedOption === option.id;
+                  const isOnline = option.id === "ONLINE";
+                  return (
+                    <div key={option.id} className="relative pt-2.5">
+                      <div className="flex justify-end pr-4 -mb-2.5 relative z-10">
+                        <span
+                          className={`rounded-full px-3 py-0.5 text-[11px] font-bold ${
+                            isOnline
+                              ? "bg-[#008F55] text-white"
+                              : "bg-[#F8E0C8] text-[#B87409]"
+                          }`}
+                        >
+                          {option.badge}
+                        </span>
+                      </div>
+
+                      <div
+                        role="radio"
+                        aria-checked={isSelected}
+                        tabIndex={0}
+                        onClick={() => setSelectedOption(option.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setSelectedOption(option.id);
+                          }
+                        }}
+                        className={`rounded-xl border p-4 cursor-pointer transition ${
+                          isSelected
+                            ? "border-[#D68B0E] bg-[#FFFDF8] ring-1 ring-[#D68B0E]/25"
+                            : "border-[#E9DCCB] bg-white hover:border-[#D68B0E]/60"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3.5">
+                          <div
+                            className="h-11 w-11 shrink-0 rounded-xl bg-[#FDFCF8] border border-[#E9DCCB] flex items-center justify-center"
+                            style={{ color: option.iconColor }}
+                          >
+                            <span className="material-symbols-outlined text-[22px]">
+                              {option.icon}
+                            </span>
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-[14.5px] font-bold text-[#17181C]">
+                              {option.title}
+                            </h3>
+                            <p className="text-[12.5px] text-[#5C5852] mt-0.5">
+                              {option.subtitle}
+                            </p>
+                          </div>
+
+                          <div className="text-right shrink-0">
+                            {summary.discountAmount > 0 && option.id === "ONLINE" && (
+                              <span className="block text-[11px] text-[#8F877D] line-through">
+                                {formatInr(summary.totalMrp)}
+                              </span>
+                            )}
+                            <span className="text-[15px] font-extrabold text-[#17181C]">
+                              {formatInr(summary.netAmount)}
+                            </span>
+                          </div>
+
+                          <div className={`sg-ck-radio ${isSelected ? "active" : ""}`}>
+                            {isSelected && <div className="sg-ck-radio-dot" />}
+                          </div>
+                        </div>
+
+                        {isSelected && option.backendNote && (
+                          <div className="mt-3 rounded-lg bg-[#FDFCF8] border border-[#E9DCCB] px-3 py-2 text-[12px] text-[#5C5852]">
+                            {option.backendNote}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right Column: Order Summary + Delivery Address + Proceed */}
+            <div className="sg-ck-dk-sticky-col">
+              {/* Order Summary Card */}
+              <section className="sg-ck-dk-card p-5" aria-label="Order Summary">
+                <h2 className="text-[16px] font-extrabold text-[#17181C]">Order Summary</h2>
+
+                {firstItem && (
+                  <div className="mt-3.5 flex items-center gap-3">
+                    <div className="h-14 w-14 shrink-0 rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] overflow-hidden flex items-center justify-center p-1">
+                      {firstPhoto ? (
+                        <img
+                          src={firstPhoto}
+                          alt={firstItem.catalogItem.name}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <span className="material-symbols-outlined text-[24px] text-[#8F877D]">
+                          checkroom
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-bold text-[#17181C] truncate">
+                        {firstItem.catalogItem.name}
+                        {items.length > 1 ? ` + ${items.length - 1} more` : ""}
+                      </p>
+                      <p className="text-[12.5px] text-[#5C5852]">Qty: {summary.unitSummary}</p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="my-3.5 border-t border-[#E9DCCB]" />
+
+                <div className="space-y-2 text-[13px]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#5C5852]">Total MRP</span>
+                    <span className="font-medium text-[#17181C]">
+                      {formatInr(summary.totalMrp)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#5C5852]">Offer Discount</span>
+                    <span
+                      className={
+                        summary.discountAmount > 0
+                          ? "font-bold text-[#008F55]"
+                          : "text-[#17181C]"
+                      }
+                    >
+                      {summary.discountAmount > 0
+                        ? `-${formatInr(summary.discountAmount)}`
+                        : "₹0.00"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="my-3.5 border-t border-[#E9DCCB]" />
+
+                <div className="flex items-center justify-between">
+                  <span className="text-[14.5px] font-bold text-[#17181C]">Estimated Total</span>
+                  <span className="text-[17px] font-extrabold text-[#17181C]">
+                    {formatInr(summary.netAmount)}
+                  </span>
+                </div>
+
+                {summary.discountAmount > 0 && (
+                  <div className="mt-3 flex items-center gap-2 rounded-lg bg-[#E8F6EF] px-3 py-2 text-[12px] font-semibold text-[#008F55]">
+                    <span className="material-symbols-outlined text-[16px]">sell</span>
+                    <span>
+                      You&apos;re saving {formatInr(summary.discountAmount)} on this order
+                    </span>
+                  </div>
+                )}
+              </section>
+
+              {/* Selected Delivery Address Card */}
+              <section className="sg-ck-dk-card p-5" aria-label="Delivery Address">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[15px] font-extrabold text-[#17181C]">Delivery Address</h2>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push(
+                        guestMode
+                          ? "/buyer/delivery-address?returnTo=payment&guest=1"
+                          : "/buyer/delivery-address?returnTo=payment"
+                      )
+                    }
+                    className="text-[13px] font-bold text-[#D68B0E] hover:underline"
+                  >
+                    Change
+                  </button>
+                </div>
+
+                {address ? (
+                  <div className="mt-3 rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] p-3.5 flex items-start gap-2.5">
+                    <span className="material-symbols-outlined text-[18px] text-[#D68B0E] mt-0.5">
+                      location_on
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[13.5px] font-bold text-[#17181C]">
+                          {address.fullName}
+                        </span>
+                        <span className="rounded-full bg-[#E8F6EF] px-2 py-0.5 text-[10.5px] font-bold text-[#008F55]">
+                          {address.isDefault ? "Default" : "Selected"}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[12px] leading-relaxed text-[#5C5852]">
+                        {formatFullAddress(address)}
+                      </p>
+                      <p className="mt-0.5 text-[12px] font-semibold text-[#17181C]">
+                        {address.phone}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push(
+                        guestMode
+                          ? "/buyer/delivery-address?returnTo=payment&guest=1"
+                          : "/buyer/delivery-address?returnTo=payment"
+                      )
+                    }
+                    className="mt-3 w-full sg-ck-dk-soft-btn justify-center"
+                  >
+                    Select or Add Address
+                  </button>
+                )}
+              </section>
+
+              <button
+                type="button"
+                onClick={() => handleProceed(selectedOption)}
+                className="sg-ck-dk-primary-btn"
+              >
+                <span>
+                  {guestMode
+                    ? "Sign in to Request Quote"
+                    : selectedOption === "ONLINE"
+                      ? "Proceed to Payment"
+                      : PAYMENT_OPTIONS.find((o) => o.id === selectedOption)?.ctaLabel ||
+                        "Proceed to Request Quote"}
+                </span>
+                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </DesktopCheckoutShell>
+
+      <div className="sg-home-viewport sg-ck-mobile-root">
+      <div className="sg-home-shell sg-ck-shell">
         <CheckoutStepperHeader
           title="Payment Method"
           currentStep={3}
@@ -385,7 +664,7 @@ export default function BuyerPaymentMethodPage() {
 
             {/* Bottom Trust Footer */}
             <div className="sg-ck-trust-banner" style={{ borderRadius: 10 }}>
-              <span className="material-symbols-outlined" style={{ color: "#5B13EC", fontSize: 17 }}>
+              <span className="material-symbols-outlined" style={{ color: "#D68B0E", fontSize: 17 }}>
                 verified_user
               </span>
               <span style={{ fontSize: 11.5, fontWeight: 600, color: "#4B5563" }}>
@@ -394,7 +673,9 @@ export default function BuyerPaymentMethodPage() {
             </div>
           </main>
         )}
+        <BuyerMobileBottomNav activeTab="none" guestMode={guestMode} />
       </div>
-    </div>
+      </div>
+    </>
   );
 }

@@ -216,7 +216,7 @@ const s = StyleSheet.create({
     backgroundColor: ui.surface,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: '#E8E6EF',
+    borderColor: '#E9DCCB',
     padding: 8,
     alignItems: 'center',
     justifyContent: 'center',

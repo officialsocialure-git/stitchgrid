@@ -37,9 +37,9 @@ function badgeForCategory(cat: SupplierReturnEntry['category']) {
     return { label: 'Return Requested', bg: '#FEE2E2', fg: '#B91C1C' };
   }
   if (cat === 'REFUNDED') {
-    return { label: 'Refunded', bg: '#DCFCE7', fg: '#15803D' };
+    return { label: 'Refunded', bg: '#E8F6EF', fg: '#008F55' };
   }
-  return { label: 'Cancelled', bg: '#F3F4F6', fg: '#374151' };
+  return { label: 'Cancelled', bg: '#FDFCF8', fg: '#3F3D39' };
 }
 
 export default function SupplierReturnsScreen() {
@@ -119,7 +119,7 @@ export default function SupplierReturnsScreen() {
         </ScrollView>
       ) : error && !entries.length ? (
         <View style={s.state}>
-          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#9CA3AF" />
+          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#8F877D" />
           <Text style={s.stateTitle}>Unable to load Returns</Text>
           <Text style={s.stateSub}>{error}</Text>
           <Pressable style={s.retryBtn} onPress={() => void load(false)}>
@@ -175,7 +175,7 @@ export default function SupplierReturnsScreen() {
           }
           ListEmptyComponent={
             <View style={s.emptyCard}>
-              <MaterialCommunityIcons name="cached" size={38} color="#9CA3AF" />
+              <MaterialCommunityIcons name="cached" size={38} color="#8F877D" />
               <Text style={s.emptyTitle}>No returns or cancellations</Text>
               <Text style={s.emptySub}>
                 Any buyer refund requests, processed refunds, or cancelled purchase orders will appear here.
@@ -200,7 +200,7 @@ export default function SupplierReturnsScreen() {
                         PO #{entry.order.poNumber}
                       </Text>
                       <View style={s.buyerRow}>
-                        <MaterialCommunityIcons name="domain" size={14} color="#6B7280" />
+                        <MaterialCommunityIcons name="domain" size={14} color="#5C5852" />
                         <Text style={s.buyerText} numberOfLines={1}>
                           Buyer: {entry.order.buyer?.name || 'Enterprise Buyer'}
                         </Text>
@@ -223,7 +223,7 @@ export default function SupplierReturnsScreen() {
                         <MaterialCommunityIcons
                           name="tshirt-crew-outline"
                           size={30}
-                          color="#9E82D9"
+                          color="#D68B0E"
                         />
                       )}
                     </View>
@@ -313,7 +313,7 @@ export default function SupplierReturnsScreen() {
             <View style={s.sheetHeader}>
               <Text style={s.sheetTitle}>Filter Returns</Text>
               <Pressable onPress={() => setFilterOpen(false)}>
-                <MaterialCommunityIcons name="close" size={22} color="#6B7280" />
+                <MaterialCommunityIcons name="close" size={22} color="#5C5852" />
               </Pressable>
             </View>
             {(
@@ -338,7 +338,7 @@ export default function SupplierReturnsScreen() {
                   <MaterialCommunityIcons
                     name={selected ? 'radiobox-marked' : 'radiobox-blank'}
                     size={21}
-                    color={selected ? SUPPLIER_PURPLE : '#9CA3AF'}
+                    color={selected ? SUPPLIER_PURPLE : '#8F877D'}
                   />
                 </Pressable>
               );
@@ -364,7 +364,7 @@ export default function SupplierReturnsScreen() {
                   : `Refund Details · PO #${activeEntry?.order.poNumber}`}
               </Text>
               <Pressable onPress={() => setActiveEntry(null)}>
-                <MaterialCommunityIcons name="close" size={22} color="#6B7280" />
+                <MaterialCommunityIcons name="close" size={22} color="#5C5852" />
               </Pressable>
             </View>
             {activeEntry ? (
@@ -433,7 +433,7 @@ export default function SupplierReturnsScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F6F4FA' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   scroll: { flex: 1 },
   content: {
     padding: 14,
@@ -447,19 +447,19 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 14,
     gap: 10,
-    shadowColor: '#1E1B4B',
+    shadowColor: '#17181C',
     shadowOpacity: 0.03,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
   },
   topRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  poText: { fontSize: 16, fontWeight: '800', color: '#111827' },
+  poText: { fontSize: 16, fontWeight: '800', color: '#17181C' },
   buyerRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
-  buyerText: { fontSize: 12.5, color: '#4B5563' },
+  buyerText: { fontSize: 12.5, color: '#3F3D39' },
   statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
   statusPillText: { fontSize: 11.5, fontWeight: '700' },
 
@@ -468,24 +468,24 @@ const s = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 12,
-    backgroundColor: '#F5F5F8',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EEEAF5',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     padding: 4,
   },
   thumbImg: { width: '100%', height: '100%' },
-  productName: { fontSize: 15, fontWeight: '700', color: '#111827' },
-  metaLine: { fontSize: 12.5, color: '#6B7280' },
-  metaBold: { color: '#111827', fontWeight: '700' },
+  productName: { fontSize: 15, fontWeight: '700', color: '#17181C' },
+  metaLine: { fontSize: 12.5, color: '#5C5852' },
+  metaBold: { color: '#17181C', fontWeight: '700' },
 
-  divider: { height: 1, backgroundColor: '#F3F4F6' },
+  divider: { height: 1, backgroundColor: '#FDFCF8' },
   reasonSection: { gap: 5 },
   reasonRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  reasonText: { fontSize: 12.5, color: '#6B7280', flex: 1 },
-  reasonBold: { color: '#111827', fontWeight: '600' },
+  reasonText: { fontSize: 12.5, color: '#5C5852', flex: 1 },
+  reasonBold: { color: '#17181C', fontWeight: '600' },
 
   btnRow: { flexDirection: 'row', gap: 10, marginTop: 2 },
   outlineBtn: {
@@ -494,12 +494,12 @@ const s = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#C4B5FD',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 10,
   },
-  outlineBtnText: { fontSize: 13, fontWeight: '700', color: '#111827' },
+  outlineBtnText: { fontSize: 13, fontWeight: '700', color: '#17181C' },
   primaryBtn: {
     flex: 1,
     minHeight: 42,
@@ -512,8 +512,8 @@ const s = StyleSheet.create({
   primaryBtnText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
 
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 10 },
-  stateTitle: { fontSize: 16, fontWeight: '800', color: '#111827' },
-  stateSub: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  stateTitle: { fontSize: 16, fontWeight: '800', color: '#17181C' },
+  stateSub: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
   retryBtn: {
     marginTop: 4,
     paddingHorizontal: 20,
@@ -526,13 +526,13 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 28,
     alignItems: 'center',
     gap: 8,
   },
-  emptyTitle: { fontSize: 15.5, fontWeight: '800', color: '#111827' },
-  emptySub: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  emptyTitle: { fontSize: 15.5, fontWeight: '800', color: '#17181C' },
+  emptySub: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
 
   modalBackdrop: {
     flex: 1,
@@ -551,7 +551,7 @@ const s = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#E9DCCB',
     alignSelf: 'center',
     marginBottom: 12,
   },
@@ -561,27 +561,27 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
   },
-  sheetTitle: { fontSize: 16, fontWeight: '800', color: '#111827', flex: 1 },
+  sheetTitle: { fontSize: 16, fontWeight: '800', color: '#17181C', flex: 1 },
   optionRow: {
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
   },
-  optionText: { fontSize: 14, color: '#374151', fontWeight: '600' },
+  optionText: { fontSize: 14, color: '#3F3D39', fontWeight: '600' },
   optionTextActive: { color: SUPPLIER_PURPLE, fontWeight: '700' },
   detailCard: {
-    backgroundColor: '#F8F7FC',
+    backgroundColor: '#FDFCF8',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 13,
     gap: 6,
   },
-  detailLine: { fontSize: 13, color: '#4B5563' },
-  detailStrong: { fontWeight: '700', color: '#111827' },
+  detailLine: { fontSize: 13, color: '#3F3D39' },
+  detailStrong: { fontWeight: '700', color: '#17181C' },
 });

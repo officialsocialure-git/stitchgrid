@@ -72,8 +72,24 @@ export const marketplaceService = {
     return api.get<PurchaseOrder>(`/purchase-orders/${orderId}`);
   },
 
-  createPurchaseOrder: async (quotationId: string, expectedDate?: string) => {
-    return api.post<PurchaseOrder>("/purchase-orders", { quotationId, expectedDate });
+  createPurchaseOrder: async (
+    quotationId: string,
+    expectedDate?: string,
+    deliveryAddress?: {
+      recipientName: string;
+      phone: string;
+      addressLine: string;
+      city: string;
+      state: string;
+      postalCode: string;
+      country: string;
+    }
+  ) => {
+    return api.post<PurchaseOrder>("/purchase-orders", {
+      quotationId,
+      ...(expectedDate ? { expectedDate } : {}),
+      ...(deliveryAddress ? { deliveryAddress } : {}),
+    });
   },
 
   updateOrderStatus: async (

@@ -309,7 +309,7 @@ export function SupplierSamplesView({
         );
       case "Waiting for Buyer":
         return (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#f4effc] text-[#5B13EC] border border-purple-200 shadow-2xs">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#F8E0C8] text-[#D68B0E] border border-[#E9DCCB] shadow-2xs">
             Waiting for Buyer
           </span>
         );
@@ -358,9 +358,9 @@ export function SupplierSamplesView({
           <button
             type="button"
             onClick={() => setSelectedSampleId(null)}
-            className="inline-flex items-center gap-2 font-sans font-extrabold text-xl sm:text-2xl text-slate-900 hover:text-[#5B13EC] transition-colors group"
+            className="inline-flex items-center gap-2 font-sans font-extrabold text-xl sm:text-2xl text-slate-900 hover:text-[#D68B0E] transition-colors group"
           >
-            <span className="material-symbols-outlined text-[24px] text-slate-600 group-hover:text-[#5B13EC] transition-transform group-hover:-translate-x-1">
+            <span className="material-symbols-outlined text-[24px] text-slate-600 group-hover:text-[#D68B0E] transition-transform group-hover:-translate-x-1">
               arrow_back
             </span>
             <span>Sample Details</span>
@@ -472,7 +472,7 @@ export function SupplierSamplesView({
                   onClick={() => setActiveDetailsTab("PHOTOS")}
                   className={`pb-2.5 font-bold transition-all border-b-2 whitespace-nowrap ${
                     activeDetailsTab === "PHOTOS"
-                      ? "text-[#5B13EC] border-[#5B13EC]"
+                      ? "text-[#D68B0E] border-[#D68B0E]"
                       : "text-slate-500 hover:text-slate-800 border-transparent"
                   }`}
                 >
@@ -484,7 +484,7 @@ export function SupplierSamplesView({
                   onClick={() => setActiveDetailsTab("DETAILS")}
                   className={`pb-2.5 font-semibold transition-all border-b-2 whitespace-nowrap ${
                     activeDetailsTab === "DETAILS"
-                      ? "text-[#5B13EC] border-[#5B13EC]"
+                      ? "text-[#D68B0E] border-[#D68B0E]"
                       : "text-slate-500 hover:text-slate-800 border-transparent"
                   }`}
                 >
@@ -496,7 +496,7 @@ export function SupplierSamplesView({
                   onClick={() => setActiveDetailsTab("BUYER_NOTE")}
                   className={`pb-2.5 font-semibold transition-all border-b-2 whitespace-nowrap ${
                     activeDetailsTab === "BUYER_NOTE"
-                      ? "text-[#5B13EC] border-[#5B13EC]"
+                      ? "text-[#D68B0E] border-[#D68B0E]"
                       : "text-slate-500 hover:text-slate-800 border-transparent"
                   }`}
                 >
@@ -508,7 +508,7 @@ export function SupplierSamplesView({
                   onClick={() => setActiveDetailsTab("FILES")}
                   className={`pb-2.5 font-semibold transition-all border-b-2 whitespace-nowrap ${
                     activeDetailsTab === "FILES"
-                      ? "text-[#5B13EC] border-[#5B13EC]"
+                      ? "text-[#D68B0E] border-[#D68B0E]"
                       : "text-slate-500 hover:text-slate-800 border-transparent"
                   }`}
                 >
@@ -520,7 +520,7 @@ export function SupplierSamplesView({
                   onClick={() => setActiveDetailsTab("HISTORY")}
                   className={`pb-2.5 font-semibold transition-all border-b-2 whitespace-nowrap ${
                     activeDetailsTab === "HISTORY"
-                      ? "text-[#5B13EC] border-[#5B13EC]"
+                      ? "text-[#D68B0E] border-[#D68B0E]"
                       : "text-slate-500 hover:text-slate-800 border-transparent"
                   }`}
                 >
@@ -542,9 +542,9 @@ export function SupplierSamplesView({
                 {/* Drag & Drop Upload Zone (Matches Reference Image) */}
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-purple-200 hover:border-[#5B13EC] rounded-2xl p-6 sm:p-8 text-center bg-purple-50/20 hover:bg-purple-50/40 transition-all cursor-pointer flex flex-col items-center justify-center space-y-2"
+                  className="border-2 border-dashed border-[#E9DCCB] hover:border-[#D68B0E] rounded-2xl p-6 sm:p-8 text-center bg-[#F8E0C8]/20 hover:bg-[#F8E0C8]/40 transition-all cursor-pointer flex flex-col items-center justify-center space-y-2"
                 >
-                  <div className="w-12 h-12 rounded-full bg-purple-100 text-[#5B13EC] flex items-center justify-center shadow-xs">
+                  <div className="w-12 h-12 rounded-full bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center shadow-xs">
                     <span className="material-symbols-outlined text-[26px]">cloud_upload</span>
                   </div>
 
@@ -562,10 +562,10 @@ export function SupplierSamplesView({
                       e.stopPropagation();
                       fileInputRef.current?.click();
                     }}
-                    className="mt-2 px-5 py-2 rounded-xl border border-purple-300 bg-white text-[#5B13EC] hover:bg-purple-50 text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 disabled:opacity-50"
+                    className="mt-2 px-5 py-2 rounded-xl border border-[#E9DCCB] bg-white text-[#D68B0E] hover:bg-[#F8E0C8] text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 disabled:opacity-50"
                   >
                     {uploadingPhotos ? (
-                      <span className="w-4 h-4 border-2 border-[#5B13EC]/30 border-t-[#5B13EC] rounded-full animate-spin" />
+                      <span className="w-4 h-4 border-2 border-[#D68B0E]/30 border-t-[#D68B0E] rounded-full animate-spin" />
                     ) : (
                       <span className="material-symbols-outlined text-[16px]">file_upload</span>
                     )}
@@ -595,7 +595,7 @@ export function SupplierSamplesView({
                         onClick={() => setActivePhotoIndex(idx)}
                         className={`group relative rounded-xl overflow-hidden border cursor-pointer p-1 transition-all ${
                           activePhotoIndex === idx
-                            ? "border-[#5B13EC] ring-2 ring-[#5B13EC]/20 bg-purple-50/40"
+                            ? "border-[#D68B0E] ring-2 ring-[#D68B0E]/20 bg-[#F8E0C8]/40"
                             : "border-slate-200 hover:border-slate-300"
                         }`}
                       >
@@ -635,7 +635,7 @@ export function SupplierSamplesView({
                     type="button"
                     disabled={submittingAction}
                     onClick={handleSubmitToBuyer}
-                    className="w-full sm:w-auto px-7 py-2.5 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto px-7 py-2.5 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     <span className="material-symbols-outlined text-[18px]">send</span>
                     <span>{submittingAction ? "Submitting..." : "Submit to Buyer"}</span>
@@ -673,7 +673,7 @@ export function SupplierSamplesView({
             {activeDetailsTab === "BUYER_NOTE" && (
               <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
                 <h3 className="font-sans font-extrabold text-base text-slate-900">Buyer Instructions &amp; Notes</h3>
-                <div className="p-4 rounded-xl bg-purple-50/50 border border-purple-100 text-xs sm:text-sm text-slate-800 space-y-2">
+                <div className="p-4 rounded-xl bg-[#F8E0C8]/50 border border-[#E9DCCB] text-xs sm:text-sm text-slate-800 space-y-2">
                   <p className="leading-relaxed font-medium">
                     &ldquo;{selectedSample.buyerNote}&rdquo;
                   </p>
@@ -689,7 +689,7 @@ export function SupplierSamplesView({
                 {selectedFiles.length > 0 ? selectedFiles.map((file: any, index: number) => (
                   <a key={file.url || index} href={file.url} target="_blank" rel="noreferrer" className="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-lg bg-purple-100 text-[#5B13EC] flex items-center justify-center font-bold text-xs">
+                      <div className="w-9 h-9 rounded-lg bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center font-bold text-xs">
                         {(file.mimeType || "").includes("pdf") ? "PDF" : "FILE"}
                       </div>
                       <div className="min-w-0">
@@ -711,7 +711,7 @@ export function SupplierSamplesView({
                   <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 text-xs">
                     {[...selectedHistory].reverse().map((event: any, index: number) => (
                       <div key={event.createdAt || index} className="relative">
-                        <div className="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-[#5B13EC] ring-4 ring-purple-100"></div>
+                        <div className="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-[#D68B0E] ring-4 ring-[#F8E0C8]"></div>
                         <span className="font-bold text-slate-900 block">{event.action || event.status || "Sample updated"}</span>
                         {event.note && <span className="text-slate-600 block mt-1">{event.note}</span>}
                         <span className="text-slate-500 text-[11px]">{event.createdAt ? new Date(event.createdAt).toLocaleString("en-IN") : "—"}{event.actorRole ? ` • ${event.actorRole}` : ""}</span>
@@ -826,7 +826,7 @@ export function SupplierSamplesView({
             onClick={() => setActiveTab(tab)}
             className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
               activeTab === tab
-                ? "bg-[#5B13EC] text-white shadow-xs"
+                ? "bg-[#D68B0E] text-white shadow-xs"
                 : "bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50"
             }`}
           >
@@ -847,7 +847,7 @@ export function SupplierSamplesView({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by product name, buyer or order ID..."
             aria-label="Search samples"
-            className="w-full h-12 pl-10 pr-10 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all shadow-2xs"
+            className="w-full h-12 pl-10 pr-10 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all shadow-2xs"
           />
           {searchQuery && (
             <button
@@ -868,15 +868,15 @@ export function SupplierSamplesView({
           aria-expanded={isFilterOpen}
           className={`sm:hidden relative h-12 shrink-0 rounded-2xl border px-3.5 flex items-center justify-center gap-2 transition-colors ${
             activeTab !== "All" || sampleTypeFilter !== "All" || sortBy !== "newest"
-              ? "border-purple-300 bg-purple-50 text-[#5B13EC]"
-              : "border-slate-200 bg-white text-[#5B13EC] hover:bg-purple-50"
+              ? "border-[#E9DCCB] bg-[#F8E0C8] text-[#D68B0E]"
+              : "border-slate-200 bg-white text-[#D68B0E] hover:bg-[#F8E0C8]"
           }`}
         >
           <span className="material-symbols-outlined text-[22px]">tune</span>
           <span className="text-sm font-semibold text-slate-800">Filter</span>
           <span className="material-symbols-outlined text-[18px] text-slate-500">expand_more</span>
           {(activeTab !== "All" || sampleTypeFilter !== "All" || sortBy !== "newest") && (
-            <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#5B13EC] border-2 border-white" />
+            <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#D68B0E] border-2 border-white" />
           )}
         </button>
         <div className="hidden sm:flex items-center gap-2.5">
@@ -941,7 +941,7 @@ export function SupplierSamplesView({
                     <label
                       key={tab}
                       className={`flex min-h-11 items-center gap-3 rounded-xl px-3 cursor-pointer transition-colors ${
-                        draftActiveTab === tab ? "bg-purple-50 text-[#5B13EC]" : "text-slate-700 hover:bg-slate-50"
+                        draftActiveTab === tab ? "bg-[#F8E0C8] text-[#D68B0E]" : "text-slate-700 hover:bg-slate-50"
                       }`}
                     >
                       <input
@@ -950,7 +950,7 @@ export function SupplierSamplesView({
                         value={tab}
                         checked={draftActiveTab === tab}
                         onChange={() => setDraftActiveTab(tab)}
-                        className="h-4 w-4 accent-[#5B13EC]"
+                        className="h-4 w-4 accent-[#D68B0E]"
                       />
                       <span className="flex-1 text-sm font-semibold">{tab}</span>
                       <span className="text-xs text-slate-500">({counts[tab]})</span>
@@ -965,7 +965,7 @@ export function SupplierSamplesView({
                   id="supplier-sample-type"
                   value={draftSampleType}
                   onChange={(e) => setDraftSampleType(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-800 outline-none focus:border-[#5B13EC] focus:ring-2 focus:ring-[#5B13EC]/15"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-800 outline-none focus:border-[#D68B0E] focus:ring-2 focus:ring-[#D68B0E]/15"
                 >
                   <option value="All">All Sample Types</option>
                   <option value="Final Sample">Final Sample</option>
@@ -982,7 +982,7 @@ export function SupplierSamplesView({
                   id="supplier-sample-sort"
                   value={draftSortBy}
                   onChange={(e) => setDraftSortBy(e.target.value as "newest" | "oldest" | "dueDate")}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-800 outline-none focus:border-[#5B13EC] focus:ring-2 focus:ring-[#5B13EC]/15"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-800 outline-none focus:border-[#D68B0E] focus:ring-2 focus:ring-[#D68B0E]/15"
                 >
                   <option value="newest">Newest First</option>
                   <option value="oldest">Oldest First</option>
@@ -1002,7 +1002,7 @@ export function SupplierSamplesView({
               <button
                 type="button"
                 onClick={applyFilters}
-                className="h-11 rounded-xl bg-[#5B13EC] text-sm font-bold text-white shadow-sm hover:bg-[#4d0ecf]"
+                className="h-11 rounded-xl bg-[#D68B0E] text-sm font-bold text-white shadow-sm hover:bg-[#B87409]"
               >
                 Apply Filters
               </button>
@@ -1024,7 +1024,7 @@ export function SupplierSamplesView({
         </div>
       ) : filteredSamples.length === 0 ? (
         <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-12 text-center flex flex-col items-center justify-center">
-          <div className="w-14 h-14 rounded-2xl bg-purple-50 text-[#5B13EC] flex items-center justify-center mb-3">
+          <div className="w-14 h-14 rounded-2xl bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center mb-3">
             <span className="material-symbols-outlined text-[28px]">checkroom</span>
           </div>
           <h3 className="font-bold text-sm text-slate-900">No samples found</h3>
@@ -1038,7 +1038,7 @@ export function SupplierSamplesView({
               setSearchQuery("");
               setSampleTypeFilter("All");
             }}
-            className="px-4 py-2 rounded-xl bg-purple-50 text-[#5B13EC] font-bold text-xs hover:bg-purple-100 transition-all"
+            className="px-4 py-2 rounded-xl bg-[#F8E0C8] text-[#D68B0E] font-bold text-xs hover:bg-[#F8E0C8] transition-all"
           >
             Clear Filters
           </button>
@@ -1048,18 +1048,18 @@ export function SupplierSamplesView({
           {filteredSamples.map((sample) => (
             <div
               key={sample.id}
-              className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:border-purple-200 hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-5"
+              className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:border-[#E9DCCB] hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-5"
             >
               {/* Left Column: Garment Icon, Product Name, Buyer */}
               <div className="flex items-center gap-4 min-w-0 flex-1">
-                <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-[#f4effc] text-[#5B13EC] flex items-center justify-center shrink-0 border border-purple-100">
+                <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center shrink-0 border border-[#E9DCCB]">
                   <span className="material-symbols-outlined text-[26px]">checkroom</span>
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <h3
                     onClick={() => handleOpenDetails(sample)}
-                    className="font-sans font-extrabold text-base sm:text-lg text-slate-900 truncate hover:text-[#5B13EC] cursor-pointer transition-colors"
+                    className="font-sans font-extrabold text-base sm:text-lg text-slate-900 truncate hover:text-[#D68B0E] cursor-pointer transition-colors"
                   >
                     {sample.productName}
                   </h3>
@@ -1111,7 +1111,7 @@ export function SupplierSamplesView({
                   <button
                     type="button"
                     onClick={() => handleOpenDetails(sample)}
-                    className="flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-slate-300 text-slate-800 hover:border-[#5B13EC] hover:text-[#5B13EC] font-bold text-xs transition-all shadow-2xs text-center"
+                    className="flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-slate-300 text-slate-800 hover:border-[#D68B0E] hover:text-[#D68B0E] font-bold text-xs transition-all shadow-2xs text-center"
                   >
                     View Details
                   </button>
@@ -1121,7 +1121,7 @@ export function SupplierSamplesView({
                       type="button"
                       disabled={submittingAction}
                       onClick={() => handleMarkReady(sample.id)}
-                      className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white font-bold text-xs shadow-xs transition-all active:scale-98 text-center disabled:opacity-50"
+                      className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white font-bold text-xs shadow-xs transition-all active:scale-98 text-center disabled:opacity-50"
                     >
                       Mark Ready
                     </button>

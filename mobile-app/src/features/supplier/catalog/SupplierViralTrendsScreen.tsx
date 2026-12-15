@@ -142,7 +142,7 @@ export default function SupplierViralTrendsScreen() {
         </ScrollView>
       ) : error ? (
         <View style={s.centerState}>
-          <MaterialCommunityIcons name="cloud-alert-outline" size={36} color="#98A2B3" />
+          <MaterialCommunityIcons name="cloud-alert-outline" size={36} color="#8F877D" />
           <Text style={s.stateTitle}>Unable to load Viral Trends</Text>
           <Text style={s.stateSub}>{error}</Text>
           <Pressable style={s.primaryBtn} onPress={() => void load()}>
@@ -204,11 +204,11 @@ export default function SupplierViralTrendsScreen() {
             myReels.map(reel => {
               const badgeColor =
                 reel.status === 'APPROVED'
-                  ? { bg: '#DCFCE7', fg: '#15803D', label: 'Live in Viral Trends' }
+                  ? { bg: '#E8F6EF', fg: '#008F55', label: 'Live in Viral Trends' }
                   : reel.status === 'REJECTED'
                     ? { bg: '#FEE2E2', fg: '#B91C1C', label: 'Rejected' }
                     : reel.status === 'HIDDEN'
-                      ? { bg: '#F3F4F6', fg: '#4B5563', label: 'Hidden' }
+                      ? { bg: '#FDFCF8', fg: '#3F3D39', label: 'Hidden' }
                       : { bg: '#FEF3C7', fg: '#92400E', label: 'Pending Review' };
               return (
                 <View key={reel.id} style={s.reelCard}>
@@ -234,7 +234,7 @@ export default function SupplierViralTrendsScreen() {
             })
           ) : (
             <View style={s.emptyBox}>
-              <MaterialCommunityIcons name="movie-open-outline" size={28} color="#9CA3AF" />
+              <MaterialCommunityIcons name="movie-open-outline" size={28} color="#8F877D" />
               <Text style={s.emptyTitle}>No Reels submitted yet</Text>
               <Text style={s.emptySub}>
                 Upload a 15–60s video showcasing your garment or fabric collections to feature in Viral Trends.
@@ -291,11 +291,11 @@ export default function SupplierViralTrendsScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F7F7FB' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   content: { padding: 14, paddingBottom: 28, gap: 12, width: '100%', maxWidth: 840, alignSelf: 'center' },
   centerState: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
-  stateTitle: { fontSize: 16, fontWeight: '800', color: '#111827' },
-  stateSub: { fontSize: 13, color: '#6B7280', textAlign: 'center' },
+  stateTitle: { fontSize: 16, fontWeight: '800', color: '#17181C' },
+  stateSub: { fontSize: 13, color: '#5C5852', textAlign: 'center' },
   primaryBtn: { marginTop: 6, backgroundColor: PURPLE, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10 },
   primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   heroCard: {
@@ -305,32 +305,32 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 14,
   },
   heroIconBox: {
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: '#F4EFFC',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroTitle: { fontSize: 16, fontWeight: '800', color: '#111827' },
-  heroSubtitle: { fontSize: 12.5, color: '#6B7280', marginTop: 2, lineHeight: 18 },
+  heroTitle: { fontSize: 16, fontWeight: '800', color: '#17181C' },
+  heroSubtitle: { fontSize: 12.5, color: '#5C5852', marginTop: 2, lineHeight: 18 },
   statsGrid: { flexDirection: 'row', gap: 10 },
   statTile: {
     flex: 1,
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 12,
     alignItems: 'center',
     gap: 3,
   },
   statVal: { fontSize: 18, fontWeight: '800', color: PURPLE },
-  statLbl: { fontSize: 11.5, fontWeight: '600', color: '#6B7280' },
+  statLbl: { fontSize: 11.5, fontWeight: '600', color: '#5C5852' },
   manageReelsBtn: {
     minHeight: 46,
     borderRadius: 12,
@@ -341,12 +341,12 @@ const s = StyleSheet.create({
     gap: 8,
   },
   manageReelsText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
-  sectionTitle: { fontSize: 15, fontWeight: '800', color: '#111827', marginTop: 4 },
+  sectionTitle: { fontSize: 15, fontWeight: '800', color: '#17181C', marginTop: 4 },
   reelCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 12,
     gap: 8,
   },
@@ -355,12 +355,12 @@ const s = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 11,
-    backgroundColor: '#F4EFFC',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  reelTitle: { fontSize: 14, fontWeight: '700', color: '#111827' },
-  reelMeta: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  reelTitle: { fontSize: 14, fontWeight: '700', color: '#17181C' },
+  reelMeta: { fontSize: 12, color: '#5C5852', marginTop: 2 },
   statusBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 20 },
   statusText: { fontSize: 11, fontWeight: '700' },
   modNote: { fontSize: 11.5, color: '#B91C1C', backgroundColor: '#FEF2F2', padding: 8, borderRadius: 8 },
@@ -371,15 +371,15 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 10,
   },
-  feedThumb: { width: 52, height: 52, borderRadius: 10, backgroundColor: '#F8F7FC' },
+  feedThumb: { width: 52, height: 52, borderRadius: 10, backgroundColor: '#FDFCF8' },
   feedThumbPlaceholder: {
     width: 52,
     height: 52,
     borderRadius: 10,
-    backgroundColor: '#F4EFFC',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -388,11 +388,11 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 18,
     alignItems: 'center',
     gap: 6,
   },
-  emptyTitle: { fontSize: 14, fontWeight: '700', color: '#111827' },
-  emptySub: { fontSize: 12.5, color: '#6B7280', textAlign: 'center', lineHeight: 18 },
+  emptyTitle: { fontSize: 14, fontWeight: '700', color: '#17181C' },
+  emptySub: { fontSize: 12.5, color: '#5C5852', textAlign: 'center', lineHeight: 18 },
 });

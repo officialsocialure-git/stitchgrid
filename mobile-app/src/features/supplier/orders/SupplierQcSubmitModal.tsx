@@ -13,7 +13,7 @@ const CHECKS = [
   ['buttonsZippersAccessories', 'Buttons, zippers and accessories checked'],
   ['defectsInspected', 'Defects inspected'],
 ] as const;
-const PURPLE = '#5B13B8';
+const PURPLE = '#D68B0E';
 
 export default function SupplierQcSubmitModal({ visible, orderId, poNumber, onClose, onSubmitted }: Props) {
   const [total, setTotal] = useState('');
@@ -70,13 +70,13 @@ export default function SupplierQcSubmitModal({ visible, orderId, poNumber, onCl
 
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
     <View style={s.backdrop}><View style={s.sheet}>
-      <View style={s.header}><View style={{flex:1}}><Text style={s.title}>Submit Quality Check</Text><Text style={s.sub}>PO #{poNumber}</Text></View><Pressable onPress={onClose}><MaterialCommunityIcons name="close" size={24} color="#667085"/></Pressable></View>
+      <View style={s.header}><View style={{flex:1}}><Text style={s.title}>Submit Quality Check</Text><Text style={s.sub}>PO #{poNumber}</Text></View><Pressable onPress={onClose}><MaterialCommunityIcons name="close" size={24} color="#5C5852"/></Pressable></View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:24}}>
         <Text style={s.section}>Production quantities</Text>
         {([['Total quantity produced',total,setTotal],['Quantity inspected',inspected,setInspected],['Quantity passed',passed,setPassed],['Defective quantity',defective,setDefective]] as const).map(([label,value,setter]) => <View key={label} style={s.field}><Text style={s.label}>{label}</Text><TextInput value={value} onChangeText={setter} keyboardType="number-pad" placeholder="0" style={s.input}/></View>)}
         <Text style={s.hint}>Passed + defective quantity must equal inspected quantity.</Text>
         <Text style={s.section}>Quality checklist</Text>
-        {CHECKS.map(([key,label]) => <Pressable key={key} onPress={() => setChecklist(v => ({...v,[key]:!v[key]}))} style={s.checkRow}><MaterialCommunityIcons name={checklist[key] ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} color={checklist[key] ? PURPLE : '#98A2B3'}/><Text style={s.checkText}>{label}</Text></Pressable>)}
+        {CHECKS.map(([key,label]) => <Pressable key={key} onPress={() => setChecklist(v => ({...v,[key]:!v[key]}))} style={s.checkRow}><MaterialCommunityIcons name={checklist[key] ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} color={checklist[key] ? PURPLE : '#8F877D'}/><Text style={s.checkText}>{label}</Text></Pressable>)}
         <Text style={s.section}>QC inspection photos <Text style={{color:'#D92D20'}}>*Required</Text></Text>
         <Text style={s.hint}>Add clear photos showing overall garment quality and close-up inspection.</Text>
         <Pressable style={s.upload} onPress={() => void pickPhotos(false)} disabled={uploading}><MaterialCommunityIcons name="camera-plus-outline" size={21} color={PURPLE}/><Text style={s.uploadText}>{uploading ? 'Uploading...' : 'Add QC photos'}</Text></Pressable>
@@ -93,10 +93,10 @@ export default function SupplierQcSubmitModal({ visible, orderId, poNumber, onCl
 }
 const s=StyleSheet.create({
  backdrop:{flex:1,backgroundColor:'rgba(15,23,42,.5)',justifyContent:'flex-end'},sheet:{backgroundColor:'#fff',borderTopLeftRadius:24,borderTopRightRadius:24,padding:20,maxHeight:'94%'},
- header:{flexDirection:'row',alignItems:'center',marginBottom:18},title:{fontSize:20,fontWeight:'800',color:'#172033'},sub:{fontSize:12,color:'#667085',marginTop:4},
- section:{fontSize:15,fontWeight:'800',color:'#202939',marginTop:18,marginBottom:9},field:{marginBottom:10},label:{fontSize:12,fontWeight:'700',color:'#475467',marginBottom:5},input:{borderWidth:1,borderColor:'#D0D5DD',borderRadius:11,paddingHorizontal:12,paddingVertical:10,fontSize:14,color:'#172033',backgroundColor:'#fff'},
- hint:{fontSize:11,color:'#667085',lineHeight:16},checkRow:{minHeight:42,flexDirection:'row',alignItems:'center',gap:10},checkText:{fontSize:13,color:'#344054',fontWeight:'600'},
- upload:{height:46,borderWidth:1,borderStyle:'dashed',borderColor:'#B7A0E9',borderRadius:11,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,backgroundColor:'#FAF8FF'},uploadText:{color:PURPLE,fontSize:13,fontWeight:'800'},
- photos:{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:9},thumb:{width:68,height:68,position:'relative'},image:{width:68,height:68,borderRadius:9,backgroundColor:'#F2F4F7'},remove:{position:'absolute',right:-5,top:-5,width:21,height:21,borderRadius:11,backgroundColor:'#D92D20',alignItems:'center',justifyContent:'center'},
- optional:{fontSize:11,color:'#667085',fontWeight:'500'},submit:{height:50,backgroundColor:PURPLE,borderRadius:13,alignItems:'center',justifyContent:'center',marginTop:22},submitText:{color:'#fff',fontWeight:'800',fontSize:14}
+ header:{flexDirection:'row',alignItems:'center',marginBottom:18},title:{fontSize:20,fontWeight:'800',color:'#17181C'},sub:{fontSize:12,color:'#5C5852',marginTop:4},
+ section:{fontSize:15,fontWeight:'800',color:'#17181C',marginTop:18,marginBottom:9},field:{marginBottom:10},label:{fontSize:12,fontWeight:'700',color:'#3F3D39',marginBottom:5},input:{borderWidth:1,borderColor:'#E9DCCB',borderRadius:11,paddingHorizontal:12,paddingVertical:10,fontSize:14,color:'#17181C',backgroundColor:'#fff'},
+ hint:{fontSize:11,color:'#5C5852',lineHeight:16},checkRow:{minHeight:42,flexDirection:'row',alignItems:'center',gap:10},checkText:{fontSize:13,color:'#3F3D39',fontWeight:'600'},
+ upload:{height:46,borderWidth:1,borderStyle:'dashed',borderColor:'#E9DCCB',borderRadius:11,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,backgroundColor:'#FDFCF8'},uploadText:{color:PURPLE,fontSize:13,fontWeight:'800'},
+ photos:{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:9},thumb:{width:68,height:68,position:'relative'},image:{width:68,height:68,borderRadius:9,backgroundColor:'#FDFCF8'},remove:{position:'absolute',right:-5,top:-5,width:21,height:21,borderRadius:11,backgroundColor:'#D92D20',alignItems:'center',justifyContent:'center'},
+ optional:{fontSize:11,color:'#5C5852',fontWeight:'500'},submit:{height:50,backgroundColor:PURPLE,borderRadius:13,alignItems:'center',justifyContent:'center',marginTop:22},submitText:{color:'#fff',fontWeight:'800',fontSize:14}
 });

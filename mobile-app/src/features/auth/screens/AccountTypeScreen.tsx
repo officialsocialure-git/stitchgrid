@@ -54,7 +54,7 @@ export default function AccountTypeScreen() {
               accessibilityRole="button"
               accessibilityLabel="Go back"
             >
-              <MaterialCommunityIcons name="arrow-left" size={20} color="#1F2937" />
+              <MaterialCommunityIcons name="arrow-left" size={20} color="#17181C" />
             </Pressable>
             <Image
               source={STITCHGRID_LOGO}
@@ -99,7 +99,7 @@ export default function AccountTypeScreen() {
                     Source garments, fabrics, trims and manufacturing from verified suppliers.
                   </Text>
                   <View style={styles.featurePill}>
-                    <MaterialCommunityIcons name="cart-outline" size={14} color="#6D28D9" />
+                    <MaterialCommunityIcons name="cart-outline" size={14} color="#D68B0E" />
                     <Text numberOfLines={1} adjustsFontSizeToFit style={styles.featureText}>
                       Buy  |  Request Quotes  |  Manage Orders
                     </Text>
@@ -136,7 +136,7 @@ export default function AccountTypeScreen() {
                     Showcase your manufacturing capabilities, receive RFQs, and grow your business.
                   </Text>
                   <View style={styles.featurePill}>
-                    <MaterialCommunityIcons name="cube-outline" size={14} color="#6D28D9" />
+                    <MaterialCommunityIcons name="cube-outline" size={14} color="#D68B0E" />
                     <Text numberOfLines={1} adjustsFontSizeToFit style={styles.featureText}>
                       Get RFQs  |  Share Quotes  |  Win Orders
                     </Text>
@@ -180,10 +180,10 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#EEEAF5',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#1E1B4B',
+    shadowColor: '#17181C',
     shadowOpacity: 0.08,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
@@ -192,17 +192,17 @@ const styles = StyleSheet.create({
   backSpacer: { width: 38 },
   logo: { flex: 1, maxWidth: 230, height: 54 },
   headerBlock: { marginTop: 18, marginBottom: 20, alignItems: 'center' },
-  title: { fontSize: 24, fontWeight: '800', color: '#111625', letterSpacing: -0.4, textAlign: 'center' },
-  subtitle: { marginTop: 5, fontSize: 13.5, color: '#4B5563', textAlign: 'center' },
+  title: { fontSize: 24, fontWeight: '800', color: '#17181C', letterSpacing: -0.4, textAlign: 'center' },
+  subtitle: { marginTop: 5, fontSize: 13.5, color: '#3F3D39', textAlign: 'center' },
   cardsStack: { width: '100%', gap: 16 },
   roleCard: {
     width: '100%',
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     borderWidth: 1.2,
-    borderColor: '#EAE6F3',
+    borderColor: '#E9DCCB',
     padding: 14,
-    shadowColor: '#2E1065',
+    shadowColor: '#17181C',
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
@@ -210,52 +210,52 @@ const styles = StyleSheet.create({
   },
   roleCardSelected: {
     borderWidth: 2,
-    borderColor: '#6D28D9',
-    backgroundColor: '#FCFAFF',
+    borderColor: '#D68B0E',
+    backgroundColor: '#FDFCF8',
     shadowOpacity: 0.14,
   },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   artImage: { width: 104, height: 104, flexShrink: 0, borderRadius: 14 },
   cardContent: { flex: 1, minWidth: 0, gap: 6 },
   cardTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  cardTitle: { fontSize: 19, fontWeight: '800', color: '#111625' },
+  cardTitle: { fontSize: 19, fontWeight: '800', color: '#17181C' },
   radioOuter: {
     width: 22,
     height: 22,
     borderRadius: 11,
     borderWidth: 1.8,
-    borderColor: '#8B95A5',
+    borderColor: '#6E685F',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
   },
-  radioOuterSelected: { borderColor: '#5B0EE8' },
-  radioInner: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#5B0EE8' },
-  cardDescription: { fontSize: 12.5, lineHeight: 17.5, color: '#374151' },
+  radioOuterSelected: { borderColor: '#D68B0E' },
+  radioInner: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#D68B0E' },
+  cardDescription: { fontSize: 12.5, lineHeight: 17.5, color: '#3F3D39' },
   featurePill: {
     marginTop: 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#F6F2FC',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EAE3F7',
+    borderColor: '#F8E0C8',
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 5,
   },
-  featureText: { flex: 1, fontSize: 10.5, fontWeight: '600', color: '#1F2937' },
+  featureText: { flex: 1, fontSize: 10.5, fontWeight: '600', color: '#17181C' },
   continueBtn: {
     width: '100%',
     height: 52,
     marginTop: 26,
     borderRadius: 999,
-    backgroundColor: '#5B0EE8',
+    backgroundColor: '#D68B0E',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    shadowColor: '#4C1D95',
+    shadowColor: '#D68B0E',
     shadowOpacity: 0.28,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },

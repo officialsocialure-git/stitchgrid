@@ -142,7 +142,7 @@ export default function SupplierOrderDetailsScreen() {
         </ScrollView>
       ) : error && !order ? (
         <View style={s.state}>
-          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#9CA3AF" />
+          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#8F877D" />
           <Text style={s.stateTitle}>Couldn&apos;t load order</Text>
           <Text style={s.stateSub}>{error}</Text>
           <Pressable style={s.primaryBtn} onPress={() => void load(false)}>
@@ -387,7 +387,7 @@ export default function SupplierOrderDetailsScreen() {
                       <MaterialCommunityIcons
                         name={paid ? 'check-circle' : 'clock-outline'}
                         size={18}
-                        color={paid ? SUPPLIER_GREEN : '#9CA3AF'}
+                        color={paid ? SUPPLIER_GREEN : '#8F877D'}
                       />
                       <View style={{ flex: 1 }}>
                         <Text style={s.itemName}>{m.title}</Text>
@@ -438,7 +438,7 @@ export default function SupplierOrderDetailsScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F6F4FA' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   scroll: { flex: 1 },
   content: {
     padding: 14,
@@ -452,12 +452,12 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 14,
     gap: 10,
   },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  poTitle: { fontSize: 17, fontWeight: '800', color: '#111827', flex: 1 },
+  poTitle: { fontSize: 17, fontWeight: '800', color: '#17181C', flex: 1 },
   statusBadge: {
     backgroundColor: SUPPLIER_LIGHT_PURPLE,
     paddingHorizontal: 10,
@@ -465,8 +465,8 @@ const s = StyleSheet.create({
     borderRadius: 20,
   },
   statusBadgeText: { fontSize: 11.5, fontWeight: '700', color: SUPPLIER_PURPLE },
-  metaText: { fontSize: 12.5, color: '#6B7280', lineHeight: 18 },
-  totalValue: { fontSize: 19, fontWeight: '800', color: '#111827' },
+  metaText: { fontSize: 12.5, color: '#5C5852', lineHeight: 18 },
+  totalValue: { fontSize: 19, fontWeight: '800', color: '#17181C' },
   shareChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -478,7 +478,7 @@ const s = StyleSheet.create({
   },
   shareChipText: { fontSize: 12, fontWeight: '700', color: SUPPLIER_PURPLE },
 
-  sectionTitle: { fontSize: 15, fontWeight: '800', color: '#111827' },
+  sectionTitle: { fontSize: 15, fontWeight: '800', color: '#17181C' },
   buyerCardRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   buyerAvatar: {
     width: 42,
@@ -488,7 +488,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buyerName: { fontSize: 14.5, fontWeight: '700', color: '#111827' },
+  buyerName: { fontSize: 14.5, fontWeight: '700', color: '#17181C' },
   chatChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -499,18 +499,18 @@ const s = StyleSheet.create({
     borderRadius: 10,
   },
 
-  heroImg: { width: '100%', height: 140, borderRadius: 12, backgroundColor: '#F8F7FC' },
+  heroImg: { width: '100%', height: 140, borderRadius: 12, backgroundColor: '#FDFCF8' },
   itemRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
     gap: 10,
   },
-  itemName: { fontSize: 13.5, fontWeight: '700', color: '#111827' },
-  itemAmount: { fontSize: 13.5, fontWeight: '800', color: '#111827' },
+  itemName: { fontSize: 13.5, fontWeight: '700', color: '#17181C' },
+  itemAmount: { fontSize: 13.5, fontWeight: '800', color: '#17181C' },
 
   actionWrap: { gap: 10 },
   actionLinksRow: { flexDirection: 'row', gap: 8 },
@@ -528,7 +528,7 @@ const s = StyleSheet.create({
     minHeight: 40,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#C4B5FD',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
@@ -536,10 +536,10 @@ const s = StyleSheet.create({
   outlineBtnText: { fontSize: 12.5, fontWeight: '700', color: SUPPLIER_PURPLE },
 
   addrBox: {
-    backgroundColor: '#F8F7FC',
+    backgroundColor: '#FDFCF8',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 10,
     gap: 4,
   },
@@ -549,7 +549,7 @@ const s = StyleSheet.create({
     gap: 10,
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
   },
   eventRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 4 },
   eventDot: {
@@ -559,9 +559,9 @@ const s = StyleSheet.create({
     backgroundColor: SUPPLIER_PURPLE,
     marginTop: 5,
   },
-  eventDate: { fontSize: 11, color: '#9CA3AF' },
+  eventDate: { fontSize: 11, color: '#8F877D' },
 
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 10 },
-  stateTitle: { fontSize: 16, fontWeight: '800', color: '#111827' },
-  stateSub: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  stateTitle: { fontSize: 16, fontWeight: '800', color: '#17181C' },
+  stateSub: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
 });

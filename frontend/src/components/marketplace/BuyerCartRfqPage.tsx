@@ -160,13 +160,13 @@ export default function BuyerCartRfqPage() {
           </div>
           {!success && (
             <div style={{ display: "flex", gap: 4, padding: "0 16px 10px" }}>
-              <div style={{ flex: 1, height: 4, borderRadius: 4, background: "#5B13EC" }} />
+              <div style={{ flex: 1, height: 4, borderRadius: 4, background: "#D68B0E" }} />
               <div
                 style={{
                   flex: 1,
                   height: 4,
                   borderRadius: 4,
-                  background: step === "REVIEW" ? "#5B13EC" : "#E5E7EB",
+                  background: step === "REVIEW" ? "#D68B0E" : "#E5E7EB",
                 }}
               />
             </div>
@@ -184,7 +184,7 @@ export default function BuyerCartRfqPage() {
                 width: 72,
                 height: 72,
                 borderRadius: 999,
-                background: "#22B35B",
+                background: "#008F55",
                 color: "#FFFFFF",
                 display: "inline-flex",
                 alignItems: "center",
@@ -216,7 +216,7 @@ export default function BuyerCartRfqPage() {
                     textAlign: "left",
                   }}
                 >
-                  <span className="material-symbols-outlined" style={{ color: "#5B13EC" }}>
+                  <span className="material-symbols-outlined" style={{ color: "#D68B0E" }}>
                     storefront
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -225,7 +225,7 @@ export default function BuyerCartRfqPage() {
                       {g.items.map((x) => x.catalogItem.name).join(", ")}
                     </div>
                   </div>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: "#16804A" }}>RFQ Sent ✓</span>
+                  <span style={{ fontSize: 11, fontWeight: 800, color: "#008F55" }}>RFQ Sent ✓</span>
                 </div>
               ))}
             </div>
@@ -368,7 +368,7 @@ export default function BuyerCartRfqPage() {
                 })}
 
                 <div className="sg-ck-pay-note" style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <span className="material-symbols-outlined" style={{ color: "#5B13EC", fontSize: 18 }}>
+                  <span className="material-symbols-outlined" style={{ color: "#D68B0E", fontSize: 18 }}>
                     info
                   </span>
                   <span>
@@ -402,7 +402,7 @@ export default function BuyerCartRfqPage() {
                 {groups.map((g, idx) => (
                   <div key={g.id} className="sg-ck-price-card">
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span className="material-symbols-outlined" style={{ color: "#5B13EC" }}>
+                      <span className="material-symbols-outlined" style={{ color: "#D68B0E" }}>
                         storefront
                       </span>
                       <div style={{ flex: 1 }}>
@@ -428,7 +428,7 @@ export default function BuyerCartRfqPage() {
                           }}
                         >
                           <span style={{ fontWeight: 600 }}>{row.catalogItem.name}</span>
-                          <span style={{ fontWeight: 700, color: "#5B13EC" }}>
+                          <span style={{ fontWeight: 700, color: "#D68B0E" }}>
                             {row.quantity.toLocaleString("en-IN")} {pluralizeUnitLabel(unit, row.quantity)}
                           </span>
                         </div>

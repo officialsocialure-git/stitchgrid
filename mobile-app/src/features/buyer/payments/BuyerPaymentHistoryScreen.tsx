@@ -34,7 +34,7 @@ const dateLabel = (value: string) => {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
 const statusStyle = (status: string) => {
-  if (['PAID', 'RELEASED', 'PROCESSED'].includes(status)) return { bg: '#E8F8F0', fg: '#087653' };
+  if (['PAID', 'RELEASED', 'PROCESSED'].includes(status)) return { bg: '#E8F6EF', fg: '#008F55' };
   if (['FAILED', 'REFUNDED', 'REJECTED'].includes(status)) return { bg: '#FDECEC', fg: '#B42318' };
   return { bg: '#FFF3DE', fg: '#9A5B00' };
 };
@@ -140,19 +140,19 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 13, lineHeight: 19, color: ui.muted },
   card: { backgroundColor: ui.surface, borderWidth: 1, borderColor: ui.border, borderRadius: 16, padding: 15, gap: 9 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  amount: { fontSize: 20, fontWeight: '700', color: '#5314B8' },
+  amount: { fontSize: 20, fontWeight: '700', color: '#D68B0E' },
   po: { fontSize: 12, color: ui.muted, marginTop: 4, lineHeight: 17 },
   badge: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 18 },
   badgeText: { fontSize: 10, fontWeight: '700' },
-  divider: { height: 1, backgroundColor: '#ECEEF2' },
+  divider: { height: 1, backgroundColor: '#E9DCCB' },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   infoLabel: { fontSize: 12, color: ui.muted },
   infoValue: { flex: 1, textAlign: 'right', fontSize: 12, color: ui.ink, fontWeight: '600' },
-  refund: { backgroundColor: '#F8F5FC', borderRadius: 10, padding: 10, gap: 4 },
+  refund: { backgroundColor: '#FDFCF8', borderRadius: 10, padding: 10, gap: 4 },
   refundTitle: { fontSize: 12, fontWeight: '700', color: ui.ink },
   refundStatus: { fontSize: 11, color: ui.muted, lineHeight: 16 },
   state: { backgroundColor: ui.surface, borderWidth: 1, borderColor: ui.border, borderRadius: 15, padding: 22, alignItems: 'center', gap: 9 },
   stateTitle: { fontSize: 15, fontWeight: '700', color: ui.ink },
-  retry: { backgroundColor: '#F1EAFE', borderRadius: 10, paddingHorizontal: 16, paddingVertical: 10 },
+  retry: { backgroundColor: '#FDFCF8', borderRadius: 10, paddingHorizontal: 16, paddingVertical: 10 },
   retryText: { fontSize: 13, fontWeight: '700', color: ui.accent },
 });

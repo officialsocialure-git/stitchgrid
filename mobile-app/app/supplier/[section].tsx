@@ -74,7 +74,7 @@ export default function SupplierSectionScreen() {
 
   const title = labels[section] || 'Supplier Workspace';
   return (
-    <View style={{ flex: 1, backgroundColor: '#F7F8FC' }}>
+    <View style={{ flex: 1, backgroundColor: '#FDFCF8' }}>
       <AppHeader isBack role="SUPPLIER" title={title} showLogo={false} />
       <View style={styles.container}>
         <Text style={styles.brand}>STITCHGRID</Text>
@@ -88,6 +88,6 @@ export default function SupplierSectionScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: ui.canvas, alignItems: 'center', justifyContent: 'center', padding: 28 },
   brand: { color: ui.accent, fontSize: 24, fontWeight: '700' },
-  title: { marginTop: 18, color: '#24212A', fontSize: 20, fontWeight: '700' },
-  note: { marginTop: 10, color: '#77717D', fontSize: 14, textAlign: 'center', lineHeight: 21 },
+  title: { marginTop: 18, color: '#17181C', fontSize: 20, fontWeight: '700' },
+  note: { marginTop: 10, color: '#5C5852', fontSize: 14, textAlign: 'center', lineHeight: 21 },
 });

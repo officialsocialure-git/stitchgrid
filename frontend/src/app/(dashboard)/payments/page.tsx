@@ -99,7 +99,7 @@ export default function PaymentsPage() {
           } finally { setBusy(""); }
         },
         modal: { ondismiss: () => setBusy("") },
-        theme: { color: "#5B13EC" }
+        theme: { color: "#D68B0E" }
       });
       checkoutInstance.on("payment.failed", (response: any) => {
         setError(response?.error?.description || "Payment failed. You can retry this milestone.");
@@ -210,10 +210,10 @@ export default function PaymentsPage() {
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold text-slate-900">Bank & Payment Details</h2><p className="text-sm text-slate-500">Payment details are collected after login, not during registration.</p></div><Badge variant={statusTone(profile.status || "NOT_STARTED") as any}>{profile.status || "NOT STARTED"}</Badge></div>
             <form onSubmit={saveSetup} className="mt-5 grid gap-4 md:grid-cols-2">
-              <label className="text-sm font-medium text-slate-700">Account holder name<input required value={setup.accountHolderName} onChange={e => { setupDirtyRef.current = true; setSetup(s => ({...s, accountHolderName:e.target.value})); }} className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 outline-none focus:border-violet-600"/></label>
-              <label className="text-sm font-medium text-slate-700">Bank name<input required value={setup.bankName} onChange={e => { setupDirtyRef.current = true; setSetup(s => ({...s, bankName:e.target.value})); }} className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 outline-none focus:border-violet-600"/></label>
-              <label className="text-sm font-medium text-slate-700">Bank account last 4 digits<input required maxLength={4} pattern="\d{4}" value={setup.bankAccountLast4} onChange={e => { setupDirtyRef.current = true; setSetup(s => ({...s, bankAccountLast4:e.target.value.replace(/\D/g,"").slice(0,4)})); }} className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 outline-none focus:border-violet-600"/></label>
-              <label className="text-sm font-medium text-slate-700">IFSC (masked)<input required value={setup.ifscMasked} onChange={e => { setupDirtyRef.current = true; setSetup(s => ({...s, ifscMasked:e.target.value.toUpperCase()})); }} placeholder="SBIN****123" className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 outline-none focus:border-violet-600"/></label>
+              <label className="text-sm font-medium text-slate-700">Account holder name<input required value={setup.accountHolderName} onChange={e => { setupDirtyRef.current = true; setSetup(s => ({...s, accountHolderName:e.target.value})); }} className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 outline-none focus:border-[#D68B0E]"/></label>
+              <label className="text-sm font-medium text-slate-700">Bank name<input required value={setup.bankName} onChange={e => { setupDirtyRef.current = true; setSetup(s => ({...s, bankName:e.target.value})); }} className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 outline-none focus:border-[#D68B0E]"/></label>
+              <label className="text-sm font-medium text-slate-700">Bank account last 4 digits<input required maxLength={4} pattern="\d{4}" value={setup.bankAccountLast4} onChange={e => { setupDirtyRef.current = true; setSetup(s => ({...s, bankAccountLast4:e.target.value.replace(/\D/g,"").slice(0,4)})); }} className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 outline-none focus:border-[#D68B0E]"/></label>
+              <label className="text-sm font-medium text-slate-700">IFSC (masked)<input required value={setup.ifscMasked} onChange={e => { setupDirtyRef.current = true; setSetup(s => ({...s, ifscMasked:e.target.value.toUpperCase()})); }} placeholder="SBIN****123" className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 outline-none focus:border-[#D68B0E]"/></label>
               <div className="md:col-span-2 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">This form stores only masked account information. Full bank details and KYC must be completed through an approved Razorpay Route onboarding flow before payouts can be activated. STITCHGRID does not store full bank account numbers.</div>
               <div className="md:col-span-2"><Button type="submit" loading={busy === "setup"}>Save Payment Details</Button></div>
             </form>
@@ -246,7 +246,7 @@ export default function PaymentsPage() {
                       <Button loading={busy === m.id} disabled={!proofUrls[m.id]} onClick={() => submitProof(m.id)}>Submit Proof</Button>
                     </div>}
                     {isBuyer && m.status === "PROOF_SUBMITTED" && <div className="space-y-2 rounded-xl bg-slate-50 p-3">
-                      <a href={resolveProofUrl(m.proofUrl)} target="_blank" rel="noreferrer" className="text-sm font-semibold text-violet-700 underline">View supplier proof</a>
+                      <a href={resolveProofUrl(m.proofUrl)} target="_blank" rel="noreferrer" className="text-sm font-semibold text-[#B87409] underline">View supplier proof</a>
                       {m.completionNote && <p className="text-sm text-slate-600">{m.completionNote}</p>}
                       <input value={rejectReasons[m.id] || ""} onChange={e => setRejectReasons(s => ({...s,[m.id]:e.target.value}))} placeholder="Reason (required if rejecting)" className="h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"/>
                       <div className="flex flex-wrap gap-2"><Button loading={busy === m.id} onClick={() => reviewProof(m.id,"APPROVE")}>Approve Milestone</Button><Button variant="outline" loading={busy === m.id} onClick={() => reviewProof(m.id,"REJECT")}>Reject with Reason</Button></div>

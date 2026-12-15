@@ -334,7 +334,7 @@ const MemoMarketplaceProductCard = memo(function MarketplaceProductCard({
             />
           ) : (
             <View style={styles.noPhoto}>
-              <MaterialCommunityIcons name="image-outline" size={34} color="#A3A3A3" />
+              <MaterialCommunityIcons name="image-outline" size={34} color="#8F877D" />
             </View>
           )}
         </Pressable>
@@ -348,7 +348,7 @@ const MemoMarketplaceProductCard = memo(function MarketplaceProductCard({
           <MaterialCommunityIcons
             name={isSaved ? 'heart' : 'heart-outline'}
             size={21}
-            color={isSaved ? '#F43F5E' : '#374151'}
+            color={isSaved ? '#F43F5E' : '#3F3D39'}
           />
         </Pressable>
       </View>
@@ -372,7 +372,7 @@ const MemoMarketplaceProductCard = memo(function MarketplaceProductCard({
 
         <View style={styles.supplierLocationRow}>
           <View style={styles.supplierLeft}>
-            <MaterialCommunityIcons name="factory" size={12} color="#374151" />
+            <MaterialCommunityIcons name="factory" size={12} color="#3F3D39" />
             <Text numberOfLines={1} style={styles.supplierName}>
               {org?.name || 'Verified Supplier'}
             </Text>
@@ -382,7 +382,7 @@ const MemoMarketplaceProductCard = memo(function MarketplaceProductCard({
           </View>
           {!!locationLabel && (
             <View style={styles.locationRight}>
-              <MaterialCommunityIcons name="map-marker" size={11.5} color="#4B5563" />
+              <MaterialCommunityIcons name="map-marker" size={11.5} color="#3F3D39" />
               <Text numberOfLines={1} style={styles.locationText}>
                 {locationLabel}
               </Text>
@@ -402,7 +402,7 @@ const MemoMarketplaceProductCard = memo(function MarketplaceProductCard({
           <MaterialCommunityIcons
             name={highlight.icon}
             size={13.5}
-            color={highlight.tone === 'green' ? '#16A34A' : '#F97316'}
+            color={highlight.tone === 'green' ? '#008F55' : '#F97316'}
           />
           <Text
             numberOfLines={1}
@@ -417,7 +417,7 @@ const MemoMarketplaceProductCard = memo(function MarketplaceProductCard({
         <MaterialCommunityIcons
           name="chevron-right"
           size={15}
-          color={highlight.tone === 'green' ? '#16A34A' : '#C2590A'}
+          color={highlight.tone === 'green' ? '#008F55' : '#C2590A'}
         />
       </Pressable>
     </View>
@@ -1375,11 +1375,11 @@ export default function BuyerProductMarketplaceScreen({
       {selectedCategorySlug && selectedCategorySlug !== 'all-categories' ? (
         <View style={[styles.categoryListingHeader, { paddingTop: insets.top, minHeight: 58 + insets.top }]}>
           <Pressable onPress={() => router.canGoBack() ? router.back() : clearFilters()} style={styles.categoryBackButton} accessibilityRole="button" accessibilityLabel="Go back">
-            <MaterialCommunityIcons name="arrow-left" size={25} color="#151827" />
+            <MaterialCommunityIcons name="arrow-left" size={25} color="#17181C" />
           </Pressable>
           <Text numberOfLines={1} style={styles.categoryListingTitle}>{activeCategoryTitle} Category</Text>
           <Pressable onPress={() => router.push({ pathname: '/buyer/search', params: guestMode ? { guest: '1' } : undefined } as any)} style={styles.categorySearchButton} accessibilityRole="button" accessibilityLabel="Search products">
-            <MaterialCommunityIcons name="magnify" size={22} color="#202536" />
+            <MaterialCommunityIcons name="magnify" size={22} color="#17181C" />
           </Pressable>
         </View>
       ) : null}
@@ -1413,7 +1413,7 @@ export default function BuyerProductMarketplaceScreen({
         {!selectedCategorySlug || selectedCategorySlug === 'all-categories' ? (
         <View style={styles.searchActionsRow}>
           <View style={styles.searchBar}>
-            <MaterialCommunityIcons name="magnify" size={21} color="#182332" />
+            <MaterialCommunityIcons name="magnify" size={21} color="#17181C" />
             <Pressable
               style={{ flex: 1, minWidth: 0, height: '100%', justifyContent: 'center' }}
               onPress={() =>
@@ -1425,7 +1425,7 @@ export default function BuyerProductMarketplaceScreen({
               accessibilityRole="button"
               accessibilityLabel="Open product, supplier and category search"
             >
-              <Text style={[styles.searchInput, { color: search ? '#202536' : '#858092' }]} numberOfLines={1}>
+              <Text style={[styles.searchInput, { color: search ? '#17181C' : '#6E685F' }]} numberOfLines={1}>
                 {search || 'Search for products, suppliers, categories...'}
               </Text>
             </Pressable>
@@ -1435,7 +1435,7 @@ export default function BuyerProductMarketplaceScreen({
                 accessibilityRole="button"
                 accessibilityLabel="Clear search"
               >
-                <MaterialCommunityIcons name="close-circle" size={18} color="#8B90A0" />
+                <MaterialCommunityIcons name="close-circle" size={18} color="#6E685F" />
               </Pressable>
             )}
           </View>
@@ -1445,13 +1445,13 @@ export default function BuyerProductMarketplaceScreen({
             accessibilityRole="button"
             accessibilityLabel="Search using an image"
           >
-            <MaterialCommunityIcons name="image-search-outline" size={23} color="#182332" />
+            <MaterialCommunityIcons name="image-search-outline" size={23} color="#17181C" />
           </Pressable>
         </View>
         ) : null}
 
         {(!selectedCategorySlug || selectedCategorySlug === 'all-categories') && searchSuggestionsVisible && searchSuggestions.length > 0 ? (
-          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E8E3F0', marginTop: -7, overflow: 'hidden' }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E9DCCB', marginTop: -7, overflow: 'hidden' }}>
             {searchSuggestions.map((suggestion, index) => (
               <Pressable
                 key={`${suggestion}-${index}`}
@@ -1459,11 +1459,11 @@ export default function BuyerProductMarketplaceScreen({
                   setSearch(suggestion);
                   setSearchSuggestionsVisible(false);
                 }}
-                style={{ minHeight: 42, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: index === searchSuggestions.length - 1 ? 0 : 1, borderBottomColor: '#F0EDF5' }}
+                style={{ minHeight: 42, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: index === searchSuggestions.length - 1 ? 0 : 1, borderBottomColor: '#FDFCF8' }}
               >
-                <MaterialCommunityIcons name="magnify" size={16} color="#858092" />
-                <Text style={{ color: '#202536', fontSize: 13, flex: 1 }}>{suggestion}</Text>
-                <MaterialCommunityIcons name="arrow-up-left" size={15} color="#A09AAA" />
+                <MaterialCommunityIcons name="magnify" size={16} color="#6E685F" />
+                <Text style={{ color: '#17181C', fontSize: 13, flex: 1 }}>{suggestion}</Text>
+                <MaterialCommunityIcons name="arrow-up-left" size={15} color="#8F877D" />
               </Pressable>
             ))}
           </View>
@@ -1488,25 +1488,25 @@ export default function BuyerProductMarketplaceScreen({
               <Text style={styles.categoryFilterChipText}>Filters</Text>
             </Pressable>
             <Pressable style={styles.categoryFilterChip} onPress={() => setSortOpen(true)}>
-              <MaterialCommunityIcons name="sort" size={15} color="#7C3AED" />
+              <MaterialCommunityIcons name="sort" size={15} color="#D68B0E" />
               <Text style={styles.categoryFilterChipText}>Sort By</Text>
-              <MaterialCommunityIcons name="chevron-down" size={15} color="#55515F" />
+              <MaterialCommunityIcons name="chevron-down" size={15} color="#3F3D39" />
             </Pressable>
             <Pressable style={styles.categoryFilterChip} onPress={() => openCategoryFilters('Price')}>
-              <MaterialCommunityIcons name="currency-inr" size={15} color="#16A34A" />
+              <MaterialCommunityIcons name="currency-inr" size={15} color="#008F55" />
               <Text style={styles.categoryFilterChipText}>Price</Text>
-              <MaterialCommunityIcons name="chevron-down" size={15} color="#55515F" />
+              <MaterialCommunityIcons name="chevron-down" size={15} color="#3F3D39" />
             </Pressable>
             <Pressable style={styles.categoryFilterChip} onPress={() => openCategoryFilters('Rating')}>
               <MaterialCommunityIcons name="star" size={15} color="#E5A000" />
               <Text style={styles.categoryFilterChipText}>Rating</Text>
-              <MaterialCommunityIcons name="chevron-down" size={15} color="#55515F" />
+              <MaterialCommunityIcons name="chevron-down" size={15} color="#3F3D39" />
             </Pressable>
             {isGarmentCategory ? (
               <Pressable style={styles.categoryFilterChip} onPress={() => openCategoryFilters('Gender')}>
-                <MaterialCommunityIcons name="gender-male-female" size={15} color="#D9469B" />
+                <MaterialCommunityIcons name="gender-male-female" size={15} color="#D68B0E" />
                 <Text style={styles.categoryFilterChipText}>Gender</Text>
-                <MaterialCommunityIcons name="chevron-down" size={15} color="#55515F" />
+                <MaterialCommunityIcons name="chevron-down" size={15} color="#3F3D39" />
               </Pressable>
             ) : null}
           </ScrollView>
@@ -1552,7 +1552,7 @@ export default function BuyerProductMarketplaceScreen({
         {!paramCategorySlug && !paramSearch ? (
           <View style={styles.homeQuickFilters}>
             <Pressable style={styles.homeQuickFilterItem} onPress={() => setSortOpen(true)}>
-              <MaterialCommunityIcons name="sort" size={17} color="#252331" />
+              <MaterialCommunityIcons name="sort" size={17} color="#17181C" />
               <Text style={styles.homeQuickFilterText}>Sort</Text>
             </Pressable>
             <View style={styles.homeQuickFilterDivider} />
@@ -1565,7 +1565,7 @@ export default function BuyerProductMarketplaceScreen({
               { text: 'Cancel', style: 'cancel' },
             ])}>
               <Text style={styles.homeQuickFilterText}>Category</Text>
-              <MaterialCommunityIcons name="chevron-down" size={16} color="#252331" />
+              <MaterialCommunityIcons name="chevron-down" size={16} color="#17181C" />
             </Pressable>
             <View style={styles.homeQuickFilterDivider} />
             <Pressable style={styles.homeQuickFilterItem} onPress={() => Alert.alert('Choose gender', 'Filter garment products by gender.', [
@@ -1577,11 +1577,11 @@ export default function BuyerProductMarketplaceScreen({
               { text: 'Cancel', style: 'cancel' },
             ])}>
               <Text style={styles.homeQuickFilterText}>Gender</Text>
-              <MaterialCommunityIcons name="chevron-down" size={16} color="#252331" />
+              <MaterialCommunityIcons name="chevron-down" size={16} color="#17181C" />
             </Pressable>
             <View style={styles.homeQuickFilterDivider} />
             <Pressable style={styles.homeQuickFilterItem} onPress={() => setFilterOpen(true)}>
-              <MaterialCommunityIcons name="tune-variant" size={16} color="#252331" />
+              <MaterialCommunityIcons name="tune-variant" size={16} color="#17181C" />
               <Text style={styles.homeQuickFilterText}>Filters</Text>
             </Pressable>
           </View>
@@ -1729,7 +1729,7 @@ export default function BuyerProductMarketplaceScreen({
             <ProductGridSkeleton count={6} />
           ) : error ? (
             <View style={styles.state}>
-              <MaterialCommunityIcons name="cloud-alert-outline" size={32} color="#9CA3AF" />
+              <MaterialCommunityIcons name="cloud-alert-outline" size={32} color="#8F877D" />
               <Text style={styles.stateTitle}>Couldn't load products</Text>
               <Text style={styles.stateText}>{error}</Text>
               <Pressable onPress={() => void loadProducts()}>
@@ -1738,7 +1738,7 @@ export default function BuyerProductMarketplaceScreen({
             </View>
           ) : (
             <View style={styles.state}>
-              <MaterialCommunityIcons name="package-variant" size={36} color="#A1A1AA" />
+              <MaterialCommunityIcons name="package-variant" size={36} color="#8F877D" />
               <Text style={styles.stateTitle}>
                 {customizationOnly && readyStockOnly
                   ? 'No customizable ready-stock products found'
@@ -1790,7 +1790,7 @@ export default function BuyerProductMarketplaceScreen({
           <View style={styles.filterSheet}>
             <View style={styles.sheetHeader}>
               <Pressable onPress={discardCategoryFilters} style={styles.filterBackButton}>
-                <MaterialCommunityIcons name="arrow-left" size={24} color="#171827" />
+                <MaterialCommunityIcons name="arrow-left" size={24} color="#17181C" />
               </Pressable>
               <Text style={styles.sheetTitle}>Filters</Text>
               <Pressable onPress={clearCategoryFilters}>
@@ -1823,18 +1823,18 @@ export default function BuyerProductMarketplaceScreen({
                 {activeFilterTab === 'Category' ? <>
                   <Text style={styles.filterSectionTitle}>Category</Text>
                   <View style={styles.filterSearchBox}>
-                    <MaterialCommunityIcons name="magnify" size={18} color="#8B8793" />
-                    <TextInput value={categoryFilterSearch} onChangeText={setCategoryFilterSearch} placeholder="Search category" placeholderTextColor="#96919E" style={styles.filterSearchInput} />
-                    {!!categoryFilterSearch && <Pressable onPress={() => setCategoryFilterSearch('')}><MaterialCommunityIcons name="close-circle" size={17} color="#8B8793" /></Pressable>}
+                    <MaterialCommunityIcons name="magnify" size={18} color="#6E685F" />
+                    <TextInput value={categoryFilterSearch} onChangeText={setCategoryFilterSearch} placeholder="Search category" placeholderTextColor="#6E685F" style={styles.filterSearchInput} />
+                    {!!categoryFilterSearch && <Pressable onPress={() => setCategoryFilterSearch('')}><MaterialCommunityIcons name="close-circle" size={17} color="#6E685F" /></Pressable>}
                   </View>
                   <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={styles.categoryOptionsList}>
                     <Pressable onPress={() => setSubcategory('')} style={styles.filterCheckRow}>
-                      <MaterialCommunityIcons name={!subcategory ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={!subcategory ? ui.accent : '#85818B'} />
+                      <MaterialCommunityIcons name={!subcategory ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={!subcategory ? ui.accent : '#6E685F'} />
                       <Text style={styles.categoryOptionText}>All Categories</Text>
                     </Pressable>
                     {modalSubcategories.filter(label => label.toLowerCase().includes(categoryFilterSearch.trim().toLowerCase())).map(label => (
                       <Pressable key={label} onPress={() => setSubcategory(current => current === label ? '' : label)} style={styles.filterCheckRow}>
-                        <MaterialCommunityIcons name={subcategory === label ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={subcategory === label ? ui.accent : '#85818B'} />
+                        <MaterialCommunityIcons name={subcategory === label ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={subcategory === label ? ui.accent : '#6E685F'} />
                         <Text style={styles.categoryOptionText}>{label}</Text>
                       </Pressable>
                     ))}
@@ -1858,11 +1858,11 @@ export default function BuyerProductMarketplaceScreen({
                 </> : null}
                 {activeFilterTab === 'Brand' ? <>
                   <Text style={styles.filterSectionTitle}>Supplier / Brand</Text>
-                  <TextInput value={brandFilter} onChangeText={setBrandFilter} placeholder="Search supplier or brand name" placeholderTextColor="#96919E" style={styles.priceInput} />
+                  <TextInput value={brandFilter} onChangeText={setBrandFilter} placeholder="Search supplier or brand name" placeholderTextColor="#6E685F" style={styles.priceInput} />
                 </> : null}
                 {activeFilterTab === 'Tags' ? <>
                   <Text style={styles.filterSectionTitle}>Product Tags / Keywords</Text>
-                  <TextInput value={tagFilter} onChangeText={setTagFilter} placeholder="Search tags, material or product keywords" placeholderTextColor="#96919E" style={styles.priceInput} />
+                  <TextInput value={tagFilter} onChangeText={setTagFilter} placeholder="Search tags, material or product keywords" placeholderTextColor="#6E685F" style={styles.priceInput} />
                 </> : null}
                 {activeFilterTab === 'Discount' ? <>
                   <Text style={styles.filterSectionTitle}>Minimum Active Discount</Text>
@@ -1891,13 +1891,13 @@ export default function BuyerProductMarketplaceScreen({
                       ))}
                     </View>
                   ) : (
-                    <TextInput value={sizeFilter} onChangeText={setSizeFilter} placeholder="Enter trim size" placeholderTextColor="#96919E" style={styles.priceInput} />
+                    <TextInput value={sizeFilter} onChangeText={setSizeFilter} placeholder="Enter trim size" placeholderTextColor="#6E685F" style={styles.priceInput} />
                   )}
                 </> : null}
                 {activeFilterTab === 'GSM' ? <>
                   <Text style={styles.filterSectionTitle}>Fabric GSM</Text>
                   <Text style={styles.filterHelpText}>Enter the exact GSM value to match product specifications.</Text>
-                  <TextInput value={gsmFilter} onChangeText={value => setGsmFilter(value.replace(/[^0-9]/g, ''))} keyboardType="number-pad" placeholder="e.g. 180" placeholderTextColor="#96919E" style={styles.priceInput} />
+                  <TextInput value={gsmFilter} onChangeText={value => setGsmFilter(value.replace(/[^0-9]/g, ''))} keyboardType="number-pad" placeholder="e.g. 180" placeholderTextColor="#6E685F" style={styles.priceInput} />
                 </> : null}
                 {activeFilterTab === 'Finish' ? <>
                   <Text style={styles.filterSectionTitle}>Finish / Color Finish</Text>
@@ -1914,7 +1914,7 @@ export default function BuyerProductMarketplaceScreen({
                   <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={styles.categoryOptionsList}>
                     {['All', 'Men', 'Women', 'Girls', 'Boys', 'Unisex'].map(value => (
                       <Pressable key={value} onPress={() => setGender(value)} style={styles.filterCheckRow}>
-                        <MaterialCommunityIcons name={gender === value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={gender === value ? ui.accent : '#85818B'} />
+                        <MaterialCommunityIcons name={gender === value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={gender === value ? ui.accent : '#6E685F'} />
                         <Text style={styles.categoryOptionText}>{value}</Text>
                       </Pressable>
                     ))}
@@ -1930,7 +1930,7 @@ export default function BuyerProductMarketplaceScreen({
                   <View style={styles.filterCheckboxList}>
                     {['', '1-100', '101-500', '501-1000', '1001-5000', '5001-10000', '10000+'].map(value => (
                       <Pressable key={value || 'any'} onPress={() => setMoq(value)} style={styles.filterCheckRow}>
-                        <MaterialCommunityIcons name={moq === value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={moq === value ? ui.accent : '#85818B'} />
+                        <MaterialCommunityIcons name={moq === value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={moq === value ? ui.accent : '#6E685F'} />
                         <Text style={styles.categoryOptionText}>{value || 'Any MOQ'}</Text>
                       </Pressable>
                     ))}
@@ -1944,9 +1944,9 @@ export default function BuyerProductMarketplaceScreen({
                     <Text style={styles.priceFieldLabel}>Maximum price</Text>
                   </View>
                   <View style={styles.priceInputs}>
-                    <TextInput keyboardType="numeric" value={minPrice} onChangeText={value => setMinPrice(value.replace(/[^0-9]/g, ''))} placeholder="e.g. ₹100" placeholderTextColor="#96919E" style={styles.priceInput} />
+                    <TextInput keyboardType="numeric" value={minPrice} onChangeText={value => setMinPrice(value.replace(/[^0-9]/g, ''))} placeholder="e.g. ₹100" placeholderTextColor="#6E685F" style={styles.priceInput} />
                     <Text style={styles.toText}>to</Text>
-                    <TextInput keyboardType="numeric" value={maxPrice} onChangeText={value => setMaxPrice(value.replace(/[^0-9]/g, ''))} placeholder="e.g. ₹2,000" placeholderTextColor="#96919E" style={styles.priceInput} />
+                    <TextInput keyboardType="numeric" value={maxPrice} onChangeText={value => setMaxPrice(value.replace(/[^0-9]/g, ''))} placeholder="e.g. ₹2,000" placeholderTextColor="#6E685F" style={styles.priceInput} />
                   </View>
                   <Text style={styles.priceHint}>Enter your expected unit price.</Text>
                   <Text style={styles.priceQuickTitle}>Quick select</Text>
@@ -1962,14 +1962,14 @@ export default function BuyerProductMarketplaceScreen({
                       const selected = minPrice === option.min && maxPrice === option.max;
                       return (
                         <Pressable key={option.label} onPress={() => { setMinPrice(option.min); setMaxPrice(option.max); }} style={styles.filterCheckRow}>
-                          <MaterialCommunityIcons name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={selected ? ui.accent : '#85818B'} />
+                          <MaterialCommunityIcons name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={selected ? ui.accent : '#6E685F'} />
                           <Text style={styles.categoryOptionText}>{option.label}</Text>
                         </Pressable>
                       );
                     })}
                   </View>
                   <View style={styles.priceInfoNote}>
-                    <MaterialCommunityIcons name="information-outline" size={17} color="#77718A" />
+                    <MaterialCommunityIcons name="information-outline" size={17} color="#5C5852" />
                     <Text style={styles.filterHelpText}>Prices are in INR (₹); units follow each product listing.</Text>
                   </View>
                 </> : null}
@@ -1978,7 +1978,7 @@ export default function BuyerProductMarketplaceScreen({
                   <View style={styles.filterCheckboxList}>
                     {['', 'Manufacturer', 'Garment', 'Fabric', 'Trims', 'Sampling'].map(value => (
                       <Pressable key={value || 'all'} onPress={() => setSupplierType(value)} style={styles.filterCheckRow}>
-                        <MaterialCommunityIcons name={supplierType === value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={supplierType === value ? ui.accent : '#85818B'} />
+                        <MaterialCommunityIcons name={supplierType === value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={supplierType === value ? ui.accent : '#6E685F'} />
                         <Text style={styles.categoryOptionText}>{value || 'All suppliers'}</Text>
                       </Pressable>
                     ))}
@@ -2000,7 +2000,7 @@ export default function BuyerProductMarketplaceScreen({
                       : ['Cotton', 'Denim', 'Polyester', 'Linen', 'Silk', 'Rayon', 'Knitted', 'Woven', 'Fleece', 'Wool', 'Nylon', 'Blended']
                     ).map(value => (
                       <Pressable key={value} onPress={() => setMaterial(material === value ? '' : value)} style={styles.filterCheckRow}>
-                        <MaterialCommunityIcons name={material === value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={material === value ? ui.accent : '#85818B'} />
+                        <MaterialCommunityIcons name={material === value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={material === value ? ui.accent : '#6E685F'} />
                         <Text style={styles.categoryOptionText}>{value}</Text>
                       </Pressable>
                     ))}
@@ -2013,14 +2013,14 @@ export default function BuyerProductMarketplaceScreen({
                     { label: 'Ready Stock Only', value: readyStockOnly, change: () => setReadyStockOnly(v => !v) },
                     { label: 'Bulk Pricing Available', value: bulkPricingOnly, change: () => setBulkPricingOnly(v => !v) },
                   ].map(item => <Pressable key={item.label} onPress={item.change} style={styles.filterCheckRow}>
-                    <MaterialCommunityIcons name={item.value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={item.value ? ui.accent : '#777'} />
+                    <MaterialCommunityIcons name={item.value ? 'checkbox-marked' : 'checkbox-blank-outline'} size={21} color={item.value ? ui.accent : '#5C5852'} />
                     <Text style={styles.optionText}>{item.label}</Text>
                   </Pressable>)}
                 </> : null}
                 {activeFilterTab === 'Lead Time' ? <>
                   <Text style={styles.filterSectionTitle}>Production Lead Time</Text>
                   <View style={styles.filterUnavailable}>
-                    <MaterialCommunityIcons name="information-outline" size={20} color="#8B819B" />
+                    <MaterialCommunityIcons name="information-outline" size={20} color="#6E685F" />
                     <Text style={styles.filterHelpText}>Lead-time filtering will be enabled once suppliers' product-level production lead times are stored in the catalog. We won't show misleading results using unrelated order milestone data.</Text>
                   </View>
                 </> : null}
@@ -2048,11 +2048,11 @@ export default function BuyerProductMarketplaceScreen({
             <View style={styles.sortSheetHandle} />
             <View style={styles.sortSheetHeader}>
               <View style={styles.sortSheetTitleWrap}>
-                <MaterialCommunityIcons name="sort" size={20} color="#171525" />
+                <MaterialCommunityIcons name="sort" size={20} color="#17181C" />
                 <Text style={styles.sortSheetTitle}>SORT</Text>
               </View>
               <Pressable onPress={() => setSortOpen(false)} hitSlop={12}>
-                <MaterialCommunityIcons name="close" size={23} color="#252331" />
+                <MaterialCommunityIcons name="close" size={23} color="#17181C" />
               </Pressable>
             </View>
             {([
@@ -2077,7 +2077,7 @@ export default function BuyerProductMarketplaceScreen({
                   <MaterialCommunityIcons
                     name={selected ? 'radiobox-marked' : 'radiobox-blank'}
                     size={23}
-                    color={selected ? ui.accent : '#8B8993'}
+                    color={selected ? ui.accent : '#6E685F'}
                   />
                 </Pressable>
               );
@@ -2103,7 +2103,7 @@ export default function BuyerProductMarketplaceScreen({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F7F6FB' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   content: {
     paddingHorizontal: 12,
     paddingTop: 10,
@@ -2120,21 +2120,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 10,
   },
-  homeQuickFilters: { minHeight: 48, marginTop: 0, marginBottom: 1, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#E9E7ED', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 2 },
+  homeQuickFilters: { minHeight: 48, marginTop: 0, marginBottom: 1, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#E9DCCB', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 2 },
   homeQuickFilterItem: { flex: 1, minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 1 },
-  homeQuickFilterText: { fontSize: 12, fontWeight: '600', color: '#252331' },
-  homeQuickFilterDivider: { width: 1, height: 22, backgroundColor: '#E6E2EB' },
+  homeQuickFilterText: { fontSize: 12, fontWeight: '600', color: '#17181C' },
+  homeQuickFilterDivider: { width: 1, height: 22, backgroundColor: '#E9DCCB' },
   sortOverlay: { flex: 1, justifyContent: 'flex-end' },
   sortScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.62)' },
   sortSheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 26 },
-  sortSheetHandle: { width: 38, height: 4, borderRadius: 3, backgroundColor: '#888391', alignSelf: 'center', marginBottom: 16 },
-  sortSheetHeader: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#E8E5EC', marginBottom: 8 },
+  sortSheetHandle: { width: 38, height: 4, borderRadius: 3, backgroundColor: '#6E685F', alignSelf: 'center', marginBottom: 16 },
+  sortSheetHeader: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#E9DCCB', marginBottom: 8 },
   sortSheetTitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  sortSheetTitle: { fontSize: 16, fontWeight: '800', color: '#171525', letterSpacing: 0.3 },
-  sortOption: { minHeight: 49, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: '#EEEAF2' },
-  sortOptionSelected: { backgroundColor: '#F1E9FF', borderRadius: 8, borderBottomColor: 'transparent', marginTop: 2, marginBottom: 2 },
-  sortOptionText: { fontSize: 14, color: '#34313D', fontWeight: '500' },
-  sortOptionTextSelected: { color: '#171525', fontWeight: '700' },
+  sortSheetTitle: { fontSize: 16, fontWeight: '800', color: '#17181C', letterSpacing: 0.3 },
+  sortOption: { minHeight: 49, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
+  sortOptionSelected: { backgroundColor: '#FDFCF8', borderRadius: 8, borderBottomColor: 'transparent', marginTop: 2, marginBottom: 2 },
+  sortOptionText: { fontSize: 14, color: '#17181C', fontWeight: '500' },
+  sortOptionTextSelected: { color: '#17181C', fontWeight: '700' },
   searchActionsRow: {
     width: '100%',
     flexDirection: 'row',
@@ -2154,7 +2154,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    shadowColor: '#2B1654',
+    shadowColor: '#17181C',
     shadowOpacity: 0.04,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 1 },
@@ -2164,7 +2164,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     fontSize: 13.5,
-    color: '#182332',
+    color: '#17181C',
     paddingVertical: 0,
     textAlignVertical: 'center',
   },
@@ -2173,7 +2173,7 @@ const styles = StyleSheet.create({
     left: 43,
     top: 12,
     right: 10,
-    color: '#6E7787',
+    color: '#5C5852',
     fontSize: 13.5,
     lineHeight: 20,
   },
@@ -2200,8 +2200,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 4,
     borderWidth: 1,
-    borderColor: '#EDE9F6',
-    shadowColor: '#2B1654',
+    borderColor: '#E9DCCB',
+    shadowColor: '#17181C',
     shadowOpacity: 0.06,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
@@ -2210,13 +2210,13 @@ const styles = StyleSheet.create({
   shortcutCardActive: {
     borderColor: ui.accent,
     borderWidth: 1.5,
-    backgroundColor: '#F6F0FF',
+    backgroundColor: '#FDFCF8',
   },
   shortcutText: {
     fontSize: 11,
     lineHeight: 14,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
     textAlign: 'center',
   },
   sectionHeading: {
@@ -2233,7 +2233,7 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#ECE9F0',
+    borderBottomColor: '#E9DCCB',
   },
   categoryBackButton: {
     width: 30,
@@ -2243,7 +2243,7 @@ const styles = StyleSheet.create({
   },
   categoryListingTitle: {
     flex: 1,
-    color: '#171827',
+    color: '#17181C',
     fontSize: 21,
     fontWeight: '700',
   },
@@ -2252,7 +2252,7 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#DAD7E0',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
@@ -2268,7 +2268,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     borderRadius: 11,
     borderWidth: 1,
-    borderColor: '#DAD7E0',
+    borderColor: '#E9DCCB',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2277,13 +2277,13 @@ const styles = StyleSheet.create({
   },
   categoryFilterChipText: {
     fontSize: 13,
-    color: '#35313D',
+    color: '#17181C',
     fontWeight: '600',
   },
   sectionTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
     letterSpacing: -0.3,
   },
   viewAll: {
@@ -2307,12 +2307,12 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#ECE9F4',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 4,
     overflow: 'hidden',
-    shadowColor: '#2B1654',
+    shadowColor: '#17181C',
     shadowOpacity: 0.06,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
@@ -2321,7 +2321,7 @@ const styles = StyleSheet.create({
   categoryCardActive: {
     borderColor: ui.accent,
     borderWidth: 2.5,
-    backgroundColor: '#EFE6FF',
+    backgroundColor: '#FDFCF8',
     shadowColor: ui.accent,
     shadowOpacity: 0.24,
     shadowRadius: 8,
@@ -2341,12 +2341,12 @@ const styles = StyleSheet.create({
     height: 36,
     paddingHorizontal: 16,
     borderRadius: 18,
-    backgroundColor: '#ECEEF3',
+    backgroundColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
   },
   quickChipActive: {
-    backgroundColor: '#F3EBFF',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1.5,
     borderColor: ui.accent,
   },
@@ -2361,7 +2361,7 @@ const styles = StyleSheet.create({
   quickChipText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#1F2937',
+    color: '#17181C',
   },
   quickChipTextActive: {
     color: ui.accent,
@@ -2382,9 +2382,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 14,
-    backgroundColor: '#F2EAFF',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#DDD0FA',
+    borderColor: '#F8E0C8',
   },
   activeFilterText: {
     fontSize: 11,
@@ -2398,7 +2398,7 @@ const styles = StyleSheet.create({
   clearAllInlineText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#6B7280',
+    color: '#5C5852',
   },
   loadMoreButton: {
     minHeight: 44,
@@ -2431,7 +2431,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '100%',
     height: 168,
-    backgroundColor: '#F4F0EB',
+    backgroundColor: '#E9DCCB',
     borderRadius: 6,
     overflow: 'hidden',
   },
@@ -2475,29 +2475,29 @@ const styles = StyleSheet.create({
   productName: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
     letterSpacing: -0.2,
   },
   productMeta: {
     fontSize: 10.5,
-    color: '#6B7280',
+    color: '#5C5852',
     marginTop: 2,
   },
   productPrice: {
     fontSize: 15.5,
     fontWeight: '900',
-    color: '#111827',
+    color: '#17181C',
     marginTop: 5,
   },
   priceUnit: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#1F2937',
+    color: '#17181C',
   },
   productMoq: {
     fontSize: 10.5,
     fontWeight: '500',
-    color: '#374151',
+    color: '#3F3D39',
     marginTop: 1,
   },
   supplierLocationRow: {
@@ -2517,7 +2517,7 @@ const styles = StyleSheet.create({
   supplierName: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#17181C',
     flexShrink: 1,
   },
   locationRight: {
@@ -2528,7 +2528,7 @@ const styles = StyleSheet.create({
   },
   locationText: {
     fontSize: 9.5,
-    color: '#4B5563',
+    color: '#3F3D39',
     flexShrink: 1,
   },
   cardHighlightBar: {
@@ -2561,7 +2561,7 @@ const styles = StyleSheet.create({
     color: '#C2590A',
   },
   cardHighlightTextGreen: {
-    color: '#15803D',
+    color: '#008F55',
   },
   state: {
     minHeight: 190,
@@ -2572,16 +2572,16 @@ const styles = StyleSheet.create({
     padding: 22,
     gap: 9,
     borderWidth: 1,
-    borderColor: '#EAE6F2',
+    borderColor: '#E9DCCB',
   },
   stateTitle: {
     fontSize: 15,
     fontWeight: '900',
-    color: '#202536',
+    color: '#17181C',
   },
   stateText: {
     fontSize: 12,
-    color: '#7B8190',
+    color: '#6E685F',
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -2602,24 +2602,24 @@ const styles = StyleSheet.create({
     paddingBottom: 22,
     overflow: 'hidden',
   },
-  advancedFilterBody: { flex: 1, flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#ECE8F1', borderBottomWidth: 1, borderBottomColor: '#ECE8F1' },
-  filterTabs: { width: '29%', flexGrow: 0, flexShrink: 0, backgroundColor: '#F0EDF6', borderRightWidth: 1, borderRightColor: '#E2DDE9' },
-  filterTab: { minHeight: 52, justifyContent: 'center', paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: '#E3DEE9' },
+  advancedFilterBody: { flex: 1, flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#E9DCCB', borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
+  filterTabs: { width: '29%', flexGrow: 0, flexShrink: 0, backgroundColor: '#FDFCF8', borderRightWidth: 1, borderRightColor: '#E9DCCB' },
+  filterTab: { minHeight: 52, justifyContent: 'center', paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
   filterTabActive: { backgroundColor: '#FFFFFF', borderLeftWidth: 3, borderLeftColor: ui.accent, paddingLeft: 7 },
-  filterTabText: { fontSize: 11, color: '#625D6D', fontWeight: '600' },
+  filterTabText: { fontSize: 11, color: '#5C5852', fontWeight: '600' },
   filterTabTextActive: { color: ui.accent, fontWeight: '800' },
   filterTabContent: { flex: 1, minWidth: 0, paddingHorizontal: 13, paddingTop: 14 },
-  filterSectionTitle: { fontSize: 15, fontWeight: '900', color: '#242033', marginBottom: 2 },
-  filterHelpText: { fontSize: 11, lineHeight: 16, color: '#777181' },
-  filterSearchBox: { minHeight: 42, borderWidth: 1, borderColor: '#DCD7E2', borderRadius: 10, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, marginBottom: 4 },
-  filterSearchInput: { flex: 1, minWidth: 0, paddingVertical: 7, color: '#252331', fontSize: 12 },
+  filterSectionTitle: { fontSize: 15, fontWeight: '900', color: '#17181C', marginBottom: 2 },
+  filterHelpText: { fontSize: 11, lineHeight: 16, color: '#5C5852' },
+  filterSearchBox: { minHeight: 42, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 10, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, marginBottom: 4 },
+  filterSearchInput: { flex: 1, minWidth: 0, paddingVertical: 7, color: '#17181C', fontSize: 12 },
   categoryOptionsList: { flex: 1 },
   filterCheckboxList: { width: '100%' },
-  categoryOptionText: { flex: 1, fontSize: 12, color: '#5F5B67' },
+  categoryOptionText: { flex: 1, fontSize: 12, color: '#5C5852' },
   moqRangeInputs: { flexDirection: 'row', gap: 8 },
   moqInputWrap: { flex: 1, gap: 5 },
-  filterCheckRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 9, borderBottomWidth: 1, borderBottomColor: '#F0EDF4' },
-  filterUnavailable: { padding: 12, borderRadius: 10, backgroundColor: '#F6F3FA', flexDirection: 'row', gap: 8, alignItems: 'flex-start' }, 
+  filterCheckRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 9, borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
+  filterUnavailable: { padding: 12, borderRadius: 10, backgroundColor: '#FDFCF8', flexDirection: 'row', gap: 8, alignItems: 'flex-start' }, 
   sheetHeader: {
     minHeight: 58,
     paddingHorizontal: 18,
@@ -2627,7 +2627,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#E9E7ED',
+    borderBottomColor: '#E9DCCB',
   },
   filterBackButton: {
     width: 30,
@@ -2640,7 +2640,7 @@ const styles = StyleSheet.create({
     fontSize: 21,
     fontWeight: '700',
     letterSpacing: -0.3,
-    color: '#171827',
+    color: '#17181C',
   },
   clearFiltersHeader: {
     color: '#D88AA5',
@@ -2651,7 +2651,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '900',
     letterSpacing: 0.6,
-    color: '#7B8190',
+    color: '#6E685F',
     marginTop: 3,
   },
   optionRow: {
@@ -2661,7 +2661,7 @@ const styles = StyleSheet.create({
   },
   optionChip: {
     borderWidth: 1,
-    borderColor: '#E6E3EC',
+    borderColor: '#E9DCCB',
     borderRadius: 18,
     paddingHorizontal: 11,
     paddingVertical: 8,
@@ -2669,12 +2669,12 @@ const styles = StyleSheet.create({
   },
   optionChipActive: {
     borderColor: ui.accent,
-    backgroundColor: '#F2E9FF',
+    backgroundColor: '#FDFCF8',
   },
   optionText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#34394A',
+    color: '#3F3D39',
   },
   optionTextActive: {
     color: ui.accent,
@@ -2696,9 +2696,9 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   priceRangeLabels: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, marginTop: 7, marginBottom: -5 },
-  priceFieldLabel: { flex: 1, fontSize: 11, fontWeight: '600', color: '#34313D' },
-  priceHint: { fontSize: 11, color: '#777181', marginTop: -5 },
-  priceQuickTitle: { fontSize: 14, fontWeight: '900', color: '#242033', marginTop: 5, marginBottom: -3 },
+  priceFieldLabel: { flex: 1, fontSize: 11, fontWeight: '600', color: '#17181C' },
+  priceHint: { fontSize: 11, color: '#5C5852', marginTop: -5 },
+  priceQuickTitle: { fontSize: 14, fontWeight: '900', color: '#17181C', marginTop: 5, marginBottom: -3 },
   priceInfoNote: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 3 },
   priceInputs: {
     flexDirection: 'row',
@@ -2709,14 +2709,14 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 42,
     borderWidth: 1,
-    borderColor: '#E4E1EA',
+    borderColor: '#E9DCCB',
     borderRadius: 10,
     paddingHorizontal: 11,
-    color: '#202536',
+    color: '#17181C',
   },
   toText: {
     fontSize: 12,
-    color: '#7B8190',
+    color: '#6E685F',
   },
   sheetActions: {
     flexDirection: 'row',
@@ -2726,7 +2726,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 8,
     borderTopWidth: 1,
-    borderTopColor: '#E9E7ED',
+    borderTopColor: '#E9DCCB',
   },
   clearButton: {
     flex: 1,

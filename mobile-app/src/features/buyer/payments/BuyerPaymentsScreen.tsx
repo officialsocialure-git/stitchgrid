@@ -53,10 +53,10 @@ const dateLabel = (value?: string | null) => {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 const statusStyle = (status: string) => {
-  if (['PAID', 'RELEASED', 'PROCESSED', 'APPROVED', 'COMPLETED'].includes(status)) return { bg: '#E8F8F0', fg: '#087653', label: status.replaceAll('_', ' ') };
+  if (['PAID', 'RELEASED', 'PROCESSED', 'APPROVED', 'COMPLETED'].includes(status)) return { bg: '#E8F6EF', fg: '#008F55', label: status.replaceAll('_', ' ') };
   if (['FAILED', 'REJECTED', 'DISPUTED', 'REFUNDED'].includes(status)) return { bg: '#FDECEC', fg: '#B42318', label: status.replaceAll('_', ' ') };
   if (['DUE', 'PROOF_SUBMITTED', 'PAYMENT_PENDING', 'PROCESSING', 'REQUESTED', 'REFUND_REQUESTED', 'UNDER_REVIEW'].includes(status)) return { bg: '#FFF3DE', fg: '#9A5B00', label: status.replaceAll('_', ' ') };
-  return { bg: '#F0EAFB', fg: '#5B13B8', label: status.replaceAll('_', ' ') };
+  return { bg: '#FDFCF8', fg: '#D68B0E', label: status.replaceAll('_', ' ') };
 };
 
 export default function BuyerPaymentsScreen() {
@@ -287,14 +287,14 @@ export default function BuyerPaymentsScreen() {
           <ListSkeleton count={3} variant="stacked" />
         ) : error ? (
           <View style={styles.stateCard}>
-            <MaterialCommunityIcons name="cloud-alert-outline" size={28} color="#8B929C" />
+            <MaterialCommunityIcons name="cloud-alert-outline" size={28} color="#6E685F" />
             <Text style={styles.stateTitle}>Couldn't load payments</Text>
             <Text style={styles.stateText}>{error}</Text>
             <Pressable style={styles.secondaryButton} onPress={() => void loadPayments()}><Text style={styles.secondaryButtonText}>Try Again</Text></Pressable>
           </View>
         ) : visibleOrders.length === 0 ? (
           <View style={styles.stateCard}>
-            <MaterialCommunityIcons name="wallet-outline" size={34} color="#A0A6B0" />
+            <MaterialCommunityIcons name="wallet-outline" size={34} color="#8F877D" />
             <Text style={styles.stateTitle}>No payment plans found</Text>
             <Text style={styles.stateText}>Payment plans will appear after a purchase order is issued and accepted by its supplier.</Text>
           </View>
@@ -462,52 +462,52 @@ const styles = StyleSheet.create({
   heading: { gap: 5 },
   pageTitle: { fontSize: 23, fontWeight: '700', color: ui.ink },
   subtitle: { fontSize: 13, lineHeight: 19, color: ui.muted },
-  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 12, borderRadius: 13, backgroundColor: '#F1EAFE', borderWidth: 1, borderColor: '#E4D8FA' },
-  noticeText: { flex: 1, fontSize: 12, lineHeight: 18, color: '#51416F' },
-  historyPageButton: { minHeight: 42, borderWidth: 1, borderColor: '#D9C7F5', borderRadius: 11, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: ui.surface, marginTop: 7 },
-  historyPageButtonText: { flex: 1, fontSize: 12, fontWeight: '700', color: '#5314B8' },
+  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 12, borderRadius: 13, backgroundColor: '#FDFCF8', borderWidth: 1, borderColor: '#F8E0C8' },
+  noticeText: { flex: 1, fontSize: 12, lineHeight: 18, color: '#3F3D39' },
+  historyPageButton: { minHeight: 42, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 11, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: ui.surface, marginTop: 7 },
+  historyPageButtonText: { flex: 1, fontSize: 12, fontWeight: '700', color: '#D68B0E' },
   checkoutNote: { fontSize: 11, color: '#7B5C2E', lineHeight: 16, marginTop: -8 },
-  orderCard: { backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E3E6ED', borderRadius: 17, padding: 15, gap: 12 },
+  orderCard: { backgroundColor: ui.surface, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 17, padding: 15, gap: 12 },
   orderTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  poNumber: { fontSize: 13, fontWeight: '700', color: '#5314B8' },
+  poNumber: { fontSize: 13, fontWeight: '700', color: '#D68B0E' },
   orderTitle: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: ui.ink, marginTop: 4 },
-  orderStatus: { backgroundColor: '#F0EAFB', borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5 },
-  orderStatusText: { fontSize: 10, fontWeight: '700', color: '#5B13B8' },
+  orderStatus: { backgroundColor: '#FDFCF8', borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5 },
+  orderStatusText: { fontSize: 10, fontWeight: '700', color: '#D68B0E' },
   amountRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   metaLabel: { fontSize: 11, color: ui.muted },
-  totalAmount: { fontSize: 21, fontWeight: '700', color: '#5314B8', marginTop: 3 },
-  paidAmount: { fontSize: 17, fontWeight: '700', color: '#087653', marginTop: 5 },
-  progressTrack: { height: 8, borderRadius: 8, overflow: 'hidden', backgroundColor: '#E5E0ED' },
+  totalAmount: { fontSize: 21, fontWeight: '700', color: '#D68B0E', marginTop: 3 },
+  paidAmount: { fontSize: 17, fontWeight: '700', color: '#008F55', marginTop: 5 },
+  progressTrack: { height: 8, borderRadius: 8, overflow: 'hidden', backgroundColor: '#E9DCCB' },
   progressFill: { height: 8, borderRadius: 8, backgroundColor: PURPLE },
   progressMeta: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: -7 },
   milestones: { gap: 9 },
-  milestoneCard: { borderWidth: 1, borderColor: '#E5E1EC', borderRadius: 13, padding: 12, gap: 9, backgroundColor: '#FEFDFF' },
+  milestoneCard: { borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 13, padding: 12, gap: 9, backgroundColor: '#FFFFFF' },
   milestoneHeader: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  sequence: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#F0E8FF', alignItems: 'center', justifyContent: 'center' },
+  sequence: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
   sequenceText: { color: PURPLE, fontWeight: '700', fontSize: 12 },
   milestoneTitle: { fontSize: 13, fontWeight: '700', color: ui.ink },
   milestoneAmount: { fontSize: 12, color: ui.muted, marginTop: 3 },
   badge: { borderRadius: 16, paddingHorizontal: 9, paddingVertical: 5 },
   badgeText: { fontSize: 10, fontWeight: '700' },
-  proofBox: { backgroundColor: '#F7F4FC', borderRadius: 11, padding: 10, gap: 7 },
-  proofHeading: { fontSize: 12, fontWeight: '700', color: '#5314B8' },
-  proofImage: { width: '100%', height: 160, borderRadius: 9, backgroundColor: '#ECE8F2' },
-  proofUrl: { fontSize: 12, color: '#5B13B8', textDecorationLine: 'underline' },
+  proofBox: { backgroundColor: '#FDFCF8', borderRadius: 11, padding: 10, gap: 7 },
+  proofHeading: { fontSize: 12, fontWeight: '700', color: '#D68B0E' },
+  proofImage: { width: '100%', height: 160, borderRadius: 9, backgroundColor: '#E9DCCB' },
+  proofUrl: { fontSize: 12, color: '#D68B0E', textDecorationLine: 'underline' },
   proofNote: { fontSize: 12, color: ui.ink, lineHeight: 17 },
   rejectionReason: { fontSize: 12, color: '#B42318', lineHeight: 17 },
   proofActions: { flexDirection: 'row', gap: 8 },
-  approveButton: { minHeight: 42, borderRadius: 11, backgroundColor: '#087653', paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
+  approveButton: { minHeight: 42, borderRadius: 11, backgroundColor: '#008F55', paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
   primaryButtonText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   rejectButton: { minHeight: 42, borderRadius: 11, backgroundColor: '#FDECEC', borderWidth: 1, borderColor: '#F2C6C2', alignItems: 'center', justifyContent: 'center' },
   rejectButtonText: { color: '#B42318', fontSize: 13, fontWeight: '700' },
   payButton: { minHeight: 44, borderRadius: 11, backgroundColor: PURPLE, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
-  disabledButton: { backgroundColor: '#8D83A3' },
+  disabledButton: { backgroundColor: '#6E685F' },
   transactionLine: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   transactionText: { flex: 1, fontSize: 11, color: ui.muted },
   helperText: { fontSize: 12, color: ui.muted, lineHeight: 18 },
-  history: { borderTopWidth: 1, borderTopColor: '#E8E6EC', paddingTop: 12, gap: 10 },
+  history: { borderTopWidth: 1, borderTopColor: '#E9DCCB', paddingTop: 12, gap: 10 },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: ui.ink },
-  historyRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#F0EEF3' },
+  historyRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
   historyAmount: { fontSize: 13, fontWeight: '700', color: ui.ink },
   historyMeta: { fontSize: 11, color: ui.muted, marginTop: 3 },
   refundLink: { paddingHorizontal: 6, paddingVertical: 6 },
@@ -518,9 +518,9 @@ const styles = StyleSheet.create({
   stateCard: { backgroundColor: ui.surface, borderWidth: 1, borderColor: ui.border, borderRadius: 15, padding: 23, alignItems: 'center', gap: 10 },
   stateTitle: { fontSize: 16, fontWeight: '700', color: ui.ink },
   stateText: { fontSize: 13, color: ui.muted, textAlign: 'center', lineHeight: 19 },
-  secondaryButton: { backgroundColor: '#F1EAFE', borderRadius: 10, paddingHorizontal: 16, paddingVertical: 10 },
+  secondaryButton: { backgroundColor: '#FDFCF8', borderRadius: 10, paddingHorizontal: 16, paddingVertical: 10 },
   secondaryButtonText: { fontSize: 13, fontWeight: '700', color: PURPLE },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(15,10,25,.48)', justifyContent: 'center', padding: 18 },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(23, 24, 28,.48)', justifyContent: 'center', padding: 18 },
   modalCard: { backgroundColor: ui.surface, borderRadius: 20, padding: 18, gap: 11 },
   modalTitle: { fontSize: 18, fontWeight: '700', color: ui.ink },
   modalSubtitle: { fontSize: 12, color: ui.muted },

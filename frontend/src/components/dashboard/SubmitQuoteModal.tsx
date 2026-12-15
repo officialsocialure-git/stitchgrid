@@ -96,7 +96,7 @@ export function SubmitQuoteModal({
         )}
 
         {/* Overview Box */}
-        <div className="p-3.5 rounded-xl bg-purple-50/60 border border-purple-100 text-xs space-y-1">
+        <div className="p-3.5 rounded-xl bg-[#F8E0C8]/60 border border-[#E9DCCB] text-xs space-y-1">
           <div className="flex justify-between">
             <span className="text-slate-500">Target Quantity:</span>
             <span className="font-bold text-slate-900">{targetQty.toLocaleString()} pcs</span>
@@ -120,7 +120,7 @@ export function SubmitQuoteModal({
               value={unitPrice}
               onChange={(e) => setUnitPrice(e.target.value)}
               placeholder="e.g. 185"
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all font-mono"
+              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all font-mono"
             />
           </div>
 
@@ -134,14 +134,14 @@ export function SubmitQuoteModal({
               value={leadTimeDays}
               onChange={(e) => setLeadTimeDays(e.target.value)}
               placeholder="e.g. 21"
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all font-mono"
+              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all font-mono"
             />
           </div>
         </div>
 
         <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
           <span className="text-xs text-slate-600 font-medium">Estimated Total Contract:</span>
-          <span className="font-bold text-base text-[#5B13EC] font-mono">
+          <span className="font-bold text-base text-[#D68B0E] font-mono">
             ₹{totalAmount.toLocaleString("en-IN")}
           </span>
         </div>
@@ -155,7 +155,7 @@ export function SubmitQuoteModal({
             value={sampleDays}
             onChange={(e) => setSampleDays(e.target.value)}
             placeholder="7"
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all font-mono"
+            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all font-mono"
           />
         </div>
 
@@ -167,7 +167,7 @@ export function SubmitQuoteModal({
             rows={2}
             value={terms}
             onChange={(e) => setTerms(e.target.value)}
-            className="w-full p-3 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+            className="w-full p-3 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
           />
         </div>
 
@@ -182,7 +182,7 @@ export function SubmitQuoteModal({
           <button
             type="submit"
             disabled={submitting || !unitPrice}
-            className="px-5 py-2.5 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5"
+            className="px-5 py-2.5 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5"
           >
             {submitting ? "Sending..." : "Send Quotation"}
           </button>

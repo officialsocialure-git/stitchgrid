@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { marketplaceService } from "@/services/marketplace.service";
 import { PostRfqModal } from "@/components/rfq/PostRfqModal";
+import MobileBuyerCreateRfqModal from "@/components/rfq/MobileBuyerCreateRfqModal";
 import { RfqDetailsModal } from "@/components/rfq/RfqDetailsModal";
 import { InviteSuppliersModal } from "@/components/rfq/InviteSuppliersModal";
 import { SupplierBuyerRequestsView } from "@/components/rfq/SupplierBuyerRequestsView";
@@ -12,11 +14,13 @@ import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { Rfq } from "@/types";
 
 export default function RfqsPage() {
+  const router = useRouter();
   const { membership } = useAuth();
   const isSupplier = membership?.role === "SUPPLIER";
   const [rfqs, setRfqs] = useState<Rfq[]>([]);
   const [loading, setLoading] = useState(true);
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
+  const [isMobileCreateRfqOpen, setIsMobileCreateRfqOpen] = useState(false);
   const [selectedRfqForDetails, setSelectedRfqForDetails] = useState<Rfq | null>(null);
   const [selectedRfqForInvite, setSelectedRfqForInvite] = useState<{ id: string; title: string } | null>(null);
 
@@ -36,6 +40,12 @@ export default function RfqsPage() {
   useEffect(() => {
     loadRfqs();
   }, [loadRfqs]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("createRfq") === "1") {
+      setIsMobileCreateRfqOpen(true);
+    }
+  }, []);
 
   useRealtimeSync({
     topics: ["rfq:created", "rfq:updated", "quotation:created"],
@@ -76,6 +86,16 @@ export default function RfqsPage() {
         onInviteSuppliers={(rfq) => setSelectedRfqForInvite({ id: rfq.id, title: rfq.title })}
         onDelete={(rfq) => handleDeleteRfq(rfq.id, rfq.title)}
       />
+
+      {isMobileCreateRfqOpen && (
+        <MobileBuyerCreateRfqModal
+          onClose={() => {
+            setIsMobileCreateRfqOpen(false);
+            router.replace("/rfqs", { scroll: false });
+          }}
+          onSuccess={loadRfqs}
+        />
+      )}
 
       <PostRfqModal
         isOpen={isPostModalOpen}

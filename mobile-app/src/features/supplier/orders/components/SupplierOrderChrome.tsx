@@ -12,9 +12,9 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 
-export const SUPPLIER_PURPLE = '#5B13EC';
-export const SUPPLIER_LIGHT_PURPLE = '#F4EFFC';
-export const SUPPLIER_GREEN = '#10B981';
+export const SUPPLIER_PURPLE = '#D68B0E';
+export const SUPPLIER_LIGHT_PURPLE = '#F8E0C8';
+export const SUPPLIER_GREEN = '#008F55';
 
 export function SupplierOrdersHeader({
   title,
@@ -78,7 +78,7 @@ export function SupplierOrdersHeader({
           accessibilityRole="button"
           accessibilityLabel={`Back from ${title}`}
         >
-          <MaterialCommunityIcons name="arrow-left" size={22} color="#111827" />
+          <MaterialCommunityIcons name="arrow-left" size={22} color="#17181C" />
         </Pressable>
 
         <View style={styles.titleBlock}>
@@ -114,18 +114,18 @@ export function SupplierOrderSearchBar({
   return (
     <View style={styles.searchRow}>
       <View style={styles.searchBox}>
-        <MaterialCommunityIcons name="magnify" size={20} color="#6B7280" />
+        <MaterialCommunityIcons name="magnify" size={20} color="#5C5852" />
         <TextInput
           value={search}
           onChangeText={onChangeSearch}
           placeholder={placeholder}
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor="#8F877D"
           style={styles.searchInput}
           returnKeyType="search"
         />
         {search.length > 0 ? (
           <Pressable onPress={() => onChangeSearch('')} hitSlop={8}>
-            <MaterialCommunityIcons name="close-circle" size={17} color="#9CA3AF" />
+            <MaterialCommunityIcons name="close-circle" size={17} color="#8F877D" />
           </Pressable>
         ) : null}
       </View>
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   headerWrapper: {
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#F1EFF6',
+    borderBottomColor: '#FDFCF8',
   },
   topBar: {
     paddingHorizontal: 16,
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   brandText: { fontSize: 21, fontWeight: '900', letterSpacing: 0.4 },
-  brandDark: { color: '#111827' },
+  brandDark: { color: '#17181C' },
   brandPurple: { color: SUPPLIER_PURPLE },
   bellBtn: {
     width: 38,
@@ -327,8 +327,8 @@ const styles = StyleSheet.create({
     backgroundColor: SUPPLIER_LIGHT_PURPLE,
   },
   titleBlock: { flex: 1, gap: 2 },
-  pageTitle: { fontSize: 21, fontWeight: '800', color: '#111827', letterSpacing: -0.2 },
-  pageSubtitle: { fontSize: 13, lineHeight: 18, color: '#6B7280' },
+  pageTitle: { fontSize: 21, fontWeight: '800', color: '#17181C', letterSpacing: -0.2 },
+  pageSubtitle: { fontSize: 13, lineHeight: 18, color: '#5C5852' },
 
   searchRow: {
     flexDirection: 'row',
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 13.5,
-    color: '#111827',
+    color: '#17181C',
     paddingVertical: 8,
   },
   filterBtn: {
@@ -359,14 +359,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#DDD6FE',
+    borderColor: '#F8E0C8',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   filterBtnTinted: {
     backgroundColor: SUPPLIER_LIGHT_PURPLE,
-    borderColor: '#E4D8FC',
+    borderColor: '#F8E0C8',
   },
   filterActiveDot: {
     position: 'absolute',
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
   },
   equalTabsRow: {
     flexDirection: 'row',
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -410,13 +410,13 @@ const styles = StyleSheet.create({
     borderColor: SUPPLIER_PURPLE,
   },
   tabPillSoftActive: {
-    backgroundColor: '#EBE2FC',
-    borderColor: '#D6C4FA',
+    backgroundColor: '#F8E0C8',
+    borderColor: '#E9DCCB',
   },
   tabPillText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#4B5563',
+    color: '#3F3D39',
   },
   tabPillSolidActiveText: { color: '#FFFFFF' },
   tabPillSoftActiveText: { color: SUPPLIER_PURPLE },

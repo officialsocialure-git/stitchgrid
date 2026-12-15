@@ -174,7 +174,7 @@ export default function AdminRfqsPage() {
       </div>
 
       {/* Mobile RFQ hero — intentionally text/icon only, no product imagery. */}
-      <div className="overflow-hidden rounded-[22px] bg-gradient-to-br from-[#4B0BCB] via-[#6415E8] to-[#7B2CF5] p-5 text-white shadow-[0_10px_24px_rgba(91,19,236,0.18)] md:hidden">
+      <div className="overflow-hidden rounded-[22px] bg-gradient-to-br from-[#B87409] via-[#D68B0E] to-[#D68B0E] p-5 text-white shadow-[0_10px_24px_rgba(214, 139, 14,0.18)] md:hidden">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="!text-white text-[21px] font-extrabold tracking-tight">RFQs (Buyer Requests)</h1>
@@ -188,7 +188,7 @@ export default function AdminRfqsPage() {
       <div className="hidden grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 md:grid">
         {/* Card 1: Total RFQs */}
         <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:shadow-sm">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#F3EFFC] text-[#5B13EC]">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#F8E0C8] text-[#D68B0E]">
             <FileText size={22} />
           </span>
           <div className="min-w-0 flex-1">
@@ -223,7 +223,7 @@ export default function AdminRfqsPage() {
 
         {/* Card 3: Awarded RFQs */}
         <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:shadow-sm">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#ECFDF5] text-[#059669]">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#E8F6EF] text-[#008F55]">
             <CheckCircle2 size={22} />
           </span>
           <div className="min-w-0 flex-1">
@@ -257,7 +257,7 @@ export default function AdminRfqsPage() {
       {/* Mobile KPI cards */}
       <div className="grid grid-cols-2 gap-2.5 md:hidden">
         {[
-          { label: "Total RFQs", value: data.stats.total, status: "ALL", icon: FileText, tone: "bg-[#F0EAFE] text-[#5B13EC]" },
+          { label: "Total RFQs", value: data.stats.total, status: "ALL", icon: FileText, tone: "bg-[#F8E0C8] text-[#D68B0E]" },
           { label: "Open RFQs", value: data.stats.open, status: "OPEN", icon: Hourglass, tone: "bg-amber-50 text-amber-600" },
           { label: "Awarded", value: data.stats.awarded, status: "AWARDED", icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-600" },
           { label: "Closed", value: data.stats.closed, status: "CLOSED", icon: XCircle, tone: "bg-rose-50 text-rose-600" },
@@ -268,7 +268,7 @@ export default function AdminRfqsPage() {
             onClick={() => { setStatus(metric.status); setPage(1); }}
             aria-label={`Show ${metric.label}`}
             aria-pressed={status === metric.status}
-            className={`flex min-w-0 items-center gap-3 rounded-2xl border bg-white p-3.5 text-left shadow-[0_2px_8px_rgba(24,35,50,0.03)] transition active:scale-[.98] hover:border-[#5B13EC]/50 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/30 ${status === metric.status ? "border-[#5B13EC] ring-1 ring-[#5B13EC]/20" : "border-slate-200"}`}
+            className={`flex min-w-0 items-center gap-3 rounded-2xl border bg-white p-3.5 text-left shadow-[0_2px_8px_rgba(23, 24, 28,0.03)] transition active:scale-[.98] hover:border-[#D68B0E]/50 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/30 ${status === metric.status ? "border-[#D68B0E] ring-1 ring-[#D68B0E]/20" : "border-slate-200"}`}
           >
             <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${metric.tone}`}><metric.icon size={20} /></span>
             <span className="min-w-0">
@@ -303,17 +303,17 @@ export default function AdminRfqsPage() {
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
               <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Search RFQ, buyer or product..." className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-[13px] outline-none focus:border-[#5B13EC]" />
+              <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Search RFQ, buyer or product..." className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-[13px] outline-none focus:border-[#D68B0E]" />
             </div>
-            <button aria-label="Toggle RFQ filters" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen((v) => !v)} className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border ${mobileFiltersOpen ? "border-[#5B13EC] bg-[#F4EFFF] text-[#5B13EC]" : "border-slate-200 bg-white text-slate-600"}`}>
+            <button aria-label="Toggle RFQ filters" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen((v) => !v)} className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border ${mobileFiltersOpen ? "border-[#D68B0E] bg-[#FDFCF8] text-[#D68B0E]" : "border-slate-200 bg-white text-slate-600"}`}>
               <SlidersHorizontal size={18} />
             </button>
-            <button aria-label="Export RFQs as CSV" onClick={exportCsv} disabled={!data.items.length} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#5B13EC] text-white disabled:opacity-40">
+            <button aria-label="Export RFQs as CSV" onClick={exportCsv} disabled={!data.items.length} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#D68B0E] text-white disabled:opacity-40">
               <Download size={18} />
             </button>
           </div>
           {mobileFiltersOpen && (
-            <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl bg-[#FAF9FD] p-3">
+            <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl bg-[#FDFCF8] p-3">
               <label className="text-[11px] font-semibold text-slate-500">Category
                 <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700">
                   <option value="ALL">All categories</option>{data.categories.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -331,14 +331,14 @@ export default function AdminRfqsPage() {
               </label>
               <div className="flex gap-2">
                 <button onClick={() => { reset(); setMobileFiltersOpen(false); }} className="h-10 flex-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600">Reset</button>
-                <button onClick={() => setMobileFiltersOpen(false)} className="h-10 flex-1 rounded-lg bg-[#5B13EC] text-xs font-bold text-white">Apply filters</button>
+                <button onClick={() => setMobileFiltersOpen(false)} className="h-10 flex-1 rounded-lg bg-[#D68B0E] text-xs font-bold text-white">Apply filters</button>
               </div>
             </div>
           )}
         </div>
 
         {/* Filter Inputs Bar — desktop */}
-        <div className="hidden grid-cols-1 gap-2.5 border-b border-slate-100 bg-[#FAF9FD] p-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_180px_180px_180px_auto] md:grid">
+        <div className="hidden grid-cols-1 gap-2.5 border-b border-slate-100 bg-[#FDFCF8] p-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_180px_180px_180px_auto] md:grid">
           <div className="relative">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -348,7 +348,7 @@ export default function AdminRfqsPage() {
                 setPage(1);
               }}
               placeholder="Search by RFQ ID, title, buyer or product..."
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-xs outline-none transition focus:border-[#5B13EC]"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-xs outline-none transition focus:border-[#D68B0E]"
             />
           </div>
 
@@ -413,7 +413,7 @@ export default function AdminRfqsPage() {
           {error ? (
             <div className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}<button onClick={refresh} className="ml-2 font-bold underline">Try again</button></div>
           ) : loading ? (
-            <div className="flex min-h-36 items-center justify-center gap-2 text-sm text-slate-500"><LoaderCircle size={19} className="animate-spin text-[#5B13EC]" /> Loading RFQs...</div>
+            <div className="flex min-h-36 items-center justify-center gap-2 text-sm text-slate-500"><LoaderCircle size={19} className="animate-spin text-[#D68B0E]" /> Loading RFQs...</div>
           ) : data.items.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">No buyer requests found.</div>
           ) : data.items.map((item) => {
@@ -421,7 +421,7 @@ export default function AdminRfqsPage() {
             const isAwarded = item.status === "AWARDED";
             const isOpen = item.status === "OPEN";
             return (
-              <article key={item.id} className="relative overflow-visible rounded-2xl border border-slate-200 bg-white shadow-[0_3px_12px_rgba(24,35,50,0.045)]">
+              <article key={item.id} className="relative overflow-visible rounded-2xl border border-slate-200 bg-white shadow-[0_3px_12px_rgba(23, 24, 28,0.045)]">
                 <div className="flex gap-3.5 p-3.5">
                   <button
                     type="button"
@@ -473,20 +473,20 @@ export default function AdminRfqsPage() {
                       </div>
                     </div>
                     <p className="mt-2 truncate text-[12px] font-semibold text-slate-700">{item.buyer?.name || "Corporate Buyer"}</p>
-                    <span className="mt-1.5 inline-flex max-w-full truncate rounded-full bg-[#F2ECFF] px-2.5 py-1 text-[10px] font-bold text-[#5B13EC]">{item.garmentType || "Apparel"}</span>
+                    <span className="mt-1.5 inline-flex max-w-full truncate rounded-full bg-[#F8E0C8] px-2.5 py-1 text-[10px] font-bold text-[#D68B0E]">{item.garmentType || "Apparel"}</span>
                   </div>
                 </div>
 
                 <div className="mx-3.5 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-slate-100 py-3.5">
                   <div><p className="text-[10px] font-medium text-slate-400">Quantity</p><p className="mt-0.5 text-[13px] font-bold text-slate-800">{Number(item.targetQuantity || 0).toLocaleString("en-IN")} pcs</p></div>
-                  <div><p className="text-[10px] font-medium text-slate-400">Supplier responses</p><p className="mt-0.5 text-[13px] font-bold text-[#5B13EC]">{quotesCount} {quotesCount === 1 ? "Quote" : "Quotes"}</p></div>
+                  <div><p className="text-[10px] font-medium text-slate-400">Supplier responses</p><p className="mt-0.5 text-[13px] font-bold text-[#D68B0E]">{quotesCount} {quotesCount === 1 ? "Quote" : "Quotes"}</p></div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-3.5 py-3">
                   <span className="text-[10px] leading-4 text-slate-500">Created<br /><strong className="font-semibold text-slate-700">{new Date(item.createdAt).toLocaleDateString("en-IN")}</strong></span>
                   <div className="flex items-center gap-2">
-                    <Link href={`/admin/rfqs/${item.id}?tab=RESPONSES`} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#5B13EC]/35 bg-white px-3 text-[11px] font-bold text-[#5B13EC]"><FileText size={13} /> Quotes</Link>
-                    <Link href={`/admin/rfqs/${item.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#5B13EC] px-3 text-[11px] font-bold text-white shadow-sm"><Eye size={13} /> Details</Link>
+                    <Link href={`/admin/rfqs/${item.id}?tab=RESPONSES`} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#D68B0E]/35 bg-white px-3 text-[11px] font-bold text-[#D68B0E]"><FileText size={13} /> Quotes</Link>
+                    <Link href={`/admin/rfqs/${item.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#D68B0E] px-3 text-[11px] font-bold text-white shadow-sm"><Eye size={13} /> Details</Link>
                   </div>
                 </div>
               </article>
@@ -505,19 +505,19 @@ export default function AdminRfqsPage() {
           </div>
         ) : loading ? (
           <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-slate-500">
-            <LoaderCircle size={20} className="animate-spin text-[#5B13EC]" /> Loading RFQs...
+            <LoaderCircle size={20} className="animate-spin text-[#D68B0E]" /> Loading RFQs...
           </div>
         ) : data.items.length === 0 ? (
           <div className="p-12 text-center text-sm text-slate-500">No buyer requests found.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1000px] text-left text-xs">
-              <thead className="bg-[#FAF9FD] text-[11px] font-bold text-slate-600 border-b border-slate-100">
+              <thead className="bg-[#FDFCF8] text-[11px] font-bold text-slate-600 border-b border-slate-100">
                 <tr>
                   <th className="w-10 px-4 py-3.5 text-center">
                     <button onClick={toggleSelectAll} className="text-slate-400 hover:text-slate-600">
                       {selectedIds.length === data.items.length && data.items.length > 0 ? (
-                        <CheckSquare size={16} className="text-[#5B13EC]" />
+                        <CheckSquare size={16} className="text-[#D68B0E]" />
                       ) : (
                         <Square size={16} />
                       )}
@@ -544,7 +544,7 @@ export default function AdminRfqsPage() {
                   return (
                     <tr
                       key={item.id}
-                      className={`transition hover:bg-[#FAF9FE] ${isChecked ? "bg-[#FAF8FF]" : ""}`}
+                      className={`transition hover:bg-[#FDFCF8] ${isChecked ? "bg-[#FDFCF8]" : ""}`}
                     >
                       {/* Checkbox */}
                       <td className="px-4 py-3.5 text-center">
@@ -553,7 +553,7 @@ export default function AdminRfqsPage() {
                           className="text-slate-400 hover:text-slate-600"
                         >
                           {isChecked ? (
-                            <CheckSquare size={16} className="text-[#5B13EC]" />
+                            <CheckSquare size={16} className="text-[#D68B0E]" />
                           ) : (
                             <Square size={16} />
                           )}
@@ -577,7 +577,7 @@ export default function AdminRfqsPage() {
 
                       {/* Category */}
                       <td className="px-4 py-3.5">
-                        <span className="inline-flex rounded-full bg-[#EBE4FF] px-2.5 py-1 text-[11px] font-bold text-[#5B13EC]">
+                        <span className="inline-flex rounded-full bg-[#F8E0C8] px-2.5 py-1 text-[11px] font-bold text-[#D68B0E]">
                           {item.garmentType || "Apparel"}
                         </span>
                       </td>
@@ -591,7 +591,7 @@ export default function AdminRfqsPage() {
                       <td className="px-4 py-3.5">
                         <Link
                           href={`/admin/rfqs/${item.id}`}
-                          className="font-bold text-[#5B13EC] underline hover:opacity-80"
+                          className="font-bold text-[#D68B0E] underline hover:opacity-80"
                         >
                           {quotesCount} {quotesCount === 1 ? "Quote" : "Quotes"}
                         </Link>
@@ -630,7 +630,7 @@ export default function AdminRfqsPage() {
                           </button>
                           <Link
                             href={`/admin/rfqs/${item.id}?tab=RESPONSES`}
-                            className="inline-flex items-center gap-1 rounded-xl border border-[#5B13EC]/25 bg-[#F7F3FF] px-3 py-1.5 text-xs font-bold text-[#5B13EC] hover:bg-[#F0EAFE] transition"
+                            className="inline-flex items-center gap-1 rounded-xl border border-[#D68B0E]/25 bg-[#FDFCF8] px-3 py-1.5 text-xs font-bold text-[#D68B0E] hover:bg-[#F8E0C8] transition"
                           >
                             <FileText size={13} /> Quotes ({quotesCount})
                           </Link>
@@ -638,7 +638,7 @@ export default function AdminRfqsPage() {
                           <button
                             disabled={busyId === item.id}
                             onClick={() => setMenuId(menuId === item.id ? null : item.id)}
-                            className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-[#EBE4FF] hover:text-[#5B13EC] transition"
+                            className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-[#F8E0C8] hover:text-[#D68B0E] transition"
                           >
                             <MoreHorizontal size={17} />
                           </button>
@@ -696,7 +696,7 @@ export default function AdminRfqsPage() {
                   onClick={() => setPage(pNum)}
                   className={`grid h-8 w-8 place-items-center rounded-lg text-xs font-bold transition ${
                     page === pNum
-                      ? "bg-[#5B13EC] text-white shadow-xs"
+                      ? "bg-[#D68B0E] text-white shadow-xs"
                       : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -781,7 +781,7 @@ export default function AdminRfqsPage() {
 
             <div className="mt-5 space-y-3">
               <div>
-                <span className="inline-flex rounded-full bg-[#EBE4FF] px-2.5 py-0.5 text-[11px] font-bold text-[#5B13EC]">
+                <span className="inline-flex rounded-full bg-[#F8E0C8] px-2.5 py-0.5 text-[11px] font-bold text-[#D68B0E]">
                   {activeRfq.garmentType || "Apparel"}
                 </span>
                 <h3 className="text-base font-bold text-slate-900 mt-1">{activeRfq.title}</h3>
@@ -819,7 +819,7 @@ export default function AdminRfqsPage() {
 
               <Link
                 href={`/admin/rfqs/${activeRfq.id}`}
-                className="rounded-xl bg-[#5B13EC] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#4C0EC9]"
+                className="rounded-xl bg-[#D68B0E] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#B87409]"
               >
                 Full Quotation Breakdown →
               </Link>

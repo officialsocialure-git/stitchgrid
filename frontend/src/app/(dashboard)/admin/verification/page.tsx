@@ -223,7 +223,7 @@ export default function VerificationPage() {
         setExportFileName(fileName);
       } else {
         const escapeHtml = (value: unknown) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-        const printHtml = `<!doctype html><html><head><meta charset="utf-8"><title>STITCHGRID Verification Applications</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#182332}h1{font-size:20px}p{color:#64748b;font-size:12px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #e2e6ed;padding:9px;text-align:left;font-size:11px}th{background:#f6f2ff}@media print{body{padding:0}}</style></head><body><h1>STITCHGRID — Verification Applications</h1><p>Exported on ${escapeHtml(new Date().toLocaleString())} · ${filtered.length} applications</p><table><thead><tr>${selected.map((column) => `<th>${escapeHtml(column.label)}</th>`).join("")}</tr></thead><tbody>${filtered.map((item) => `<tr>${selected.map((column) => `<td>${escapeHtml(column.value(item))}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+        const printHtml = `<!doctype html><html><head><meta charset="utf-8"><title>STITCHGRID Verification Applications</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#17181C}h1{font-size:20px}p{color:#64748b;font-size:12px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #E9DCCB;padding:9px;text-align:left;font-size:11px}th{background:#F8E0C8}@media print{body{padding:0}}</style></head><body><h1>STITCHGRID — Verification Applications</h1><p>Exported on ${escapeHtml(new Date().toLocaleString())} · ${filtered.length} applications</p><table><thead><tr>${selected.map((column) => `<th>${escapeHtml(column.label)}</th>`).join("")}</tr></thead><tbody>${filtered.map((item) => `<tr>${selected.map((column) => `<td>${escapeHtml(column.value(item))}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
         setExportPrintHtml(printHtml);
         setExportFileName("stitchgrid-verification-applications.pdf");
       }
@@ -299,7 +299,7 @@ export default function VerificationPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {/* Card 1: Total Applications */}
         <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:shadow-sm">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#F3EFFC] text-[#5B13EC]">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#F8E0C8] text-[#D68B0E]">
             <Users size={22} />
           </span>
           <div className="min-w-0 flex-1">
@@ -334,7 +334,7 @@ export default function VerificationPage() {
 
         {/* Card 3: Approved */}
         <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:shadow-sm">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#ECFDF5] text-[#059669]">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#E8F6EF] text-[#008F55]">
             <CheckCircle2 size={22} />
           </span>
           <div className="min-w-0 flex-1">
@@ -384,7 +384,7 @@ export default function VerificationPage() {
                   }}
                   className={`inline-flex h-9 items-center gap-2 rounded-xl px-4 text-xs font-bold transition ${
                     active
-                      ? "bg-[#5B13EC] text-white shadow-xs"
+                      ? "bg-[#D68B0E] text-white shadow-xs"
                       : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
                 >
@@ -401,14 +401,14 @@ export default function VerificationPage() {
           <button
             onClick={exportCsv}
             disabled={!filtered.length}
-            className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#5B13EC] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#4C0EC9] disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#D68B0E] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#B87409] disabled:opacity-50"
           >
             <Download size={15} /> Export
           </button>
         </div>
 
         {/* Filter Inputs Bar */}
-        <div className="grid grid-cols-1 gap-2.5 border-b border-slate-100 bg-[#FAF9FD] p-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_180px_180px_180px_auto]">
+        <div className="grid grid-cols-1 gap-2.5 border-b border-slate-100 bg-[#FDFCF8] p-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_180px_180px_180px_auto]">
           <div className="relative">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -418,7 +418,7 @@ export default function VerificationPage() {
                 setPage(1);
               }}
               placeholder="Search by business name, GST number or email..."
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-xs outline-none transition focus:border-[#5B13EC]"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-xs outline-none transition focus:border-[#D68B0E]"
             />
           </div>
 
@@ -487,7 +487,7 @@ export default function VerificationPage() {
           </div>
         ) : loading ? (
           <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-slate-500">
-            <LoaderCircle size={20} className="animate-spin text-[#5B13EC]" /> Loading verification requests...
+            <LoaderCircle size={20} className="animate-spin text-[#D68B0E]" /> Loading verification requests...
           </div>
         ) : pageItems.length === 0 ? (
           <div className="p-12 text-center text-sm text-slate-500">
@@ -496,7 +496,7 @@ export default function VerificationPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[950px] text-left text-xs">
-              <thead className="bg-[#FAF9FD] text-[11px] font-bold text-slate-600 border-b border-slate-100">
+              <thead className="bg-[#FDFCF8] text-[11px] font-bold text-slate-600 border-b border-slate-100">
                 <tr>
                   <th className="px-5 py-3.5">Business</th>
                   <th className="px-5 py-3.5">Business Type</th>
@@ -514,11 +514,11 @@ export default function VerificationPage() {
                   const isApproved = o.verificationStatus === "APPROVED";
 
                   return (
-                    <tr key={o.id} className="transition hover:bg-[#FAF9FE]">
+                    <tr key={o.id} className="transition hover:bg-[#FDFCF8]">
                       {/* Business */}
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
-                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#EBE4FF] text-xs font-bold text-[#5B13EC]">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#F8E0C8] text-xs font-bold text-[#D68B0E]">
                             {(o.name || "B").slice(0, 1).toUpperCase()}
                           </span>
                           <div className="min-w-0">
@@ -533,7 +533,7 @@ export default function VerificationPage() {
 
                       {/* Business Type */}
                       <td className="px-5 py-3.5">
-                        <span className="inline-flex rounded-full bg-[#EBE4FF] px-2.5 py-1 text-[11px] font-bold text-[#5B13EC]">
+                        <span className="inline-flex rounded-full bg-[#F8E0C8] px-2.5 py-1 text-[11px] font-bold text-[#D68B0E]">
                           {bType}
                         </span>
                       </td>
@@ -580,7 +580,7 @@ export default function VerificationPage() {
                               <button
                                 disabled={!!busy}
                                 onClick={() => review(o.id, "APPROVED")}
-                                className="rounded-xl bg-[#D9F66A] px-3 py-1.5 text-xs font-bold text-[#142536] shadow-xs hover:bg-[#cbe65f] transition disabled:opacity-50"
+                                className="rounded-xl bg-[#008F55] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#007545] transition disabled:opacity-50"
                               >
                                 {busy === o.id ? "Saving…" : "Approve"}
                               </button>
@@ -636,7 +636,7 @@ export default function VerificationPage() {
                   onClick={() => setPage(pNum)}
                   className={`grid h-8 w-8 place-items-center rounded-lg text-xs font-bold transition ${
                     currentPage === pNum
-                      ? "bg-[#5B13EC] text-white shadow-xs"
+                      ? "bg-[#D68B0E] text-white shadow-xs"
                       : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -680,7 +680,7 @@ export default function VerificationPage() {
             </div>
 
             <div className="mt-5 flex items-center gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-[#EBE4FF] text-base font-bold text-[#5B13EC]">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-[#F8E0C8] text-base font-bold text-[#D68B0E]">
                 {(selectedOrg.name || "B").slice(0, 1).toUpperCase()}
               </span>
               <div>
@@ -736,7 +736,7 @@ export default function VerificationPage() {
                       setSelectedOrg(null);
                       await review(orgId, "APPROVED");
                     }}
-                    className="rounded-xl bg-[#D9F66A] px-4 py-2 text-xs font-bold text-[#142536] shadow-xs hover:bg-[#cbe65f]"
+                    className="rounded-xl bg-[#008F55] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#007545]"
                   >
                     Approve Business
                   </button>
@@ -750,7 +750,7 @@ export default function VerificationPage() {
 
       {/* Mobile verification dashboard — desktop markup above intentionally remains unchanged. */}
       <div className="space-y-4 md:hidden">
-        <div className="overflow-hidden rounded-[24px] bg-gradient-to-br from-[#4C0CCB] via-[#6515E8] to-[#873BFA] p-5 text-white shadow-lg shadow-violet-200/60">
+        <div className="overflow-hidden rounded-[24px] bg-gradient-to-br from-[#B87409] via-[#D68B0E] to-[#D68B0E] p-5 text-white shadow-lg shadow-[#D68B0E]/20">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h1 className="!text-white text-[21px] font-extrabold tracking-tight">Business Verification</h1>
@@ -762,7 +762,7 @@ export default function VerificationPage() {
 
         <div className="grid grid-cols-4 gap-2">
           {[
-            { key: "ALL", label: "Total", value: counts.ALL, icon: Users, tone: "bg-violet-50 text-[#5B13EC]" },
+            { key: "ALL", label: "Total", value: counts.ALL, icon: Users, tone: "bg-[#F8E0C8] text-[#D68B0E]" },
             { key: "PENDING", label: "Pending", value: counts.PENDING, icon: Clock3, tone: "bg-amber-50 text-amber-600" },
             { key: "APPROVED", label: "Approved", value: counts.APPROVED, icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-600" },
             { key: "REJECTED", label: "Rejected", value: counts.REJECTED, icon: XCircle, tone: "bg-rose-50 text-rose-600" },
@@ -776,12 +776,12 @@ export default function VerificationPage() {
                 setPage(1);
               }}
               aria-pressed={tab === stat.key && statusFilter === "ALL"}
-              className={`flex min-w-0 min-h-[68px] w-full items-center gap-1 rounded-xl border bg-white px-1.5 py-1 text-left shadow-[0_2px_8px_rgba(24,35,50,0.03)] transition active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5B13EC] ${tab === stat.key && statusFilter === "ALL" ? "border-[#5B13EC] ring-1 ring-[#5B13EC]/20" : "border-[#E2E6ED] hover:border-violet-200"}`}
+              className={`flex min-w-0 min-h-[68px] w-full items-center gap-1 rounded-xl border bg-white px-1.5 py-1 text-left shadow-[0_2px_8px_rgba(23, 24, 28,0.03)] transition active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D68B0E] ${tab === stat.key && statusFilter === "ALL" ? "border-[#D68B0E] ring-1 ring-[#D68B0E]/20" : "border-[#E9DCCB] hover:border-[#E9DCCB]"}`}
             >
               <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${stat.tone}`}><stat.icon size={18}/></span>
               <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
                 <span className="whitespace-nowrap text-[9px] font-semibold leading-3 text-[#64748B]">{stat.label}</span>
-                <span className="text-[19px] font-extrabold leading-none text-[#182332]">{loading ? "—" : stat.value}</span>
+                <span className="text-[19px] font-extrabold leading-none text-[#17181C]">{loading ? "—" : stat.value}</span>
               </span>
             </button>
           ))}
@@ -791,17 +791,17 @@ export default function VerificationPage() {
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/>
-              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search business, GST or email..." className="h-11 w-full rounded-xl border border-[#D9DDEA] bg-white pl-9 pr-2 text-xs text-[#182332] outline-none placeholder:text-slate-400 focus:border-[#5B13EC]"/>
+              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search business, GST or email..." className="h-11 w-full rounded-xl border border-[#E9DCCB] bg-white pl-9 pr-2 text-xs text-[#17181C] outline-none placeholder:text-slate-400 focus:border-[#D68B0E]"/>
             </div>
-            <button onClick={() => setMobileFiltersOpen(true)} aria-label="Open filters" title="Filters" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#5B13EC] bg-white text-[#5B13EC]"><SlidersHorizontal size={19}/></button>
-            <button onClick={() => { setExportDone(false); setExportError(""); setMobileExportOpen(true); }} disabled={!filtered.length} className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#5B13EC] px-3 text-xs font-bold text-white shadow-sm disabled:opacity-50"><Download size={15}/> Export</button>
+            <button onClick={() => setMobileFiltersOpen(true)} aria-label="Open filters" title="Filters" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D68B0E] bg-white text-[#D68B0E]"><SlidersHorizontal size={19}/></button>
+            <button onClick={() => { setExportDone(false); setExportError(""); setMobileExportOpen(true); }} disabled={!filtered.length} className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#D68B0E] px-3 text-xs font-bold text-white shadow-sm disabled:opacity-50"><Download size={15}/> Export</button>
           </div>
           {(businessType !== "ALL" || submitted !== "ALL" || statusFilter !== "ALL") && (
             <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-              {businessType !== "ALL" && <button onClick={() => setBusinessType("ALL")} className="rounded-full bg-violet-50 px-2.5 py-1 font-semibold text-[#5B13EC]">{businessType} ×</button>}
-              {submitted !== "ALL" && <button onClick={() => { setSubmitted("ALL"); setSubmittedFrom(""); setSubmittedTo(""); }} className="rounded-full bg-violet-50 px-2.5 py-1 font-semibold text-[#5B13EC]">Date range ×</button>}
-              {statusFilter !== "ALL" && <button onClick={() => setStatusFilter("ALL")} className="rounded-full bg-violet-50 px-2.5 py-1 font-semibold text-[#5B13EC]">{labelStatus(statusFilter)} ×</button>}
-              <button onClick={reset} className="ml-auto font-bold text-[#5B13EC]">Clear all</button>
+              {businessType !== "ALL" && <button onClick={() => setBusinessType("ALL")} className="rounded-full bg-[#F8E0C8] px-2.5 py-1 font-semibold text-[#D68B0E]">{businessType} ×</button>}
+              {submitted !== "ALL" && <button onClick={() => { setSubmitted("ALL"); setSubmittedFrom(""); setSubmittedTo(""); }} className="rounded-full bg-[#F8E0C8] px-2.5 py-1 font-semibold text-[#D68B0E]">Date range ×</button>}
+              {statusFilter !== "ALL" && <button onClick={() => setStatusFilter("ALL")} className="rounded-full bg-[#F8E0C8] px-2.5 py-1 font-semibold text-[#D68B0E]">{labelStatus(statusFilter)} ×</button>}
+              <button onClick={reset} className="ml-auto font-bold text-[#D68B0E]">Clear all</button>
             </div>
           )}
         </div>
@@ -809,9 +809,9 @@ export default function VerificationPage() {
         {error ? (
           <div className="rounded-2xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-700">{error}<button onClick={load} className="ml-2 font-bold underline">Try again</button></div>
         ) : loading ? (
-          <div className="flex min-h-40 items-center justify-center gap-2 rounded-2xl border border-[#E2E6ED] bg-white text-sm text-slate-500"><LoaderCircle size={18} className="animate-spin text-[#5B13EC]"/>Loading applications…</div>
+          <div className="flex min-h-40 items-center justify-center gap-2 rounded-2xl border border-[#E9DCCB] bg-white text-sm text-slate-500"><LoaderCircle size={18} className="animate-spin text-[#D68B0E]"/>Loading applications…</div>
         ) : pageItems.length === 0 ? (
-          <div className="rounded-2xl border border-[#E2E6ED] bg-white px-5 py-12 text-center"><Building2 size={30} className="mx-auto text-slate-300"/><p className="mt-3 text-sm font-bold text-[#182332]">No applications found</p><p className="mt-1 text-xs text-slate-500">Try changing your search or filters.</p><button onClick={reset} className="mt-4 text-xs font-bold text-[#5B13EC]">Clear filters</button></div>
+          <div className="rounded-2xl border border-[#E9DCCB] bg-white px-5 py-12 text-center"><Building2 size={30} className="mx-auto text-slate-300"/><p className="mt-3 text-sm font-bold text-[#17181C]">No applications found</p><p className="mt-1 text-xs text-slate-500">Try changing your search or filters.</p><button onClick={reset} className="mt-4 text-xs font-bold text-[#D68B0E]">Clear filters</button></div>
         ) : (
           <div className="space-y-3">
             {pageItems.map((org) => {
@@ -825,43 +825,43 @@ export default function VerificationPage() {
                 org.businessMedia?.find((media) => media.mediaType === "FACTORY_PHOTO");
               const profileImage = profileMedia?.url;
               return (
-                <article key={org.id} className="relative overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white shadow-[0_2px_10px_rgba(24,35,50,0.035)]">
+                <article key={org.id} className="relative overflow-hidden rounded-2xl border border-[#E9DCCB] bg-white shadow-[0_2px_10px_rgba(23, 24, 28,0.035)]">
                   <div onClick={() => router.push(`/admin/verification/${org.id}`)} className="w-full cursor-pointer p-4 text-left">
                     <div className="flex items-start gap-3">
-                      <span className="relative grid h-[76px] w-[68px] shrink-0 place-items-center overflow-hidden rounded-2xl border border-[#E7DDFB] bg-[#F0E7FF] text-lg font-extrabold text-[#5B13EC]">
+                      <span className="relative grid h-[76px] w-[68px] shrink-0 place-items-center overflow-hidden rounded-2xl border border-[#E9DCCB] bg-[#F8E0C8] text-lg font-extrabold text-[#D68B0E]">
                         {(org.name || "B").slice(0,1).toUpperCase()}
                         {profileImage && <img src={profileImage} alt={`${org.name} company profile`} className={`absolute inset-0 h-full w-full bg-white ${profileMedia?.mediaType === "COMPANY_LOGO" ? "object-contain p-1.5" : "object-cover"}`} onError={(event) => { event.currentTarget.style.display = "none"; }} />}
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="min-w-0 break-words text-sm font-extrabold leading-5 text-[#182332]">{org.name}</p>
+                          <p className="min-w-0 break-words text-sm font-extrabold leading-5 text-[#17181C]">{org.name}</p>
                           <div className="flex shrink-0 items-center gap-2">
                             <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${approved ? "bg-emerald-50 text-emerald-700" : rejected ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700"}`}>{labelStatus(org.verificationStatus)}</span>
                             <button
                               type="button"
                               aria-label="More application actions"
                               onClick={(event) => { event.stopPropagation(); setActionMenuId((current) => current === org.id ? null : org.id); }}
-                              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E2E6ED] bg-white text-slate-500 hover:border-violet-200 hover:text-[#5B13EC]"
+                              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E9DCCB] bg-white text-slate-500 hover:border-[#E9DCCB] hover:text-[#D68B0E]"
                             ><MoreVertical size={17}/></button>
                           </div>
                         </div>
                         <p className="mt-1 flex items-center gap-1 text-xs text-[#64748B]"><MapPin size={12}/>{[org.city, org.country].filter(Boolean).join(", ") || "Location not provided"}</p>
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5"><span className="rounded-full bg-[#F0E7FF] px-2.5 py-1 text-[10px] font-bold text-[#5B13EC]">{typeName}</span>{roleNames.map((role) => <span key={role} className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">{role}</span>)}</div>
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5"><span className="rounded-full bg-[#F8E0C8] px-2.5 py-1 text-[10px] font-bold text-[#D68B0E]">{typeName}</span>{roleNames.map((role) => <span key={role} className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">{role}</span>)}</div>
                       </div>
                     </div>
-                    <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#EEF0F4] pt-3">
+                    <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#E9DCCB] pt-3">
                       <div><p className="text-[10px] font-semibold text-slate-400">Submitted Date</p><p className="mt-1 text-xs font-bold text-[#334155]">{new Date(org.createdAt).toLocaleDateString()}</p></div>
                       <div><p className="text-[10px] font-semibold text-slate-400">GST / Tax ID</p><p className="mt-1 break-all font-mono text-xs font-bold text-[#334155]">{org.taxId || "Not provided"}</p></div>
                     </div>
                   </div>
-                  <div className="flex items-center justify-end border-t border-[#EEF0F4] bg-[#FCFCFE] px-3 py-2">
+                  <div className="flex items-center justify-end border-t border-[#E9DCCB] bg-[#FDFCF8] px-3 py-2">
                     <button
                       type="button"
                       onClick={() => router.push(`/admin/verification/${org.id}`)}
-                      className="inline-flex min-h-8 items-center justify-center gap-1 rounded-lg border border-violet-100 bg-white px-3 py-1.5 text-[11px] font-bold text-[#5B13EC] transition hover:border-[#5B13EC] hover:bg-violet-50"
+                      className="inline-flex min-h-8 items-center justify-center gap-1 rounded-lg border border-[#E9DCCB] bg-white px-3 py-1.5 text-[11px] font-bold text-[#D68B0E] transition hover:border-[#D68B0E] hover:bg-[#F8E0C8]"
                     >View Details <ChevronRight size={13}/></button>
                     {actionMenuId === org.id && (
-                      <div className="absolute right-3 top-14 z-30 w-56 rounded-xl border border-[#E2E6ED] bg-white p-1.5 shadow-xl">
+                      <div className="absolute right-3 top-14 z-30 w-56 rounded-xl border border-[#E9DCCB] bg-white p-1.5 shadow-xl">
                         <button
                           type="button"
                           onClick={() => { setPendingArchive(org); setActionMenuId(null); }}
@@ -879,11 +879,11 @@ export default function VerificationPage() {
           </div>
         )}
 
-        <div className="flex items-center justify-between rounded-xl border border-[#E2E6ED] bg-white px-3 py-3 text-xs text-slate-500">
+        <div className="flex items-center justify-between rounded-xl border border-[#E9DCCB] bg-white px-3 py-3 text-xs text-slate-500">
           <span>Showing {filtered.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}–{Math.min(currentPage * PAGE_SIZE, filtered.length)} of {filtered.length}</span>
           <div className="flex items-center gap-1.5">
             <button disabled={currentPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 disabled:opacity-40"><ChevronLeft size={15}/></button>
-            <span className="grid h-8 min-w-8 place-items-center rounded-lg bg-[#5B13EC] px-2 font-bold text-white">{currentPage}</span>
+            <span className="grid h-8 min-w-8 place-items-center rounded-lg bg-[#D68B0E] px-2 font-bold text-white">{currentPage}</span>
             <button disabled={currentPage >= pages} onClick={() => setPage((p) => Math.min(pages, p + 1))} className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 disabled:opacity-40"><ChevronRight size={15}/></button>
           </div>
         </div>
@@ -904,7 +904,7 @@ export default function VerificationPage() {
             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-50 text-amber-700">
               <Trash2 size={23}/>
             </div>
-            <h2 id="verification-archive-title" className="mt-4 text-lg font-extrabold text-[#182332]">
+            <h2 id="verification-archive-title" className="mt-4 text-lg font-extrabold text-[#17181C]">
               Remove from Verification?
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -938,14 +938,14 @@ export default function VerificationPage() {
 
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-[150] flex items-stretch justify-center bg-white md:hidden" onClick={() => setMobileFiltersOpen(false)}>
-          <section role="dialog" aria-modal="true" aria-label="Verification filters" className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#F8F8FC] px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-[max(20px,env(safe-area-inset-top))]" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-5 flex items-center justify-between"><div className="flex items-center gap-2"><Filter size={19} className="text-[#5B13EC]"/><h2 className="text-lg font-extrabold text-[#182332]">Filters</h2></div><button onClick={() => setMobileFiltersOpen(false)} aria-label="Close filters" className="grid h-9 w-9 place-items-center rounded-full bg-white"><X size={19}/></button></div>
+          <section role="dialog" aria-modal="true" aria-label="Verification filters" className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FDFCF8] px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-[max(20px,env(safe-area-inset-top))]" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-5 flex items-center justify-between"><div className="flex items-center gap-2"><Filter size={19} className="text-[#D68B0E]"/><h2 className="text-lg font-extrabold text-[#17181C]">Filters</h2></div><button onClick={() => setMobileFiltersOpen(false)} aria-label="Close filters" className="grid h-9 w-9 place-items-center rounded-full bg-white"><X size={19}/></button></div>
             <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pb-3">
-              <div className="rounded-2xl border border-[#E2E6ED] bg-white p-4"><p className="mb-3 text-xs font-extrabold text-[#182332]">Business Type</p><select value={businessType} onChange={(e) => setBusinessType(e.target.value)} className="h-11 w-full rounded-xl border border-[#E2E6ED] bg-white px-3 text-sm outline-none focus:border-[#5B13EC]"><option value="ALL">All Business Types</option>{typeOptions.map((type) => <option key={type} value={type}>{type}</option>)}</select></div>
-              <div className="rounded-2xl border border-[#E2E6ED] bg-white p-4"><p className="mb-3 text-xs font-extrabold text-[#182332]">Application Status</p><div className="grid grid-cols-2 gap-2">{tabs.map((item) => <button key={item.key} onClick={() => setTab(item.key)} className={`min-h-10 rounded-xl border px-2 text-xs font-bold ${tab === item.key ? "border-[#5B13EC] bg-[#5B13EC] text-white" : "border-[#E2E6ED] text-[#48586C]"}`}>{item.label} ({item.count})</button>)}</div></div>
-              <div className="rounded-2xl border border-[#E2E6ED] bg-white p-4"><p className="mb-3 text-xs font-extrabold text-[#182332]">Submitted Date</p><div className="grid grid-cols-2 gap-2">{[{v:"ALL",l:"All Time"},{v:"7D",l:"Last 7 Days"},{v:"30D",l:"Last 30 Days"},{v:"YEAR",l:"This Year"},{v:"CUSTOM",l:"Custom Range"}].map((option) => <button key={option.v} onClick={() => setSubmitted(option.v)} className={`min-h-10 rounded-xl border px-2 text-xs font-bold ${submitted === option.v ? "border-[#5B13EC] bg-[#F1EAFE] text-[#5B13EC]" : "border-[#E2E6ED] text-[#48586C]"}`}>{option.l}</button>)}</div>{submitted === "CUSTOM" && <div className="mt-3 grid grid-cols-2 gap-2"><label className="text-[11px] font-semibold text-slate-500">From<input type="date" value={submittedFrom} onChange={(e) => setSubmittedFrom(e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-[#E2E6ED] px-2 text-xs"/></label><label className="text-[11px] font-semibold text-slate-500">To<input type="date" value={submittedTo} min={submittedFrom || undefined} onChange={(e) => setSubmittedTo(e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-[#E2E6ED] px-2 text-xs"/></label></div>}</div>
+              <div className="rounded-2xl border border-[#E9DCCB] bg-white p-4"><p className="mb-3 text-xs font-extrabold text-[#17181C]">Business Type</p><select value={businessType} onChange={(e) => setBusinessType(e.target.value)} className="h-11 w-full rounded-xl border border-[#E9DCCB] bg-white px-3 text-sm outline-none focus:border-[#D68B0E]"><option value="ALL">All Business Types</option>{typeOptions.map((type) => <option key={type} value={type}>{type}</option>)}</select></div>
+              <div className="rounded-2xl border border-[#E9DCCB] bg-white p-4"><p className="mb-3 text-xs font-extrabold text-[#17181C]">Application Status</p><div className="grid grid-cols-2 gap-2">{tabs.map((item) => <button key={item.key} onClick={() => setTab(item.key)} className={`min-h-10 rounded-xl border px-2 text-xs font-bold ${tab === item.key ? "border-[#D68B0E] bg-[#D68B0E] text-white" : "border-[#E9DCCB] text-[#5C5852]"}`}>{item.label} ({item.count})</button>)}</div></div>
+              <div className="rounded-2xl border border-[#E9DCCB] bg-white p-4"><p className="mb-3 text-xs font-extrabold text-[#17181C]">Submitted Date</p><div className="grid grid-cols-2 gap-2">{[{v:"ALL",l:"All Time"},{v:"7D",l:"Last 7 Days"},{v:"30D",l:"Last 30 Days"},{v:"YEAR",l:"This Year"},{v:"CUSTOM",l:"Custom Range"}].map((option) => <button key={option.v} onClick={() => setSubmitted(option.v)} className={`min-h-10 rounded-xl border px-2 text-xs font-bold ${submitted === option.v ? "border-[#D68B0E] bg-[#F8E0C8] text-[#D68B0E]" : "border-[#E9DCCB] text-[#5C5852]"}`}>{option.l}</button>)}</div>{submitted === "CUSTOM" && <div className="mt-3 grid grid-cols-2 gap-2"><label className="text-[11px] font-semibold text-slate-500">From<input type="date" value={submittedFrom} onChange={(e) => setSubmittedFrom(e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-[#E9DCCB] px-2 text-xs"/></label><label className="text-[11px] font-semibold text-slate-500">To<input type="date" value={submittedTo} min={submittedFrom || undefined} onChange={(e) => setSubmittedTo(e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-[#E9DCCB] px-2 text-xs"/></label></div>}</div>
             </div>
-            <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-[#E2E6ED] pt-4"><button onClick={reset} className="h-12 rounded-xl border border-[#E2E6ED] bg-white text-sm font-bold text-[#334155]"><RefreshCw size={15} className="mr-2 inline"/>Reset</button><button onClick={() => { setPage(1); setMobileFiltersOpen(false); }} className="h-12 rounded-xl bg-[#5B13EC] text-sm font-bold text-white"><Check size={16} className="mr-2 inline"/>Apply Filters</button></div>
+            <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-[#E9DCCB] pt-4"><button onClick={reset} className="h-12 rounded-xl border border-[#E9DCCB] bg-white text-sm font-bold text-[#334155]"><RefreshCw size={15} className="mr-2 inline"/>Reset</button><button onClick={() => { setPage(1); setMobileFiltersOpen(false); }} className="h-12 rounded-xl bg-[#D68B0E] text-sm font-bold text-white"><Check size={16} className="mr-2 inline"/>Apply Filters</button></div>
           </section>
         </div>
       )}
@@ -954,39 +954,39 @@ export default function VerificationPage() {
         <div className="fixed inset-0 z-[160] bg-white md:hidden">
           {exportBusy ? (
             <section role="status" aria-live="polite" className="flex min-h-[100dvh] flex-col items-center justify-center px-8 text-center">
-              <span className="grid h-24 w-24 place-items-center rounded-full bg-[#F0E7FF] text-[#5B13EC]"><Download size={42}/></span>
-              <h2 className="mt-6 text-xl font-extrabold text-[#182332]">Exporting Applications</h2>
-              <p className="mt-2 text-sm text-[#48586C]">Preparing your file…</p>
-              <div className="mt-8 h-2 w-full max-w-[280px] overflow-hidden rounded-full bg-[#EEE8FA]"><div className="h-full w-1/3 animate-pulse rounded-full bg-[#5B13EC]"/></div>
+              <span className="grid h-24 w-24 place-items-center rounded-full bg-[#F8E0C8] text-[#D68B0E]"><Download size={42}/></span>
+              <h2 className="mt-6 text-xl font-extrabold text-[#17181C]">Exporting Applications</h2>
+              <p className="mt-2 text-sm text-[#5C5852]">Preparing your file…</p>
+              <div className="mt-8 h-2 w-full max-w-[280px] overflow-hidden rounded-full bg-[#F8E0C8]"><div className="h-full w-1/3 animate-pulse rounded-full bg-[#D68B0E]"/></div>
               <p className="mt-3 text-xs text-slate-400">{filtered.length} applications · {exportFormat.toUpperCase()}</p>
             </section>
           ) : exportDone ? (
             <section className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
               <span className="grid h-24 w-24 place-items-center rounded-full bg-emerald-50 text-emerald-600"><CheckCircle2 size={48}/></span>
-              <h2 className="mt-6 text-2xl font-extrabold text-[#182332]">Export Complete!</h2>
-              <p className="mt-2 text-sm text-[#48586C]">Your file is ready.</p>
-              <div className="mt-7 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-[#E2E6ED] bg-white p-4 text-left">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#F0E7FF] text-[#5B13EC]">{exportFormat === "xlsx" ? <FileSpreadsheet size={25}/> : <FileText size={25}/>}</span>
-                <div className="min-w-0 flex-1"><p className="break-all text-xs font-bold text-[#182332]">{exportFileName}</p><p className="mt-1 text-[11px] text-slate-500">{filtered.length} applications · {exportFormat.toUpperCase()}</p></div>
+              <h2 className="mt-6 text-2xl font-extrabold text-[#17181C]">Export Complete!</h2>
+              <p className="mt-2 text-sm text-[#5C5852]">Your file is ready.</p>
+              <div className="mt-7 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-[#E9DCCB] bg-white p-4 text-left">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#F8E0C8] text-[#D68B0E]">{exportFormat === "xlsx" ? <FileSpreadsheet size={25}/> : <FileText size={25}/>}</span>
+                <div className="min-w-0 flex-1"><p className="break-all text-xs font-bold text-[#17181C]">{exportFileName}</p><p className="mt-1 text-[11px] text-slate-500">{filtered.length} applications · {exportFormat.toUpperCase()}</p></div>
               </div>
               {exportError && <p className="mt-3 w-full max-w-sm rounded-xl bg-rose-50 p-3 text-xs text-rose-700">{exportError}</p>}
               <div className="mt-7 w-full max-w-sm space-y-2">
-                <button onClick={downloadMobileExport} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#5B13EC] text-sm font-bold text-white"><Download size={17}/>{exportFormat === "pdf" ? "Open PDF / Print" : "Download File"}</button>
-                <button onClick={closeMobileExport} className="h-12 w-full rounded-xl border border-[#E2E6ED] text-sm font-bold text-[#334155]">Close</button>
+                <button onClick={downloadMobileExport} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#D68B0E] text-sm font-bold text-white"><Download size={17}/>{exportFormat === "pdf" ? "Open PDF / Print" : "Download File"}</button>
+                <button onClick={closeMobileExport} className="h-12 w-full rounded-xl border border-[#E9DCCB] text-sm font-bold text-[#334155]">Close</button>
               </div>
             </section>
           ) : (
             <section className="flex h-[100dvh] flex-col bg-white">
-              <header className="flex h-16 shrink-0 items-center justify-between border-b border-[#EEF0F4] px-5">
-                <div className="flex items-center gap-2"><Download size={20} className="text-[#5B13EC]"/><h2 className="text-lg font-extrabold text-[#182332]">Export Applications</h2></div>
+              <header className="flex h-16 shrink-0 items-center justify-between border-b border-[#E9DCCB] px-5">
+                <div className="flex items-center gap-2"><Download size={20} className="text-[#D68B0E]"/><h2 className="text-lg font-extrabold text-[#17181C]">Export Applications</h2></div>
                 <button onClick={closeMobileExport} aria-label="Close export" className="grid h-10 w-10 place-items-center rounded-full text-[#334155]"><X size={21}/></button>
               </header>
-              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-[#FAF9FD] px-5 py-5">
-                <div className="rounded-2xl border border-[#E2E6ED] bg-white p-4"><p className="mb-3 text-xs font-extrabold text-[#182332]">Export Format</p><div className="space-y-2">{[{v:"xlsx",l:"Excel (.xlsx)",icon:FileSpreadsheet},{v:"csv",l:"CSV (.csv)",icon:FileText},{v:"pdf",l:"PDF (.pdf)",icon:FileText}].map((format) => <button key={format.v} onClick={() => setExportFormat(format.v as "xlsx"|"csv"|"pdf")} className={`flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 text-left text-sm font-semibold ${exportFormat === format.v ? "border-[#C8B4FF] bg-[#F6F1FF] text-[#5B13EC]" : "border-[#E2E6ED] text-[#334155]"}`}><span className={`grid h-5 w-5 place-items-center rounded-full border ${exportFormat === format.v ? "border-[#5B13EC]" : "border-slate-300"}`}>{exportFormat === format.v && <span className="h-2.5 w-2.5 rounded-full bg-[#5B13EC]"/>}</span><format.icon size={19}/>{format.l}</button>)}</div></div>
-                <div className="rounded-2xl border border-[#E2E6ED] bg-white p-4"><p className="mb-3 text-xs font-extrabold text-[#182332]">Data to Export</p><div className="space-y-3">{[{v:"name",l:"Business Name"},{v:"businessType",l:"Business Type (Buyer/Supplier)"},{v:"taxId",l:"GST / Registration Number"},{v:"status",l:"Verification Status"},{v:"submitted",l:"Submitted Date"},{v:"location",l:"Location"}].map((field) => <label key={field.v} className="flex min-h-7 items-center gap-3 text-xs font-semibold text-[#334155]"><input type="checkbox" checked={exportFields.includes(field.v)} onChange={(e) => setExportFields((old) => e.target.checked ? [...old, field.v] : old.filter((value) => value !== field.v))} className="h-4 w-4 accent-[#5B13EC]"/>{field.l}</label>)}</div><p className="mt-4 border-t border-[#EEF0F4] pt-3 text-[11px] text-slate-400">Export includes all {filtered.length} applications matching the current filters.</p></div>
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-[#FDFCF8] px-5 py-5">
+                <div className="rounded-2xl border border-[#E9DCCB] bg-white p-4"><p className="mb-3 text-xs font-extrabold text-[#17181C]">Export Format</p><div className="space-y-2">{[{v:"xlsx",l:"Excel (.xlsx)",icon:FileSpreadsheet},{v:"csv",l:"CSV (.csv)",icon:FileText},{v:"pdf",l:"PDF (.pdf)",icon:FileText}].map((format) => <button key={format.v} onClick={() => setExportFormat(format.v as "xlsx"|"csv"|"pdf")} className={`flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 text-left text-sm font-semibold ${exportFormat === format.v ? "border-[#E9DCCB] bg-[#F8E0C8] text-[#D68B0E]" : "border-[#E9DCCB] text-[#334155]"}`}><span className={`grid h-5 w-5 place-items-center rounded-full border ${exportFormat === format.v ? "border-[#D68B0E]" : "border-slate-300"}`}>{exportFormat === format.v && <span className="h-2.5 w-2.5 rounded-full bg-[#D68B0E]"/>}</span><format.icon size={19}/>{format.l}</button>)}</div></div>
+                <div className="rounded-2xl border border-[#E9DCCB] bg-white p-4"><p className="mb-3 text-xs font-extrabold text-[#17181C]">Data to Export</p><div className="space-y-3">{[{v:"name",l:"Business Name"},{v:"businessType",l:"Business Type (Buyer/Supplier)"},{v:"taxId",l:"GST / Registration Number"},{v:"status",l:"Verification Status"},{v:"submitted",l:"Submitted Date"},{v:"location",l:"Location"}].map((field) => <label key={field.v} className="flex min-h-7 items-center gap-3 text-xs font-semibold text-[#334155]"><input type="checkbox" checked={exportFields.includes(field.v)} onChange={(e) => setExportFields((old) => e.target.checked ? [...old, field.v] : old.filter((value) => value !== field.v))} className="h-4 w-4 accent-[#D68B0E]"/>{field.l}</label>)}</div><p className="mt-4 border-t border-[#E9DCCB] pt-3 text-[11px] text-slate-400">Export includes all {filtered.length} applications matching the current filters.</p></div>
                 {exportError && <p className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700">{exportError}</p>}
               </div>
-              <footer className="grid shrink-0 grid-cols-2 gap-2 border-t border-[#EEF0F4] bg-white px-5 py-4 pb-[max(16px,env(safe-area-inset-bottom))]"><button onClick={closeMobileExport} className="h-12 rounded-xl border border-[#E2E6ED] text-sm font-bold text-[#334155]">Cancel</button><button disabled={!exportFields.length || !filtered.length} onClick={runMobileExport} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#5B13EC] text-sm font-bold text-white disabled:opacity-50"><Download size={16}/>Export</button></footer>
+              <footer className="grid shrink-0 grid-cols-2 gap-2 border-t border-[#E9DCCB] bg-white px-5 py-4 pb-[max(16px,env(safe-area-inset-bottom))]"><button onClick={closeMobileExport} className="h-12 rounded-xl border border-[#E9DCCB] text-sm font-bold text-[#334155]">Cancel</button><button disabled={!exportFields.length || !filtered.length} onClick={runMobileExport} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#D68B0E] text-sm font-bold text-white disabled:opacity-50"><Download size={16}/>Export</button></footer>
             </section>
           )}
         </div>

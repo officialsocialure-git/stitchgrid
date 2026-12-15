@@ -83,13 +83,13 @@ const sections = [
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="min-h-screen bg-[#f8f9ff] px-4 py-10 text-[#0b1c30] sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#FDFCF8] px-4 py-10 text-[#17181C] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
         <header className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <Link href="/login" className="text-sm font-semibold text-indigo-700 hover:text-indigo-900">
+          <Link href="/login" className="text-sm font-semibold text-[#B87409] hover:text-[#17181C]">
             ← Back to STITCHGRID
           </Link>
-          <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-indigo-700">STITCHGRID</p>
+          <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-[#B87409]">STITCHGRID</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Privacy Policy</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
             This notice explains how STITCHGRID collects, uses, shares, and protects information when you use our B2B garment sourcing platform.
@@ -102,7 +102,7 @@ export default function PrivacyPolicyPage() {
             <h2 className="text-lg font-semibold">Who we are</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
               STITCHGRID is a business-to-business platform that helps buyers connect with garment manufacturers and suppliers and manage sourcing workflows. For privacy questions or requests, contact us at{" "}
-              <a className="font-semibold text-indigo-700 underline underline-offset-2" href="mailto:officialsocialure@gmail.com">officialsocialure@gmail.com</a>.
+              <a className="font-semibold text-[#B87409] underline underline-offset-2" href="mailto:officialsocialure@gmail.com">officialsocialure@gmail.com</a>.
             </p>
           </section>
 
@@ -112,7 +112,7 @@ export default function PrivacyPolicyPage() {
               <ul className="mt-4 space-y-3">
                 {section.body.map((item) => (
                   <li key={item} className="flex gap-3 text-sm leading-7 text-slate-600">
-                    <span className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600" />
+                    <span className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#D68B0E]" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -120,11 +120,11 @@ export default function PrivacyPolicyPage() {
             </section>
           ))}
 
-          <section className="rounded-2xl border border-indigo-100 bg-indigo-50 p-6 sm:p-8">
+          <section className="rounded-2xl border border-[#E9DCCB] bg-[#F8E0C8] p-6 sm:p-8">
             <h2 className="text-lg font-semibold">Contact us</h2>
             <p className="mt-3 text-sm leading-7 text-slate-700">
               For privacy questions, data requests, or concerns about this policy, email{" "}
-              <a className="font-semibold text-indigo-800 underline underline-offset-2" href="mailto:officialsocialure@gmail.com">officialsocialure@gmail.com</a>.
+              <a className="font-semibold text-[#17181C] underline underline-offset-2" href="mailto:officialsocialure@gmail.com">officialsocialure@gmail.com</a>.
             </p>
           </section>
         </div>

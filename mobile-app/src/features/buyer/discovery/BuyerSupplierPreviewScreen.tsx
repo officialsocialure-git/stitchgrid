@@ -68,7 +68,7 @@ export default function BuyerSupplierPreviewScreen() {
   return <View style={s.screen}>
     <AppHeader role="BUYER" isBack onBack={() => router.back()} title="Supplier Preview" />
     {loading ? <ScrollView contentContainerStyle={s.content}><DetailSkeleton /></ScrollView>
-    : error || !profile ? <View style={s.state}><MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#98A2B3"/><Text style={s.error}>{error || 'Supplier not found.'}</Text><Pressable style={s.retry} onPress={() => void load()}><Text style={s.retryText}>Try Again</Text></Pressable></View>
+    : error || !profile ? <View style={s.state}><MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#8F877D"/><Text style={s.error}>{error || 'Supplier not found.'}</Text><Pressable style={s.retry} onPress={() => void load()}><Text style={s.retryText}>Try Again</Text></Pressable></View>
     : <>
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <View style={s.hero}>
@@ -84,19 +84,19 @@ export default function BuyerSupplierPreviewScreen() {
               {products.map((item, index) => {
                 const firstImage = item.imageUrl || item.images?.slice().sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0))[0]?.imageUrl;
                 return <Pressable key={item.id} style={s.slide} onPress={() => setGalleryOpen(true)}>
-                  {firstImage ? <Image source={{ uri: imageUri(firstImage) }} style={s.productImage} resizeMode="contain" /> : <View style={s.imageFallback}><MaterialCommunityIcons name="image-off-outline" size={76} color="#B9B2C7"/><Text style={s.fallbackText}>Image not available</Text></View>}
+                  {firstImage ? <Image source={{ uri: imageUri(firstImage) }} style={s.productImage} resizeMode="contain" /> : <View style={s.imageFallback}><MaterialCommunityIcons name="image-off-outline" size={76} color="#8F877D"/><Text style={s.fallbackText}>Image not available</Text></View>}
                   <View style={s.productNamePill}><Text numberOfLines={1} style={s.productName}>Trendy Collection</Text></View>
                   <View style={s.expandHint}><MaterialCommunityIcons name="fullscreen" size={14} color="#FFFFFF"/><Text style={s.expandText}>Tap to view full screen</Text></View>
                 </Pressable>;
               })}
             </ScrollView>
             {products.length > 1 && <>
-              <Pressable style={[s.arrow,s.leftArrow]} onPress={() => goToIndex(activeIndex - 1)}><MaterialCommunityIcons name="chevron-left" size={30} color="#273044"/></Pressable>
-              <Pressable style={[s.arrow,s.rightArrow]} onPress={() => goToIndex(activeIndex + 1)}><MaterialCommunityIcons name="chevron-right" size={30} color="#273044"/></Pressable>
+              <Pressable style={[s.arrow,s.leftArrow]} onPress={() => goToIndex(activeIndex - 1)}><MaterialCommunityIcons name="chevron-left" size={30} color="#17181C"/></Pressable>
+              <Pressable style={[s.arrow,s.rightArrow]} onPress={() => goToIndex(activeIndex + 1)}><MaterialCommunityIcons name="chevron-right" size={30} color="#17181C"/></Pressable>
               <View style={s.pagination}>{products.map((item,index)=><Pressable key={item.id} onPress={()=>goToIndex(index)} style={[s.dot,index===activeIndex&&s.activeDot]}/>)}</View>
               <View style={s.counter}><Text style={s.counterText}>{activeIndex + 1} / {products.length}</Text></View>
             </>}
-          </> : <View style={s.imageFallback}><MaterialCommunityIcons name="image-off-outline" size={52} color="#B9B2C7"/><Text style={s.fallbackText}>No featured products available</Text></View>}
+          </> : <View style={s.imageFallback}><MaterialCommunityIcons name="image-off-outline" size={52} color="#8F877D"/><Text style={s.fallbackText}>No featured products available</Text></View>}
         </View>
 
         <View style={s.supplierCard}>
@@ -105,9 +105,9 @@ export default function BuyerSupplierPreviewScreen() {
             <View style={s.identityText}>
               <View style={s.nameRow}><Text numberOfLines={1} style={s.name}>{profile.name}</Text>{verified&&<MaterialCommunityIcons name="check-decagram" size={20} color={P}/>}</View>
               <Text numberOfLines={1} style={s.businessType}>{profile.businessType || 'Garment Manufacturer'}</Text>
-              <Text numberOfLines={1} style={s.location}><MaterialCommunityIcons name="map-marker" size={16} color="#667085"/> {profile.city || 'Location not added'}{profile.country ? `, ${profile.country}` : ''}</Text>
+              <Text numberOfLines={1} style={s.location}><MaterialCommunityIcons name="map-marker" size={16} color="#5C5852"/> {profile.city || 'Location not added'}{profile.country ? `, ${profile.country}` : ''}</Text>
             </View>
-            <View style={[s.verifiedBadge,!verified&&s.pendingBadge]}><MaterialCommunityIcons name="check-circle-outline" size={16} color={verified?'#159653':'#98620A'}/><Text style={[s.verifiedText,!verified&&s.pendingText]}>{verified?'Verified':'Pending'}</Text></View>
+            <View style={[s.verifiedBadge,!verified&&s.pendingBadge]}><MaterialCommunityIcons name="check-circle-outline" size={16} color={verified?'#008F55':'#98620A'}/><Text style={[s.verifiedText,!verified&&s.pendingText]}>{verified?'Verified':'Pending'}</Text></View>
           </View>
           <View style={s.stats}>
             <View style={s.stat}><Text style={s.statValue}>{rating != null ? rating.toFixed(1) : '—'} <Text style={s.star}>★</Text></Text><Text style={s.statLabel}>Rating</Text></View>
@@ -148,24 +148,24 @@ export default function BuyerSupplierPreviewScreen() {
 }
 
 const s = StyleSheet.create({
-  screen:{flex:1,backgroundColor:'#F7F7FB'},
+  screen:{flex:1,backgroundColor:'#FDFCF8'},
   scroll:{flex:1},
   content:{paddingHorizontal:14,paddingTop:12,paddingBottom:14,gap:14},
   state:{flex:1,alignItems:'center',justifyContent:'center',padding:25,gap:12},
-  muted:{fontSize:13,color:'#667085'},
+  muted:{fontSize:13,color:'#5C5852'},
   error:{fontSize:13,color:'#B42318',textAlign:'center'},
   retry:{backgroundColor:P,paddingHorizontal:20,paddingVertical:10,borderRadius:10},
   retryText:{color:'#fff',fontWeight:'800'},
-  hero:{height:Math.min(Math.max(Dimensions.get('window').height*0.43,280),430),backgroundColor:'#171717',borderRadius:22,overflow:'hidden',position:'relative'},
-  slide:{width:W,height:'100%',alignItems:'center',justifyContent:'center',backgroundColor:'#171717'},
+  hero:{height:Math.min(Math.max(Dimensions.get('window').height*0.43,280),430),backgroundColor:'#17181C',borderRadius:22,overflow:'hidden',position:'relative'},
+  slide:{width:W,height:'100%',alignItems:'center',justifyContent:'center',backgroundColor:'#17181C'},
   productImage:{width:'100%',height:'100%'},
-  imageFallback:{flex:1,alignItems:'center',justifyContent:'center',gap:8,backgroundColor:'#F1EEF7'},
-  fallbackText:{fontSize:12,color:'#667085',fontWeight:'700'},
+  imageFallback:{flex:1,alignItems:'center',justifyContent:'center',gap:8,backgroundColor:'#FDFCF8'},
+  fallbackText:{fontSize:12,color:'#5C5852',fontWeight:'700'},
   productNamePill:{position:'absolute',left:14,right:14,bottom:40,alignItems:'center'},
   productName:{fontSize:13,fontWeight:'900',color:'#FFFFFF',backgroundColor:'rgba(0,0,0,0.48)',paddingHorizontal:12,paddingVertical:6,borderRadius:18,overflow:'hidden'},
   expandHint:{position:'absolute',top:12,right:12,flexDirection:'row',alignItems:'center',gap:4,backgroundColor:'rgba(0,0,0,0.48)',paddingHorizontal:9,paddingVertical:6,borderRadius:16},
   expandText:{fontSize:10,color:'#FFFFFF',fontWeight:'800'},
-  fullscreen:{flex:1,backgroundColor:'#050505',justifyContent:'center'},
+  fullscreen:{flex:1,backgroundColor:'#17181C',justifyContent:'center'},
   closeGallery:{position:'absolute',top:48,right:18,zIndex:5,width:44,height:44,borderRadius:22,backgroundColor:'rgba(255,255,255,0.18)',alignItems:'center',justifyContent:'center'},
   fullscreenSlide:{width:Dimensions.get('window').width,height:'100%',alignItems:'center',justifyContent:'center',paddingHorizontal:8},
   fullscreenImage:{width:'100%',height:'82%'},
@@ -177,26 +177,26 @@ const s = StyleSheet.create({
   activeDot:{width:20,backgroundColor:P,opacity:1},
   counter:{position:'absolute',right:12,bottom:9,borderWidth:1,borderColor:'rgba(255,255,255,0.6)',backgroundColor:'rgba(0,0,0,0.4)',paddingHorizontal:10,paddingVertical:5,borderRadius:18},
   counterText:{fontSize:12,color:'#FFFFFF',fontWeight:'800'},
-  supplierCard:{backgroundColor:'#FFFFFF',borderRadius:20,borderWidth:1,borderColor:'#ECEAF2',overflow:'hidden',elevation:2,shadowColor:'#30204D',shadowOpacity:0.08,shadowRadius:10},
+  supplierCard:{backgroundColor:'#FFFFFF',borderRadius:20,borderWidth:1,borderColor:'#E9DCCB',overflow:'hidden',elevation:2,shadowColor:'#17181C',shadowOpacity:0.08,shadowRadius:10},
   identity:{flexDirection:'row',alignItems:'center',padding:13,gap:10,minHeight:105},
-  logo:{width:72,height:72,borderRadius:14,backgroundColor:'#F4F0FA'},
-  logoFallback:{width:72,height:72,borderRadius:14,backgroundColor:'#F4F0FA',alignItems:'center',justifyContent:'center'},
+  logo:{width:72,height:72,borderRadius:14,backgroundColor:'#FDFCF8'},
+  logoFallback:{width:72,height:72,borderRadius:14,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center'},
   identityText:{flex:1,minWidth:0,gap:4},
   nameRow:{flexDirection:'row',alignItems:'center',gap:5},
-  name:{fontSize:19,fontWeight:'900',color:'#151827',flexShrink:1},
-  businessType:{fontSize:12,color:'#596579',fontWeight:'600'},
-  location:{fontSize:12,color:'#596579'},
-  verifiedBadge:{flexDirection:'row',alignItems:'center',gap:4,paddingHorizontal:9,paddingVertical:7,borderRadius:20,backgroundColor:'#E7F8EF',borderWidth:1,borderColor:'#A9E8C1'},
-  verifiedText:{fontSize:11,fontWeight:'900',color:'#16804A'},
+  name:{fontSize:19,fontWeight:'900',color:'#17181C',flexShrink:1},
+  businessType:{fontSize:12,color:'#5C5852',fontWeight:'600'},
+  location:{fontSize:12,color:'#5C5852'},
+  verifiedBadge:{flexDirection:'row',alignItems:'center',gap:4,paddingHorizontal:9,paddingVertical:7,borderRadius:20,backgroundColor:'#E8F6EF',borderWidth:1,borderColor:'#B6E0CB'},
+  verifiedText:{fontSize:11,fontWeight:'900',color:'#008F55'},
   pendingBadge:{backgroundColor:'#FFF5DB',borderColor:'#F5D58A'},
   pendingText:{color:'#98620A'},
-  stats:{minHeight:76,backgroundColor:'#FAF8FF',flexDirection:'row',alignItems:'center',justifyContent:'space-around',paddingVertical:10},
+  stats:{minHeight:76,backgroundColor:'#FDFCF8',flexDirection:'row',alignItems:'center',justifyContent:'space-around',paddingVertical:10},
   stat:{flex:1,alignItems:'center',gap:3},
-  statValue:{fontSize:19,fontWeight:'900',color:'#171827'},
+  statValue:{fontSize:19,fontWeight:'900',color:'#17181C'},
   star:{color:P},
-  statLabel:{fontSize:12,color:'#596579',fontWeight:'600'},
-  statDivider:{width:1,height:42,backgroundColor:'#D9D0EA'},
-  actions:{flexDirection:'row',gap:10,paddingHorizontal:14,paddingTop:10,paddingBottom:12,backgroundColor:'#FFFFFF',borderTopWidth:1,borderTopColor:'#ECEAF2'},
+  statLabel:{fontSize:12,color:'#5C5852',fontWeight:'600'},
+  statDivider:{width:1,height:42,backgroundColor:'#E9DCCB'},
+  actions:{flexDirection:'row',gap:10,paddingHorizontal:14,paddingTop:10,paddingBottom:12,backgroundColor:'#FFFFFF',borderTopWidth:1,borderTopColor:'#E9DCCB'},
   profileButton:{flex:1,minHeight:52,borderRadius:13,borderWidth:1.5,borderColor:P,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},
   profileButtonText:{fontSize:15,fontWeight:'900',color:P},
   rfqButton:{flex:1,minHeight:52,borderRadius:13,backgroundColor:P,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},

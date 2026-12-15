@@ -92,14 +92,14 @@ export function Sidebar() {
               className={cn(
                 "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium leading-[1.4] transition-all group",
                 isActive
-                  ? "bg-[#5B13EC] text-white shadow-xs font-semibold"
+                  ? "bg-[#D68B0E] text-white shadow-xs font-semibold"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
               )}
             >
               <span
                 className={cn(
                   "material-symbols-outlined text-[20px]",
-                  isActive ? "text-white" : "text-slate-400 group-hover:text-[#5B13EC]"
+                  isActive ? "text-white" : "text-slate-400 group-hover:text-[#D68B0E]"
                 )}
                 style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
               >
@@ -107,7 +107,7 @@ export function Sidebar() {
               </span>
               <span>{item.name}</span>
               {!isSupplier && item.name === "Samples" && unreadSampleCount > 0 && (
-                <span className="ml-auto min-w-5 h-5 px-1 rounded-full bg-[#5B13EC] text-white text-[10px] font-extrabold flex items-center justify-center">
+                <span className="ml-auto min-w-5 h-5 px-1 rounded-full bg-[#D68B0E] text-white text-[10px] font-extrabold flex items-center justify-center">
                   {unreadSampleCount > 99 ? "99+" : unreadSampleCount}
                 </span>
               )}

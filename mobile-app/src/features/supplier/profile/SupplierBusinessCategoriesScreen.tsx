@@ -78,7 +78,7 @@ export default function SupplierBusinessCategoriesScreen() {
               return <Pressable key={option.name} onPress={() => toggle(option.name)} style={[s.option, active && s.optionActive]}>
                 <View style={s.icon}><MaterialCommunityIcons name={option.icon as any} size={25} color={PURPLE}/></View>
                 <View style={s.copy}><Text style={s.name}>{option.name}</Text><Text style={s.description}>{option.description}</Text></View>
-                <MaterialCommunityIcons name={active ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} color={active ? PURPLE : '#A8AFBC'}/>
+                <MaterialCommunityIcons name={active ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} color={active ? PURPLE : '#8F877D'}/>
               </Pressable>;
             })}
           </View>
@@ -93,10 +93,10 @@ export default function SupplierBusinessCategoriesScreen() {
 
 const s = StyleSheet.create({
   screen:{flex:1,backgroundColor:ui.canvas}, content:{padding:16,paddingBottom:30,gap:14,maxWidth:840,width:'100%',alignSelf:'center'},
-  heading:{fontSize:22,fontWeight:'900',color:'#202B3C'}, subtitle:{fontSize:14,lineHeight:21,color:'#667085',marginTop:-8},
-  list:{gap:11,marginTop:8}, option:{minHeight:96,backgroundColor:'#fff',borderWidth:1,borderColor:'#E7E2F3',borderRadius:17,padding:13,flexDirection:'row',alignItems:'center',gap:12},
-  optionActive:{borderColor:PURPLE,backgroundColor:'#FCFAFF'}, icon:{width:54,height:54,borderRadius:17,backgroundColor:'#F2EDFF',alignItems:'center',justifyContent:'center'},
-  copy:{flex:1,gap:4}, name:{fontSize:15,fontWeight:'900',color:'#202B3C'}, description:{fontSize:12,lineHeight:17,color:'#596579'},
+  heading:{fontSize:22,fontWeight:'900',color:'#17181C'}, subtitle:{fontSize:14,lineHeight:21,color:'#5C5852',marginTop:-8},
+  list:{gap:11,marginTop:8}, option:{minHeight:96,backgroundColor:'#fff',borderWidth:1,borderColor:'#E9DCCB',borderRadius:17,padding:13,flexDirection:'row',alignItems:'center',gap:12},
+  optionActive:{borderColor:PURPLE,backgroundColor:'#FDFCF8'}, icon:{width:54,height:54,borderRadius:17,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center'},
+  copy:{flex:1,gap:4}, name:{fontSize:15,fontWeight:'900',color:'#17181C'}, description:{fontSize:12,lineHeight:17,color:'#5C5852'},
   save:{height:50,backgroundColor:PURPLE,borderRadius:13,alignItems:'center',justifyContent:'center',marginTop:16}, saveText:{color:'#fff',fontSize:15,fontWeight:'900'},
-  center:{flex:1,alignItems:'center',justifyContent:'center',gap:9},muted:{fontSize:13,color:'#87909F'},error:{color:'#B42318',fontSize:12}
+  center:{flex:1,alignItems:'center',justifyContent:'center',gap:9},muted:{fontSize:13,color:'#6E685F'},error:{color:'#B42318',fontSize:12}
 });

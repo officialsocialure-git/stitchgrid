@@ -158,7 +158,7 @@ export default function SupplierShippedOrdersScreen() {
         </ScrollView>
       ) : error && !orders.length ? (
         <View style={s.state}>
-          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#9CA3AF" />
+          <MaterialCommunityIcons name="cloud-alert-outline" size={38} color="#8F877D" />
           <Text style={s.stateTitle}>Unable to load Shipped Orders</Text>
           <Text style={s.stateSub}>{error}</Text>
           <Pressable style={s.retryBtn} onPress={() => void load(false)}>
@@ -229,7 +229,7 @@ export default function SupplierShippedOrdersScreen() {
           }
           ListEmptyComponent={
             <View style={s.emptyCard}>
-              <MaterialCommunityIcons name="truck-check-outline" size={38} color="#9CA3AF" />
+              <MaterialCommunityIcons name="truck-check-outline" size={38} color="#8F877D" />
               <Text style={s.emptyTitle}>No shipped orders found</Text>
               <Text style={s.emptySub}>
                 Orders you dispatch to buyers will appear here with shipment tracking details.
@@ -288,12 +288,12 @@ export default function SupplierShippedOrdersScreen() {
                       </Text>
                     </View>
                     <View style={s.shippedPill}>
-                      <MaterialCommunityIcons name="truck-outline" size={14} color="#059669" />
+                      <MaterialCommunityIcons name="truck-outline" size={14} color="#008F55" />
                       <Text style={s.shippedPillText}>
                         {isDelivered ? 'Delivered' : 'Shipped'}
                       </Text>
                     </View>
-                    <MaterialCommunityIcons name="chevron-right" size={18} color="#6B7280" />
+                    <MaterialCommunityIcons name="chevron-right" size={18} color="#5C5852" />
                   </Pressable>
 
                   <View style={s.productSummaryBox}>
@@ -308,7 +308,7 @@ export default function SupplierShippedOrdersScreen() {
                         <MaterialCommunityIcons
                           name="tshirt-crew-outline"
                           size={26}
-                          color="#9E82D9"
+                          color="#D68B0E"
                         />
                       )}
                     </View>
@@ -327,7 +327,7 @@ export default function SupplierShippedOrdersScreen() {
 
                   <View style={s.shipMetaGrid}>
                     <View style={s.shipMetaCol}>
-                      <MaterialCommunityIcons name="calendar-outline" size={15} color="#6B7280" />
+                      <MaterialCommunityIcons name="calendar-outline" size={15} color="#5C5852" />
                       <View style={{ flex: 1 }}>
                         <Text style={s.shipMetaLabel}>Dispatch Date</Text>
                         <Text style={s.shipMetaVal} numberOfLines={1}>
@@ -339,7 +339,7 @@ export default function SupplierShippedOrdersScreen() {
                     <View style={s.shipMetaDivider} />
 
                     <View style={s.shipMetaCol}>
-                      <MaterialCommunityIcons name="truck-outline" size={15} color="#6B7280" />
+                      <MaterialCommunityIcons name="truck-outline" size={15} color="#5C5852" />
                       <View style={{ flex: 1 }}>
                         <Text style={s.shipMetaLabel}>Shipping Via</Text>
                         <Text style={s.shipMetaVal} numberOfLines={1}>
@@ -351,7 +351,7 @@ export default function SupplierShippedOrdersScreen() {
                     <View style={s.shipMetaDivider} />
 
                     <View style={s.shipMetaCol}>
-                      <MaterialCommunityIcons name="cube-outline" size={15} color="#6B7280" />
+                      <MaterialCommunityIcons name="cube-outline" size={15} color="#5C5852" />
                       <View style={{ flex: 1 }}>
                         <Text style={s.shipMetaLabel}>Tracking No.</Text>
                         <Pressable
@@ -496,7 +496,7 @@ export default function SupplierShippedOrdersScreen() {
             <View style={s.sheetHeader}>
               <Text style={s.sheetTitle}>Filter Shipped Orders</Text>
               <Pressable onPress={() => setFilterOpen(false)}>
-                <MaterialCommunityIcons name="close" size={22} color="#6B7280" />
+                <MaterialCommunityIcons name="close" size={22} color="#5C5852" />
               </Pressable>
             </View>
             {(
@@ -520,7 +520,7 @@ export default function SupplierShippedOrdersScreen() {
                   <MaterialCommunityIcons
                     name={selected ? 'radiobox-marked' : 'radiobox-blank'}
                     size={21}
-                    color={selected ? SUPPLIER_PURPLE : '#9CA3AF'}
+                    color={selected ? SUPPLIER_PURPLE : '#8F877D'}
                   />
                 </Pressable>
               );
@@ -544,7 +544,7 @@ export default function SupplierShippedOrdersScreen() {
                 Delivery Tracking · PO #{trackOrder?.poNumber}
               </Text>
               <Pressable onPress={() => setTrackOrder(null)}>
-                <MaterialCommunityIcons name="close" size={22} color="#6B7280" />
+                <MaterialCommunityIcons name="close" size={22} color="#5C5852" />
               </Pressable>
             </View>
             {trackOrder ? (
@@ -574,7 +574,7 @@ export default function SupplierShippedOrdersScreen() {
 
                 {trackOrder.deliveryAddressLine ? (
                   <View style={s.trackInfoCard}>
-                    <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#111827' }}>
+                    <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#17181C' }}>
                       Buyer Destination
                     </Text>
                     <Text style={s.trackLine}>
@@ -642,7 +642,7 @@ export default function SupplierShippedOrdersScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F6F4FA' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   scroll: { flex: 1 },
   content: {
     padding: 14,
@@ -657,7 +657,7 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 5,
     gap: 6,
     flexDirection: 'row',
@@ -672,10 +672,10 @@ const s = StyleSheet.create({
     borderRadius: 9,
   },
   stagePillActive: { backgroundColor: SUPPLIER_PURPLE },
-  stagePillLabel: { fontSize: 12, fontWeight: '700', color: '#4B5563' },
+  stagePillLabel: { fontSize: 12, fontWeight: '700', color: '#3F3D39' },
   stagePillLabelActive: { color: '#FFFFFF' },
   stageCountBubble: {
-    backgroundColor: '#EDE9FE',
+    backgroundColor: '#FDFCF8',
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 10,
@@ -688,10 +688,10 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 14,
     gap: 11,
-    shadowColor: '#1E1B4B',
+    shadowColor: '#17181C',
     shadowOpacity: 0.03,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
@@ -706,27 +706,27 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  poText: { fontSize: 15, fontWeight: '800', color: '#111827' },
-  buyerSub: { fontSize: 12.5, color: '#6B7280', marginTop: 1 },
+  poText: { fontSize: 15, fontWeight: '800', color: '#17181C' },
+  buyerSub: { fontSize: 12.5, color: '#5C5852', marginTop: 1 },
   shippedPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#E8F6EF',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 20,
   },
-  shippedPillText: { fontSize: 11.5, fontWeight: '700', color: '#15803D' },
+  shippedPillText: { fontSize: 11.5, fontWeight: '700', color: '#008F55' },
 
   productSummaryBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#F9F8FC',
+    backgroundColor: '#FDFCF8',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#F1EFF6',
+    borderColor: '#FDFCF8',
     padding: 9,
   },
   thumbWrap: {
@@ -735,16 +735,16 @@ const s = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     padding: 3,
   },
   thumbImg: { width: '100%', height: '100%' },
-  productName: { fontSize: 14, fontWeight: '700', color: '#111827' },
-  productMeta: { fontSize: 12.5, color: '#4B5563' },
-  productAmount: { fontWeight: '800', color: '#111827' },
+  productName: { fontSize: 14, fontWeight: '700', color: '#17181C' },
+  productMeta: { fontSize: 12.5, color: '#3F3D39' },
+  productAmount: { fontWeight: '800', color: '#17181C' },
 
   shipMetaGrid: {
     flexDirection: 'row',
@@ -758,22 +758,22 @@ const s = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 2,
   },
-  shipMetaDivider: { width: 1, height: 28, backgroundColor: '#ECE9F5', marginHorizontal: 4 },
-  shipMetaLabel: { fontSize: 10.5, color: '#6B7280' },
-  shipMetaVal: { fontSize: 11.5, fontWeight: '700', color: '#111827', marginTop: 1 },
+  shipMetaDivider: { width: 1, height: 28, backgroundColor: '#E9DCCB', marginHorizontal: 4 },
+  shipMetaLabel: { fontSize: 10.5, color: '#5C5852' },
+  shipMetaVal: { fontSize: 11.5, fontWeight: '700', color: '#17181C', marginTop: 1 },
   trackingLink: { color: SUPPLIER_PURPLE, textDecorationLine: 'underline' },
 
   stepperWrap: { flexDirection: 'row', paddingTop: 4 },
   stepCol: { flex: 1, alignItems: 'center' },
   stepLineRow: { width: '100%', flexDirection: 'row', alignItems: 'center' },
-  stepLine: { flex: 1, height: 2, backgroundColor: '#E5E7EB' },
+  stepLine: { flex: 1, height: 2, backgroundColor: '#E9DCCB' },
   stepDot: {
     width: 19,
     height: 19,
     borderRadius: 10,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#E9DCCB',
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -786,11 +786,11 @@ const s = StyleSheet.create({
   stepLabel: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
     marginTop: 5,
     textAlign: 'center',
   },
-  stepDate: { fontSize: 10, color: '#6B7280', marginTop: 1 },
+  stepDate: { fontSize: 10, color: '#5C5852', marginTop: 1 },
 
   actionsRow: { flexDirection: 'row', gap: 8, marginTop: 2 },
   outlineBtn: {
@@ -799,7 +799,7 @@ const s = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#C4B5FD',
+    borderColor: '#E9DCCB',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -822,8 +822,8 @@ const s = StyleSheet.create({
   solidBtnText: { fontSize: 11.5, fontWeight: '700', color: '#FFFFFF' },
 
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 10 },
-  stateTitle: { fontSize: 16, fontWeight: '800', color: '#111827' },
-  stateSub: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  stateTitle: { fontSize: 16, fontWeight: '800', color: '#17181C' },
+  stateSub: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
   retryBtn: {
     marginTop: 4,
     paddingHorizontal: 20,
@@ -836,13 +836,13 @@ const s = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 28,
     alignItems: 'center',
     gap: 8,
   },
-  emptyTitle: { fontSize: 15.5, fontWeight: '800', color: '#111827' },
-  emptySub: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  emptyTitle: { fontSize: 15.5, fontWeight: '800', color: '#17181C' },
+  emptySub: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
 
   modalBackdrop: {
     flex: 1,
@@ -861,7 +861,7 @@ const s = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#E9DCCB',
     alignSelf: 'center',
     marginBottom: 12,
   },
@@ -871,34 +871,34 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
   },
-  sheetTitle: { fontSize: 16, fontWeight: '800', color: '#111827', flex: 1 },
+  sheetTitle: { fontSize: 16, fontWeight: '800', color: '#17181C', flex: 1 },
   optionRow: {
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
   },
-  optionText: { fontSize: 14, color: '#374151', fontWeight: '600' },
+  optionText: { fontSize: 14, color: '#3F3D39', fontWeight: '600' },
   optionTextActive: { color: SUPPLIER_PURPLE, fontWeight: '700' },
   trackInfoCard: {
-    backgroundColor: '#F8F7FC',
+    backgroundColor: '#FDFCF8',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 12,
     gap: 5,
   },
-  trackLine: { fontSize: 13, color: '#374151' },
+  trackLine: { fontSize: 13, color: '#3F3D39' },
   modalOutlineBtn: {
     flex: 1,
     minHeight: 42,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#C4B5FD',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
   },

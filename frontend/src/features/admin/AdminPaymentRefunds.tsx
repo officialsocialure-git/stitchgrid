@@ -111,10 +111,10 @@ export function AdminPaymentRefunds() {
                     value={notes[item.id] || ""}
                     onChange={e => setNotes(current => ({ ...current, [item.id]: e.target.value }))}
                     placeholder="Admin note (required to reject)"
-                    className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-violet-500"
+                    className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#D68B0E]"
                   />
                   <div className="flex gap-2">
-                    <button disabled={busy === item.id} onClick={() => void process(item, "APPROVE")} className="rounded-lg bg-violet-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{item.paymentTransaction?.provider === "MOCK_TEST" ? "Approve test refund" : "Approve provider refund"}</button>
+                    <button disabled={busy === item.id} onClick={() => void process(item, "APPROVE")} className="rounded-lg bg-[#D68B0E] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{item.paymentTransaction?.provider === "MOCK_TEST" ? "Approve test refund" : "Approve provider refund"}</button>
                     <button disabled={busy === item.id} onClick={() => void process(item, "REJECT")} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50">Reject</button>
                   </div>
                 </div>

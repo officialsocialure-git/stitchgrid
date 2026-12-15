@@ -30,7 +30,7 @@ export default function WorkspaceScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: ui.canvas, alignItems: 'center', justifyContent: 'center', padding: 28 },
   brand: { color: ui.accent, fontSize: 21, fontWeight: '700', letterSpacing: 1 },
-  title: { marginTop: 22, color: '#24212A', fontSize: 21, fontWeight: '700' },
-  subtitle: { marginTop: 10, color: '#6B6472', fontSize: 15 },
-  note: { marginTop: 20, color: '#77717D', fontSize: 13, textAlign: 'center', lineHeight: 20 },
+  title: { marginTop: 22, color: '#17181C', fontSize: 21, fontWeight: '700' },
+  subtitle: { marginTop: 10, color: '#5C5852', fontSize: 15 },
+  note: { marginTop: 20, color: '#5C5852', fontSize: 13, textAlign: 'center', lineHeight: 20 },
 });

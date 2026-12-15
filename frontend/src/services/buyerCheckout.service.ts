@@ -308,11 +308,15 @@ export async function updateCartRowSelections(
     };
   }
 
-  return api.patch<CartItemDisplayRow>(`/cart/items/${encodeURIComponent(rowId)}`, {
+  const saved = await api.patch<CartItemDisplayRow>(`/cart/items/${encodeURIComponent(rowId)}`, {
     buyerOrgId: scope.buyerOrgId,
     quantity,
     variantSelections,
   });
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("sg-cart-updated"));
+  }
+  return saved;
 }
 
 export async function removeCartRow(rowId: string, catalogItemId: string): Promise<void> {
@@ -327,6 +331,9 @@ export async function removeCartRow(rowId: string, catalogItemId: string): Promi
   await api.delete(
     `/cart/items/${encodeURIComponent(rowId)}?organizationId=${encodeURIComponent(scope.buyerOrgId)}`
   );
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("sg-cart-updated"));
+  }
 }
 
 export async function clearAllCartRows(): Promise<void> {
@@ -336,6 +343,9 @@ export async function clearAllCartRows(): Promise<void> {
     return;
   }
   await api.delete(`/cart?organizationId=${encodeURIComponent(scope.buyerOrgId)}`);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("sg-cart-updated"));
+  }
 }
 
 /* ==================== ADDRESS STORAGE & VALIDATION ==================== */

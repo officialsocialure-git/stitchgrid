@@ -185,7 +185,7 @@ function VerifyOtpContent() {
               value={digit}
               onChange={(event) => handleOtpChange(index, event.target.value)}
               onKeyDown={(event) => handleKeyDown(index, event)}
-              className="h-12 min-w-0 max-w-[52px] flex-1 rounded-xl border border-slate-200 bg-white text-center font-mono text-xl font-bold text-slate-900 shadow-sm outline-none transition focus:border-[#4f14e2] focus:ring-4 focus:ring-[#4f14e2]/10 sm:h-14 sm:rounded-2xl sm:text-2xl"
+              className="h-12 min-w-0 max-w-[52px] flex-1 rounded-xl border border-slate-200 bg-white text-center font-mono text-xl font-bold text-slate-900 shadow-sm outline-none transition focus:border-[#D68B0E] focus:ring-4 focus:ring-[#D68B0E]/10 sm:h-14 sm:rounded-2xl sm:text-2xl"
             />
           ))}
         </div>
@@ -193,9 +193,9 @@ function VerifyOtpContent() {
         <div className="mt-6 text-xs text-slate-500 sm:text-sm">
           <span>Didn&apos;t receive the OTP? </span>
           {timer > 0 ? (
-            <span className="font-semibold text-[#4f14e2]">Resend in {timer}s</span>
+            <span className="font-semibold text-[#D68B0E]">Resend in {timer}s</span>
           ) : (
-            <button type="button" onClick={handleResend} disabled={resending} className="font-bold text-[#4f14e2] hover:underline disabled:opacity-60">
+            <button type="button" onClick={handleResend} disabled={resending} className="font-bold text-[#D68B0E] hover:underline disabled:opacity-60">
               {resending ? "Sending..." : "Resend Code"}
             </button>
           )}
@@ -205,7 +205,7 @@ function VerifyOtpContent() {
           <button
             type="submit"
             disabled={loading}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#4f14e2] text-sm font-semibold text-white shadow-md transition hover:bg-[#4310c4] active:bg-[#380da5] disabled:cursor-not-allowed disabled:opacity-60 sm:h-14"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#D68B0E] text-sm font-semibold text-white shadow-md transition hover:bg-[#B87409] active:bg-[#9A6004] disabled:cursor-not-allowed disabled:opacity-60 sm:h-14"
           >
             <span>{loading ? "Verifying..." : mode === "login" ? "Verify & Sign In" : "Verify & Create Account"}</span>
             <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
@@ -214,7 +214,7 @@ function VerifyOtpContent() {
       </section>
 
       <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-slate-100 px-3.5 py-1.5 text-xs font-medium text-slate-700 shadow-sm">
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#4f14e2] text-[11px] font-bold text-white">4</span>
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#D68B0E] text-[11px] font-bold text-white">4</span>
         <span className="font-semibold text-slate-800">OTP Verification</span>
       </div>
     </div>

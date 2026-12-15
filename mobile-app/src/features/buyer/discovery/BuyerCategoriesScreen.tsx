@@ -28,10 +28,10 @@ import {
 import type { CategoryHubSummaryResponse } from '@/types';
 
 const SIDEBAR_WIDTH = 86;
-const BRAND_PURPLE = '#5B13EC';
+const BRAND_PURPLE = '#D68B0E';
 const SCREEN_BG = '#FFFFFF';
-const SIDEBAR_BG = '#F8F7FC';
-const BORDER_TINT = '#EDE9FE';
+const SIDEBAR_BG = '#FDFCF8';
+const BORDER_TINT = '#FDFCF8';
 
 type ServiceModalState = {
   title: string;
@@ -379,7 +379,7 @@ export default function BuyerCategoriesScreen({ initialTab, guestMode = false }:
               accessibilityRole="button"
               accessibilityLabel="Back to previous category"
             >
-              <MaterialCommunityIcons name="arrow-left" size={22} color="#111827" />
+              <MaterialCommunityIcons name="arrow-left" size={22} color="#17181C" />
             </Pressable>
           ) : null}
           <Text style={styles.subHeaderTitle} numberOfLines={1}>
@@ -402,7 +402,7 @@ export default function BuyerCategoriesScreen({ initialTab, guestMode = false }:
             accessibilityRole="button"
             accessibilityLabel="Search categories and products"
           >
-            <MaterialCommunityIcons name="magnify" size={23} color="#111827" />
+            <MaterialCommunityIcons name="magnify" size={23} color="#17181C" />
           </Pressable>
         </View>
       </View>
@@ -466,7 +466,7 @@ export default function BuyerCategoriesScreen({ initialTab, guestMode = false }:
                             ? '#FFFFFF'
                             : isActive
                               ? BRAND_PURPLE
-                              : '#4B5563'
+                              : '#3F3D39'
                         }
                       />
                     )}
@@ -549,7 +549,7 @@ export default function BuyerCategoriesScreen({ initialTab, guestMode = false }:
                 accessibilityRole="button"
                 accessibilityLabel="Close service sheet"
               >
-                <MaterialCommunityIcons name="close" size={20} color="#374151" />
+                <MaterialCommunityIcons name="close" size={20} color="#3F3D39" />
               </Pressable>
             </View>
 
@@ -723,7 +723,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
-    borderBottomColor: '#F1EEFA',
+    borderBottomColor: '#FDFCF8',
   },
   subHeaderLeft: {
     flexDirection: 'row',
@@ -738,7 +738,7 @@ const styles = StyleSheet.create({
   subHeaderTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
     letterSpacing: -0.3,
   },
   subHeaderRight: {
@@ -788,7 +788,7 @@ const styles = StyleSheet.create({
     width: SIDEBAR_WIDTH,
     backgroundColor: SIDEBAR_BG,
     borderRightWidth: 1,
-    borderRightColor: '#EDE9FE',
+    borderRightColor: '#FDFCF8',
   },
   sidebarScrollContent: {
     paddingVertical: 8,
@@ -806,7 +806,7 @@ const styles = StyleSheet.create({
   sidebarItemActive: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E9DDFE',
+    borderColor: '#F8E0C8',
     shadowColor: BRAND_PURPLE,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
@@ -832,10 +832,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#EFEBF8',
+    borderColor: '#FDFCF8',
   },
   sidebarThumbBoxActive: {
-    borderColor: '#DDD0FB',
+    borderColor: '#F8E0C8',
   },
   sidebarForYouActiveBox: {
     backgroundColor: BRAND_PURPLE,
@@ -850,7 +850,7 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     lineHeight: 12,
     fontWeight: '500',
-    color: '#374151',
+    color: '#3F3D39',
     textAlign: 'center',
   },
   sidebarLabelActive: {
@@ -870,9 +870,9 @@ const styles = StyleSheet.create({
     height: 126,
     borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: '#EFE8FC',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#E6DCFA',
+    borderColor: '#F8E0C8',
     position: 'relative',
     flexDirection: 'row',
     alignItems: 'center',
@@ -906,7 +906,7 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     lineHeight: 18,
     fontWeight: '800',
-    color: '#1A1230',
+    color: '#17181C',
     letterSpacing: -0.2,
   },
   heroSubtitle: {
@@ -914,7 +914,7 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     lineHeight: 12.5,
     fontWeight: '500',
-    color: '#4B4263',
+    color: '#3F3D39',
   },
   heroCtaPill: {
     marginTop: 8,
@@ -944,13 +944,13 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
     letterSpacing: -0.2,
   },
   sectionMetaText: {
     fontSize: 10.5,
     fontWeight: '600',
-    color: '#6B7280',
+    color: '#5C5852',
   },
   sectionGrid: {
     flexDirection: 'row',
@@ -974,7 +974,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#EFEBF8',
+    borderColor: '#FDFCF8',
     overflow: 'hidden',
     padding: 4,
     alignItems: 'center',
@@ -985,7 +985,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 14,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#17181C',
     textAlign: 'center',
   },
   grid4ImageBox: {
@@ -994,7 +994,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#EFEBF8',
+    borderColor: '#FDFCF8',
     overflow: 'hidden',
     padding: 4,
     alignItems: 'center',
@@ -1015,7 +1015,7 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     lineHeight: 12,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#17181C',
     textAlign: 'center',
   },
   fillImage: {
@@ -1025,9 +1025,9 @@ const styles = StyleSheet.create({
   segmentCard: {
     height: 82,
     borderRadius: 12,
-    backgroundColor: '#F5F1FC',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EAE1FA',
+    borderColor: '#F8E0C8',
     flexDirection: 'row',
     overflow: 'hidden',
     alignItems: 'stretch',
@@ -1042,7 +1042,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 15,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   segmentExploreRow: {
     flexDirection: 'row',
@@ -1060,9 +1060,9 @@ const styles = StyleSheet.create({
   },
   iconRowCard: {
     borderRadius: 10,
-    backgroundColor: '#F8F6FE',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EDE7FA',
+    borderColor: '#F8E0C8',
     paddingVertical: 9,
     paddingHorizontal: 3,
     alignItems: 'center',
@@ -1071,7 +1071,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#EDE9FE',
+    borderColor: '#FDFCF8',
     paddingVertical: 9,
     paddingHorizontal: 3,
     alignItems: 'center',
@@ -1080,7 +1080,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#EDE5FD',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1088,9 +1088,9 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#F4EFFC',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#DDD0FB',
+    borderColor: '#F8E0C8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1115,7 +1115,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#E9DCCB',
     alignSelf: 'center',
     marginBottom: 12,
   },
@@ -1128,18 +1128,18 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
   },
   modalSubtitle: {
     marginTop: 2,
     fontSize: 12.5,
-    color: '#6B7280',
+    color: '#5C5852',
   },
   modalCloseBtn: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1153,7 +1153,7 @@ const styles = StyleSheet.create({
   },
   modalStateText: {
     fontSize: 13,
-    color: '#4B5563',
+    color: '#3F3D39',
     textAlign: 'center',
   },
   modalRetryChip: {
@@ -1169,9 +1169,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   modalEmptyCard: {
-    backgroundColor: '#F8F5FE',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#E9DDFE',
+    borderColor: '#F8E0C8',
     borderRadius: 14,
     padding: 18,
     alignItems: 'center',
@@ -1180,23 +1180,23 @@ const styles = StyleSheet.create({
   modalEmptyTitle: {
     fontSize: 14.5,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   modalEmptyDesc: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: '#4B5563',
+    color: '#3F3D39',
     textAlign: 'center',
   },
   modalSectionCaption: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#4B5563',
+    color: '#3F3D39',
   },
   supplierCard: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     borderRadius: 12,
     padding: 12,
     gap: 8,
@@ -1209,15 +1209,15 @@ const styles = StyleSheet.create({
   supplierName: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   supplierMeta: {
     marginTop: 2,
     fontSize: 11.5,
-    color: '#6B7280',
+    color: '#5C5852',
   },
   supplierRfqBtn: {
-    backgroundColor: '#EDE9FE',
+    backgroundColor: '#FDFCF8',
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -1235,7 +1235,7 @@ const styles = StyleSheet.create({
   capChip: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -1243,7 +1243,7 @@ const styles = StyleSheet.create({
   capChipText: {
     fontSize: 10.5,
     fontWeight: '600',
-    color: '#374151',
+    color: '#3F3D39',
   },
   modalFooter: {
     marginTop: 12,

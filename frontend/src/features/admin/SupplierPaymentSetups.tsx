@@ -122,7 +122,7 @@ export function SupplierPaymentSetups() {
                     value={reasons[item.id] || ""}
                     onChange={e => setReasons(current => ({ ...current, [item.id]: e.target.value }))}
                     placeholder="Rejection reason (required only to reject)"
-                    className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-violet-500"
+                    className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-[#D68B0E]"
                   />
                   <div className="flex gap-2">
                     <button disabled={busy === item.id} onClick={() => review(item, "APPROVE")} className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white disabled:opacity-50">

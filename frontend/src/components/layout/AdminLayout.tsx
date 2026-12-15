@@ -30,12 +30,12 @@ const links = [
 function SidebarContent({ close }: { close?: () => void }) {
   const pathname = usePathname();
   return (
-    <div className="flex h-full flex-col border-r border-[#E2E6ED] bg-white text-[#182332]">
+    <div className="flex h-full flex-col border-r border-[#E9DCCB] bg-white text-[#17181C]">
       {/* Brand Header */}
       <Link
         href="/admin"
         onClick={close}
-        className="flex h-[80px] items-center border-b border-[#E2E6ED] px-5 transition-opacity hover:opacity-90"
+        className="flex h-[80px] items-center border-b border-[#E9DCCB] px-5 transition-opacity hover:opacity-90"
       >
         <Image
           src="/stitchgrid-logo-dark.png"
@@ -58,8 +58,8 @@ function SidebarContent({ close }: { close?: () => void }) {
               onClick={close}
               className={`flex min-h-[46px] items-center gap-3.5 rounded-xl px-4 text-sm font-semibold transition ${
                 active
-                  ? "bg-[#F0EAFE] text-[#5B13EC] font-bold"
-                  : "text-[#48586C] hover:bg-[#F6F7FA] hover:text-[#182332]"
+                  ? "bg-[#F8E0C8] text-[#D68B0E] font-bold"
+                  : "text-[#5C5852] hover:bg-[#FDFCF8] hover:text-[#17181C]"
               }`}
             >
               <Icon size={19} strokeWidth={active ? 2.4 : 2} />
@@ -70,9 +70,9 @@ function SidebarContent({ close }: { close?: () => void }) {
       </nav>
 
       {/* Bottom Profile / Platform Administration Card */}
-      <div className="border-t border-[#E2E6ED] p-3.5">
-        <div className="flex items-center gap-3 rounded-xl border border-[#E2E6ED] bg-[#F6F7FA] p-3">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#F0EAFE]">
+      <div className="border-t border-[#E9DCCB] p-3.5">
+        <div className="flex items-center gap-3 rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] p-3">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#F8E0C8]">
             <Image
               src="/stitchgrid-symbol.png"
               alt="S"
@@ -82,8 +82,8 @@ function SidebarContent({ close }: { close?: () => void }) {
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-bold text-[#182332]">STITCHGRID Admin</p>
-            <p className="truncate text-[11px] text-[#48586C]">Platform Administration</p>
+            <p className="truncate text-xs font-bold text-[#17181C]">STITCHGRID Admin</p>
+            <p className="truncate text-[11px] text-[#5C5852]">Platform Administration</p>
           </div>
         </div>
       </div>
@@ -114,14 +114,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
   if (loading || !user || membership?.role !== "ADMIN") {
     return (
-      <div className="admin-shell grid min-h-screen place-items-center bg-[#F6F7FA] text-sm text-slate-500">
+      <div className="admin-shell grid min-h-screen place-items-center bg-[#FDFCF8] text-sm text-slate-500">
         Checking administrator access…
       </div>
     );
   }
 
   return (
-    <div className="admin-shell min-h-screen bg-[#F6F7FA] text-[#182332] md:flex">
+    <div className="admin-shell min-h-screen bg-[#FDFCF8] text-[#17181C] md:flex">
       {/* Desktop Sidebar */}
       <aside className="sticky top-0 hidden h-screen w-[240px] shrink-0 flex-col md:flex">
         <SidebarContent />
@@ -153,7 +153,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       {/* Main Content Viewport */}
       <div className="min-w-0 flex-1 flex flex-col">
         {/* Sticky Topbar */}
-        <header className="sticky top-0 z-40 flex min-h-[68px] flex-wrap items-center gap-3 border-b border-[#E2E6ED] bg-white px-3 py-3 shadow-none sm:h-[72px] sm:flex-nowrap sm:px-6 sm:py-0 lg:px-8">
+        <header className="sticky top-0 z-40 flex min-h-[68px] flex-wrap items-center gap-3 border-b border-[#E9DCCB] bg-white px-3 py-3 shadow-none sm:h-[72px] sm:flex-nowrap sm:px-6 sm:py-0 lg:px-8">
           <button
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation"
@@ -173,12 +173,12 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               }}
               placeholder="Search suppliers, buyers, RFQs..."
               aria-label="Search suppliers, buyers and RFQs"
-              className="h-10 w-full rounded-xl border border-[#E2E6ED] bg-[#F6F7FA] pl-11 pr-4 text-sm text-[#182332] outline-none transition focus:border-[#5B13EC] focus:bg-white focus:ring-2 focus:ring-[#5B13EC]/10"
+              className="h-10 w-full rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] pl-11 pr-4 text-sm text-[#17181C] outline-none transition focus:border-[#D68B0E] focus:bg-white focus:ring-2 focus:ring-[#D68B0E]/10"
             />
           </div>
           <Link href="/admin" className="flex min-w-0 flex-1 items-center gap-2 sm:hidden" aria-label="STITCHGRID Admin home">
             <Image src="/stitchgrid-symbol.png" alt="" width={30} height={30} className="h-8 w-8 object-contain" />
-            <span className="truncate text-[15px] font-bold tracking-tight text-[#182332]">STITCHGRID</span>
+            <span className="truncate text-[15px] font-bold tracking-tight text-[#17181C]">STITCHGRID</span>
           </Link>
 
           {/* Right Action Icons & Profile */}
@@ -196,7 +196,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               >
                 <Bell size={20} />
                 {unreadCount > 0 && (
-                  <span className="absolute 1 right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#5B13EC] px-1 text-[9px] font-bold text-white shadow-xs">
+                  <span className="absolute 1 right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#D68B0E] px-1 text-[9px] font-bold text-white shadow-xs">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
@@ -246,10 +246,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                               router.push("/admin/support");
                             }
                           }}
-                          className={`block w-full border-b border-slate-100 px-4 py-3.5 text-left transition hover:bg-slate-50 sm:px-5 ${item.readAt ? "bg-white" : "bg-[#F8F5FF]"}`}
+                          className={`block w-full border-b border-slate-100 px-4 py-3.5 text-left transition hover:bg-slate-50 sm:px-5 ${item.readAt ? "bg-white" : "bg-[#FDFCF8]"}`}
                         >
                           <span className="flex min-w-0 items-start gap-2.5">
-                            {!item.readAt && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#5B13EC]" />}
+                            {!item.readAt && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#D68B0E]" />}
                             <span className="min-w-0 flex-1 break-words text-sm font-semibold leading-5 text-slate-900 [overflow-wrap:anywhere]">{item.title}</span>
                           </span>
                           <span className="mt-1.5 block break-words text-xs leading-5 text-slate-600 [overflow-wrap:anywhere]">{item.body}</span>
@@ -287,7 +287,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 onClick={() => setProfileMenuOpen((open) => !open)}
                 className="flex items-center gap-2.5 rounded-xl p-1 text-left transition hover:bg-slate-50 focus:outline-none"
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#EBE4FF] text-sm font-bold text-[#5B13EC]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F8E0C8] text-sm font-bold text-[#D68B0E]">
                   {(user.fullName || "Admin").slice(0, 1).toUpperCase()}
                 </span>
                 <span className="hidden leading-tight sm:block">
@@ -353,7 +353,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 }}
                 placeholder="Search suppliers, buyers, RFQs..."
                 aria-label="Search suppliers, buyers and RFQs"
-                className="h-11 w-full rounded-xl border border-[#E2E6ED] bg-[#F6F7FA] pl-10 pr-3 text-sm text-[#182332] outline-none focus:border-[#5B13EC] focus:bg-white"
+                className="h-11 w-full rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] pl-10 pr-3 text-sm text-[#17181C] outline-none focus:border-[#D68B0E] focus:bg-white"
               />
             </div>
           )}
@@ -363,7 +363,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <main className="mx-auto w-full max-w-[1600px] min-w-0 px-3 pb-28 pt-4 sm:p-6 sm:pb-6 lg:p-8">{children}</main>
 
         {/* Admin-only mobile primary navigation */}
-        <nav aria-label="Admin primary navigation" className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 rounded-2xl border border-[#E2E6ED] bg-white/95 p-2 shadow-[0_8px_30px_rgba(24,35,50,0.10)] backdrop-blur-sm md:hidden" style={{ paddingBottom: "calc(0.5rem + env(safe-area-inset-bottom))" }}>
+        <nav aria-label="Admin primary navigation" className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 rounded-2xl border border-[#E9DCCB] bg-white/95 p-2 shadow-[0_8px_30px_rgba(23, 24, 28,0.10)] backdrop-blur-sm md:hidden" style={{ paddingBottom: "calc(0.5rem + env(safe-area-inset-bottom))" }}>
           {[
             { label: "Dashboard", href: "/admin", icon: Home },
             { label: "Users", href: "/admin/users", icon: Users },
@@ -372,13 +372,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           ].map(({ label, href, icon: Icon }) => {
             const active = href === "/admin" ? pathname === href : pathname.startsWith(href);
             return (
-              <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition ${active ? "bg-[#F0EAFE] text-[#5B13EC]" : "text-[#48586C] hover:bg-[#F6F7FA]"}`}>
+              <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition ${active ? "bg-[#F8E0C8] text-[#D68B0E]" : "text-[#5C5852] hover:bg-[#FDFCF8]"}`}>
                 <Icon size={21} strokeWidth={active ? 2.4 : 2} />
                 <span className="truncate">{label}</span>
               </Link>
             );
           })}
-          <button type="button" aria-label="Open more admin sections" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition ${mobileOpen || ["/admin/verification", "/admin/marketplace", "/admin/payments", "/admin/support", "/admin/settings"].some((path) => pathname.startsWith(path)) ? "bg-[#F0EAFE] text-[#5B13EC]" : "text-[#48586C] hover:bg-[#F6F7FA]"}`}>
+          <button type="button" aria-label="Open more admin sections" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition ${mobileOpen || ["/admin/verification", "/admin/marketplace", "/admin/payments", "/admin/support", "/admin/settings"].some((path) => pathname.startsWith(path)) ? "bg-[#F8E0C8] text-[#D68B0E]" : "text-[#5C5852] hover:bg-[#FDFCF8]"}`}>
             <MoreHorizontal size={21} />
             <span>More</span>
           </button>

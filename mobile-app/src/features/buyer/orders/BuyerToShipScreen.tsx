@@ -80,9 +80,9 @@ function statusPillInfo(status: string) {
     return { label: 'QC Review', bg: '#FEF3C7', fg: '#92400E' };
   }
   if (status === 'PRODUCTION_STARTED' || status === 'IN_PRODUCTION') {
-    return { label: 'Production', bg: '#F3EBFF', fg: ORDERS_PURPLE };
+    return { label: 'Production', bg: '#FDFCF8', fg: ORDERS_PURPLE };
   }
-  return { label: 'Confirmed', bg: '#ECFDF5', fg: '#047857' };
+  return { label: 'Confirmed', bg: '#E8F6EF', fg: '#008F55' };
 }
 
 export default function BuyerToShipScreen() {
@@ -256,7 +256,7 @@ export default function BuyerToShipScreen() {
         </ScrollView>
       ) : error ? (
         <View style={styles.stateBox}>
-          <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#9CA3AF" />
+          <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#8F877D" />
           <Text style={styles.stateTitle}>Unable to load orders</Text>
           <Text style={styles.stateDesc}>{error}</Text>
           <Pressable onPress={() => void load(false)} style={styles.primaryBtn}>
@@ -265,7 +265,7 @@ export default function BuyerToShipScreen() {
         </View>
       ) : filtered.length === 0 ? (
         <View style={styles.stateBox}>
-          <MaterialCommunityIcons name="package-variant-closed" size={44} color="#C4B5FD" />
+          <MaterialCommunityIcons name="package-variant-closed" size={44} color="#E9DCCB" />
           <Text style={styles.stateTitle}>No orders awaiting shipment</Text>
           <Text style={styles.stateDesc}>
             Orders in production, QC review, or ready to dispatch appear here.
@@ -321,8 +321,8 @@ export default function BuyerToShipScreen() {
                 {!ready ? <OrderHorizontalStepper steps={steps} /> : null}
 
                 <View style={styles.addressNotice}>
-                  <MaterialCommunityIcons name={order.deliveryAddressStatus === 'CONFIRMED' ? 'map-marker-check' : 'map-marker-alert-outline'} size={17} color={order.deliveryAddressStatus === 'CONFIRMED' ? '#087653' : '#A66A00'} />
-                  <Text style={[styles.addressNoticeText, { color: order.deliveryAddressStatus === 'CONFIRMED' ? '#087653' : '#8A5700' }]}>
+                  <MaterialCommunityIcons name={order.deliveryAddressStatus === 'CONFIRMED' ? 'map-marker-check' : 'map-marker-alert-outline'} size={17} color={order.deliveryAddressStatus === 'CONFIRMED' ? '#008F55' : '#A66A00'} />
+                  <Text style={[styles.addressNoticeText, { color: order.deliveryAddressStatus === 'CONFIRMED' ? '#008F55' : '#8A5700' }]}>
                     {order.deliveryAddressStatus === 'CONFIRMED' ? 'Delivery address saved · Supplier will be notified of changes' : order.deliveryAddressStatus === 'REQUESTED' ? 'Supplier requested the delivery address' : 'Add a delivery address before dispatch'}
                   </Text>
                 </View>
@@ -351,7 +351,7 @@ export default function BuyerToShipScreen() {
                 <Text style={styles.sheetTitle}>{addressOrder?.deliveryAddressStatus === 'CONFIRMED' ? 'Edit Delivery Address' : 'Add Delivery Address'}</Text>
                 <Text style={styles.sheetSubtitle}>{addressOrder?.poNumber}</Text>
               </View>
-              <Pressable onPress={() => setAddressOrder(null)}><MaterialCommunityIcons name="close" size={24} color="#737B87" /></Pressable>
+              <Pressable onPress={() => setAddressOrder(null)}><MaterialCommunityIcons name="close" size={24} color="#5C5852" /></Pressable>
             </View>
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               {([
@@ -369,7 +369,7 @@ export default function BuyerToShipScreen() {
                     value={addressForm[key]}
                     onChangeText={key === 'postalCode' ? value => void handlePinChange(value) : value => setAddressForm(current => ({ ...current, [key]: value }))}
                     placeholder={placeholder}
-                    placeholderTextColor="#9299A3"
+                    placeholderTextColor="#6E685F"
                     keyboardType={key === 'postalCode' || key === 'phone' ? 'number-pad' : 'default'}
                     maxLength={key === 'postalCode' ? 6 : key === 'phone' ? 16 : undefined}
                     style={styles.addressInput}
@@ -380,7 +380,7 @@ export default function BuyerToShipScreen() {
               <Pressable onPress={() => void captureAddressLocation()} style={styles.locationButton}>
                 <MaterialCommunityIcons name="map-marker-plus-outline" size={19} color={ORDERS_PURPLE} />
                 <Text style={styles.locationButtonText}>{addressCoordinates ? 'Location pin added' : 'Add Location Pin (Optional)'}</Text>
-                {addressCoordinates ? <MaterialCommunityIcons name="check-circle" size={18} color="#087653" /> : null}
+                {addressCoordinates ? <MaterialCommunityIcons name="check-circle" size={18} color="#008F55" /> : null}
               </Pressable>
               <Text style={styles.addressHelper}>Your supplier will be notified whenever you save an updated address. Address editing is locked after dispatch.</Text>
               <Pressable disabled={addressBusy || pinLookupBusy} style={[styles.saveAddressButton, (addressBusy || pinLookupBusy) && { opacity: 0.6 }]} onPress={() => void submitAddress()}>
@@ -395,14 +395,14 @@ export default function BuyerToShipScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F9FAFB' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   scroll: { flex: 1 },
   list: { padding: 14, paddingBottom: 24, gap: 12 },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     padding: 13,
     gap: 8,
   },
@@ -412,11 +412,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  poText: { fontSize: 14.5, fontWeight: '800', color: '#111827' },
-  supplierText: { fontSize: 12.5, color: '#4B5563', fontWeight: '500', marginTop: 1 },
+  poText: { fontSize: 14.5, fontWeight: '800', color: '#17181C' },
+  supplierText: { fontSize: 12.5, color: '#3F3D39', fontWeight: '500', marginTop: 1 },
   statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   statusPillText: { fontSize: 11, fontWeight: '700' },
-  addressNotice: { minHeight: 34, borderRadius: 9, backgroundColor: '#ECFDF5', paddingHorizontal: 10, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  addressNotice: { minHeight: 34, borderRadius: 9, backgroundColor: '#E8F6EF', paddingHorizontal: 10, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 7 },
   addressNoticeText: { flex: 1, fontSize: 11.5, fontWeight: '700' },
   actionsRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
   solidBtn: {
@@ -433,12 +433,12 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  outlineBtnText: { fontSize: 13, fontWeight: '700', color: '#1F2937' },
+  outlineBtnText: { fontSize: 13, fontWeight: '700', color: '#17181C' },
   stateBox: {
     flex: 1,
     alignItems: 'center',
@@ -447,8 +447,8 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: '#FFFFFF',
   },
-  stateTitle: { fontSize: 17, fontWeight: '800', color: '#111827' },
-  stateDesc: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
+  stateTitle: { fontSize: 17, fontWeight: '800', color: '#17181C' },
+  stateDesc: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
   primaryBtn: {
     marginTop: 4,
     backgroundColor: ORDERS_PURPLE,
@@ -459,18 +459,18 @@ const styles = StyleSheet.create({
   primaryBtnText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '700' },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.42)', justifyContent: 'flex-end' },
   addressSheet: { maxHeight: '88%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 10, paddingBottom: 24 },
-  sheetHandle: { width: 42, height: 4, borderRadius: 3, backgroundColor: '#D7DCE4', alignSelf: 'center', marginBottom: 14 },
+  sheetHandle: { width: 42, height: 4, borderRadius: 3, backgroundColor: '#E9DCCB', alignSelf: 'center', marginBottom: 14 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  sheetTitle: { fontSize: 18, fontWeight: '800', color: '#111827' },
-  sheetSubtitle: { fontSize: 12, color: '#6B7280', marginTop: 3 },
+  sheetTitle: { fontSize: 18, fontWeight: '800', color: '#17181C' },
+  sheetSubtitle: { fontSize: 12, color: '#5C5852', marginTop: 3 },
   addressField: { marginBottom: 11, gap: 5 },
-  addressFieldLabel: { color: '#202938', fontSize: 12, fontWeight: '700' },
-  addressInput: { minHeight: 46, borderWidth: 1, borderColor: '#DDE1E8', borderRadius: 11, paddingHorizontal: 12, color: '#111827', backgroundColor: '#FFFFFF' },
+  addressFieldLabel: { color: '#17181C', fontSize: 12, fontWeight: '700' },
+  addressInput: { minHeight: 46, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 11, paddingHorizontal: 12, color: '#17181C', backgroundColor: '#FFFFFF' },
   pinLookupRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  pinLookupText: { color: '#6B7280', fontSize: 11 },
-  locationButton: { minHeight: 44, borderWidth: 1, borderColor: '#D8C8F5', borderRadius: 11, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  pinLookupText: { color: '#5C5852', fontSize: 11 },
+  locationButton: { minHeight: 44, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 11, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   locationButtonText: { color: ORDERS_PURPLE, fontSize: 12, fontWeight: '700', flex: 1 },
-  addressHelper: { color: '#6B7280', fontSize: 11, lineHeight: 16, marginBottom: 12 },
+  addressHelper: { color: '#5C5852', fontSize: 11, lineHeight: 16, marginBottom: 12 },
   saveAddressButton: { minHeight: 48, borderRadius: 12, backgroundColor: ORDERS_PURPLE, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   saveAddressButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
 });

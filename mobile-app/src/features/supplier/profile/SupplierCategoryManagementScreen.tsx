@@ -67,12 +67,12 @@ export default function SupplierCategoryManagementScreen() {
               <Pressable onPress={() => open('catalog')} style={({pressed})=>[s.card,pressed&&s.pressed]}>
                 <View style={s.cardIcon}><MaterialCommunityIcons name="cube-outline" size={29} color={PURPLE}/></View>
                 <View style={s.cardCopy}><Text style={s.cardTitle}>Products & Portfolio</Text><Text style={s.cardSubtitle}>Showcase your {active.toLowerCase()} products, categories and previous work</Text></View>
-                <MaterialCommunityIcons name="chevron-right" size={25} color="#667085"/>
+                <MaterialCommunityIcons name="chevron-right" size={25} color="#5C5852"/>
               </Pressable>
               <Pressable onPress={() => open('manufacturing-capabilities')} style={({pressed})=>[s.card,pressed&&s.pressed]}>
                 <View style={s.cardIcon}><MaterialCommunityIcons name="cog-outline" size={29} color={PURPLE}/></View>
                 <View style={s.cardCopy}><Text style={s.cardTitle}>Manufacturing Capabilities</Text><Text style={s.cardSubtitle}>Manage {active.toLowerCase()} capacity, MOQ, services and production details</Text></View>
-                <MaterialCommunityIcons name="chevron-right" size={25} color="#667085"/>
+                <MaterialCommunityIcons name="chevron-right" size={25} color="#5C5852"/>
               </Pressable>
             </>
           }
@@ -85,8 +85,8 @@ export default function SupplierCategoryManagementScreen() {
 
 const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:ui.canvas},content:{padding:15,paddingBottom:28,gap:14,maxWidth:840,width:'100%',alignSelf:'center'},
- heading:{fontSize:22,fontWeight:'900',color:'#202B3C'},subtitle:{fontSize:14,lineHeight:20,color:'#667085',marginTop:-8},
- tabs:{gap:7,paddingVertical:5},tab:{minWidth:90,paddingHorizontal:17,paddingVertical:11,borderRadius:24,backgroundColor:'#fff',borderWidth:1,borderColor:'#E8E3F2',alignItems:'center'},tabActive:{backgroundColor:PURPLE,borderColor:PURPLE},tabText:{fontSize:13,fontWeight:'800',color:'#344054'},tabTextActive:{color:'#fff'},
- card:{minHeight:105,backgroundColor:'#fff',borderRadius:17,borderWidth:1,borderColor:'#E8E3F2',padding:14,flexDirection:'row',alignItems:'center',gap:12},pressed:{opacity:.75,transform:[{scale:.99}]},cardIcon:{width:62,height:62,borderRadius:20,backgroundColor:'#F2EDFF',alignItems:'center',justifyContent:'center'},cardCopy:{flex:1,gap:5},cardTitle:{fontSize:16,fontWeight:'900',color:'#202B3C'},cardSubtitle:{fontSize:12,lineHeight:17,color:'#596579'},
- center:{flex:1,alignItems:'center',justifyContent:'center',gap:9},muted:{fontSize:13,color:'#87909F'},error:{color:'#B42318',fontSize:12},empty:{alignItems:'center',padding:28,gap:9,backgroundColor:'#fff',borderRadius:16},emptyTitle:{fontSize:16,fontWeight:'900',color:'#202B3C'},emptyButton:{backgroundColor:PURPLE,paddingHorizontal:18,paddingVertical:11,borderRadius:10,marginTop:5},emptyButtonText:{color:'#fff',fontWeight:'800',fontSize:13}
+ heading:{fontSize:22,fontWeight:'900',color:'#17181C'},subtitle:{fontSize:14,lineHeight:20,color:'#5C5852',marginTop:-8},
+ tabs:{gap:7,paddingVertical:5},tab:{minWidth:90,paddingHorizontal:17,paddingVertical:11,borderRadius:24,backgroundColor:'#fff',borderWidth:1,borderColor:'#E9DCCB',alignItems:'center'},tabActive:{backgroundColor:PURPLE,borderColor:PURPLE},tabText:{fontSize:13,fontWeight:'800',color:'#3F3D39'},tabTextActive:{color:'#fff'},
+ card:{minHeight:105,backgroundColor:'#fff',borderRadius:17,borderWidth:1,borderColor:'#E9DCCB',padding:14,flexDirection:'row',alignItems:'center',gap:12},pressed:{opacity:.75,transform:[{scale:.99}]},cardIcon:{width:62,height:62,borderRadius:20,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center'},cardCopy:{flex:1,gap:5},cardTitle:{fontSize:16,fontWeight:'900',color:'#17181C'},cardSubtitle:{fontSize:12,lineHeight:17,color:'#5C5852'},
+ center:{flex:1,alignItems:'center',justifyContent:'center',gap:9},muted:{fontSize:13,color:'#6E685F'},error:{color:'#B42318',fontSize:12},empty:{alignItems:'center',padding:28,gap:9,backgroundColor:'#fff',borderRadius:16},emptyTitle:{fontSize:16,fontWeight:'900',color:'#17181C'},emptyButton:{backgroundColor:PURPLE,paddingHorizontal:18,paddingVertical:11,borderRadius:10,marginTop:5},emptyButtonText:{color:'#fff',fontWeight:'800',fontSize:13}
 });

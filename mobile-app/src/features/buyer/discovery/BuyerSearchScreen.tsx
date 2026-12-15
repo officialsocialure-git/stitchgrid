@@ -36,8 +36,8 @@ import type {
 
 type SearchMode = 'SEARCH' | 'IMAGE' | 'CAMERA';
 
-const PURPLE = '#5B13EC';
-const MUTED = '#777483';
+const PURPLE = '#D68B0E';
+const MUTED = '#5C5852';
 
 type PopularSearchItem = {
   label: string;
@@ -490,7 +490,7 @@ export default function BuyerSearchScreen() {
       <MaterialCommunityIcons
         name={icon as any}
         size={15.5}
-        color={accent ? PURPLE : '#6E6B7A'}
+        color={accent ? PURPLE : '#5C5852'}
       />
       <Text style={styles.chipText}>{label}</Text>
     </Pressable>
@@ -517,17 +517,17 @@ export default function BuyerSearchScreen() {
           accessibilityLabel="Go back"
           style={styles.backButton}
         >
-          <MaterialCommunityIcons name="arrow-left" size={24} color="#20202A" />
+          <MaterialCommunityIcons name="arrow-left" size={24} color="#17181C" />
         </Pressable>
 
         <View style={styles.searchInputWrap}>
-          <MaterialCommunityIcons name="magnify" size={20} color="#777483" />
+          <MaterialCommunityIcons name="magnify" size={20} color="#5C5852" />
           <TextInput
             ref={inputRef}
             value={query}
             onChangeText={setQuery}
             placeholder={placeholder}
-            placeholderTextColor="#85838E"
+            placeholderTextColor="#6E685F"
             style={styles.searchInput}
             returnKeyType="search"
             autoFocus={initialMode === 'SEARCH'}
@@ -544,7 +544,7 @@ export default function BuyerSearchScreen() {
               accessibilityRole="button"
               accessibilityLabel="Clear search query"
             >
-              <MaterialCommunityIcons name="close-circle" size={18} color="#8B8896" />
+              <MaterialCommunityIcons name="close-circle" size={18} color="#6E685F" />
             </Pressable>
           ) : null}
           <Pressable
@@ -553,7 +553,7 @@ export default function BuyerSearchScreen() {
             accessibilityRole="button"
             accessibilityLabel="Voice search"
           >
-            <MaterialCommunityIcons name="microphone-outline" size={21} color="#686475" />
+            <MaterialCommunityIcons name="microphone-outline" size={21} color="#5C5852" />
           </Pressable>
           <Pressable
             onPress={() => selectMode('CAMERA')}
@@ -561,7 +561,7 @@ export default function BuyerSearchScreen() {
             accessibilityRole="button"
             accessibilityLabel="Camera search"
           >
-            <MaterialCommunityIcons name="camera-outline" size={22} color="#686475" />
+            <MaterialCommunityIcons name="camera-outline" size={22} color="#5C5852" />
           </Pressable>
         </View>
       </View>
@@ -620,7 +620,7 @@ export default function BuyerSearchScreen() {
                   <Text style={styles.suggestionPrimaryText} numberOfLines={1}>
                     Search &ldquo;{query.trim()}&rdquo;
                   </Text>
-                  <MaterialCommunityIcons name="arrow-top-left" size={16} color="#9B97A6" />
+                  <MaterialCommunityIcons name="arrow-top-left" size={16} color="#6E685F" />
                 </Pressable>
 
                 {suggestions?.structured?.categories?.map((cat) => (
@@ -636,7 +636,7 @@ export default function BuyerSearchScreen() {
                       </Text>
                       <Text style={styles.suggestionSubText}>Category</Text>
                     </View>
-                    <MaterialCommunityIcons name="chevron-right" size={18} color="#9B97A6" />
+                    <MaterialCommunityIcons name="chevron-right" size={18} color="#6E685F" />
                   </Pressable>
                 ))}
 
@@ -646,7 +646,7 @@ export default function BuyerSearchScreen() {
                     onPress={() => handleSuggestionSupplier(sup)}
                     style={styles.suggestionRow}
                   >
-                    <MaterialCommunityIcons name="factory" size={18} color="#0F766E" />
+                    <MaterialCommunityIcons name="factory" size={18} color="#D68B0E" />
                     <View style={styles.suggestionInfoCol}>
                       <Text style={styles.suggestionText} numberOfLines={1}>
                         {sup.name}
@@ -655,7 +655,7 @@ export default function BuyerSearchScreen() {
                         Supplier{sup.city ? ` • ${sup.city}` : ''}
                       </Text>
                     </View>
-                    <MaterialCommunityIcons name="chevron-right" size={18} color="#9B97A6" />
+                    <MaterialCommunityIcons name="chevron-right" size={18} color="#6E685F" />
                   </Pressable>
                 ))}
 
@@ -665,7 +665,7 @@ export default function BuyerSearchScreen() {
                     onPress={() => handleSuggestionProduct(prod)}
                     style={styles.suggestionRow}
                   >
-                    <MaterialCommunityIcons name="package-variant-closed" size={18} color="#4B5563" />
+                    <MaterialCommunityIcons name="package-variant-closed" size={18} color="#3F3D39" />
                     <View style={styles.suggestionInfoCol}>
                       <Text style={styles.suggestionText} numberOfLines={1}>
                         {prod.name}
@@ -675,7 +675,7 @@ export default function BuyerSearchScreen() {
                         {prod.moq ? ` • MOQ ${prod.moq}` : ''}
                       </Text>
                     </View>
-                    <MaterialCommunityIcons name="chevron-right" size={18} color="#9B97A6" />
+                    <MaterialCommunityIcons name="chevron-right" size={18} color="#6E685F" />
                   </Pressable>
                 ))}
 
@@ -696,11 +696,11 @@ export default function BuyerSearchScreen() {
                       onPress={() => submitTextSearch(term)}
                       style={styles.suggestionRow}
                     >
-                      <MaterialCommunityIcons name="magnify" size={17} color="#777483" />
+                      <MaterialCommunityIcons name="magnify" size={17} color="#5C5852" />
                       <Text style={styles.suggestionText} numberOfLines={1}>
                         {term}
                       </Text>
-                      <MaterialCommunityIcons name="arrow-top-left" size={16} color="#9B97A6" />
+                      <MaterialCommunityIcons name="arrow-top-left" size={16} color="#6E685F" />
                     </Pressable>
                   ))}
               </View>
@@ -968,7 +968,7 @@ export default function BuyerSearchScreen() {
                                   resizeMode="cover"
                                 />
                               ) : (
-                                <MaterialCommunityIcons name="image-outline" size={28} color="#9CA3AF" />
+                                <MaterialCommunityIcons name="image-outline" size={28} color="#8F877D" />
                               )}
                             </View>
                             <View style={styles.matchBody}>
@@ -1055,7 +1055,7 @@ const styles = StyleSheet.create({
     height: 46,
     borderRadius: 23,
     borderWidth: 1.2,
-    borderColor: '#DFDBE8',
+    borderColor: '#E9DCCB',
     paddingHorizontal: 13,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1066,7 +1066,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     paddingVertical: 0,
-    color: '#1F1B2E',
+    color: '#17181C',
     fontFamily: 'Inter',
     fontSize: 13.5,
   },
@@ -1074,7 +1074,7 @@ const styles = StyleSheet.create({
     height: 46,
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: '#ECE8F3',
+    borderBottomColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
   },
   tab: {
@@ -1084,7 +1084,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   tabText: {
-    color: '#2B2838',
+    color: '#17181C',
     fontFamily: 'Inter',
     fontSize: 13.5,
     fontWeight: '500',
@@ -1112,10 +1112,10 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E7E2F1',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
-    shadowColor: '#24184E',
+    shadowColor: '#17181C',
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
@@ -1141,7 +1141,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F0F8',
+    borderBottomColor: '#FDFCF8',
   },
   suggestionInfoCol: {
     flex: 1,
@@ -1156,13 +1156,13 @@ const styles = StyleSheet.create({
   },
   suggestionText: {
     flex: 1,
-    color: '#201D2D',
+    color: '#17181C',
     fontFamily: 'Inter',
     fontSize: 13.5,
     fontWeight: '500',
   },
   suggestionSubText: {
-    color: '#797587',
+    color: '#5C5852',
     fontFamily: 'Inter',
     fontSize: 11,
     marginTop: 1,
@@ -1174,7 +1174,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitle: {
-    color: '#171422',
+    color: '#17181C',
     fontFamily: 'Inter',
     fontSize: 16.5,
     fontWeight: '700',
@@ -1193,7 +1193,7 @@ const styles = StyleSheet.create({
   chip: {
     minHeight: 36,
     borderWidth: 1,
-    borderColor: '#DCD8E4',
+    borderColor: '#E9DCCB',
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -1203,7 +1203,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   chipText: {
-    color: '#262333',
+    color: '#17181C',
     fontFamily: 'Inter',
     fontSize: 12.5,
     fontWeight: '500',
@@ -1235,9 +1235,9 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 1,
     borderRadius: 14,
-    backgroundColor: '#F6F4FA',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#ECE8F4',
+    borderColor: '#E9DCCB',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1247,7 +1247,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   categoryLabel: {
-    color: '#221E2E',
+    color: '#17181C',
     fontFamily: 'Inter',
     fontSize: 11.5,
     fontWeight: '600',
@@ -1262,12 +1262,12 @@ const styles = StyleSheet.create({
   suggestedCard: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#ECE8F4',
+    borderColor: '#E9DCCB',
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
     paddingBottom: 7,
-    shadowColor: '#2B1F51',
+    shadowColor: '#17181C',
     shadowOpacity: 0.04,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 1 },
@@ -1276,7 +1276,7 @@ const styles = StyleSheet.create({
   suggestedImageWrap: {
     width: '100%',
     aspectRatio: 1,
-    backgroundColor: '#F5F4F9',
+    backgroundColor: '#FDFCF8',
     overflow: 'hidden',
   },
   suggestedImage: {
@@ -1284,7 +1284,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   suggestedLabel: {
-    color: '#221E2E',
+    color: '#17181C',
     fontFamily: 'Inter',
     fontSize: 11.5,
     fontWeight: '600',
@@ -1298,8 +1298,8 @@ const styles = StyleSheet.create({
   visualStateCard: {
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E9E3F5',
-    backgroundColor: '#FAF8FE',
+    borderColor: '#F8E0C8',
+    backgroundColor: '#FDFCF8',
     padding: 20,
     alignItems: 'center',
     gap: 10,
@@ -1308,7 +1308,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#F0E8FF',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1316,14 +1316,14 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter',
     fontSize: 16,
     fontWeight: '700',
-    color: '#1A1626',
+    color: '#17181C',
     textAlign: 'center',
   },
   visualStateSubtitle: {
     fontFamily: 'Inter',
     fontSize: 13,
     lineHeight: 19,
-    color: '#645E73',
+    color: '#5C5852',
     textAlign: 'center',
   },
   visualActionRow: {
@@ -1357,7 +1357,7 @@ const styles = StyleSheet.create({
   },
   secondaryOutlineBtn: {
     borderWidth: 1,
-    borderColor: '#D6CEE8',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -1366,7 +1366,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   secondaryOutlineText: {
-    color: '#2A253A',
+    color: '#17181C',
     fontFamily: 'Inter',
     fontSize: 12.5,
     fontWeight: '600',
@@ -1377,15 +1377,15 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E8E2F4',
-    backgroundColor: '#FAF8FE',
+    borderColor: '#F8E0C8',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
   },
   previewThumb: {
     width: 78,
     height: 78,
     borderRadius: 12,
-    backgroundColor: '#EDE8F7',
+    backgroundColor: '#F8E0C8',
   },
   previewMeta: {
     flex: 1,
@@ -1395,7 +1395,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter',
     fontSize: 14,
     fontWeight: '700',
-    color: '#1C1829',
+    color: '#17181C',
   },
   previewBadgeText: {
     fontFamily: 'Inter',
@@ -1422,14 +1422,14 @@ const styles = StyleSheet.create({
     width: '48.5%',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#EAE6F3',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   matchPhotoWrap: {
     width: '100%',
     height: 126,
-    backgroundColor: '#F5F3FA',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1445,12 +1445,12 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter',
     fontSize: 13,
     fontWeight: '700',
-    color: '#1D192B',
+    color: '#17181C',
   },
   matchMeta: {
     fontFamily: 'Inter',
     fontSize: 11.5,
-    color: '#6A6579',
+    color: '#5C5852',
   },
   matchPrice: {
     fontFamily: 'Inter',
@@ -1461,7 +1461,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(18, 12, 34, 0.45)',
+    backgroundColor: 'rgba(23, 24, 28, 0.45)',
     justifyContent: 'center',
     padding: 24,
   },

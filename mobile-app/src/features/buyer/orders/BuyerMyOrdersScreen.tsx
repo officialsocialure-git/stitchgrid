@@ -382,9 +382,9 @@ export default function BuyerMyOrdersScreen() {
         {orderFilter !== 'ALL' && orderFilter !== 'IN_PROGRESS' && orderFilter !== 'COMPLETED' && orderFilter !== 'CANCELLED' && (
           <View style={{ gap: 10, marginTop: 10 }}>
             <View style={styles.searchBox}>
-              <MaterialCommunityIcons name="magnify" size={19} color="#7A8190" />
-              <TextInput value={orderSearch} onChangeText={setOrderSearch} placeholder="Search by Order ID, Supplier..." placeholderTextColor="#9299A3" style={styles.searchInput} returnKeyType="search" />
-              {!!orderSearch && <Pressable onPress={() => setOrderSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#8A8F98" /></Pressable>}
+              <MaterialCommunityIcons name="magnify" size={19} color="#6E685F" />
+              <TextInput value={orderSearch} onChangeText={setOrderSearch} placeholder="Search by Order ID, Supplier..." placeholderTextColor="#6E685F" style={styles.searchInput} returnKeyType="search" />
+              {!!orderSearch && <Pressable onPress={() => setOrderSearch('')}><MaterialCommunityIcons name="close-circle" size={18} color="#6E685F" /></Pressable>}
             </View>
             {orderFilter === 'TO_PAY' && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.orderFilters}>{([{key:'ALL',label:'All'},{key:'SAMPLE',label:'Sample'},{key:'PRODUCTION',label:'Production'},{key:'FINAL',label:'Final'}] as const).map(item => <Pressable key={item.key} onPress={() => setPaymentFilter(item.key)} style={[styles.orderFilterChip, paymentFilter === item.key && styles.orderFilterChipActive]}><Text style={[styles.orderFilterText, paymentFilter === item.key && styles.orderFilterTextActive]}>{item.label}</Text></Pressable>)}</ScrollView>}
             {orderFilter === 'TO_REVIEW' && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.orderFilters}>{([{key:'PENDING',label:'Pending Review'},{key:'REVIEWED',label:'Reviewed'}] as const).map(item => <Pressable key={item.key} onPress={() => setReviewFilter(item.key)} style={[styles.orderFilterChip, reviewFilter === item.key && styles.orderFilterChipActive]}><Text style={[styles.orderFilterText, reviewFilter === item.key && styles.orderFilterTextActive]}>{item.label}</Text></Pressable>)}</ScrollView>}
@@ -401,21 +401,21 @@ export default function BuyerMyOrdersScreen() {
             <ListSkeleton count={3} variant="stacked" />
           ) : error ? (
             <View style={styles.stateCard}>
-              <MaterialCommunityIcons name="cloud-alert-outline" size={30} color="#8B929C" />
+              <MaterialCommunityIcons name="cloud-alert-outline" size={30} color="#6E685F" />
               <Text style={styles.stateTitle}>Couldn't load orders</Text>
               <Text style={styles.stateText}>{error}</Text>
               <Pressable style={styles.retryButton} onPress={() => void loadOrders()}><Text style={styles.retryText}>Try Again</Text></Pressable>
             </View>
           ) : orders.length === 0 ? (
             <View style={styles.stateCard}>
-              <MaterialCommunityIcons name="archive-outline" size={34} color="#A0A6B0" />
+              <MaterialCommunityIcons name="archive-outline" size={34} color="#8F877D" />
               <Text style={styles.stateTitle}>No purchase orders found</Text>
               <Text style={styles.stateText}>Accept a supplier quotation from My Offers to issue your first purchase order.</Text>
               <Pressable style={styles.emptyButton} onPress={() => navigate('offers')}><Text style={styles.emptyButtonText}>View My Offers</Text></Pressable>
             </View>
           ) : (
             <View style={styles.stateCard}>
-              <MaterialCommunityIcons name="filter-off-outline" size={30} color="#A0A6B0" />
+              <MaterialCommunityIcons name="filter-off-outline" size={30} color="#8F877D" />
               <Text style={styles.stateTitle}>No orders in this category</Text>
               <Text style={styles.stateText}>Try another order filter to see your purchase orders.</Text>
               {orderFilter === 'REFUND' || orderFilter === 'TO_PAY' ? (
@@ -462,10 +462,10 @@ export default function BuyerMyOrdersScreen() {
             return (
               <View key={order.id} style={styles.orderCard}>
                 {orderFilter === 'TO_PAY' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="wallet-outline" size={17} color={PURPLE}/><Text style={styles.sectionNoticeText}>Pending payments for this purchase order. Only payments marked Due can be paid.</Text></View>}
-                {orderFilter === 'TO_SHIP' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="map-marker-check-outline" size={17} color="#087653"/><Text style={styles.sectionNoticeText}>Delivery address confirmed. This order is ready for supplier dispatch.</Text></View>}
+                {orderFilter === 'TO_SHIP' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="map-marker-check-outline" size={17} color="#008F55"/><Text style={styles.sectionNoticeText}>Delivery address confirmed. This order is ready for supplier dispatch.</Text></View>}
                 {orderFilter === 'TO_RECEIVE' && <View style={styles.sectionNotice}><MaterialCommunityIcons name="truck-fast-outline" size={17} color={PURPLE}/><Text style={styles.sectionNoticeText}>Shipment dispatched{order.trackingNumber ? ` · Tracking: ${order.trackingNumber}` : ''}{order.dispatchDate ? ` · ${dateLabel(order.dispatchDate)}` : ''}. Confirm receipt only after goods arrive.</Text></View>}
                 <View style={styles.orderProductRow}>
-                  {productImageUrl ? <Image source={{ uri: productImageUrl }} style={styles.orderProductImage} resizeMode="contain" /> : <View style={styles.orderProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={34} color="#A78ACD" /></View>}
+                  {productImageUrl ? <Image source={{ uri: productImageUrl }} style={styles.orderProductImage} resizeMode="contain" /> : <View style={styles.orderProductPlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={34} color="#D68B0E" /></View>}
                   <View style={styles.orderProductInfo}>
                     <Text style={styles.orderTitle}>{productName}</Text>
                     <Text style={styles.orderQuantity}>Total: {totalQuantity.toLocaleString('en-IN')} pcs</Text>
@@ -529,7 +529,7 @@ export default function BuyerMyOrdersScreen() {
                 ) : order.status === 'PO_CREATED' || order.status === 'PENDING_ACCEPTANCE' ? (
                   <View style={[styles.inlineStatus, { backgroundColor: '#FFF7E8', borderColor: '#F4D79B' }]}><MaterialCommunityIcons name="sync" size={17} color="#A66A00" /><Text style={[styles.inlineStatusText, { color: '#8A5700' }]}>PO Issued • Awaiting Factory Order Acceptance</Text></View>
                 ) : order.status === 'ACCEPTED' ? (
-                  <View style={[styles.inlineStatus, { backgroundColor: '#E9FBF2', borderColor: '#B7EED4' }]}><MaterialCommunityIcons name="check-circle" size={17} color="#087653" /><Text style={[styles.inlineStatusText, { color: '#087653' }]}>Order Accepted by Supplier • PP Sample in Progress</Text></View>
+                  <View style={[styles.inlineStatus, { backgroundColor: '#E8F6EF', borderColor: '#B6E0CB' }]}><MaterialCommunityIcons name="check-circle" size={17} color="#008F55" /><Text style={[styles.inlineStatusText, { color: '#008F55' }]}>Order Accepted by Supplier • PP Sample in Progress</Text></View>
                 ) : order.status === 'SAMPLE_PENDING' ? (
                   <Pressable style={styles.buyerActionButton} onPress={() => updateOrderStatus(order, 'SAMPLE_APPROVED')}><MaterialCommunityIcons name="check-circle" size={19} color="#fff" /><Text style={styles.buyerActionText}>Approve PP Sample</Text></Pressable>
                 ) : order.status === 'QC_PENDING' || order.status === 'QC' ? (
@@ -538,30 +538,30 @@ export default function BuyerMyOrdersScreen() {
                     <Text style={styles.buyerActionText}>Review Quality Check</Text>
                   </Pressable>
                 ) : order.status === 'DISPATCHED' ? (
-                  <View style={[styles.inlineStatus, { backgroundColor: '#EEF2FF', borderColor: '#D8DDFE' }]}><MaterialCommunityIcons name="truck-check-outline" size={17} color={PURPLE} /><Text style={[styles.inlineStatusText, { color: PURPLE }]}>Shipment in transit · Confirm receipt in To Receive</Text></View>
+                  <View style={[styles.inlineStatus, { backgroundColor: '#F8E0C8', borderColor: '#E9DCCB' }]}><MaterialCommunityIcons name="truck-check-outline" size={17} color={PURPLE} /><Text style={[styles.inlineStatusText, { color: PURPLE }]}>Shipment in transit · Confirm receipt in To Receive</Text></View>
                 ) : order.status === 'DELIVERED' ? (
                   <Pressable style={styles.buyerActionButton} onPress={() => updateOrderStatus(order, 'COMPLETED')}><MaterialCommunityIcons name="cash-check" size={19} color="#fff" /><Text style={styles.buyerActionText}>Release Payment & Complete</Text></Pressable>
                 ) : null}
-                {orderFilter === 'REFUND' && <View style={styles.refundList}>{orderRefunds.map(refund => <View key={refund.id} style={styles.refundRow}><View style={{ flex: 1, gap: 3 }}><Text style={styles.refundTitle}>{money(refund.amount, refund.currency)} · {refund.status.replaceAll('_', ' ')}</Text><Text style={styles.refundReason}>{refund.reason || 'Refund request submitted'}</Text><Text style={styles.refundReason}>{dateLabel(refund.createdAt)}</Text></View><MaterialCommunityIcons name={['PROCESSED','COMPLETED'].includes(refund.status) ? 'check-circle' : refund.status === 'FAILED' || refund.status === 'REJECTED' ? 'alert-circle' : 'clock-outline'} size={22} color={['PROCESSED','COMPLETED'].includes(refund.status) ? '#087653' : '#9A5B00'} /></View>)}{refundFilter === 'ALL' && (paymentSummary?.paymentTransactions || []).filter(transaction => transaction.status === 'PAID' && !(transaction.refunds || []).some(refund => ['REQUESTED','PROCESSING','PROCESSED'].includes(refund.status))).map(transaction => <View key={transaction.id} style={styles.refundRow}><View style={{ flex: 1, gap: 3 }}><Text style={styles.refundTitle}>Eligible payment · {money(transaction.amount, transaction.currency)}</Text><Text style={styles.refundReason}>Paid transaction · {dateLabel(transaction.capturedAt || transaction.createdAt)}</Text></View><Pressable onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payments', orderId: order.id } } as any)}><Text style={styles.refundAction}>Request</Text></Pressable></View>)}<Pressable style={styles.paymentDetailsButton} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payment-history', orderId: order.id } } as any)}><MaterialCommunityIcons name="receipt-text-outline" size={18} color={PURPLE}/><Text style={styles.paymentDetailsText}>View payment & refund history</Text><MaterialCommunityIcons name="chevron-right" size={20} color={PURPLE}/></Pressable></View>}
+                {orderFilter === 'REFUND' && <View style={styles.refundList}>{orderRefunds.map(refund => <View key={refund.id} style={styles.refundRow}><View style={{ flex: 1, gap: 3 }}><Text style={styles.refundTitle}>{money(refund.amount, refund.currency)} · {refund.status.replaceAll('_', ' ')}</Text><Text style={styles.refundReason}>{refund.reason || 'Refund request submitted'}</Text><Text style={styles.refundReason}>{dateLabel(refund.createdAt)}</Text></View><MaterialCommunityIcons name={['PROCESSED','COMPLETED'].includes(refund.status) ? 'check-circle' : refund.status === 'FAILED' || refund.status === 'REJECTED' ? 'alert-circle' : 'clock-outline'} size={22} color={['PROCESSED','COMPLETED'].includes(refund.status) ? '#008F55' : '#9A5B00'} /></View>)}{refundFilter === 'ALL' && (paymentSummary?.paymentTransactions || []).filter(transaction => transaction.status === 'PAID' && !(transaction.refunds || []).some(refund => ['REQUESTED','PROCESSING','PROCESSED'].includes(refund.status))).map(transaction => <View key={transaction.id} style={styles.refundRow}><View style={{ flex: 1, gap: 3 }}><Text style={styles.refundTitle}>Eligible payment · {money(transaction.amount, transaction.currency)}</Text><Text style={styles.refundReason}>Paid transaction · {dateLabel(transaction.capturedAt || transaction.createdAt)}</Text></View><Pressable onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payments', orderId: order.id } } as any)}><Text style={styles.refundAction}>Request</Text></Pressable></View>)}<Pressable style={styles.paymentDetailsButton} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payment-history', orderId: order.id } } as any)}><MaterialCommunityIcons name="receipt-text-outline" size={18} color={PURPLE}/><Text style={styles.paymentDetailsText}>View payment & refund history</Text><MaterialCommunityIcons name="chevron-right" size={20} color={PURPLE}/></Pressable></View>}
                 <View style={styles.cardDivider} />
                 {canReview && (
                   <Pressable style={styles.reviewButton} onPress={() => { setReviewOrder(order); setRating(5); setComment(''); }}>
-                    <MaterialCommunityIcons name="star-outline" size={24} color="#152033" />
+                    <MaterialCommunityIcons name="star-outline" size={24} color="#17181C" />
                     <Text style={styles.reviewButtonText}>Rate Supplier & Share Feedback</Text>
                   </Pressable>
                 )}
-                {reviewedOrderIds.includes(order.id) && <View style={styles.reviewedTag}><MaterialCommunityIcons name="check-circle" size={17} color="#087653" /><Text style={styles.reviewedText}>Review Submitted</Text></View>}
+                {reviewedOrderIds.includes(order.id) && <View style={styles.reviewedTag}><MaterialCommunityIcons name="check-circle" size={17} color="#008F55" /><Text style={styles.reviewedText}>Review Submitted</Text></View>}
                 <View style={styles.actionsRow}>
                   <Pressable style={styles.actionItemActive} onPress={() => router.push(`/buyer/order/${order.id}` as any)}>
-                    <MaterialCommunityIcons name="factory" size={27} color="#17202D" />
+                    <MaterialCommunityIcons name="factory" size={27} color="#17181C" />
                     <Text style={styles.actionLabel}>Order Details</Text>
                   </Pressable>
                   <Pressable style={styles.actionItem} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'samples', orderId: order.id } } as any)}>
-                    <View style={styles.sampleActionIconWrap}><MaterialCommunityIcons name="hanger" size={27} color="#17202D" />{orderPendingSampleCount > 0 && <View style={styles.sampleActionBadge}><Text style={styles.sampleActionBadgeText}>{orderPendingSampleCount > 99 ? "99+" : orderPendingSampleCount}</Text></View>}</View>
+                    <View style={styles.sampleActionIconWrap}><MaterialCommunityIcons name="hanger" size={27} color="#17181C" />{orderPendingSampleCount > 0 && <View style={styles.sampleActionBadge}><Text style={styles.sampleActionBadgeText}>{orderPendingSampleCount > 99 ? "99+" : orderPendingSampleCount}</Text></View>}</View>
                     <Text style={styles.actionLabel}>View Samples</Text>
                   </Pressable>
                   <Pressable style={styles.actionItem} onPress={() => router.push({ pathname: '/buyer/[section]', params: { section: 'payment-history', orderId: order.id } } as any)}>
-                    <MaterialCommunityIcons name="receipt-text-outline" size={27} color="#17202D" />
+                    <MaterialCommunityIcons name="receipt-text-outline" size={27} color="#17181C" />
                     <Text style={styles.actionLabel}>Payment History</Text>
                   </Pressable>
                 </View>
@@ -584,7 +584,7 @@ export default function BuyerMyOrdersScreen() {
             { label: 'Chat', icon: 'message-text-outline', section: 'chat' },
             { label: 'Payments', icon: 'wallet-outline', section: 'payments' },
             { label: 'Organization Settings', icon: 'cog-outline', section: 'organization-settings' },
-          ].map(item => <Pressable key={item.section} style={[styles.drawerItem, item.section === 'orders' && styles.drawerItemActive]} onPress={() => navigate(item.section)}><MaterialCommunityIcons name={item.icon as any} size={21} color={item.section === 'orders' ? '#fff' : '#9AA1AA'} /><Text style={[styles.drawerText, item.section === 'orders' && styles.drawerTextActive]}>{item.label}</Text></Pressable>)}
+          ].map(item => <Pressable key={item.section} style={[styles.drawerItem, item.section === 'orders' && styles.drawerItemActive]} onPress={() => navigate(item.section)}><MaterialCommunityIcons name={item.icon as any} size={21} color={item.section === 'orders' ? '#fff' : '#8F877D'} /><Text style={[styles.drawerText, item.section === 'orders' && styles.drawerTextActive]}>{item.label}</Text></Pressable>)}
         </View>
         <Pressable style={styles.drawerBackdrop} onPress={() => setDrawerOpen(false)} />
       </View>}
@@ -593,13 +593,13 @@ export default function BuyerMyOrdersScreen() {
         <Pressable style={styles.modalBackdrop} onPress={() => setMilestoneOrder(null)}>
           <Pressable style={styles.milestoneSheet} onPress={() => { }}>
             <View style={styles.dragHandle} />
-            <View style={styles.sheetHeader}><View style={{ flex: 1 }}><Text style={styles.sheetTitle}>Order Milestones</Text><Text style={styles.sheetSubtitle}>{milestoneOrder?.poNumber}</Text></View><Pressable onPress={() => setMilestoneOrder(null)}><MaterialCommunityIcons name="close" size={24} color="#737B87" /></Pressable></View>
+            <View style={styles.sheetHeader}><View style={{ flex: 1 }}><Text style={styles.sheetTitle}>Order Milestones</Text><Text style={styles.sheetSubtitle}>{milestoneOrder?.poNumber}</Text></View><Pressable onPress={() => setMilestoneOrder(null)}><MaterialCommunityIcons name="close" size={24} color="#5C5852" /></Pressable></View>
             <ScrollView showsVerticalScrollIndicator={false}>
               {(milestoneOrder?.milestones || []).map((milestone, index) => {
                 const done = milestone.status === 'COMPLETED';
                 const active = milestone.status === 'IN_PROGRESS';
                 return <View key={milestone.id} style={styles.milestoneRow}>
-                  <View style={[styles.milestoneIcon, { backgroundColor: done ? '#E9FBF2' : active ? '#F0E9FF' : '#F3F4F6' }]}><MaterialCommunityIcons name={done ? 'check' : active ? 'progress-clock' : 'circle-outline'} size={19} color={done ? '#087653' : active ? PURPLE : '#9AA1AA'} /></View>
+                  <View style={[styles.milestoneIcon, { backgroundColor: done ? '#E8F6EF' : active ? '#FDFCF8' : '#FDFCF8' }]}><MaterialCommunityIcons name={done ? 'check' : active ? 'progress-clock' : 'circle-outline'} size={19} color={done ? '#008F55' : active ? PURPLE : '#8F877D'} /></View>
                   <View style={{ flex: 1 }}><Text style={styles.milestoneTitle}>{index + 1}. {milestone.title}</Text><Text style={styles.milestoneMeta}>{statusLabel(milestone.status)}{milestone.dueDate ? ` · Due ${dateLabel(milestone.dueDate)}` : ''}</Text></View>
                 </View>;
               })}
@@ -618,7 +618,7 @@ export default function BuyerMyOrdersScreen() {
                 <Text style={styles.sheetTitle}>Sample Payment</Text>
                 <Text style={styles.sheetSubtitle}>{samplePaymentOpen?.order.poNumber}</Text>
               </View>
-              <Pressable onPress={() => setSamplePaymentOpen(null)}><MaterialCommunityIcons name="close" size={24} color="#737B87" /></Pressable>
+              <Pressable onPress={() => setSamplePaymentOpen(null)}><MaterialCommunityIcons name="close" size={24} color="#5C5852" /></Pressable>
             </View>
             <Text style={styles.samplePaymentName}>{samplePaymentOpen?.sample.sampleName || samplePaymentOpen?.sample.sampleType || 'Order Sample'}</Text>
             <View style={styles.samplePaymentInfoRow}>
@@ -627,12 +627,12 @@ export default function BuyerMyOrdersScreen() {
             </View>
             <View style={styles.samplePaymentInfoRow}>
               <Text style={styles.samplePaymentLabel}>Payment status</Text>
-              <Text style={[styles.samplePaymentValue, { color: samplePaymentOpen?.sample.parsedMeta?.samplePaymentStatus === 'PAID' ? '#087653' : '#9A5B00' }]}>
+              <Text style={[styles.samplePaymentValue, { color: samplePaymentOpen?.sample.parsedMeta?.samplePaymentStatus === 'PAID' ? '#008F55' : '#9A5B00' }]}>
                 {samplePaymentOpen?.sample.parsedMeta?.samplePaymentStatus === 'PAID' ? 'PAID' : samplePaymentOpen?.sample.parsedMeta?.samplePaymentStatus || 'NOT PAID'}
               </Text>
             </View>
             {samplePaymentOpen?.sample.parsedMeta?.samplePaymentStatus === 'PAID' ? (
-              <View style={styles.samplePaidNotice}><MaterialCommunityIcons name="check-circle" size={20} color="#087653" /><Text style={styles.samplePaidNoticeText}>Sample payment is already completed. You do not need to pay again.</Text></View>
+              <View style={styles.samplePaidNotice}><MaterialCommunityIcons name="check-circle" size={20} color="#008F55" /><Text style={styles.samplePaidNoticeText}>Sample payment is already completed. You do not need to pay again.</Text></View>
             ) : (
               <>
                 <Text style={styles.samplePaymentHint}>This payment is only for the sample. Production and final payments will be handled separately after sample approval.</Text>
@@ -663,14 +663,14 @@ export default function BuyerMyOrdersScreen() {
                 const report = qcReviewOrder?.qcReports?.find(item => item.status === 'SUBMITTED') || qcReviewOrder?.qcReports?.[0];
                 if (!report) return <Text style={styles.qcReportText}>No detailed QC report is available yet. Please refresh the order.</Text>;
                 const checks: Record<string, string> = { fabricQuality: 'Fabric quality', stitching: 'Stitching and seams', measurements: 'Measurements', colorAndFinishing: 'Color and finishing', buttonsZippersAccessories: 'Buttons, zippers and accessories', defectsInspected: 'Defects inspection' };
-                return <View style={{ backgroundColor: '#F8F7FC', borderRadius: 12, padding: 12, gap: 10 }}>
+                return <View style={{ backgroundColor: '#FDFCF8', borderRadius: 12, padding: 12, gap: 10 }}>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                    {[['Total produced', report.totalQuantity], ['Inspected', report.inspectedQuantity], ['Passed', report.passedQuantity], ['Defective', report.defectiveQuantity]].map(([label, value]) => <View key={String(label)} style={{ width: '47%', backgroundColor: '#fff', borderRadius: 9, padding: 9 }}><Text style={{ color: '#667085', fontSize: 11 }}>{label}</Text><Text style={{ color: '#172033', fontSize: 18, fontWeight: '800' }}>{value}</Text></View>)}
+                    {[['Total produced', report.totalQuantity], ['Inspected', report.inspectedQuantity], ['Passed', report.passedQuantity], ['Defective', report.defectiveQuantity]].map(([label, value]) => <View key={String(label)} style={{ width: '47%', backgroundColor: '#fff', borderRadius: 9, padding: 9 }}><Text style={{ color: '#5C5852', fontSize: 11 }}>{label}</Text><Text style={{ color: '#17181C', fontSize: 18, fontWeight: '800' }}>{value}</Text></View>)}
                   </View>
                   <Text style={styles.ratingPrompt}>Quality checklist</Text>
-                  {Object.entries(checks).map(([key, label]) => <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><MaterialCommunityIcons name={report.checklist?.[key] ? 'check-circle' : 'close-circle'} size={17} color={report.checklist?.[key] ? '#087653' : '#B42318'} /><Text style={{ color: '#344054', fontSize: 12 }}>{label}</Text></View>)}
+                  {Object.entries(checks).map(([key, label]) => <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><MaterialCommunityIcons name={report.checklist?.[key] ? 'check-circle' : 'close-circle'} size={17} color={report.checklist?.[key] ? '#008F55' : '#B42318'} /><Text style={{ color: '#3F3D39', fontSize: 12 }}>{label}</Text></View>)}
                   <Text style={styles.ratingPrompt}>QC inspection photos</Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(report.photos || []).map((url, index) => <Pressable key={url + index} onPress={() => openQcPhotoViewer(report.photos || [], index)} accessibilityRole="button" accessibilityLabel={`View QC inspection photo ${index + 1} full screen`}><Image source={{ uri: url }} style={{ width: 88, height: 88, borderRadius: 9, backgroundColor: '#EAECF0' }} /></Pressable>)}</View>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(report.photos || []).map((url, index) => <Pressable key={url + index} onPress={() => openQcPhotoViewer(report.photos || [], index)} accessibilityRole="button" accessibilityLabel={`View QC inspection photo ${index + 1} full screen`}><Image source={{ uri: url }} style={{ width: 88, height: 88, borderRadius: 9, backgroundColor: '#E9DCCB' }} /></Pressable>)}</View>
                   {!!report.defectivePhotos?.length && <><Text style={styles.ratingPrompt}>Defective-item photos</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{report.defectivePhotos.map((url, index) => <Pressable key={url + index} onPress={() => openQcPhotoViewer(report.defectivePhotos || [], index)} accessibilityRole="button" accessibilityLabel={`View defective-item photo ${index + 1} full screen`}><Image source={{ uri: url }} style={{ width: 88, height: 88, borderRadius: 9 }} /></Pressable>)}</View></>}
                   {!!report.remarks && <Text style={styles.qcReportText}>Supplier remarks: {report.remarks}</Text>}
                 </View>;
@@ -732,140 +732,140 @@ export default function BuyerMyOrdersScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: ui.canvas },
-  header: { minHeight: 58, backgroundColor: ui.surface, borderBottomWidth: 1, borderBottomColor: '#E9EAF0', paddingHorizontal: 14, paddingBottom: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { minHeight: 58, backgroundColor: ui.surface, borderBottomWidth: 1, borderBottomColor: '#E9DCCB', paddingHorizontal: 14, paddingBottom: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerIcon: { width: 40, height: 42, alignItems: 'center', justifyContent: 'center' },
   logo: { width: 142, height: 34, flex: 1, marginHorizontal: 5 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: ui.accentSoft, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 16, paddingBottom: 24, gap: 16, width: '100%', maxWidth: 840, alignSelf: 'center' },
-  ordersHero: { height: 205, borderRadius: 20, overflow: 'hidden', backgroundColor: '#F0E4FB', marginBottom: 3 },
+  ordersHero: { height: 205, borderRadius: 20, overflow: 'hidden', backgroundColor: '#F8E0C8', marginBottom: 3 },
   ordersHeroBackground: { width: '100%', height: '100%', borderRadius: 20 },
   ordersHeroInner: { flex: 1, justifyContent: 'center', paddingVertical: 16, paddingLeft: 18, paddingRight: 8 },
   ordersHeroCopy: { width: '52%', zIndex: 3, gap: 8 },
-  ordersHeroTitle: { color: '#24104F', fontSize: 19, lineHeight: 22, fontWeight: '800' },
-  ordersHeroDescription: { color: '#28184B', fontSize: 13, lineHeight: 18, fontWeight: '500' },
-  ordersHeroButton: { minHeight: 43, alignSelf: 'flex-start', minWidth: 125, paddingHorizontal: 16, borderRadius: 24, backgroundColor: '#4B00B8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 3 },
+  ordersHeroTitle: { color: '#17181C', fontSize: 19, lineHeight: 22, fontWeight: '800' },
+  ordersHeroDescription: { color: '#17181C', fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  ordersHeroButton: { minHeight: 43, alignSelf: 'flex-start', minWidth: 125, paddingHorizontal: 16, borderRadius: 24, backgroundColor: '#D68B0E', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 3 },
   ordersHeroButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
-  pageTitle: { fontSize: 23, fontWeight: '800', color: '#101828', marginTop: 5, marginBottom: 0 },
+  pageTitle: { fontSize: 23, fontWeight: '800', color: '#17181C', marginTop: 5, marginBottom: 0 },
   orderFilters: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 2, paddingRight: 8 },
-  orderFilterChip: { flex: 1, minWidth: 0, minHeight: 42, borderRadius: 24, borderWidth: 1, borderColor: '#E0E3E9', backgroundColor: '#FFFFFF', paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  orderFilterChipActive: { backgroundColor: '#4B00B8', borderColor: '#4B00B8' },
-  orderFilterText: { color: '#202735', fontSize: 11, fontWeight: '700' },
+  orderFilterChip: { flex: 1, minWidth: 0, minHeight: 42, borderRadius: 24, borderWidth: 1, borderColor: '#E9DCCB', backgroundColor: '#FFFFFF', paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  orderFilterChipActive: { backgroundColor: '#D68B0E', borderColor: '#D68B0E' },
+  orderFilterText: { color: '#17181C', fontSize: 11, fontWeight: '700' },
   orderFilterTextActive: { color: '#FFFFFF' },
-  issueButton: { minHeight: 58, alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#4B00B8', borderRadius: 13, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, elevation: 0 },
+  issueButton: { minHeight: 58, alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#D68B0E', borderRadius: 13, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, elevation: 0 },
   issueButtonText: { fontSize: 16, fontWeight: '700', color: ui.surface },
-  topDivider: { height: 1, backgroundColor: '#E7E9EF', marginTop: -7, marginBottom: 1 },
-  searchBox: { minHeight: 43, borderWidth: 1, borderColor: '#D7D2E3', borderRadius: 12, backgroundColor: '#FFFFFF', paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  topDivider: { height: 1, backgroundColor: '#E9DCCB', marginTop: -7, marginBottom: 1 },
+  searchBox: { minHeight: 43, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 12, backgroundColor: '#FFFFFF', paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchInput: { flex: 1, minWidth: 0, color: ui.ink, fontSize: 13, paddingVertical: 8 },
-  sectionNotice: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F4F0FC', borderRadius: 10, padding: 10, marginBottom: 12 },
-  sectionNoticeText: { flex: 1, fontSize: 11, lineHeight: 16, color: '#51436C', fontWeight: '600' },
+  sectionNotice: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FDFCF8', borderRadius: 10, padding: 10, marginBottom: 12 },
+  sectionNoticeText: { flex: 1, fontSize: 11, lineHeight: 16, color: '#3F3D39', fontWeight: '600' },
   refundList: { gap: 9, marginBottom: 8 },
-  refundRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F8F6FC', borderWidth: 1, borderColor: '#E9E1F5', borderRadius: 11, padding: 11 },
+  refundRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FDFCF8', borderWidth: 1, borderColor: '#F8E0C8', borderRadius: 11, padding: 11 },
   refundTitle: { fontSize: 13, fontWeight: '800', color: ui.ink },
   refundReason: { fontSize: 11, lineHeight: 15, color: ui.muted },
   refundAction: { fontSize: 12, fontWeight: '800', color: PURPLE, paddingHorizontal: 10, paddingVertical: 7 },
-  orderCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: '#E4E6EB', padding: 16, gap: 0, elevation: 0, shadowColor: '#1D2433', shadowOpacity: 0, shadowRadius: 7, shadowOffset: { width: 0, height: 2 }, marginTop: 0, marginBottom: 2 },
+  orderCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: '#E9DCCB', padding: 16, gap: 0, elevation: 0, shadowColor: '#17181C', shadowOpacity: 0, shadowRadius: 7, shadowOffset: { width: 0, height: 2 }, marginTop: 0, marginBottom: 2 },
   orderProductRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
-  orderProductImage: { width: 96, height: 112, borderRadius: 12, backgroundColor: '#F4F1F8' },
-  orderProductPlaceholder: { width: 96, height: 112, borderRadius: 12, backgroundColor: '#F4F1F8', alignItems: 'center', justifyContent: 'center' },
+  orderProductImage: { width: 96, height: 112, borderRadius: 12, backgroundColor: '#FDFCF8' },
+  orderProductPlaceholder: { width: 96, height: 112, borderRadius: 12, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
   orderProductInfo: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 6 },
   orderTitle: { fontSize: 16, fontWeight: '800', color: ui.ink, lineHeight: 21 },
   orderQuantity: { fontSize: 13, color: ui.muted, fontWeight: '600' },
-  amount: { fontSize: 16, fontWeight: '800', color: '#5314B8' },
+  amount: { fontSize: 16, fontWeight: '800', color: '#D68B0E' },
   targetDate: { fontSize: 12, color: ui.muted, flexShrink: 0 },
-  progressPanel: { backgroundColor: '#F5F0FC', borderRadius: 16, padding: 14, marginBottom: 14 },
+  progressPanel: { backgroundColor: '#FDFCF8', borderRadius: 16, padding: 14, marginBottom: 14 },
   progressTextRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginBottom: 9 },
-  currentMilestone: { fontSize: 13, fontWeight: '700', color: '#5314B8', lineHeight: 20, flex: 1 },
+  currentMilestone: { fontSize: 13, fontWeight: '700', color: '#D68B0E', lineHeight: 20, flex: 1 },
   progressPercent: { fontSize: 13, color: ui.muted, lineHeight: 18, textAlign: 'left', minWidth: 76 },
-  progressTrack: { height: 8, borderRadius: 8, backgroundColor: '#E4DDF1', overflow: 'hidden' },
-  progressFill: { height: 8, borderRadius: 8, backgroundColor: '#4B00B8' },
-  paymentProgressPanel: { backgroundColor: '#F7F2FE', borderRadius: 14, padding: 12, marginTop: 2, marginBottom: 12, borderWidth: 1, borderColor: '#E9DDFB' },
+  progressTrack: { height: 8, borderRadius: 8, backgroundColor: '#E9DCCB', overflow: 'hidden' },
+  progressFill: { height: 8, borderRadius: 8, backgroundColor: '#D68B0E' },
+  paymentProgressPanel: { backgroundColor: '#FDFCF8', borderRadius: 14, padding: 12, marginTop: 2, marginBottom: 12, borderWidth: 1, borderColor: '#F8E0C8' },
   paymentProgressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 9 },
-  paymentProgressTitle: { fontSize: 13, fontWeight: '700', color: '#5314B8' },
-  paymentProgressCount: { fontSize: 12, fontWeight: '700', color: '#5314B8' },
+  paymentProgressTitle: { fontSize: 13, fontWeight: '700', color: '#D68B0E' },
+  paymentProgressCount: { fontSize: 12, fontWeight: '700', color: '#D68B0E' },
   paymentSegments: { flexDirection: 'row', gap: 5, marginBottom: 10 },
-  paymentSegment: { flex: 1, height: 7, borderRadius: 6, backgroundColor: '#DED8E8' },
-  paymentSegmentPaid: { backgroundColor: '#4B00B8' },
+  paymentSegment: { flex: 1, height: 7, borderRadius: 6, backgroundColor: '#E9DCCB' },
+  paymentSegmentPaid: { backgroundColor: '#D68B0E' },
   paymentProgressFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  paymentCaption: { fontSize: 11, color: '#6D6679' },
-  paymentValue: { fontSize: 14, fontWeight: '700', color: '#5314B8', marginTop: 2 },
-  paymentDetailsButton: { minHeight: 40, borderWidth: 1, borderColor: '#D9C7F5', borderRadius: 10, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#FFFFFF' },
-  sampleMilestoneRow: { minHeight: 62, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9DDFB', borderRadius: 10, paddingHorizontal: 9, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 9 },
+  paymentCaption: { fontSize: 11, color: '#5C5852' },
+  paymentValue: { fontSize: 14, fontWeight: '700', color: '#D68B0E', marginTop: 2 },
+  paymentDetailsButton: { minHeight: 40, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 10, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#FFFFFF' },
+  sampleMilestoneRow: { minHeight: 62, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F8E0C8', borderRadius: 10, paddingHorizontal: 9, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 9 },
   sampleMilestoneNumber: { width: 25, height: 25, borderRadius: 13, backgroundColor: '#E53935', alignItems: 'center', justifyContent: 'center' },
   sampleMilestoneNumberText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
-  sampleMilestoneTitle: { color: '#172033', fontSize: 12.5, fontWeight: '800' },
-  sampleMilestoneSubtitle: { color: '#667085', fontSize: 10.5 },
-  sampleMilestonePill: { backgroundColor: '#F3E8FF', borderRadius: 20, paddingHorizontal: 8, paddingVertical: 4 },
-  sampleMilestonePaidPill: { backgroundColor: '#DCFCE7' },
+  sampleMilestoneTitle: { color: '#17181C', fontSize: 12.5, fontWeight: '800' },
+  sampleMilestoneSubtitle: { color: '#5C5852', fontSize: 10.5 },
+  sampleMilestonePill: { backgroundColor: '#FDFCF8', borderRadius: 20, paddingHorizontal: 8, paddingVertical: 4 },
+  sampleMilestonePaidPill: { backgroundColor: '#E8F6EF' },
   sampleMilestonePendingPill: { backgroundColor: '#EEF2F7' },
-  sampleMilestonePendingText: { color: '#475467' },
-  sampleMilestonePillText: { color: '#7E22CE', fontSize: 10, fontWeight: '800' },
-  sampleMilestonePaidText: { color: '#15803D' },
-  sampleMilestoneAmount: { color: '#172033', fontSize: 12, fontWeight: '800' },
-  paymentDetailsText: { flex: 1, fontSize: 12, fontWeight: '700', color: '#5314B8' },
-  inlineStatus: { minHeight: 42, backgroundColor: '#F5F0FC', borderWidth: 1, borderColor: '#E7DDF8', borderRadius: 12, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
-  inlineStatusText: { flex: 1, fontSize: 12, fontWeight: '700', color: '#5314B8', lineHeight: 16 },
+  sampleMilestonePendingText: { color: '#3F3D39' },
+  sampleMilestonePillText: { color: '#D68B0E', fontSize: 10, fontWeight: '800' },
+  sampleMilestonePaidText: { color: '#008F55' },
+  sampleMilestoneAmount: { color: '#17181C', fontSize: 12, fontWeight: '800' },
+  paymentDetailsText: { flex: 1, fontSize: 12, fontWeight: '700', color: '#D68B0E' },
+  inlineStatus: { minHeight: 42, backgroundColor: '#FDFCF8', borderWidth: 1, borderColor: '#F8E0C8', borderRadius: 12, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
+  inlineStatusText: { flex: 1, fontSize: 12, fontWeight: '700', color: '#D68B0E', lineHeight: 16 },
   buyerActionButton: { minHeight: 44, alignSelf: 'flex-start', backgroundColor: PURPLE, borderRadius: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2 },
   buyerActionText: { fontSize: 13, fontWeight: '700', color: ui.surface },
-  cardDivider: { height: 1, backgroundColor: '#E9EBEF', marginVertical: 13 },
-  reviewButton: { alignSelf: 'flex-start', minHeight: 46, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: '#D8DCE2', backgroundColor: ui.surface, flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 13 },
+  cardDivider: { height: 1, backgroundColor: '#E9DCCB', marginVertical: 13 },
+  reviewButton: { alignSelf: 'flex-start', minHeight: 46, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: '#E9DCCB', backgroundColor: ui.surface, flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 13 },
   reviewButtonText: { fontSize: 14, fontWeight: '700', color: ui.ink },
   reviewedTag: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
-  reviewedText: { fontSize: 13, fontWeight: '700', color: '#087653' },
+  reviewedText: { fontSize: 13, fontWeight: '700', color: '#008F55' },
   actionsRow: { flexDirection: 'row', alignItems: 'stretch', justifyContent: 'space-between', gap: 5 },
   sampleActionIconWrap: { position: 'relative', alignItems: 'center', justifyContent: 'center' },
   sampleActionBadge: { position: 'absolute', top: -7, right: -12, minWidth: 19, height: 19, paddingHorizontal: 4, borderRadius: 10, backgroundColor: '#E11D48', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: ui.surface },
   sampleActionBadgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
   actionItem: { flex: 1, minHeight: 74, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 2 },
-  actionItemActive: { flex: 1, minHeight: 74, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, borderWidth: 1, borderColor: '#D8DCE2', paddingHorizontal: 2 },
+  actionItemActive: { flex: 1, minHeight: 74, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, borderWidth: 1, borderColor: '#E9DCCB', paddingHorizontal: 2 },
   actionLabel: { fontSize: 12, fontWeight: '700', color: ui.ink, textAlign: 'center' },
   stateCard: { backgroundColor: ui.surface, borderRadius: 16, borderWidth: 1, borderColor: ui.border, padding: 24, alignItems: 'center', gap: 9, marginTop: 12 },
   stateTitle: { fontSize: 16, fontWeight: '700', color: ui.ink },
-  stateText: { fontSize: 13, color: '#737B87', textAlign: 'center', lineHeight: 19 },
+  stateText: { fontSize: 13, color: '#5C5852', textAlign: 'center', lineHeight: 19 },
   retryButton: { backgroundColor: ui.accentSoft, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 11, marginTop: 3 },
   retryText: { fontSize: 13, fontWeight: '700', color: PURPLE },
   emptyButton: { marginTop: 7, backgroundColor: PURPLE, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 12 },
   emptyButtonText: { fontSize: 13, fontWeight: '700', color: ui.surface },
-  bottomNav: { minHeight: 75, backgroundColor: ui.surface, borderTopWidth: 1, borderTopColor: '#E6E8ED', paddingTop: 7, paddingHorizontal: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
+  bottomNav: { minHeight: 75, backgroundColor: ui.surface, borderTopWidth: 1, borderTopColor: '#E9DCCB', paddingTop: 7, paddingHorizontal: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
   navItem: { minWidth: 57, minHeight: 58, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 4, gap: 2 },
   navItemActive: { backgroundColor: ui.accentSoft },
   navLabel: { fontSize: 10, color: ui.muted, fontWeight: '600' },
   navLabelActive: { color: PURPLE, fontWeight: '700' },
   drawerLayer: { position: 'absolute', left: 0, right: 0, zIndex: 30, flexDirection: 'row' },
   drawer: { width: '68%', maxWidth: 320, backgroundColor: ui.surface, paddingTop: 18, paddingHorizontal: 14, elevation: 0, shadowColor: '#000', shadowOpacity: 0, shadowRadius: 12, shadowOffset: { width: 3, height: 0 } },
-  drawerBackdrop: { flex: 1, backgroundColor: 'rgba(13,10,22,.38)' },
+  drawerBackdrop: { flex: 1, backgroundColor: 'rgba(23, 24, 28,.38)' },
   drawerItem: { minHeight: 49, borderRadius: 12, marginBottom: 3, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 14 },
   drawerItemActive: { backgroundColor: PURPLE },
-  drawerText: { fontSize: 15, fontWeight: '600', color: '#4B515B' },
+  drawerText: { fontSize: 15, fontWeight: '600', color: '#3F3D39' },
   drawerTextActive: { color: ui.surface, fontWeight: '700' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(13,10,22,.45)', justifyContent: 'flex-end' },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(23, 24, 28,.45)', justifyContent: 'flex-end' },
   milestoneSheet: { backgroundColor: ui.surface, borderTopLeftRadius: 25, borderTopRightRadius: 25, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, maxHeight: '78%' },
-  dragHandle: { width: 45, height: 5, borderRadius: 3, backgroundColor: '#D1D5DB', alignSelf: 'center', marginBottom: 17 },
+  dragHandle: { width: 45, height: 5, borderRadius: 3, backgroundColor: '#E9DCCB', alignSelf: 'center', marginBottom: 17 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 15 },
   sheetTitle: { fontSize: 19, fontWeight: '700', color: ui.ink },
-  sheetSubtitle: { fontSize: 13, color: '#737B87', marginTop: 3 },
-  milestoneRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F1F3' },
+  sheetSubtitle: { fontSize: 13, color: '#5C5852', marginTop: 3 },
+  milestoneRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
   milestoneIcon: { width: 35, height: 35, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  milestoneTitle: { fontSize: 13, fontWeight: '700', color: '#303744' },
+  milestoneTitle: { fontSize: 13, fontWeight: '700', color: '#17181C' },
   milestoneMeta: { fontSize: 12, color: ui.muted, marginTop: 4 },
   payNowAction: { minHeight: 47, backgroundColor: PURPLE, borderRadius: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 },
   payNowActionText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
   samplePaymentButton: { minHeight: 48, backgroundColor: PURPLE, borderRadius: 12, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 12 },
   samplePaymentButtonText: { flex: 1, fontSize: 13, fontWeight: '700', color: '#fff' },
   samplePaymentAmount: { fontSize: 13, fontWeight: '800', color: '#fff' },
-  samplePaymentPaidButton: { backgroundColor: '#E8F8F0', borderWidth: 1, borderColor: '#BDEBD2' },
-  samplePaymentPaidText: { color: '#087653' },
+  samplePaymentPaidButton: { backgroundColor: '#E8F6EF', borderWidth: 1, borderColor: '#B6E0CB' },
+  samplePaymentPaidText: { color: '#008F55' },
   samplePaymentSheet: { backgroundColor: ui.surface, borderTopLeftRadius: 25, borderTopRightRadius: 25, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
   samplePaymentName: { fontSize: 16, fontWeight: '700', color: ui.ink, marginBottom: 14 },
-  samplePaymentInfoRow: { minHeight: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#EEF0F3' },
+  samplePaymentInfoRow: { minHeight: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
   samplePaymentLabel: { fontSize: 13, color: ui.muted },
   samplePaymentValue: { fontSize: 14, fontWeight: '700', color: ui.ink },
   samplePaymentHint: { fontSize: 12, lineHeight: 18, color: ui.muted, marginTop: 14 },
-  samplePaidNotice: { flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: '#E8F8F0', borderRadius: 12, padding: 12, marginTop: 15 },
-  samplePaidNoticeText: { flex: 1, fontSize: 12, color: '#087653', lineHeight: 18, fontWeight: '600' },
+  samplePaidNotice: { flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: '#E8F6EF', borderRadius: 12, padding: 12, marginTop: 15 },
+  samplePaidNoticeText: { flex: 1, fontSize: 12, color: '#008F55', lineHeight: 18, fontWeight: '600' },
   samplePayNowButton: { minHeight: 49, backgroundColor: PURPLE, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
   samplePayNowText: { fontSize: 14, fontWeight: '700', color: '#fff' },
-  qcPhotoViewer: { flex: 1, backgroundColor: '#090A0F', justifyContent: 'center' },
+  qcPhotoViewer: { flex: 1, backgroundColor: '#17181C', justifyContent: 'center' },
   qcPhotoViewerHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, paddingTop: 48, paddingHorizontal: 18, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(0,0,0,.35)' },
   qcViewerIconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,.16)' },
   qcViewerCounter: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
@@ -874,17 +874,17 @@ const styles = StyleSheet.create({
   qcViewerPhotoLabel: { color: '#FFFFFF', fontSize: 14, fontWeight: '600', marginTop: 18 },
   qcViewerHint: { position: 'absolute', bottom: 32, alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: 'rgba(255,255,255,.14)' },
   qcViewerHintText: { color: '#FFFFFF', fontSize: 12 },
-  qcReportText: { fontSize: 13, color: ui.ink, lineHeight: 20, backgroundColor: '#F6F4F9', borderRadius: 12, padding: 12, marginTop: 8 },
+  qcReportText: { fontSize: 13, color: ui.ink, lineHeight: 20, backgroundColor: '#FDFCF8', borderRadius: 12, padding: 12, marginTop: 8 },
   qcRejectButton: { minHeight: 46, borderWidth: 1, borderColor: '#E6B8B4', borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   qcRejectText: { color: '#B42318', fontSize: 13, fontWeight: '700' },
-  reviewBackdrop: { flex: 1, backgroundColor: 'rgba(13,10,22,.48)', justifyContent: 'center', padding: 18 },
+  reviewBackdrop: { flex: 1, backgroundColor: 'rgba(23, 24, 28,.48)', justifyContent: 'center', padding: 18 },
   reviewSheet: { width: '100%', maxWidth: 480, alignSelf: 'center', backgroundColor: ui.surface, borderRadius: 20, padding: 20 },
   reviewScroll: { flexGrow: 1, justifyContent: 'center' },
   reviewClose: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   starButton: { flex: 1, minWidth: 44, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  ratingPrompt: { fontSize: 14, fontWeight: '700', color: '#303744', marginTop: 7 },
+  ratingPrompt: { fontSize: 14, fontWeight: '700', color: '#17181C', marginTop: 7 },
   starsRow: { flexDirection: 'row', gap: 2, marginTop: 10, marginBottom: 12 },
-  commentInput: { minHeight: 100, maxHeight: 190, borderWidth: 1, borderColor: '#DDE0E6', borderRadius: 13, padding: 12, textAlignVertical: 'top', fontSize: 14, color: ui.ink },
+  commentInput: { minHeight: 100, maxHeight: 190, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 13, padding: 12, textAlignVertical: 'top', fontSize: 14, color: ui.ink },
   submitReviewButton: { height: 49, borderRadius: 13, backgroundColor: PURPLE, alignItems: 'center', justifyContent: 'center', marginTop: 15 },
   submitReviewText: { fontSize: 14, fontWeight: '700', color: ui.surface },
 });

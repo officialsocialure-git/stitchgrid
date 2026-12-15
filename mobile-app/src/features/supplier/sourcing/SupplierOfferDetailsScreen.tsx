@@ -170,18 +170,18 @@ export default function SupplierOfferDetailsScreen() {
     <View style={styles.screen}>
       <AppHeader role="SUPPLIER" activeSection="offers" isBack onBack={() => router.back()} />
       {loading ? <ScrollView contentContainerStyle={styles.content}><DetailSkeleton /></ScrollView>
-      : error || !rfq ? <View style={styles.state}><MaterialCommunityIcons name="alert-circle-outline" size={34} color="#A0A8B2"/><Text style={styles.stateTitle}>Couldn't load RFQ details</Text><Text style={styles.muted}>{error || 'RFQ not found.'}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
+      : error || !rfq ? <View style={styles.state}><MaterialCommunityIcons name="alert-circle-outline" size={34} color="#8F877D"/><Text style={styles.stateTitle}>Couldn't load RFQ details</Text><Text style={styles.muted}>{error || 'RFQ not found.'}</Text><Pressable style={styles.retry} onPress={() => void load()}><Text style={styles.retryText}>Try Again</Text></Pressable></View>
       : <>
         <ScrollView contentContainerStyle={[styles.content,{paddingBottom:22+insets.bottom}]} showsVerticalScrollIndicator={false}>
           <View style={styles.pageIntro}><Text style={styles.pageTitle}>RFQ Details</Text><Text style={styles.pageSubtitle}>Complete details of the buyer’s request for quotation.</Text></View>
 
           <View style={styles.rfqCard}>
-            {image ? <Image source={{uri:image}} style={styles.sampleImage} resizeMode="contain"/> : <View style={styles.samplePlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={46} color="#A78ACD"/></View>}
+            {image ? <Image source={{uri:image}} style={styles.sampleImage} resizeMode="contain"/> : <View style={styles.samplePlaceholder}><MaterialCommunityIcons name="tshirt-crew-outline" size={46} color="#D68B0E"/></View>}
             <View style={styles.rfqInfo}>
-              <View style={styles.rfqTop}><Text style={styles.rfqCode}>{code(rfq.id)}</Text><Text style={[styles.status,{backgroundColor:isAwarded?'#DDF8E5':quote?.status==='REJECTED'?'#FDE6E6':'#FFF0C5',color:isAwarded?'#07952D':quote?.status==='REJECTED'?'#C52222':'#A85A00'}]}>{status}</Text></View>
+              <View style={styles.rfqTop}><Text style={styles.rfqCode}>{code(rfq.id)}</Text><Text style={[styles.status,{backgroundColor:isAwarded?'#E8F6EF':quote?.status==='REJECTED'?'#FDE6E6':'#FFF0C5',color:isAwarded?'#008F55':quote?.status==='REJECTED'?'#C52222':'#A85A00'}]}>{status}</Text></View>
               <Text style={styles.productTitle}>{rfq.title}</Text>
               <Text style={styles.buyer}>Buyer: <Text style={styles.buyerStrong}>{rfq.buyer?.name || 'Buyer'}</Text></Text>
-              <View style={styles.metaRow}><View style={styles.metaItem}><MaterialCommunityIcons name="cube-outline" size={18} color="#40536C"/><Text style={styles.metaText}>Qty: <Text style={styles.metaStrong}>{qty.toLocaleString('en-IN')} {rfq.items?.[0]?.unit || 'pcs'}</Text></Text></View><View style={styles.metaItem}><MaterialCommunityIcons name="calendar-month-outline" size={18} color="#40536C"/><Text style={styles.metaText}>Delivery: <Text style={styles.metaStrong}>{dateLabel(rfq.targetDate)}</Text></Text></View></View>
+              <View style={styles.metaRow}><View style={styles.metaItem}><MaterialCommunityIcons name="cube-outline" size={18} color="#3F3D39"/><Text style={styles.metaText}>Qty: <Text style={styles.metaStrong}>{qty.toLocaleString('en-IN')} {rfq.items?.[0]?.unit || 'pcs'}</Text></Text></View><View style={styles.metaItem}><MaterialCommunityIcons name="calendar-month-outline" size={18} color="#3F3D39"/><Text style={styles.metaText}>Delivery: <Text style={styles.metaStrong}>{dateLabel(rfq.targetDate)}</Text></Text></View></View>
             </View>
           </View>
 
@@ -230,7 +230,7 @@ export default function SupplierOfferDetailsScreen() {
 
           <View style={styles.sectionCard}>
             <View style={styles.sectionHeader}><MaterialCommunityIcons name="image-multiple-outline" size={22} color={PURPLE}/><Text style={styles.sectionTitle}>Reference Images (Buyer Sample)</Text></View>
-            {image ? <Image source={{uri:image}} style={styles.referenceImage} resizeMode="contain"/> : <View style={styles.noImage}><MaterialCommunityIcons name="image-off-outline" size={25} color="#98A2B3"/><Text style={styles.muted}>Buyer has not uploaded a sample image.</Text></View>}
+            {image ? <Image source={{uri:image}} style={styles.referenceImage} resizeMode="contain"/> : <View style={styles.noImage}><MaterialCommunityIcons name="image-off-outline" size={25} color="#8F877D"/><Text style={styles.muted}>Buyer has not uploaded a sample image.</Text></View>}
           </View>
 
           {!!quote && <View style={styles.sectionCard}>
@@ -256,59 +256,59 @@ export default function SupplierOfferDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen:{flex:1,backgroundColor:'#F8F7FC'},
+  screen:{flex:1,backgroundColor:'#FDFCF8'},
   content:{paddingHorizontal:16,paddingTop:14,gap:13},
   pageIntro:{paddingHorizontal:3,marginBottom:2},
-  pageTitle:{fontSize:27,fontWeight:'900',color:'#11172E'},
-  pageSubtitle:{fontSize:14,color:'#34445E',marginTop:4,lineHeight:20},
-  rfqCard:{backgroundColor:'#FFFFFF',borderRadius:20,padding:12,borderWidth:1,borderColor:'#EFECF5',flexDirection:'row',gap:12,shadowColor:'#35205C',shadowOpacity:.06,shadowRadius:9,elevation:2},
-  sampleImage:{width:116,height:148,borderRadius:15,backgroundColor:'#F0EFF6'},
-  samplePlaceholder:{width:116,height:148,borderRadius:15,backgroundColor:'#F0EFF6',alignItems:'center',justifyContent:'center'},
+  pageTitle:{fontSize:27,fontWeight:'900',color:'#17181C'},
+  pageSubtitle:{fontSize:14,color:'#3F3D39',marginTop:4,lineHeight:20},
+  rfqCard:{backgroundColor:'#FFFFFF',borderRadius:20,padding:12,borderWidth:1,borderColor:'#E9DCCB',flexDirection:'row',gap:12,shadowColor:'#B87409',shadowOpacity:.06,shadowRadius:9,elevation:2},
+  sampleImage:{width:116,height:148,borderRadius:15,backgroundColor:'#FDFCF8'},
+  samplePlaceholder:{width:116,height:148,borderRadius:15,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center'},
   rfqInfo:{flex:1,minWidth:0,justifyContent:'space-between',gap:7},
   rfqTop:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:4},
   rfqCode:{fontSize:15,fontWeight:'900',color:PURPLE,flex:1},
   status:{fontSize:10,fontWeight:'900',paddingHorizontal:9,paddingVertical:6,borderRadius:20,overflow:'hidden'},
-  productTitle:{fontSize:18,fontWeight:'900',color:'#101828'},
-  buyer:{fontSize:13,color:'#34445E'},
-  buyerStrong:{fontWeight:'900',color:'#111827'},
+  productTitle:{fontSize:18,fontWeight:'900',color:'#17181C'},
+  buyer:{fontSize:13,color:'#3F3D39'},
+  buyerStrong:{fontWeight:'900',color:'#17181C'},
   metaRow:{flexDirection:'row',justifyContent:'space-between',gap:5,flexWrap:'wrap'},
   metaItem:{flexDirection:'row',alignItems:'center',gap:4,flexShrink:1},
-  metaText:{fontSize:10.5,color:'#475467'},
-  metaStrong:{fontWeight:'900',color:'#101828'},
-  quoteSummary:{backgroundColor:'#F0E8FF',borderRadius:18,overflow:'hidden',borderWidth:1,borderColor:'#E6D9FF'},
+  metaText:{fontSize:10.5,color:'#3F3D39'},
+  metaStrong:{fontWeight:'900',color:'#17181C'},
+  quoteSummary:{backgroundColor:'#FDFCF8',borderRadius:18,overflow:'hidden',borderWidth:1,borderColor:'#F8E0C8'},
   sectionHeader:{minHeight:47,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:15},
-  sectionTitle:{fontSize:17,fontWeight:'900',color:'#11172E'},
+  sectionTitle:{fontSize:17,fontWeight:'900',color:'#17181C'},
   summaryBody:{backgroundColor:'#FFFFFF',padding:14,flexDirection:'row',alignItems:'center',justifyContent:'space-around',gap:10},
   summaryMetric:{flex:1,flexDirection:'row',alignItems:'center',gap:9},
-  metricIcon:{width:42,height:42,borderRadius:22,backgroundColor:'#F1E8FF',alignItems:'center',justifyContent:'center'},
+  metricIcon:{width:42,height:42,borderRadius:22,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center'},
   metricValue:{fontSize:17,fontWeight:'900',color:PURPLE},
-  metricLabel:{fontSize:11.5,color:'#34445E',marginTop:3},
-  summaryDivider:{width:1,height:46,backgroundColor:'#D6C5F8'},
-  sectionCard:{backgroundColor:'#FFFFFF',borderRadius:18,padding:13,borderWidth:1,borderColor:'#EFECF5',shadowColor:'#35205C',shadowOpacity:.05,shadowRadius:8,elevation:1},
+  metricLabel:{fontSize:11.5,color:'#3F3D39',marginTop:3},
+  summaryDivider:{width:1,height:46,backgroundColor:'#E9DCCB'},
+  sectionCard:{backgroundColor:'#FFFFFF',borderRadius:18,padding:13,borderWidth:1,borderColor:'#E9DCCB',shadowColor:'#B87409',shadowOpacity:.05,shadowRadius:8,elevation:1},
   descriptionDetails:{paddingHorizontal:12,paddingBottom:5,gap:10},
-  descriptionRow:{flexDirection:'row',alignItems:'flex-start',gap:10,padding:11,borderRadius:12,backgroundColor:'#FAF8FE',borderWidth:1,borderColor:'#F0EAF8'},
-  descriptionIcon:{width:34,height:34,borderRadius:10,backgroundColor:'#F0E7FF',alignItems:'center',justifyContent:'center'},
+  descriptionRow:{flexDirection:'row',alignItems:'flex-start',gap:10,padding:11,borderRadius:12,backgroundColor:'#FDFCF8',borderWidth:1,borderColor:'#FDFCF8'},
+  descriptionIcon:{width:34,height:34,borderRadius:10,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center'},
   descriptionCopy:{flex:1,minWidth:0,gap:3},
-  descriptionLabel:{fontSize:11,fontWeight:'800',color:'#786A91',textTransform:'uppercase',letterSpacing:.45},
-  descriptionValue:{fontSize:13.5,color:'#172033',lineHeight:20,fontWeight:'600'},
-  specRow:{minHeight:36,borderBottomWidth:1,borderBottomColor:'#E9E3F2',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingHorizontal:8},
-  specLabel:{fontSize:12.5,color:'#34445E',flex:1},
-  specValue:{fontSize:12.5,fontWeight:'800',color:'#101828',flex:1.2,textAlign:'left',flexWrap:'wrap'},
-  specificationGroup:{paddingVertical:10,paddingHorizontal:9,borderBottomWidth:1,borderBottomColor:'#E9E3F2',gap:7},
-  specificationGroupTitle:{fontSize:13,fontWeight:'900',color:'#24113F'},
-  specificationDetail:{backgroundColor:'#FAF8FE',borderRadius:10,paddingHorizontal:10,paddingVertical:8,gap:3},
-  specificationDetailLabel:{fontSize:10.5,fontWeight:'800',color:'#786A91',textTransform:'uppercase',letterSpacing:.35},
-  specificationDetailValue:{fontSize:12.5,fontWeight:'600',color:'#273244',lineHeight:19,flexShrink:1},
-  referenceImage:{width:'100%',height:190,borderRadius:14,backgroundColor:'#F1F0F6'},
+  descriptionLabel:{fontSize:11,fontWeight:'800',color:'#5C5852',textTransform:'uppercase',letterSpacing:.45},
+  descriptionValue:{fontSize:13.5,color:'#17181C',lineHeight:20,fontWeight:'600'},
+  specRow:{minHeight:36,borderBottomWidth:1,borderBottomColor:'#E9DCCB',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingHorizontal:8},
+  specLabel:{fontSize:12.5,color:'#3F3D39',flex:1},
+  specValue:{fontSize:12.5,fontWeight:'800',color:'#17181C',flex:1.2,textAlign:'left',flexWrap:'wrap'},
+  specificationGroup:{paddingVertical:10,paddingHorizontal:9,borderBottomWidth:1,borderBottomColor:'#E9DCCB',gap:7},
+  specificationGroupTitle:{fontSize:13,fontWeight:'900',color:'#17181C'},
+  specificationDetail:{backgroundColor:'#FDFCF8',borderRadius:10,paddingHorizontal:10,paddingVertical:8,gap:3},
+  specificationDetailLabel:{fontSize:10.5,fontWeight:'800',color:'#5C5852',textTransform:'uppercase',letterSpacing:.35},
+  specificationDetailValue:{fontSize:12.5,fontWeight:'600',color:'#17181C',lineHeight:19,flexShrink:1},
+  referenceImage:{width:'100%',height:190,borderRadius:14,backgroundColor:'#FDFCF8'},
   noImage:{minHeight:95,alignItems:'center',justifyContent:'center',gap:8},
-  footer:{flexDirection:'row',gap:9,paddingHorizontal:14,paddingTop:11,backgroundColor:'#FFFFFF',borderTopWidth:1,borderTopColor:'#EAE5F2'},
+  footer:{flexDirection:'row',gap:9,paddingHorizontal:14,paddingTop:11,backgroundColor:'#FFFFFF',borderTopWidth:1,borderTopColor:'#E9DCCB'},
   outlineButton:{flex:1,minHeight:52,borderRadius:25,borderWidth:1.5,borderColor:PURPLE,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:7,paddingHorizontal:8},
   outlineText:{fontSize:13,fontWeight:'900',color:PURPLE},
-  primaryButton:{flex:1,minHeight:52,borderRadius:25,backgroundColor:'#5900E8',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:7,paddingHorizontal:8},
+  primaryButton:{flex:1,minHeight:52,borderRadius:25,backgroundColor:'#D68B0E',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:7,paddingHorizontal:8},
   primaryText:{fontSize:13,fontWeight:'900',color:'#FFFFFF'},
   state:{flex:1,alignItems:'center',justifyContent:'center',padding:26,gap:12},
-  stateTitle:{fontSize:18,fontWeight:'900',color:'#172033'},
-  muted:{fontSize:13,color:'#667085',textAlign:'center',lineHeight:20},
+  stateTitle:{fontSize:18,fontWeight:'900',color:'#17181C'},
+  muted:{fontSize:13,color:'#5C5852',textAlign:'center',lineHeight:20},
   retry:{backgroundColor:PURPLE,borderRadius:12,paddingHorizontal:20,paddingVertical:11},
   retryText:{fontSize:13,fontWeight:'800',color:'#FFFFFF'},
 });

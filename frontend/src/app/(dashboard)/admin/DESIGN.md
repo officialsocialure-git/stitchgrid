@@ -4,9 +4,9 @@
 A calm B2B sourcing and factory-operations administration workspace. Help administrators review platform health, manage buyers and suppliers, verify organizations, moderate marketplace listings, and oversee RFQs, orders, payments, and support. Put the next required action and its current state before decoration.
 
 ## Visual direction
-- Preserve the STITCHGRID logo and branded violet (#5B13EC) as the **single interactive accent**.
-- Use a light, cool-gray canvas (#F6F7FA), white task surfaces, ink (#182332), and legible secondary text (#48586C).
-- Use neutral borders (#E2E6ED). Reserve state colors for genuine success, warning, error, verification, and order/payment statuses; never use color as the only status signal.
+- Preserve the STITCHGRID logo and official primary golden (#D68B0E) as the **single interactive accent** with light champagne gold (#F8E0C8) highlights.
+- Use the warm cream canvas (#FDFCF8), white task surfaces (#FFFFFF), primary ink (#17181C), and legible secondary text (#5C5852).
+- Use soft warm borders (#E9DCCB) and success green (#008F55) for verified/positive states. Reserve other state colors for genuine warning and error statuses; never use color as the only status signal.
 - Use a clean system sans-serif. Page titles 22–24px, section titles 18–20px, body 14–16px, labels 12–13px. Avoid excessive bold; 700 is enough for headings.
 - Use consistent desktop spacing based on 4/8/12/16/24/32px. Cards use restrained rounded corners (12–16px); controls use 10–12px radii.
 - Keep cards for independent actions and meaningful data groups, not nested decorative boxes. Avoid promotional hero banners on operational screens, redundant eyebrows, glows, stock illustrations, and gradients.
@@ -30,7 +30,7 @@ A calm B2B sourcing and factory-operations administration workspace. Help admini
 - Desktop: persistent left sidebar, compact sticky top bar, and a flexible main content area.
 - Tablet/mobile: show a fixed, thumb-friendly Admin bottom navigation with Overview, Users, RFQs, Orders, and More. More opens the collapsible Admin navigation drawer, preserving access to Verification, Marketplace, Payments, Support, and Settings. Keep the drawer available from the header hamburger as well. Do not reuse Buyer/Supplier tab destinations or their workflows.
 - Keep page content aligned to a consistent max-width and responsive horizontal padding.
-- Keep navigation active states obvious but restrained, using the STITCHGRID violet accent.
+- Keep navigation active states obvious but restrained, using the STITCHGRID golden accent (#D68B0E).
 - Maintain a consistent page header pattern: title, concise context when needed, and primary action aligned predictably.
 
 ## Scope and guardrails

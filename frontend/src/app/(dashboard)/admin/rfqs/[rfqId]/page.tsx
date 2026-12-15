@@ -52,10 +52,10 @@ export default function RfqDetailsPage() {
   );
 
   if (loading) {
-    return <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-slate-500"><LoaderCircle className="animate-spin text-[#5B13EC]" size={20} /> Loading RFQ details…</div>;
+    return <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-slate-500"><LoaderCircle className="animate-spin text-[#D68B0E]" size={20} /> Loading RFQ details…</div>;
   }
   if (!rfq) {
-    return <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">RFQ not found. <Link href="/admin/rfqs" className="ml-1 font-semibold text-[#5B13EC]">Back to RFQs</Link></div>;
+    return <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">RFQ not found. <Link href="/admin/rfqs" className="ml-1 font-semibold text-[#D68B0E]">Back to RFQs</Link></div>;
   }
 
   const tabs: { id: Tab; label: string; icon: typeof FileText; count?: number }[] = [
@@ -73,8 +73,8 @@ export default function RfqDetailsPage() {
       </Link>
 
       {/* Mobile-first RFQ summary; deliberately no product image. */}
-      <div className="overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-[0_3px_12px_rgba(24,35,50,0.04)]">
-        <div className="bg-gradient-to-br from-[#4B0BCB] via-[#6415E8] to-[#7B2CF5] p-4 text-white md:rounded-t-[22px] md:p-6">
+      <div className="overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-[0_3px_12px_rgba(23, 24, 28,0.04)]">
+        <div className="bg-gradient-to-br from-[#B87409] via-[#D68B0E] to-[#D68B0E] p-4 text-white md:rounded-t-[22px] md:p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/75">RFQ Details</p>
@@ -92,17 +92,17 @@ export default function RfqDetailsPage() {
         <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 md:p-5">
           <div className="min-w-0"><p className="text-[10px] font-semibold text-slate-400">Buyer</p><p className="mt-1 truncate text-sm font-bold text-slate-800">{rfq.buyer?.name || "—"}</p></div>
           <div><p className="text-[10px] font-semibold text-slate-400">Quantity</p><p className="mt-1 text-sm font-bold text-slate-800">{Number(rfq.targetQuantity || 0).toLocaleString("en-IN")} pcs</p></div>
-          <div><p className="text-[10px] font-semibold text-slate-400">Responses</p><p className="mt-1 text-sm font-bold text-[#5B13EC]">{rfq.quotations?.length || 0} Quotes</p></div>
+          <div><p className="text-[10px] font-semibold text-slate-400">Responses</p><p className="mt-1 text-sm font-bold text-[#D68B0E]">{rfq.quotations?.length || 0} Quotes</p></div>
           <div><p className="text-[10px] font-semibold text-slate-400">Created</p><p className="mt-1 text-sm font-bold text-slate-800">{createdAt ? createdAt.toLocaleDateString("en-IN") : "—"}</p></div>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_2px_10px_rgba(24,35,50,0.035)]">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_2px_10px_rgba(23, 24, 28,0.035)]">
         <div className="flex gap-1 overflow-x-auto border-b border-slate-100 px-2 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-4">
           {tabs.map(({ id, label, icon: Icon, count }) => (
-            <button key={id} onClick={() => setActiveTab(id)} className={`relative flex min-h-11 shrink-0 items-center gap-1.5 px-3 text-xs font-bold transition sm:px-4 sm:text-sm ${activeTab === id ? "text-[#5B13EC]" : "text-slate-500 hover:text-slate-800"}`}>
-              <Icon size={15} /> {label}{typeof count === "number" && <span className={activeTab === id ? "text-[#5B13EC]/70" : "text-slate-400"}>({count})</span>}
-              {activeTab === id && <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-[#5B13EC]" />}
+            <button key={id} onClick={() => setActiveTab(id)} className={`relative flex min-h-11 shrink-0 items-center gap-1.5 px-3 text-xs font-bold transition sm:px-4 sm:text-sm ${activeTab === id ? "text-[#D68B0E]" : "text-slate-500 hover:text-slate-800"}`}>
+              <Icon size={15} /> {label}{typeof count === "number" && <span className={activeTab === id ? "text-[#D68B0E]/70" : "text-slate-400"}>({count})</span>}
+              {activeTab === id && <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-[#D68B0E]" />}
             </button>
           ))}
         </div>
@@ -111,7 +111,7 @@ export default function RfqDetailsPage() {
           {activeTab === "OVERVIEW" && (
             <div className="space-y-4">
               <section className="rounded-xl border border-slate-100 p-4">
-                <div className="mb-3 flex items-center gap-2"><Info size={18} className="text-[#5B13EC]" /><h2 className="text-sm font-extrabold text-slate-900">RFQ Information</h2></div>
+                <div className="mb-3 flex items-center gap-2"><Info size={18} className="text-[#D68B0E]" /><h2 className="text-sm font-extrabold text-slate-900">RFQ Information</h2></div>
                 <div className="divide-y divide-slate-100 text-xs sm:text-sm">
                   {[
                     ["RFQ ID", rfqCode],
@@ -125,14 +125,14 @@ export default function RfqDetailsPage() {
                 </div>
               </section>
               <section className="rounded-xl border border-slate-100 p-4">
-                <div className="mb-3 flex items-center gap-2"><Building2 size={18} className="text-[#5B13EC]" /><h2 className="text-sm font-extrabold text-slate-900">Buyer Information</h2></div>
+                <div className="mb-3 flex items-center gap-2"><Building2 size={18} className="text-[#D68B0E]" /><h2 className="text-sm font-extrabold text-slate-900">Buyer Information</h2></div>
                 <div className="flex items-start gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#F0EAFE] text-sm font-extrabold text-[#5B13EC]">{(rfq.buyer?.name || "B").slice(0, 1).toUpperCase()}</span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#F8E0C8] text-sm font-extrabold text-[#D68B0E]">{(rfq.buyer?.name || "B").slice(0, 1).toUpperCase()}</span>
                   <div className="min-w-0"><p className="text-sm font-bold text-slate-900">{rfq.buyer?.name || "Buyer information unavailable"}</p><p className="mt-1 flex items-center gap-1 text-xs text-slate-500"><MapPin size={13} />{rfq.buyer?.city || "Location not provided"}</p></div>
                 </div>
               </section>
               <section className="rounded-xl border border-slate-100 p-4">
-                <div className="mb-2 flex items-center gap-2"><FileText size={18} className="text-[#5B13EC]" /><h2 className="text-sm font-extrabold text-slate-900">Description</h2></div>
+                <div className="mb-2 flex items-center gap-2"><FileText size={18} className="text-[#D68B0E]" /><h2 className="text-sm font-extrabold text-slate-900">Description</h2></div>
                 <p className="whitespace-pre-wrap text-sm leading-6 text-slate-600">{rfq.description || "No additional description provided."}</p>
               </section>
             </div>
@@ -140,23 +140,23 @@ export default function RfqDetailsPage() {
 
           {activeTab === "REQUIREMENTS" && (
             <section className="rounded-xl border border-slate-100 p-4">
-              <div className="mb-3 flex items-center gap-2"><Boxes size={18} className="text-[#5B13EC]" /><h2 className="text-sm font-extrabold text-slate-900">Requirement Items ({rfq.items?.length || 0})</h2></div>
-              {rfq.items?.length ? <div className="space-y-2">{rfq.items.map((item: any) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#FAF9FD] p-3"><div className="min-w-0"><p className="break-words text-sm font-bold text-slate-800">{item.name}</p></div><span className="shrink-0 text-xs font-semibold text-slate-600">{Number(item.quantity || 0).toLocaleString("en-IN")} {item.unit || "units"}</span></div>)}</div> : <p className="py-8 text-center text-sm text-slate-500">No separate requirement items were added.</p>}
+              <div className="mb-3 flex items-center gap-2"><Boxes size={18} className="text-[#D68B0E]" /><h2 className="text-sm font-extrabold text-slate-900">Requirement Items ({rfq.items?.length || 0})</h2></div>
+              {rfq.items?.length ? <div className="space-y-2">{rfq.items.map((item: any) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#FDFCF8] p-3"><div className="min-w-0"><p className="break-words text-sm font-bold text-slate-800">{item.name}</p></div><span className="shrink-0 text-xs font-semibold text-slate-600">{Number(item.quantity || 0).toLocaleString("en-IN")} {item.unit || "units"}</span></div>)}</div> : <p className="py-8 text-center text-sm text-slate-500">No separate requirement items were added.</p>}
             </section>
           )}
 
           {activeTab === "RESPONSES" && (
             <section className="rounded-xl border border-slate-100 p-4">
-              <div className="mb-3 flex items-center gap-2"><PackageCheck size={18} className="text-[#5B13EC]" /><h2 className="text-sm font-extrabold text-slate-900">Supplier Responses ({rfq.quotations?.length || 0})</h2></div>
+              <div className="mb-3 flex items-center gap-2"><PackageCheck size={18} className="text-[#D68B0E]" /><h2 className="text-sm font-extrabold text-slate-900">Supplier Responses ({rfq.quotations?.length || 0})</h2></div>
               {rfq.quotations?.length ? <div className="space-y-3">{rfq.quotations.map((quote: any) => <article key={quote.id} className="rounded-xl border border-slate-200 p-3.5"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="break-words text-sm font-bold text-slate-900">{quote.supplier?.name || "Supplier"}</p><p className="mt-1 flex items-center gap-1 text-xs text-slate-500"><MapPin size={12} />{quote.supplier?.city || "Location not provided"}</p></div><Status value={quote.status} /></div><p className="mt-3 text-lg font-extrabold text-slate-900">{new Intl.NumberFormat("en-IN", { style: "currency", currency: quote.currency || "INR", maximumFractionDigits: 0 }).format(Number(quote.totalAmount || 0))}</p><div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500"><span>Lead time: {quote.leadTimeDays ?? "—"} days</span><span>MOQ: {quote.moq ?? "—"}</span></div></article>)}</div> : <p className="py-8 text-center text-sm text-slate-500">No supplier quotations received yet.</p>}
             </section>
           )}
 
           {activeTab === "ACTIVITY" && (
             <section className="rounded-xl border border-slate-100 p-4">
-              <div className="mb-4 flex items-center gap-2"><Activity size={18} className="text-[#5B13EC]" /><h2 className="text-sm font-extrabold text-slate-900">RFQ Activity</h2></div>
-              <div className="relative ml-2 border-l-2 border-[#E8DFFF] pl-5">
-                <span className="absolute -left-[7px] top-1 grid h-3 w-3 place-items-center rounded-full bg-[#5B13EC] ring-4 ring-[#F3EEFF]" />
+              <div className="mb-4 flex items-center gap-2"><Activity size={18} className="text-[#D68B0E]" /><h2 className="text-sm font-extrabold text-slate-900">RFQ Activity</h2></div>
+              <div className="relative ml-2 border-l-2 border-[#F8E0C8] pl-5">
+                <span className="absolute -left-[7px] top-1 grid h-3 w-3 place-items-center rounded-full bg-[#D68B0E] ring-4 ring-[#F8E0C8]" />
                 <p className="text-sm font-bold text-slate-900">RFQ created</p>
                 <p className="mt-1 text-xs text-slate-500">{createdAt ? createdAt.toLocaleString("en-IN") : "Creation date unavailable"}</p>
                 <p className="mt-1 text-xs leading-5 text-slate-500">Buyer requirement was submitted to the platform.</p>

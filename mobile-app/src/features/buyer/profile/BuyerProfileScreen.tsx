@@ -26,8 +26,8 @@ import { clearSession } from '@/services/auth/sessionService';
 import { getWishlistIds } from '@/services/wishlist/wishlistService';
 import { PRE_SHIP_STATUS_SET } from '@/features/buyer/orders/orderService';
 
-const PURPLE = '#5B13EC';
-const LIGHT_PURPLE = '#F3EEFC';
+const PURPLE = '#D68B0E';
+const LIGHT_PURPLE = '#FDFCF8';
 
 type BusinessMediaItem = {
   id?: string;
@@ -274,11 +274,11 @@ export default function BuyerProfileScreen() {
     const status = String(profile?.verificationStatus || 'PENDING').toUpperCase();
     if (status === 'APPROVED') {
       return {
-        pillBg: '#DCFCE7',
-        pillText: '#166534',
+        pillBg: '#E8F6EF',
+        pillText: '#008F55',
         pillLabel: 'Verified',
-        cardBg: '#ECFDF5',
-        iconColor: '#059669',
+        cardBg: '#E8F6EF',
+        iconColor: '#008F55',
         title: 'Account Verified',
         subtitle: 'Your business buyer account is verified for sourcing and orders.',
       };
@@ -298,7 +298,7 @@ export default function BuyerProfileScreen() {
       pillBg: '#FEF3C7',
       pillText: '#92400E',
       pillLabel: 'Pending verification',
-      cardBg: '#F1ECFE',
+      cardBg: '#FDFCF8',
       iconColor: PURPLE,
       title: 'Verification in progress',
       subtitle: "We'll notify you as soon as your business account is verified.",
@@ -647,7 +647,7 @@ export default function BuyerProfileScreen() {
                 <Text style={styles.organizationDetailsLabel}>Verification Status</Text>
                 <Text style={styles.organizationDetailsValue}>{verificationState.pillLabel}</Text>
               </View>
-              <MaterialCommunityIcons name="chevron-right" size={19} color="#9298A5" />
+              <MaterialCommunityIcons name="chevron-right" size={19} color="#6E685F" />
             </Pressable>
             {([
               { field: 'name', label: 'Organization / Company Name', value: profile?.name || fallbackOrgName || '', icon: 'domain', placeholder: 'Enter company name' },
@@ -667,7 +667,7 @@ export default function BuyerProfileScreen() {
                         value={organizationFieldDraft}
                         onChangeText={setOrganizationFieldDraft}
                         placeholder={item.placeholder}
-                        placeholderTextColor="#9298A5"
+                        placeholderTextColor="#6E685F"
                         multiline={item.field === 'address'}
                         style={styles.organizationDetailsInput}
                         editable={!savingOrganizationField}
@@ -688,7 +688,7 @@ export default function BuyerProfileScreen() {
                     </Pressable>
                   )}
                 </View>
-                {editingOrganizationField !== item.field && <Pressable onPress={() => { setEditingOrganizationField(item.field); setOrganizationFieldDraft(item.value); }} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Edit ${item.label}`}><MaterialCommunityIcons name="chevron-right" size={19} color="#9298A5" /></Pressable>}
+                {editingOrganizationField !== item.field && <Pressable onPress={() => { setEditingOrganizationField(item.field); setOrganizationFieldDraft(item.value); }} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Edit ${item.label}`}><MaterialCommunityIcons name="chevron-right" size={19} color="#6E685F" /></Pressable>}
               </View>
             ))}
           </View>
@@ -703,7 +703,7 @@ export default function BuyerProfileScreen() {
             >
               <MaterialCommunityIcons name="headphones" size={20} color={PURPLE} />
               <Text style={styles.legalLabel}>Help Center</Text>
-              <MaterialCommunityIcons name="chevron-right" size={20} color="#6B7280" />
+              <MaterialCommunityIcons name="chevron-right" size={20} color="#5C5852" />
             </Pressable>
 
             <View style={styles.legalDivider} />
@@ -716,7 +716,7 @@ export default function BuyerProfileScreen() {
             >
               <MaterialCommunityIcons name="file-document-outline" size={20} color={PURPLE} />
               <Text style={styles.legalLabel}>Terms &amp; Conditions</Text>
-              <MaterialCommunityIcons name="chevron-right" size={20} color="#6B7280" />
+              <MaterialCommunityIcons name="chevron-right" size={20} color="#5C5852" />
             </Pressable>
 
             <View style={styles.legalDivider} />
@@ -729,7 +729,7 @@ export default function BuyerProfileScreen() {
             >
               <MaterialCommunityIcons name="lock-outline" size={20} color={PURPLE} />
               <Text style={styles.legalLabel}>Privacy Policy</Text>
-              <MaterialCommunityIcons name="chevron-right" size={20} color="#6B7280" />
+              <MaterialCommunityIcons name="chevron-right" size={20} color="#5C5852" />
             </Pressable>
           </View>
 
@@ -765,7 +765,7 @@ export default function BuyerProfileScreen() {
                     : 'Privacy Policy'}
               </Text>
               <Pressable onPress={() => setInfoModal(null)} hitSlop={10}>
-                <MaterialCommunityIcons name="close" size={22} color="#374151" />
+                <MaterialCommunityIcons name="close" size={22} color="#3F3D39" />
               </Pressable>
             </View>
 
@@ -795,7 +795,7 @@ export default function BuyerProfileScreen() {
                       <Text style={styles.helpActionTitle}>Message Suppliers in Chats</Text>
                       <Text style={styles.helpActionSub}>Continue conversations regarding RFQs or orders</Text>
                     </View>
-                    <MaterialCommunityIcons name="chevron-right" size={18} color="#6B7280" />
+                    <MaterialCommunityIcons name="chevron-right" size={18} color="#5C5852" />
                   </Pressable>
 
                   <Pressable
@@ -810,7 +810,7 @@ export default function BuyerProfileScreen() {
                       <Text style={styles.helpActionTitle}>Order &amp; Verification Updates</Text>
                       <Text style={styles.helpActionSub}>View your recent STITCHGRID notifications</Text>
                     </View>
-                    <MaterialCommunityIcons name="chevron-right" size={18} color="#6B7280" />
+                    <MaterialCommunityIcons name="chevron-right" size={18} color="#5C5852" />
                   </Pressable>
 
                   <Pressable
@@ -842,7 +842,7 @@ export default function BuyerProfileScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#FAFAFC',
+    backgroundColor: '#FDFCF8',
   },
   scroll: {
     flex: 1,
@@ -863,11 +863,11 @@ const styles = StyleSheet.create({
   errorTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   errorMsg: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#5C5852',
     textAlign: 'center',
   },
   retryBtn: {
@@ -908,12 +908,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    shadowColor: '#111827',
+    shadowColor: '#17181C',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -945,11 +945,11 @@ const styles = StyleSheet.create({
   companyName: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
     flexShrink: 1,
   },
   rolePill: {
-    backgroundColor: '#F1EAFE',
+    backgroundColor: '#FDFCF8',
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 2.5,
@@ -961,7 +961,7 @@ const styles = StyleSheet.create({
   },
   accountSubtitle: {
     fontSize: 12,
-    color: '#4B5563',
+    color: '#3F3D39',
     fontWeight: '500',
   },
   verificationBadge: {
@@ -983,11 +983,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     paddingHorizontal: 14,
     paddingVertical: 14,
     gap: 14,
-    shadowColor: '#111827',
+    shadowColor: '#17181C',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -1001,7 +1001,7 @@ const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
   },
   viewAllLink: {
     fontSize: 12.5,
@@ -1028,7 +1028,7 @@ const styles = StyleSheet.create({
   orderActionLabel: {
     fontSize: 10.5,
     fontWeight: '500',
-    color: '#374151',
+    color: '#3F3D39',
     textAlign: 'center',
   },
   miniCountBadge: {
@@ -1054,10 +1054,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     paddingVertical: 16,
     paddingHorizontal: 10,
-    shadowColor: '#111827',
+    shadowColor: '#17181C',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -1085,7 +1085,7 @@ const styles = StyleSheet.create({
   shortcutLabel: {
     fontSize: 11.5,
     fontWeight: '500',
-    color: '#374151',
+    color: '#3F3D39',
     textAlign: 'center',
   },
   verificationStatusCard: {
@@ -1103,12 +1103,12 @@ const styles = StyleSheet.create({
   verificationTitle: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   verificationSub: {
     fontSize: 11.5,
     lineHeight: 16,
-    color: '#4B5563',
+    color: '#3F3D39',
   },
   organizationDetailsSection: {
     paddingHorizontal: 2,
@@ -1119,12 +1119,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 19,
     fontWeight: '700',
-    color: '#202033',
+    color: '#17181C',
   },
   organizationDetailsSubtitle: {
     fontSize: 11.5,
     lineHeight: 16,
-    color: '#737B89',
+    color: '#5C5852',
     marginTop: 2,
     marginBottom: 5,
   },
@@ -1135,7 +1135,7 @@ const styles = StyleSheet.create({
     gap: 11,
     paddingVertical: 7,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E9EAF0',
+    borderBottomColor: '#E9DCCB',
   },
   organizationDetailsRow: {
     minHeight: 58,
@@ -1144,7 +1144,7 @@ const styles = StyleSheet.create({
     gap: 11,
     paddingVertical: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E9EAF0',
+    borderBottomColor: '#E9DCCB',
   },
   organizationDetailsCopy: {
     flex: 1,
@@ -1155,25 +1155,25 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     lineHeight: 17,
     fontWeight: '700',
-    color: '#202033',
+    color: '#17181C',
   },
   organizationDetailsValue: {
     fontSize: 11.5,
     lineHeight: 16,
-    color: '#737B89',
+    color: '#5C5852',
   },
   organizationDetailsEmpty: {
-    color: '#9298A5',
+    color: '#6E685F',
   },
   organizationDetailsInput: {
     minHeight: 38,
     borderBottomWidth: 1,
-    borderBottomColor: '#D8D0E8',
+    borderBottomColor: '#E9DCCB',
     paddingVertical: 5,
     paddingHorizontal: 0,
     fontSize: 12,
     lineHeight: 17,
-    color: '#202033',
+    color: '#17181C',
   },
   organizationEditActions: {
     flexDirection: 'row',
@@ -1185,7 +1185,7 @@ const styles = StyleSheet.create({
   organizationCancelText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: '#737B89',
+    color: '#5C5852',
   },
   organizationSaveAction: {
     minWidth: 58,
@@ -1205,9 +1205,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ECE9F5',
+    borderColor: '#E9DCCB',
     overflow: 'hidden',
-    shadowColor: '#111827',
+    shadowColor: '#17181C',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -1224,11 +1224,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13.5,
     fontWeight: '600',
-    color: '#111827',
+    color: '#17181C',
   },
   legalDivider: {
     height: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#FDFCF8',
     marginLeft: 46,
   },
   logoutRow: {
@@ -1248,7 +1248,7 @@ const styles = StyleSheet.create({
     opacity: 0.78,
   },
   pressedRow: {
-    backgroundColor: '#F9F7FD',
+    backgroundColor: '#FDFCF8',
   },
   modalBackdrop: {
     flex: 1,
@@ -1267,7 +1267,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#E9DCCB',
     alignSelf: 'center',
     marginBottom: 12,
   },
@@ -1277,12 +1277,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
   },
   modalTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
   },
   modalBody: {
     marginTop: 12,
@@ -1296,17 +1296,17 @@ const styles = StyleSheet.create({
   helpGuideTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   helpGuideDesc: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: '#4B5563',
+    color: '#3F3D39',
   },
   helpActionTile: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1315,12 +1315,12 @@ const styles = StyleSheet.create({
   helpActionTitle: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   helpActionSub: {
     marginTop: 1,
     fontSize: 11.5,
-    color: '#6B7280',
+    color: '#5C5852',
   },
   helpEmailBtn: {
     marginTop: 4,
@@ -1344,11 +1344,11 @@ const styles = StyleSheet.create({
   legalDocTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   legalDocBody: {
     fontSize: 12.5,
     lineHeight: 19,
-    color: '#4B5563',
+    color: '#3F3D39',
   },
 });

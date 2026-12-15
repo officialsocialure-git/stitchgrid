@@ -39,7 +39,7 @@ export function PaymentSetupReminder({ placement = "dashboard" }: { placement?: 
         <div className="flex items-center justify-between text-xs font-semibold text-slate-600"><span>Setup progress</span><span>{status === "PENDING" ? "1/3" : "0/3"}</span></div>
         <div className="mt-2 grid grid-cols-3 gap-2">{["Bank Details", "KYC", "Verification"].map((step, index) => <div key={step} className="rounded-lg border border-amber-200 bg-white px-3 py-2"><p className="text-xs font-semibold text-slate-800">{step}</p><p className="mt-1 text-[10px] text-slate-500">{index === 0 && status === "PENDING" ? "Submitted" : index === 1 && status === "PENDING" ? "In progress" : "Required"}</p></div>)}</div>
       </div>}
-      <Link href="/payments" className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#5B13EC] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4d0ecf]">{dashboardCard ? "Complete Payment Setup" : "Complete Setup"}</Link>
+      <Link href="/payments" className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#D68B0E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#B87409]">{dashboardCard ? "Complete Payment Setup" : "Complete Setup"}</Link>
     </section>
   );
 }

@@ -243,7 +243,7 @@ export default function LoginScreen() {
                   style={styles.input}
                 />
                 <Pressable onPress={() => setShowPassword((value) => !value)} style={styles.iconAction} accessibilityRole="button" accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}>
-                  <MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={25} color="#626B75" />
+                  <MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={25} color="#5C5852" />
                 </Pressable>
               </View>
             </View>
@@ -312,7 +312,7 @@ export default function LoginScreen() {
                 <MaterialCommunityIcons name="lock-reset" size={23} color={PURPLE} />
                 <Text style={styles.modalTitle}>Reset Account Password</Text>
                 <Pressable onPress={() => setForgotOpen(false)} style={styles.modalClose} accessibilityRole="button" accessibilityLabel="Close password reset">
-                  <MaterialCommunityIcons name="close" size={22} color="#6B7280" />
+                  <MaterialCommunityIcons name="close" size={22} color="#5C5852" />
                 </Pressable>
               </View>
               <Text style={styles.modalDescription}>Enter your registered email address or mobile number.</Text>
@@ -364,8 +364,8 @@ const styles = StyleSheet.create({
   rememberRow: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 44 },
   forgotAction: { minHeight: 44, justifyContent: 'center' },
   iconAction: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  checkbox: { width: 21, height: 21, borderRadius: 3, borderWidth: 1.5, borderColor: '#B6B6BE', alignItems: 'center', justifyContent: 'center' },
-  checkboxChecked: { backgroundColor: '#8A2BD0', borderColor: '#8A2BD0' },
+  checkbox: { width: 21, height: 21, borderRadius: 3, borderWidth: 1.5, borderColor: '#8F877D', alignItems: 'center', justifyContent: 'center' },
+  checkboxChecked: { backgroundColor: '#D68B0E', borderColor: '#D68B0E' },
   rememberText: { color: ui.body, fontSize: 14 },
   forgotText: { color: ui.accent, fontSize: 14, fontWeight: '600' },
   signInButton: { minHeight: 52, borderRadius: 12, backgroundColor: ui.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
@@ -375,21 +375,21 @@ const styles = StyleSheet.create({
   orLine: { flex: 1, height: 1, backgroundColor: ui.border },
   orText: { color: ui.muted, fontSize: 12, fontWeight: '600', paddingHorizontal: 12 },
   googleButton: { minHeight: 52, borderWidth: 1, borderColor: ui.border, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: ui.surface },
-  googleText: { color: '#252630', fontSize: 15, fontWeight: '600' },
+  googleText: { color: '#17181C', fontSize: 15, fontWeight: '600' },
   footer: { marginTop: 12, paddingTop: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap', columnGap: 8 },
-  footerMuted: { color: '#777E89', fontSize: 13 },
+  footerMuted: { color: '#5C5852', fontSize: 13 },
   registerLink: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  registerText: { color: '#7132A7', fontSize: 13, fontWeight: '700' },
-  stepPill: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F0E6FB', borderColor: '#E7D5F8', borderWidth: 1, borderRadius: 28, paddingVertical: 8, paddingHorizontal: 18 },
-  stepNumber: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#7921C5', alignItems: 'center', justifyContent: 'center' },
+  registerText: { color: '#D68B0E', fontSize: 13, fontWeight: '700' },
+  stepPill: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F8E0C8', borderColor: '#F8E0C8', borderWidth: 1, borderRadius: 28, paddingVertical: 8, paddingHorizontal: 18 },
+  stepNumber: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#D68B0E', alignItems: 'center', justifyContent: 'center' },
   stepNumberText: { color: ui.surface, fontSize: 14, fontWeight: '700' },
-  stepText: { color: '#54217E', fontSize: 14, fontWeight: '700' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(15, 10, 25, 0.48)' },
+  stepText: { color: '#B87409', fontSize: 14, fontWeight: '700' },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(23, 24, 28, 0.48)' },
   modalScrollContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   modalCard: { width: '100%', maxWidth: 420, backgroundColor: ui.surface, borderRadius: 20, padding: 20, gap: 12 },
   modalTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  modalTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: '#252330' },
+  modalTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: '#17181C' },
   modalClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  modalDescription: { color: '#646B76', fontSize: 13, lineHeight: 19 },
-  modalInput: { height: 52, borderRadius: 12, borderWidth: 1, borderColor: '#DDD6E5', paddingHorizontal: 13, color: '#24212A' },
+  modalDescription: { color: '#5C5852', fontSize: 13, lineHeight: 19 },
+  modalInput: { height: 52, borderRadius: 12, borderWidth: 1, borderColor: '#E9DCCB', paddingHorizontal: 13, color: '#17181C' },
 });

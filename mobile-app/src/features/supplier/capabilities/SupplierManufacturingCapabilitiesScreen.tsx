@@ -210,7 +210,7 @@ export default function SupplierManufacturingCapabilitiesScreen() {
               setImagePromptCategory(option);
             } else toggle(option, selected, setter);
           }} style={[compact ? s.compactChoice : s.categoryChoice, active && s.choiceActive, !compact && index === options.length - 1 && s.lastChoice]}>
-            {compact ? <MaterialCommunityIcons name={active ? 'checkbox-marked' : 'checkbox-blank-outline'} size={18} color={active ? ui.accent : '#A8AFBC'} /> : <><MaterialCommunityIcons name={active ? 'checkbox-marked' : 'checkbox-blank-outline'} size={19} color={active ? ui.accent : '#B8BFCA'} /><Text style={[s.choiceText, active && s.choiceTextActive]}>{option}</Text></>}
+            {compact ? <MaterialCommunityIcons name={active ? 'checkbox-marked' : 'checkbox-blank-outline'} size={18} color={active ? ui.accent : '#8F877D'} /> : <><MaterialCommunityIcons name={active ? 'checkbox-marked' : 'checkbox-blank-outline'} size={19} color={active ? ui.accent : '#8F877D'} /><Text style={[s.choiceText, active && s.choiceTextActive]}>{option}</Text></>}
             {compact && <Text style={[s.compactText, active && s.choiceTextActive]}>{option}</Text>}
           </Pressable>
         );
@@ -241,7 +241,7 @@ export default function SupplierManufacturingCapabilitiesScreen() {
               {!!categories.length ? <View style={s.categoryImageGrid}>
                 {categories.map(category => <View key={category} style={s.categoryImageCard}>
                   <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${category}`} onPress={() => removeCategory(category)} style={s.categoryRemoveButton} hitSlop={6}>
-                    <MaterialCommunityIcons name="close-circle" size={19} color="#98A2B3" />
+                    <MaterialCommunityIcons name="close-circle" size={19} color="#8F877D" />
                   </Pressable>
                   {categoryImages[category] ? <Image source={{ uri: absoluteMediaUrl(categoryImages[category]) }} style={s.categoryImagePreview} resizeMode="contain" /> : <View style={s.categoryImagePlaceholder}><MaterialCommunityIcons name="image-plus" size={25} color={ui.accent} /></View>}
                   <Text numberOfLines={1} style={s.categoryImageName}>{category}</Text>
@@ -297,7 +297,7 @@ export default function SupplierManufacturingCapabilitiesScreen() {
               <View style={s.sectionHead}><MaterialCommunityIcons name="tools" size={24} color={ui.accent} /><View style={s.sectionCopy}><Text style={s.sectionTitle}>Machinery & Equipment</Text><Text style={s.sectionHint}>Select the machines available in your factory and enter quantity where applicable.</Text></View></View>
               {machinery.map(item => <View key={item.equipment} style={s.machineRow}>
                 <Pressable style={s.machineSelect} onPress={() => setMachinery(items => items.map(row => row.equipment === item.equipment ? { ...row, available: !row.available, quantity: !row.available ? row.quantity : null } : row))}>
-                  <MaterialCommunityIcons name={item.available ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={item.available ? ui.accent : '#A8AFBC'} />
+                  <MaterialCommunityIcons name={item.available ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={item.available ? ui.accent : '#8F877D'} />
                   <Text style={s.machineName}>{item.equipment}</Text>
                 </Pressable>
                 {item.available && <View style={s.machineQuantity}><Text style={s.machineQuantityLabel}>Quantity</Text><TextInput value={item.quantity == null ? '' : String(item.quantity)} onChangeText={value => setMachinery(items => items.map(row => row.equipment === item.equipment ? { ...row, quantity: value.trim() && Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : null } : row))} keyboardType="number-pad" placeholder="Optional" style={s.machineQuantityInput} /></View>}
@@ -332,83 +332,83 @@ export default function SupplierManufacturingCapabilitiesScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F6F7FB' },
+  screen: { flex: 1, backgroundColor: '#FDFCF8' },
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 28, gap: 14 },
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
-  stateText: { color: '#697386', fontSize: 13 },
-  heading: { color: '#1D2939', fontSize: 22, fontWeight: '900', marginTop: 3 },
-  subtitle: { color: '#667085', fontSize: 13, lineHeight: 19, marginTop: -7, marginBottom: 3 },
+  stateText: { color: '#5C5852', fontSize: 13 },
+  heading: { color: '#17181C', fontSize: 22, fontWeight: '900', marginTop: 3 },
+  subtitle: { color: '#5C5852', fontSize: 13, lineHeight: 19, marginTop: -7, marginBottom: 3 },
   errorBox: { backgroundColor: '#FEF3F2', borderRadius: 10, padding: 11, flexDirection: 'row', gap: 8, alignItems: 'center' },
   errorText: { color: '#B42318', fontSize: 12, flex: 1 },
   retryText: { color: ui.accent, fontSize: 12, fontWeight: '900' }, 
-  card: { backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: '#E6E8EF', padding: 14, gap: 13, shadowColor: '#182230', shadowOpacity: 0.035, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: '#E9DCCB', padding: 14, gap: 13, shadowColor: '#17181C', shadowOpacity: 0.035, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   sectionCopy: { flex: 1, gap: 2 },
-  sectionTitle: { color: '#202B3C', fontSize: 14, fontWeight: '900' },
+  sectionTitle: { color: '#17181C', fontSize: 14, fontWeight: '900' },
   required: { color: '#D92D20' },
-  sectionHint: { color: '#7B8493', fontSize: 11, lineHeight: 15 },
+  sectionHint: { color: '#6E685F', fontSize: 11, lineHeight: 15 },
   categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  categoryChoice: { width: '30%', minHeight: 82, borderRadius: 13, borderWidth: 1, borderColor: '#E2E5ED', alignItems: 'center', justifyContent: 'center', padding: 7, gap: 7, position: 'relative' },
+  categoryChoice: { width: '30%', minHeight: 82, borderRadius: 13, borderWidth: 1, borderColor: '#E9DCCB', alignItems: 'center', justifyContent: 'center', padding: 7, gap: 7, position: 'relative' },
   lastChoice: { },
   categoryImageSection: { gap: 8, marginTop: 4 },
-  imageSectionTitle: { color: '#30394A', fontSize: 12, fontWeight: '900' },
-  imageSectionHint: { color: '#7B8493', fontSize: 10, lineHeight: 15 },
+  imageSectionTitle: { color: '#17181C', fontSize: 12, fontWeight: '900' },
+  imageSectionHint: { color: '#6E685F', fontSize: 10, lineHeight: 15 },
   categoryImageGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  categoryImageCard: { width: '31.5%', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6E8EF', borderRadius: 11, padding: 6, paddingTop: 24, gap: 5, position: 'relative' },
+  categoryImageCard: { width: '31.5%', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 11, padding: 6, paddingTop: 24, gap: 5, position: 'relative' },
   categoryRemoveButton: { position: 'absolute', top: 3, right: 3, zIndex: 2, width: 22, height: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderRadius: 12 },
-  emptyCategoriesText: { color: '#7B8493', fontSize: 11, lineHeight: 16, paddingVertical: 8 },
-  categoryImagePreview: { width: '100%', aspectRatio: 1.15, borderRadius: 7, backgroundColor: '#F2F3F7' },
-  categoryImagePlaceholder: { width: '100%', aspectRatio: 1.15, borderRadius: 7, backgroundColor: '#F5F1FF', alignItems: 'center', justifyContent: 'center' },
-  categoryImageName: { color: '#30394A', fontSize: 10, fontWeight: '800', textAlign: 'center' },
-  categoryImageButton: { minHeight: 29, borderRadius: 7, backgroundColor: '#F4EEFF', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 3 },
+  emptyCategoriesText: { color: '#6E685F', fontSize: 11, lineHeight: 16, paddingVertical: 8 },
+  categoryImagePreview: { width: '100%', aspectRatio: 1.15, borderRadius: 7, backgroundColor: '#FDFCF8' },
+  categoryImagePlaceholder: { width: '100%', aspectRatio: 1.15, borderRadius: 7, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
+  categoryImageName: { color: '#17181C', fontSize: 10, fontWeight: '800', textAlign: 'center' },
+  categoryImageButton: { minHeight: 29, borderRadius: 7, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 3 },
   categoryImageButtonText: { color: ui.accent, fontSize: 9, fontWeight: '800' },
-  choiceActive: { backgroundColor: '#F5EFFF', borderColor: '#B99AFF' },
-  choiceText: { color: '#30394A', fontSize: 10, fontWeight: '700', textAlign: 'center' },
+  choiceActive: { backgroundColor: '#FDFCF8', borderColor: '#D68B0E' },
+  choiceText: { color: '#17181C', fontSize: 10, fontWeight: '700', textAlign: 'center' },
   choiceTextActive: { color: ui.accent },
   twoColumn: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between' },
   halfCard: { width: '47%', minHeight: 145, padding: 11, gap: 10 },
-  inputWithSuffix: { minHeight: 42, borderRadius: 10, borderWidth: 1, borderColor: '#DDE2EB', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, gap: 5 },
-  numberInput: { flex: 1, color: '#263044', fontSize: 13, paddingVertical: 8 },
-  suffix: { color: '#667085', fontSize: 10 },
+  inputWithSuffix: { minHeight: 42, borderRadius: 10, borderWidth: 1, borderColor: '#E9DCCB', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, gap: 5 },
+  numberInput: { flex: 1, color: '#17181C', fontSize: 13, paddingVertical: 8 },
+  suffix: { color: '#5C5852', fontSize: 10 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 3 },
-  switchTrack: { width: 42, height: 24, borderRadius: 20, backgroundColor: '#C9CDD6', padding: 3, justifyContent: 'center' },
+  switchTrack: { width: 42, height: 24, borderRadius: 20, backgroundColor: '#E9DCCB', padding: 3, justifyContent: 'center' },
   switchOn: { backgroundColor: ui.accent },
   switchThumb: { width: 18, height: 18, borderRadius: 10, backgroundColor: '#FFFFFF' },
   switchThumbOn: { alignSelf: 'flex-end' },
-  switchLabel: { color: '#263044', fontSize: 12, fontWeight: '700' },
+  switchLabel: { color: '#17181C', fontSize: 12, fontWeight: '700' },
   compactChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  compactChoice: { minHeight: 37, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E1E5ED', flexDirection: 'row', alignItems: 'center', gap: 6 },
-  compactText: { color: '#344054', fontSize: 10, fontWeight: '700' },
-  workforceRow: { borderTopWidth: 1, borderTopColor: '#EEF0F5', paddingTop: 11, gap: 8 },
-  machineRow: { borderTopWidth: 1, borderTopColor: '#EEF0F5', paddingTop: 10, gap: 8 },
+  compactChoice: { minHeight: 37, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9DCCB', flexDirection: 'row', alignItems: 'center', gap: 6 },
+  compactText: { color: '#3F3D39', fontSize: 10, fontWeight: '700' },
+  workforceRow: { borderTopWidth: 1, borderTopColor: '#E9DCCB', paddingTop: 11, gap: 8 },
+  machineRow: { borderTopWidth: 1, borderTopColor: '#E9DCCB', paddingTop: 10, gap: 8 },
   machineSelect: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 30 },
-  machineName: { color: '#263044', fontSize: 12, fontWeight: '700' },
+  machineName: { color: '#17181C', fontSize: 12, fontWeight: '700' },
   machineQuantity: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 29 },
-  machineQuantityLabel: { color: '#667085', fontSize: 10 },
-  machineQuantityInput: { minWidth: 85, borderWidth: 1, borderColor: '#DDE2EB', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 5, color: '#263044', textAlign: 'center', fontSize: 12 },
+  machineQuantityLabel: { color: '#5C5852', fontSize: 10 },
+  machineQuantityInput: { minWidth: 85, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 5, color: '#17181C', textAlign: 'center', fontSize: 12 },
   workforceTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  workforceRole: { color: '#263044', fontSize: 12, fontWeight: '800', flex: 1 },
-  workforceStatus: { color: '#667085', fontSize: 10, fontWeight: '700' },
+  workforceRole: { color: '#17181C', fontSize: 12, fontWeight: '800', flex: 1 },
+  workforceStatus: { color: '#5C5852', fontSize: 10, fontWeight: '700' },
   workforceOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  workforceOption: { borderWidth: 1, borderColor: '#E1E5ED', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 7, backgroundColor: '#FFFFFF' },
-  workforceOptionActive: { borderColor: ui.accent, backgroundColor: '#F4EEFF' },
-  workforceOptionText: { color: '#667085', fontSize: 10, fontWeight: '700' },
+  workforceOption: { borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 7, backgroundColor: '#FFFFFF' },
+  workforceOptionActive: { borderColor: ui.accent, backgroundColor: '#FDFCF8' },
+  workforceOptionText: { color: '#5C5852', fontSize: 10, fontWeight: '700' },
   workforceOptionTextActive: { color: ui.accent },
   workforceCount: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  workforceCountLabel: { color: '#667085', fontSize: 10 },
-  workforceCountInput: { minWidth: 75, borderWidth: 1, borderColor: '#DDE2EB', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 5, color: '#263044', textAlign: 'center', fontSize: 12 },
+  workforceCountLabel: { color: '#5C5852', fontSize: 10 },
+  workforceCountInput: { minWidth: 75, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 5, color: '#17181C', textAlign: 'center', fontSize: 12 },
   saveButton: { minHeight: 52, borderRadius: 13, backgroundColor: ui.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, marginTop: 2 },
   saveText: { color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
   disabled: { opacity: 0.65 },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(16,24,40,0.52)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   imagePromptCard: { width: '100%', maxWidth: 380, backgroundColor: '#FFFFFF', borderRadius: 20, padding: 20, alignItems: 'center', gap: 11 },
-  promptIcon: { width: 58, height: 58, borderRadius: 18, backgroundColor: '#F3EDFF', alignItems: 'center', justifyContent: 'center' },
-  promptTitle: { color: '#202B3C', fontSize: 17, fontWeight: '900', textAlign: 'center' },
-  promptMessage: { color: '#667085', fontSize: 12, lineHeight: 18, textAlign: 'center' },
-  promptPreview: { width: 150, height: 105, borderRadius: 11, backgroundColor: '#F2F3F7' },
+  promptIcon: { width: 58, height: 58, borderRadius: 18, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
+  promptTitle: { color: '#17181C', fontSize: 17, fontWeight: '900', textAlign: 'center' },
+  promptMessage: { color: '#5C5852', fontSize: 12, lineHeight: 18, textAlign: 'center' },
+  promptPreview: { width: 150, height: 105, borderRadius: 11, backgroundColor: '#FDFCF8' },
   promptPrimary: { width: '100%', minHeight: 46, borderRadius: 11, backgroundColor: ui.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 3 },
   promptPrimaryText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
   promptSecondary: { width: '100%', minHeight: 40, alignItems: 'center', justifyContent: 'center' },
-  promptSecondaryText: { color: '#667085', fontSize: 12, fontWeight: '800' },
+  promptSecondaryText: { color: '#5C5852', fontSize: 12, fontWeight: '800' },
 });

@@ -71,7 +71,7 @@ export default function AdminSupplierReelsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#4B0FCB] via-[#6415E8] to-[#8538F5] px-5 py-6 shadow-[0_12px_30px_rgba(91,19,236,0.18)] sm:px-7 sm:py-8">
+      <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#B87409] via-[#D68B0E] to-[#D68B0E] px-5 py-6 shadow-[0_12px_30px_rgba(214, 139, 14,0.18)] sm:px-7 sm:py-8">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-white/85 sm:text-xs">Marketplace moderation</p>
@@ -95,27 +95,27 @@ export default function AdminSupplierReelsPage() {
             key={card.value}
             type="button"
             onClick={() => setStatus(card.value)}
-            className={`flex h-[76px] min-w-0 items-center gap-1.5 rounded-2xl border px-2 py-2 text-left shadow-[0_2px_8px_rgba(24,35,50,0.035)] transition sm:h-[82px] sm:gap-2.5 sm:px-3 ${status === card.value ? "border-[#7B35F2] bg-white ring-1 ring-[#7B35F2]" : "border-[#E0E3F2] bg-white hover:border-violet-200"}`}
+            className={`flex h-[76px] min-w-0 items-center gap-1.5 rounded-2xl border px-2 py-2 text-left shadow-[0_2px_8px_rgba(23, 24, 28,0.035)] transition sm:h-[82px] sm:gap-2.5 sm:px-3 ${status === card.value ? "border-[#D68B0E] bg-white ring-1 ring-[#D68B0E]" : "border-[#E9DCCB] bg-white hover:border-[#E9DCCB]"}`}
           >
-            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${card.tone === "violet" ? "bg-violet-50 text-violet-700" : card.tone === "amber" ? "bg-amber-50 text-amber-500" : card.tone === "emerald" ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"}`}>
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${card.tone === "violet" ? "bg-[#F8E0C8] text-[#B87409]" : card.tone === "amber" ? "bg-amber-50 text-amber-500" : card.tone === "emerald" ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"}`}>
               <card.icon size={17}/>
             </span>
             <span className="flex min-w-0 flex-col gap-1">
               <span className="whitespace-nowrap text-[9px] font-semibold leading-tight tracking-[-0.02em] text-slate-600 sm:text-xs sm:tracking-normal">{card.label}</span>
-              <span className="text-[21px] font-extrabold leading-none text-[#182332] sm:text-2xl">{card.count}</span>
+              <span className="text-[21px] font-extrabold leading-none text-[#17181C] sm:text-2xl">{card.count}</span>
             </span>
           </button>
         ))}
       </div>
 
-      <div className="rounded-2xl border border-[#E0E3F2] bg-white p-3.5 shadow-[0_3px_12px_rgba(24,35,50,0.035)] sm:p-4">
+      <div className="rounded-2xl border border-[#E9DCCB] bg-white p-3.5 shadow-[0_3px_12px_rgba(23, 24, 28,0.035)] sm:p-4">
         <div className="relative">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18}/>
           <input
             value={query}
             onChange={event => setQuery(event.target.value)}
             placeholder="Search reels, supplier..."
-            className="h-12 w-full rounded-xl border border-[#DDE2F0] bg-white pl-11 pr-4 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#5B13EC] focus:ring-2 focus:ring-violet-100"
+            className="h-12 w-full rounded-xl border border-[#E9DCCB] bg-white pl-11 pr-4 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#D68B0E] focus:ring-2 focus:ring-[#F8E0C8]"
           />
         </div>
       </div>
@@ -143,13 +143,13 @@ export default function AdminSupplierReelsPage() {
                     <span>{reel.impressionCount.toLocaleString()} impressions</span>
                     <span>{reel.viewCount.toLocaleString()} views</span>
                   </div>
-                  {!!reel.products?.length && <div><p className="mb-1 text-[10px] font-bold uppercase text-slate-400">Linked products</p><div className="flex flex-wrap gap-1.5">{reel.products.map(link => <span key={link.catalogItem.id} className="rounded-full bg-violet-50 px-2.5 py-1 text-[10px] font-semibold text-violet-700">{link.catalogItem.name}</span>)}</div></div>}
+                  {!!reel.products?.length && <div><p className="mb-1 text-[10px] font-bold uppercase text-slate-400">Linked products</p><div className="flex flex-wrap gap-1.5">{reel.products.map(link => <span key={link.catalogItem.id} className="rounded-full bg-[#F8E0C8] px-2.5 py-1 text-[10px] font-semibold text-[#B87409]">{link.catalogItem.name}</span>)}</div></div>}
                   {!!reel.moderationNote && <p className="text-xs text-rose-600">Note: {reel.moderationNote}</p>}
                   <div className="flex flex-wrap gap-2 pt-1">
-                    {reel.status !== "APPROVED" && <button disabled={!!savingId} onClick={() => void moderate(reel, "APPROVED")} className="rounded-xl bg-[#5B13EC] px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{savingId === reel.id ? "Saving…" : "Approve"}</button>}
+                    {reel.status !== "APPROVED" && <button disabled={!!savingId} onClick={() => void moderate(reel, "APPROVED")} className="rounded-xl bg-[#D68B0E] px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{savingId === reel.id ? "Saving…" : "Approve"}</button>}
                     {reel.status !== "REJECTED" && <button disabled={!!savingId} onClick={() => void moderate(reel, "REJECTED")} className="rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50">Reject</button>}
                     {reel.status === "APPROVED" && <button disabled={!!savingId} onClick={() => void moderate(reel, "HIDDEN")} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 disabled:opacity-50">Hide</button>}
-                    {reel.status === "HIDDEN" && <button disabled={!!savingId} onClick={() => void moderate(reel, "APPROVED")} className="rounded-xl border border-violet-200 px-3 py-2 text-xs font-bold text-violet-700 disabled:opacity-50">Restore</button>}
+                    {reel.status === "HIDDEN" && <button disabled={!!savingId} onClick={() => void moderate(reel, "APPROVED")} className="rounded-xl border border-[#E9DCCB] px-3 py-2 text-xs font-bold text-[#B87409] disabled:opacity-50">Restore</button>}
                   </div>
                 </div>
               </div>

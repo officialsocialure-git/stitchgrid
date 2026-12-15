@@ -403,7 +403,7 @@ export function SupplierBuyerRequestsView({
             <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">
               Buyer Requests
             </h1>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#5B13EC] text-white text-xs font-bold shadow-2xs">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#D68B0E] text-white text-xs font-bold shadow-2xs">
               {counts.new} New
             </span>
           </div>
@@ -423,7 +423,7 @@ export function SupplierBuyerRequestsView({
             onClick={() => setActiveTab("ALL")}
             className={`pb-2.5 whitespace-nowrap font-bold transition-all border-b-2 ${
               activeTab === "ALL"
-                ? "text-[#5B13EC] border-[#5B13EC]"
+                ? "text-[#D68B0E] border-[#D68B0E]"
                 : "text-slate-600 hover:text-slate-900 border-transparent"
             }`}
           >
@@ -435,7 +435,7 @@ export function SupplierBuyerRequestsView({
             onClick={() => setActiveTab("NEW")}
             className={`pb-2.5 whitespace-nowrap font-semibold transition-all border-b-2 ${
               activeTab === "NEW"
-                ? "text-[#5B13EC] border-[#5B13EC]"
+                ? "text-[#D68B0E] border-[#D68B0E]"
                 : "text-slate-600 hover:text-slate-900 border-transparent"
             }`}
           >
@@ -447,7 +447,7 @@ export function SupplierBuyerRequestsView({
             onClick={() => setActiveTab("VIEWED")}
             className={`pb-2.5 whitespace-nowrap font-semibold transition-all border-b-2 ${
               activeTab === "VIEWED"
-                ? "text-[#5B13EC] border-[#5B13EC]"
+                ? "text-[#D68B0E] border-[#D68B0E]"
                 : "text-slate-600 hover:text-slate-900 border-transparent"
             }`}
           >
@@ -459,7 +459,7 @@ export function SupplierBuyerRequestsView({
             onClick={() => setActiveTab("QUOTE_SENT")}
             className={`pb-2.5 whitespace-nowrap font-semibold transition-all border-b-2 ${
               activeTab === "QUOTE_SENT"
-                ? "text-[#5B13EC] border-[#5B13EC]"
+                ? "text-[#D68B0E] border-[#D68B0E]"
                 : "text-slate-600 hover:text-slate-900 border-transparent"
             }`}
           >
@@ -483,7 +483,7 @@ export function SupplierBuyerRequestsView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by RFQ ID or product..."
-              className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] shadow-2xs transition-all"
+              className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] shadow-2xs transition-all"
             />
             {searchQuery && (
               <button
@@ -503,7 +503,7 @@ export function SupplierBuyerRequestsView({
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="h-11 pl-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] cursor-pointer shadow-2xs"
+                className="h-11 pl-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] cursor-pointer shadow-2xs"
               >
                 <option value="ALL">Category</option>
                 {categoriesList.map((c) => (
@@ -522,7 +522,7 @@ export function SupplierBuyerRequestsView({
               <select
                 value={selectedLocation}
                 onChange={(e) => setSelectedLocation(e.target.value)}
-                className="h-11 pl-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] cursor-pointer shadow-2xs"
+                className="h-11 pl-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] cursor-pointer shadow-2xs"
               >
                 <option value="ALL">Delivery Location</option>
                 {locationsList.map((l) => (
@@ -541,7 +541,7 @@ export function SupplierBuyerRequestsView({
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="h-11 pl-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] cursor-pointer shadow-2xs"
+                className="h-11 pl-3.5 pr-8 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 appearance-none focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] cursor-pointer shadow-2xs"
               >
                 <option value="ALL">Status</option>
                 <option value="NEW">New</option>
@@ -560,7 +560,7 @@ export function SupplierBuyerRequestsView({
             onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
             className={`lg:hidden w-11 h-11 rounded-xl border flex items-center justify-center transition-all ${
               mobileFilterOpen || selectedCategory !== "ALL" || selectedLocation !== "ALL" || selectedStatus !== "ALL"
-                ? "bg-[#5B13EC] text-white border-[#5B13EC]"
+                ? "bg-[#D68B0E] text-white border-[#D68B0E]"
                 : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
             }`}
             title="Filter Requests"
@@ -637,7 +637,7 @@ export function SupplierBuyerRequestsView({
           </div>
         ) : filteredRfqs.length === 0 ? (
           <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-12 text-center flex flex-col items-center justify-center">
-            <div className="w-14 h-14 rounded-2xl bg-purple-50 text-[#5B13EC] flex items-center justify-center mb-3">
+            <div className="w-14 h-14 rounded-2xl bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center mb-3">
               <span className="material-symbols-outlined text-[28px]">search_off</span>
             </div>
             <h3 className="font-bold text-sm text-slate-900">No buyer requests found</h3>
@@ -653,7 +653,7 @@ export function SupplierBuyerRequestsView({
                 setSelectedLocation("ALL");
                 setSelectedStatus("ALL");
               }}
-              className="px-4 py-2 rounded-xl bg-purple-50 text-[#5B13EC] font-bold text-xs hover:bg-purple-100 transition-all"
+              className="px-4 py-2 rounded-xl bg-[#F8E0C8] text-[#D68B0E] font-bold text-xs hover:bg-[#F8E0C8] transition-all"
             >
               Clear All Filters
             </button>
@@ -672,7 +672,7 @@ export function SupplierBuyerRequestsView({
             // Status badge style matching reference image 1 & 2
             const statusBadge =
               status === "New" ? (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#f4effc] text-[#5B13EC]">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F8E0C8] text-[#D68B0E]">
                   New
                 </span>
               ) : status === "Viewed" ? (
@@ -691,8 +691,8 @@ export function SupplierBuyerRequestsView({
                 onClick={() => handleOpenDetails(rfq)}
                 className={`bg-white rounded-2xl border transition-all p-4 sm:p-5 cursor-pointer shadow-2xs group ${
                   isCurrentlySelected
-                    ? "border-[#5B13EC] ring-2 ring-[#5B13EC]/20 bg-purple-50/[0.08]"
-                    : "border-slate-200/90 hover:border-purple-300 hover:shadow-xs"
+                    ? "border-[#D68B0E] ring-2 ring-[#D68B0E]/20 bg-[#F8E0C8]/[0.08]"
+                    : "border-slate-200/90 hover:border-[#E9DCCB] hover:shadow-xs"
                 }`}
               >
                 {/* ------------------------------------------------------ */}
@@ -708,7 +708,7 @@ export function SupplierBuyerRequestsView({
                       {statusBadge}
                     </div>
 
-                    <h3 className="font-extrabold text-base text-slate-900 truncate group-hover:text-[#5B13EC] transition-colors">
+                    <h3 className="font-extrabold text-base text-slate-900 truncate group-hover:text-[#D68B0E] transition-colors">
                       {rfq.title || "Basic Oversized T-shirt"}
                     </h3>
 
@@ -756,7 +756,7 @@ export function SupplierBuyerRequestsView({
                           e.stopPropagation();
                           handleOpenDetails(rfq);
                         }}
-                        className="w-full px-4 py-2.5 rounded-xl border border-[#5B13EC] text-[#5B13EC] hover:bg-purple-50 text-xs font-bold transition-all text-center shadow-2xs"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[#D68B0E] text-[#D68B0E] hover:bg-[#F8E0C8] text-xs font-bold transition-all text-center shadow-2xs"
                       >
                         View Details
                       </button>
@@ -768,7 +768,7 @@ export function SupplierBuyerRequestsView({
                             e.stopPropagation();
                             handleOpenDetails(rfq);
                           }}
-                          className="w-full px-4 py-2 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs font-bold shadow-xs transition-all text-center"
+                          className="w-full px-4 py-2 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs font-bold shadow-xs transition-all text-center"
                         >
                           View Details
                         </button>
@@ -778,7 +778,7 @@ export function SupplierBuyerRequestsView({
                             e.stopPropagation();
                             handleOpenQuote(rfq);
                           }}
-                          className="w-full px-4 py-2 rounded-xl border border-[#5B13EC] text-[#5B13EC] hover:bg-purple-50 text-xs font-bold transition-all text-center"
+                          className="w-full px-4 py-2 rounded-xl border border-[#D68B0E] text-[#D68B0E] hover:bg-[#F8E0C8] text-xs font-bold transition-all text-center"
                         >
                           Send Quote
                         </button>
@@ -844,7 +844,7 @@ export function SupplierBuyerRequestsView({
                           e.stopPropagation();
                           handleOpenDetails(rfq);
                         }}
-                        className="w-full py-2.5 rounded-xl border border-[#5B13EC] text-[#5B13EC] text-xs font-bold text-center"
+                        className="w-full py-2.5 rounded-xl border border-[#D68B0E] text-[#D68B0E] text-xs font-bold text-center"
                       >
                         View Details
                       </button>
@@ -856,7 +856,7 @@ export function SupplierBuyerRequestsView({
                             e.stopPropagation();
                             handleOpenDetails(rfq);
                           }}
-                          className="flex-1 py-2 rounded-xl border border-[#5B13EC] text-[#5B13EC] text-xs font-bold text-center"
+                          className="flex-1 py-2 rounded-xl border border-[#D68B0E] text-[#D68B0E] text-xs font-bold text-center"
                         >
                           View Details
                         </button>
@@ -866,7 +866,7 @@ export function SupplierBuyerRequestsView({
                             e.stopPropagation();
                             handleOpenQuote(rfq);
                           }}
-                          className="flex-1 py-2 rounded-xl bg-[#5B13EC] text-white text-xs font-bold text-center shadow-xs"
+                          className="flex-1 py-2 rounded-xl bg-[#D68B0E] text-white text-xs font-bold text-center shadow-xs"
                         >
                           Send Quote
                         </button>
@@ -905,13 +905,13 @@ export function SupplierBuyerRequestsView({
             <h2 className="font-sans font-bold text-lg text-slate-900">RFQ Details</h2>
             {selectedRfq && (
               <>
-                <span className="font-mono font-bold text-xs text-[#5B13EC] bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-100">
+                <span className="font-mono font-bold text-xs text-[#D68B0E] bg-[#F8E0C8] px-2.5 py-0.5 rounded-full border border-[#E9DCCB]">
                   {formatRfqNumber(selectedRfq.id)}
                 </span>
                 <span
                   className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${
                     getRfqStatus(selectedRfq) === "New"
-                      ? "bg-[#f4effc] text-[#5B13EC]"
+                      ? "bg-[#F8E0C8] text-[#D68B0E]"
                       : getRfqStatus(selectedRfq) === "Viewed"
                       ? "bg-sky-100/80 text-sky-700"
                       : "bg-amber-100/90 text-amber-800"
@@ -942,7 +942,7 @@ export function SupplierBuyerRequestsView({
                 {selectedRfq.title || "Basic Oversized T-shirt"}
               </h3>
               <p className="text-xs text-slate-600 mt-1.5 flex items-center gap-1.5 font-medium">
-                <span className="material-symbols-outlined text-[17px] text-[#5B13EC]">business</span>
+                <span className="material-symbols-outlined text-[17px] text-[#D68B0E]">business</span>
                 <span>
                   Buyer: <strong className="text-slate-900">{getBuyerName(selectedRfq)}</strong>
                 </span>
@@ -958,7 +958,7 @@ export function SupplierBuyerRequestsView({
                 onClick={() => setActiveDetailsTab("REQUIREMENTS")}
                 className={`pb-2.5 border-b-2 transition-all ${
                   activeDetailsTab === "REQUIREMENTS"
-                    ? "text-[#5B13EC] border-[#5B13EC]"
+                    ? "text-[#D68B0E] border-[#D68B0E]"
                     : "text-slate-500 hover:text-slate-800 border-transparent font-medium"
                 }`}
               >
@@ -969,7 +969,7 @@ export function SupplierBuyerRequestsView({
                 onClick={() => setActiveDetailsTab("BUYER_INFO")}
                 className={`pb-2.5 border-b-2 transition-all ${
                   activeDetailsTab === "BUYER_INFO"
-                    ? "text-[#5B13EC] border-[#5B13EC]"
+                    ? "text-[#D68B0E] border-[#D68B0E]"
                     : "text-slate-500 hover:text-slate-800 border-transparent font-medium"
                 }`}
               >
@@ -1081,7 +1081,7 @@ export function SupplierBuyerRequestsView({
                 </div>
                 <div className="py-2.5 flex items-center justify-between">
                   <span className="text-slate-500">Payment Security</span>
-                  <strong className="font-bold text-[#5B13EC]">100% Payment Protected</strong>
+                  <strong className="font-bold text-[#D68B0E]">100% Payment Protected</strong>
                 </div>
               </div>
             )}
@@ -1089,10 +1089,10 @@ export function SupplierBuyerRequestsView({
             {/* Quote Section: Submitted Quote Summary OR Send Quote Form */}
             {existingQuote && !isEditingQuote ? (
               /* Already Submitted Quote Card */
-              <div className="bg-gradient-to-br from-purple-50/70 via-white to-amber-50/40 rounded-2xl border border-purple-200/80 p-5 space-y-3.5 shadow-2xs">
+              <div className="bg-gradient-to-br from-[#F8E0C8]/70 via-white to-amber-50/40 rounded-2xl border border-[#E9DCCB]/80 p-5 space-y-3.5 shadow-2xs">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="w-8 h-8 rounded-xl bg-purple-100 text-[#5B13EC] flex items-center justify-center">
+                    <span className="w-8 h-8 rounded-xl bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center">
                       <span className="material-symbols-outlined text-[18px]">verified</span>
                     </span>
                     <div>
@@ -1103,36 +1103,36 @@ export function SupplierBuyerRequestsView({
                   <button
                     type="button"
                     onClick={() => setIsEditingQuote(true)}
-                    className="text-xs font-bold text-[#5B13EC] hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-[#D68B0E] hover:underline flex items-center gap-1"
                   >
                     <span className="material-symbols-outlined text-[15px]">edit</span>
                     <span>Revise</span>
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-purple-100 text-xs">
-                  <div className="p-3 bg-white rounded-xl border border-purple-100/70">
+                <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#E9DCCB] text-xs">
+                  <div className="p-3 bg-white rounded-xl border border-[#E9DCCB]/70">
                     <span className="text-slate-500 block text-[11px]">Price per Piece</span>
                     <strong className="text-slate-900 font-extrabold text-base block mt-0.5">
                       ₹{Number(existingQuote.items?.[0]?.unitPrice || pricePerPiece).toLocaleString("en-IN")}
                     </strong>
                   </div>
 
-                  <div className="p-3 bg-white rounded-xl border border-purple-100/70">
+                  <div className="p-3 bg-white rounded-xl border border-[#E9DCCB]/70">
                     <span className="text-slate-500 block text-[11px]">Total Quoted</span>
-                    <strong className="text-[#5B13EC] font-extrabold text-base block mt-0.5">
+                    <strong className="text-[#D68B0E] font-extrabold text-base block mt-0.5">
                       ₹{Number(existingQuote.totalAmount).toLocaleString("en-IN")}
                     </strong>
                   </div>
 
-                  <div className="p-3 bg-white rounded-xl border border-purple-100/70">
+                  <div className="p-3 bg-white rounded-xl border border-[#E9DCCB]/70">
                     <span className="text-slate-500 block text-[11px]">Delivery Time</span>
                     <strong className="text-slate-800 font-bold block mt-0.5">
                       {existingQuote.leadTimeDays || 21} Days
                     </strong>
                   </div>
 
-                  <div className="p-3 bg-white rounded-xl border border-purple-100/70">
+                  <div className="p-3 bg-white rounded-xl border border-[#E9DCCB]/70">
                     <span className="text-slate-500 block text-[11px]">Sample Cost</span>
                     <strong className="text-slate-800 font-bold block mt-0.5">
                       ₹{Number(existingQuote.sampleCost || 0).toLocaleString("en-IN")}
@@ -1140,7 +1140,7 @@ export function SupplierBuyerRequestsView({
                   </div>
                 </div>
 
-                <div className="p-3 bg-white rounded-xl border border-purple-100/70 text-xs">
+                <div className="p-3 bg-white rounded-xl border border-[#E9DCCB]/70 text-xs">
                   <span className="text-slate-500 block text-[11px]">Payment Terms</span>
                   <p className="text-slate-800 font-medium mt-0.5">
                     {existingQuote.terms || "50% Advance, 50% on QC Pass"}
@@ -1194,7 +1194,7 @@ export function SupplierBuyerRequestsView({
                         value={pricePerPiece}
                         onChange={(e) => setPricePerPiece(e.target.value)}
                         placeholder="Enter price"
-                        className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC]"
+                        className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E]"
                       />
                     </div>
 
@@ -1218,7 +1218,7 @@ export function SupplierBuyerRequestsView({
                       <select
                         value={deliveryTime}
                         onChange={(e) => setDeliveryTime(e.target.value)}
-                        className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] cursor-pointer"
+                        className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] cursor-pointer"
                       >
                         <option value="15 Days">15 Days</option>
                         <option value="21 Days">21 Days</option>
@@ -1236,7 +1236,7 @@ export function SupplierBuyerRequestsView({
                         value={sampleCost}
                         onChange={(e) => setSampleCost(e.target.value)}
                         placeholder="Enter amount"
-                        className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC]"
+                        className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E]"
                       />
                     </div>
                   </div>
@@ -1246,7 +1246,7 @@ export function SupplierBuyerRequestsView({
                     <select
                       value={paymentTerms}
                       onChange={(e) => setPaymentTerms(e.target.value)}
-                      className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] cursor-pointer"
+                      className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] cursor-pointer"
                     >
                       <option value="50% Advance, 50% on QC Pass">50% Advance, 50% on QC Pass</option>
                       <option value="30% Advance, 70% before Dispatch">30% Advance, 70% before Dispatch</option>
@@ -1262,14 +1262,14 @@ export function SupplierBuyerRequestsView({
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="Add any additional details or notes for buyer..."
-                      className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] resize-none"
+                      className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] resize-none"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={submittingQuote}
-                    className="w-full h-11 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
+                    className="w-full h-11 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
                   >
                     {submittingQuote ? (
                       <>

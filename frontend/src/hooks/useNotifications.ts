@@ -14,6 +14,7 @@ export interface AppNotification {
 
 export function useNotifications() {
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     try {
@@ -26,6 +27,8 @@ export function useNotifications() {
         return;
       }
       console.error("Failed to load notifications:", error);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -69,5 +72,5 @@ export function useNotifications() {
     setNotifications([]);
   }, []);
 
-  return { notifications, unreadCount, unreadSampleCount, refresh, markRead, clearAll };
+  return { notifications, unreadCount, unreadSampleCount, loading, refresh, markRead, clearAll };
 }

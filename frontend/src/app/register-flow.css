@@ -28,7 +28,7 @@
 
 .sg-login-tagline {
   margin: 5px 0 0;
-  color: #4b5563;
+  color: #5C5852;
   font-size: 13px;
   line-height: 18px;
   text-align: center;
@@ -39,9 +39,9 @@
   max-width: 460px;
   background: #ffffff;
   border-radius: 16px;
-  border: 1px solid #e6e3ef;
+  border: 1px solid var(--color-border);
   padding: 22px 20px;
-  box-shadow: 0 4px 16px rgba(17, 22, 37, 0.03);
+  box-shadow: 0 4px 16px rgba(23, 24, 28, 0.03);
 }
 
 .sg-login-heading {
@@ -51,7 +51,7 @@
 
 .sg-login-heading h1 {
   margin: 0;
-  color: #111625;
+  color: var(--color-text-primary);
   font-size: 24px;
   line-height: 30px;
   font-weight: 800;
@@ -60,7 +60,7 @@
 
 .sg-login-heading p {
   margin: 4px 0 0;
-  color: #5b6370;
+  color: #5C5852;
   font-size: 13.5px;
   line-height: 19px;
 }
@@ -78,7 +78,7 @@
 
 .sg-field-label {
   display: block;
-  color: #1f2937;
+  color: var(--color-text-primary);
   font-size: 11.5px;
   line-height: 16px;
   font-weight: 700;
@@ -92,7 +92,7 @@
   height: 50px;
   min-height: 50px;
   border-radius: 12px;
-  border: 1px solid #dfdbe8;
+  border: 1px solid var(--color-border);
   background: #ffffff;
   padding: 0 12px 0 14px;
   display: flex;
@@ -102,15 +102,15 @@
 }
 
 .sg-input-shell:focus-within {
-  border-color: #5b0ee8;
-  box-shadow: 0 0 0 3px rgba(91, 14, 232, 0.11);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(214, 139, 14, 0.11);
 }
 
 .sg-field-svg {
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
-  color: #5b0ee8;
+  color: var(--color-primary);
   fill: none;
   stroke: currentColor;
   stroke-width: 1.9;
@@ -125,12 +125,12 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #111827;
+  color: var(--color-text-primary);
   font-size: 14.5px;
 }
 
 .sg-input-shell input::placeholder {
-  color: #8b919d;
+  color: #7A7369;
 }
 
 .sg-eye-btn {
@@ -140,13 +140,13 @@
   background: transparent;
   display: grid;
   place-items: center;
-  color: #626b75;
+  color: #6E685F;
   cursor: pointer;
   flex: 0 0 auto;
 }
 
 .sg-eye-btn:hover {
-  color: #5b0ee8;
+  color: var(--color-primary);
 }
 
 .sg-eye-svg {
@@ -175,7 +175,7 @@
   align-items: center;
   gap: 9px;
   min-height: 34px;
-  color: #4b5563;
+  color: #5C5852;
   font-size: 13.5px;
   cursor: pointer;
   user-select: none;
@@ -192,7 +192,7 @@
   width: 20px;
   height: 20px;
   border-radius: 4px;
-  border: 1.5px solid #b6b6be;
+  border: 1.5px solid #A8A095;
   background: #ffffff;
   display: grid;
   place-items: center;
@@ -200,8 +200,8 @@
 }
 
 .sg-remember-box.checked {
-  background: #7c2ae8;
-  border-color: #7c2ae8;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 .sg-remember-box svg {
@@ -218,7 +218,7 @@
   border: 0;
   background: transparent;
   padding: 6px 0;
-  color: #5b0ee8;
+  color: var(--color-primary);
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
@@ -233,7 +233,7 @@
   height: 52px;
   border: 0;
   border-radius: 12px;
-  background: #5b0ee8;
+  background: var(--color-primary);
   color: #ffffff;
   font-size: 15.5px;
   font-weight: 700;
@@ -246,7 +246,7 @@
 }
 
 .sg-submit-btn:hover:not(:disabled) {
-  background: #4d0bd0;
+  background: #B87409;
 }
 
 .sg-submit-btn:disabled {
@@ -274,11 +274,11 @@
 .sg-or-line {
   flex: 1;
   height: 1px;
-  background: #e5e7eb;
+  background: var(--color-border);
 }
 
 .sg-or-text {
-  color: #808692;
+  color: #7A7369;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -288,9 +288,9 @@
   width: 100%;
   height: 50px;
   border-radius: 12px;
-  border: 1px solid #dfdbe8;
+  border: 1px solid var(--color-border);
   background: #ffffff;
-  color: #252630;
+  color: var(--color-text-primary);
   font-size: 14.5px;
   font-weight: 600;
   display: flex;
@@ -302,7 +302,7 @@
 }
 
 .sg-google-btn:hover:not(:disabled) {
-  background: #f9fafb;
+  background: var(--color-background);
 }
 
 .sg-login-footer {
@@ -313,7 +313,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  color: #777e89;
+  color: #6E685F;
   font-size: 13px;
 }
 
@@ -321,7 +321,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #6b21d8;
+  color: var(--color-primary);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -409,10 +409,10 @@
   border-radius: 19px;
   display: grid;
   place-items: center;
-  color: #1f2937;
+  color: var(--color-text-primary);
   background: #ffffff;
-  border: 1px solid #eeeaf5;
-  box-shadow: 0 2px 7px rgba(30, 27, 75, 0.08);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 2px 7px rgba(23, 24, 28, 0.08);
   text-decoration: none;
 }
 
@@ -445,7 +445,7 @@
 
 .register-role-heading h1 {
   margin: 0;
-  color: #111625;
+  color: var(--color-text-primary);
   font-size: 24px;
   line-height: 30px;
   font-weight: 800;
@@ -454,7 +454,7 @@
 
 .register-role-heading p {
   margin: 5px 0 0;
-  color: #4b5563;
+  color: #5C5852;
   font-size: 13.5px;
   line-height: 19px;
 }
@@ -473,16 +473,16 @@
   gap: 12px;
   text-align: left;
   padding: 14px;
-  border: 1.5px solid #eae6f3;
+  border: 1.5px solid var(--color-border);
   border-radius: 20px;
   background: #ffffff;
-  box-shadow: 0 4px 12px rgba(46, 16, 101, 0.08);
+  box-shadow: 0 4px 12px rgba(23, 24, 28, 0.08);
   cursor: pointer;
   transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
 }
 
 .register-role-card:hover {
-  border-color: #c4b5fd;
+  border-color: var(--color-border);
 }
 
 .register-role-card:active {
@@ -490,9 +490,9 @@
 }
 
 .register-role-card.selected {
-  border: 2px solid #6d28d9;
-  background: #fcfaff;
-  box-shadow: 0 5px 15px rgba(91, 14, 232, 0.14);
+  border: 2px solid var(--color-primary);
+  background: var(--color-background);
+  box-shadow: 0 5px 15px rgba(214, 139, 14, 0.14);
 }
 
 .register-role-art-img {
@@ -501,7 +501,7 @@
   flex: 0 0 100px;
   border-radius: 14px;
   object-fit: contain;
-  background: #f6f2fc;
+  background: var(--color-background);
 }
 
 .register-role-copy {
@@ -522,7 +522,7 @@
 .register-role-title-row strong {
   font-size: 19px;
   line-height: 24px;
-  color: #111625;
+  color: var(--color-text-primary);
   font-weight: 800;
 }
 
@@ -531,25 +531,25 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1.8px solid #8b95a5;
+  border: 1.8px solid #7A7369;
   background: #ffffff;
   display: grid;
   place-items: center;
 }
 
 .register-radio.checked {
-  border-color: #5b0ee8;
+  border-color: var(--color-primary);
 }
 
 .register-radio-inner {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #5b0ee8;
+  background: var(--color-primary);
 }
 
 .register-role-description {
-  color: #374151;
+  color: #3F3D39;
   font-size: 12.5px;
   line-height: 17.5px;
 }
@@ -560,11 +560,11 @@
   gap: 6px;
   max-width: 100%;
   margin-top: 2px;
-  border: 1px solid #eae3f7;
+  border: 1px solid var(--color-border);
   border-radius: 999px;
   padding: 5px 10px;
-  background: #f6f2fc;
-  color: #1f2937;
+  background: var(--color-background);
+  color: var(--color-text-primary);
   font-size: 10.5px;
   line-height: 14px;
   font-weight: 600;
@@ -574,7 +574,7 @@
   width: 14px;
   height: 14px;
   flex: 0 0 auto;
-  color: #6d28d9;
+  color: var(--color-primary);
   fill: none;
   stroke: currentColor;
   stroke-width: 1.9;
@@ -592,17 +592,17 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #5b0ee8;
+  background: var(--color-primary);
   color: #ffffff;
   font-size: 16.5px;
   font-weight: 700;
-  box-shadow: 0 5px 14px rgba(76, 29, 149, 0.28);
+  box-shadow: 0 5px 14px rgba(214, 139, 14, 0.28);
   cursor: pointer;
   transition: opacity 0.16s ease, background 0.16s ease;
 }
 
 .register-role-continue:hover:not(:disabled) {
-  background: #4d0bd0;
+  background: #B87409;
 }
 
 .register-role-continue:disabled {
@@ -629,7 +629,7 @@
   max-width: 468px;
   background: #ffffff;
   border-radius: 16px;
-  border: 1px solid #e9e5ef;
+  border: 1px solid var(--color-border);
   padding: 22px 20px;
   display: flex;
   flex-direction: column;
@@ -651,7 +651,7 @@
 .register-form-heading h1 {
   max-width: 300px;
   margin: 8px auto 0;
-  color: #17172d;
+  color: var(--color-text-primary);
   font-size: 21px;
   line-height: 27px;
   font-weight: 700;
@@ -660,7 +660,7 @@
 .register-form-heading p {
   max-width: 330px;
   margin: 5px auto 0;
-  color: #66717f;
+  color: #6E685F;
   font-size: 13px;
   line-height: 19px;
 }
@@ -677,7 +677,7 @@
   line-height: 16px;
   font-weight: 700;
   letter-spacing: 0.75px;
-  color: #3e4650;
+  color: #4D4A44;
   text-transform: uppercase;
   margin-bottom: 6px;
 }
@@ -686,7 +686,7 @@
   min-height: 50px;
   height: 50px;
   border-radius: 12px;
-  border: 1px solid #dcd6e7;
+  border: 1px solid var(--color-border);
   padding: 0 12px 0 14px;
   display: flex;
   align-items: center;
@@ -696,8 +696,8 @@
 }
 
 .register-input-icon:focus-within {
-  border-color: #5b0ee8;
-  box-shadow: 0 0 0 3px rgba(91, 14, 232, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(214, 139, 14, 0.1);
 }
 
 .register-input-icon input {
@@ -708,11 +708,11 @@
   outline: 0;
   background: transparent;
   font-size: 14px;
-  color: #242631;
+  color: var(--color-text-primary);
 }
 
 .register-input-icon input::placeholder {
-  color: #8b919d;
+  color: #7A7369;
 }
 
 .register-primary-btn {
@@ -721,7 +721,7 @@
   margin-top: 4px;
   border: 0;
   border-radius: 12px;
-  background: #5b0ee8;
+  background: var(--color-primary);
   color: #ffffff;
   font-size: 15px;
   font-weight: 700;
@@ -734,7 +734,7 @@
 }
 
 .register-primary-btn:hover:not(:disabled) {
-  background: #4d0bd0;
+  background: #B87409;
 }
 
 .register-primary-btn:disabled {
@@ -743,7 +743,7 @@
 }
 
 .register-footer {
-  border-top: 1px solid #f0f0f2;
+  border-top: 1px solid var(--color-background);
   margin-top: 16px;
   padding-top: 14px;
   display: flex;
@@ -752,14 +752,14 @@
   justify-content: center;
   gap: 8px;
   font-size: 13.5px;
-  color: #777e89;
+  color: #6E685F;
 }
 
 .register-signin-link {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #5b0ee8;
+  color: var(--color-primary);
   font-weight: 700;
   text-decoration: none;
 }
@@ -770,7 +770,7 @@
 
 /* Manufacturer Step 2 within 516px frame */
 .register-manufacturer-heading {
-  border-bottom: 1px solid #f0f0f2;
+  border-bottom: 1px solid var(--color-background);
   padding-bottom: 16px;
   margin-bottom: 16px;
   display: flex;
@@ -789,19 +789,19 @@
   font-size: 22px;
   line-height: 28px;
   font-weight: 700;
-  color: #111625;
+  color: var(--color-text-primary);
 }
 
 .register-manufacturer-heading p {
   margin: 5px 0 0;
   font-size: 13.5px;
   line-height: 19.5px;
-  color: #687382;
+  color: #6E685F;
 }
 
 .register-step-label {
   font-size: 12.5px;
-  color: #6b7280;
+  color: #6E685F;
   margin-top: 10px;
   letter-spacing: 0.8px;
 }
@@ -810,7 +810,7 @@
   height: 7px;
   width: 150px;
   border-radius: 8px;
-  background: #eef0f4;
+  background: var(--color-border);
   margin-top: 8px;
   overflow: hidden;
 }
@@ -818,7 +818,7 @@
 .register-progress-fill {
   width: 100%;
   height: 100%;
-  background: #5b0ee8;
+  background: var(--color-primary);
   border-radius: 8px;
 }
 

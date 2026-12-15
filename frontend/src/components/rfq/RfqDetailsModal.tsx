@@ -62,7 +62,7 @@ export function RfqDetailsModal({
     >
       <div className="space-y-4 pt-1">
         {/* Status & Category Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-purple-50/50 border border-purple-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-[#F8E0C8]/50 border border-[#E9DCCB]">
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs font-bold text-primary bg-primary-fixed px-2.5 py-0.5 rounded-full">
               {rfqIdDisplay}
@@ -139,7 +139,7 @@ export function RfqDetailsModal({
               {rfq.quotations.map((q: any) => (
                 <div
                   key={q.id}
-                  className="p-3 rounded-xl bg-white border border-gray-200 flex items-center justify-between gap-3 hover:border-purple-200 transition-colors"
+                  className="p-3 rounded-xl bg-white border border-gray-200 flex items-center justify-between gap-3 hover:border-[#E9DCCB] transition-colors"
                 >
                   <div className="min-w-0">
                     <span className="font-bold text-xs text-gray-900 block truncate">
@@ -195,7 +195,7 @@ export function RfqDetailsModal({
                 onClose();
                 onOpenInvite?.();
               }}
-              className="min-w-0 w-full sm:w-auto px-2.5 sm:px-3.5 py-2 rounded-xl border border-purple-200 text-primary hover:bg-purple-50 text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-center"
+              className="min-w-0 w-full sm:w-auto px-2.5 sm:px-3.5 py-2 rounded-xl border border-[#E9DCCB] text-primary hover:bg-[#F8E0C8] text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-center"
             >
               <span className="material-symbols-outlined text-[16px]">person_add</span>
               <span>Invite Suppliers</span>
@@ -204,7 +204,7 @@ export function RfqDetailsModal({
             <Link href={`/quotations?rfqId=${rfq.id}`} className="min-w-0 w-full sm:w-auto">
               <button
                 type="button"
-                className="w-full min-w-0 px-2.5 sm:px-4 py-2 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 text-center"
+                className="w-full min-w-0 px-2.5 sm:px-4 py-2 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 text-center"
               >
                 <span className="material-symbols-outlined text-[16px]">compare_arrows</span>
                 <span>Compare Quotes</span>

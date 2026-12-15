@@ -22,10 +22,10 @@ import BuyerProductMarketplaceScreen from '@/features/buyer/discovery/BuyerProdu
 
 const PURPLE = ui.accent;
 const HERO_SLIDES = [
-  { image: require('../../../../assets/banners/banner-1.png'), tint: '#72508F' },
-  { image: require('../../../../assets/banners/banner3.png'), tint: '#72508F' },
-  { image: require('../../../../assets/banners/banner-2.png'), tint: '#66508F' },
-  { image: require('../../../../assets/banners/banner4.png'), tint: '#66508F' },
+  { image: require('../../../../assets/banners/banner-1.png'), tint: '#5C5852' },
+  { image: require('../../../../assets/banners/banner3.png'), tint: '#5C5852' },
+  { image: require('../../../../assets/banners/banner-2.png'), tint: '#5C5852' },
+  { image: require('../../../../assets/banners/banner4.png'), tint: '#5C5852' },
 ] as const;
 // Legacy sprite replaced by separate high-resolution category PNG assets.
 
@@ -107,8 +107,8 @@ function SupplierCard({ supplier, onPress }: { supplier: Supplier; onPress: () =
     <View style={styles.supplierCard}>
       <View style={styles.cardTopRow}>
         <View style={[styles.statusPill, approved ? styles.verifiedPill : styles.reviewPill]}>
-          <MaterialCommunityIcons name={approved ? 'check-circle-outline' : 'information-outline'} size={17} color={approved ? '#16804A' : '#8B4C08'} />
-          <Text style={[styles.statusText, { color: approved ? '#16804A' : '#8B4C08' }]}>{approved ? 'Verified' : 'Under review'}</Text>
+          <MaterialCommunityIcons name={approved ? 'check-circle-outline' : 'information-outline'} size={17} color={approved ? '#008F55' : '#8B4C08'} />
+          <Text style={[styles.statusText, { color: approved ? '#008F55' : '#8B4C08' }]}>{approved ? 'Verified' : 'Under review'}</Text>
         </View>
         <Text numberOfLines={1} style={styles.categoryPill}>{supplier.tags.split(' · ')[0] || supplier.businessType}</Text>
       </View>
@@ -120,7 +120,7 @@ function SupplierCard({ supplier, onPress }: { supplier: Supplier; onPress: () =
         <View style={styles.supplierDetails}>
           <Text numberOfLines={1} style={styles.supplierName}>{supplier.name}</Text>
           <View style={styles.locationRow}>
-            <MaterialCommunityIcons name="map-marker-outline" size={19} color="#9AA4B0" />
+            <MaterialCommunityIcons name="map-marker-outline" size={19} color="#8F877D" />
             <Text numberOfLines={1} style={styles.locationText}>{supplier.city}</Text>
           </View>
           <View style={styles.supplierBusinessPill}><Text numberOfLines={1} style={styles.supplierBusinessText}>{supplier.businessType}</Text></View>
@@ -266,7 +266,7 @@ function ReelSlide({
           else { player.pause(); setPaused(true); }
         }}
       >
-        <LinearGradient colors={['rgba(12,8,18,.38)', 'transparent', 'rgba(12,8,18,.86)']} locations={[0, .45, 1]} style={styles.fullFill} />
+        <LinearGradient colors={['rgba(23, 24, 28,.38)', 'transparent', 'rgba(23, 24, 28,.86)']} locations={[0, .45, 1]} style={styles.fullFill} />
         <View style={styles.reelTopBadges}>
           <View style={styles.mostSharedRow}>
             <View style={styles.mostSharedCircle}>
@@ -276,7 +276,7 @@ function ReelSlide({
           </View>
           {reel.organization.verificationStatus === 'APPROVED' && (
             <View style={styles.reelBadge}>
-              <MaterialCommunityIcons name="check-decagram" size={12} color="#C4B5FD" />
+              <MaterialCommunityIcons name="check-decagram" size={12} color="#E9DCCB" />
               <Text style={styles.reelBadgeText}>Verified</Text>
             </View>
           )}
@@ -809,7 +809,7 @@ export default function BuyerDashboard() {
                 onPress={() => category === 'Garments' ? router.push('/buyer/garments' as any) : category === 'Fabrics' ? router.push('/buyer/fabrics' as any) : category === 'Trims' ? router.push('/buyer/trims' as any) : router.push('/buyer/sampling' as any)}
                 accessibilityRole="button"
                 accessibilityLabel={category}
-                android_ripple={{ color: '#E8DDFB' }}
+                android_ripple={{ color: '#F8E0C8' }}
               >
                 <Image
                   source={image}
@@ -828,7 +828,7 @@ export default function BuyerDashboard() {
             <View style={styles.trendyTitleBlock}>
               <View style={styles.trendyTitleRow}>
                 <Text style={styles.trendyTitle}>Trending Collection</Text>
-                <MaterialCommunityIcons name="crown" size={19} color="#6D28D9" />
+                <MaterialCommunityIcons name="crown" size={19} color="#D68B0E" />
               </View>
               <Text style={styles.trendySubtitle}>Explore popular products from trusted suppliers</Text>
             </View>
@@ -879,7 +879,7 @@ export default function BuyerDashboard() {
                       <Image source={{ uri: cardImg }} style={styles.trendyImage} resizeMode="cover" />
                       <LinearGradient
                         pointerEvents="none"
-                        colors={['transparent', 'rgba(15, 12, 24, 0.62)']}
+                        colors={['transparent', 'rgba(23, 24, 28, 0.62)']}
                         locations={[0.42, 1]}
                         style={styles.trendyNameGradient}
                       />
@@ -913,7 +913,7 @@ export default function BuyerDashboard() {
               </View>
             </>
           ) : (
-            <View style={styles.trendyEmpty}><MaterialCommunityIcons name="crown-outline" size={21} color="#9A8CB3" /><Text style={styles.trendyEmptyText}>Featured supplier collections will appear here after admin approval.</Text></View>
+            <View style={styles.trendyEmpty}><MaterialCommunityIcons name="crown-outline" size={21} color="#8F877D" /><Text style={styles.trendyEmptyText}>Featured supplier collections will appear here after admin approval.</Text></View>
           )}
         </View>
 
@@ -925,7 +925,7 @@ export default function BuyerDashboard() {
             { text: 'Lowest MOQ', onPress: () => router.push({ pathname: '/buyer/products', params: { sort: 'LOW_MOQ' } } as any) },
             { text: 'Cancel', style: 'cancel' },
           ])}>
-            <MaterialCommunityIcons name="sort" size={17} color="#252331" />
+            <MaterialCommunityIcons name="sort" size={17} color="#17181C" />
             <Text style={styles.marketplaceQuickFilterText}>Sort</Text>
           </Pressable>
           <View style={styles.marketplaceQuickFilterDivider} />
@@ -937,7 +937,7 @@ export default function BuyerDashboard() {
             { text: 'Cancel', style: 'cancel' },
           ])}>
             <Text style={styles.marketplaceQuickFilterText}>Category</Text>
-            <MaterialCommunityIcons name="chevron-down" size={16} color="#252331" />
+            <MaterialCommunityIcons name="chevron-down" size={16} color="#17181C" />
           </Pressable>
           <View style={styles.marketplaceQuickFilterDivider} />
           <Pressable style={styles.marketplaceQuickFilterItem} onPress={() => Alert.alert('Choose gender', 'Filter garment products by gender.', [
@@ -948,11 +948,11 @@ export default function BuyerDashboard() {
             { text: 'Cancel', style: 'cancel' },
           ])}>
             <Text style={styles.marketplaceQuickFilterText}>Gender</Text>
-            <MaterialCommunityIcons name="chevron-down" size={16} color="#252331" />
+            <MaterialCommunityIcons name="chevron-down" size={16} color="#17181C" />
           </Pressable>
           <View style={styles.marketplaceQuickFilterDivider} />
           <Pressable style={styles.marketplaceQuickFilterItem} onPress={() => router.push({ pathname: '/buyer/products', params: { openFilters: '1' } } as any)}>
-            <MaterialCommunityIcons name="tune-variant" size={16} color="#252331" />
+            <MaterialCommunityIcons name="tune-variant" size={16} color="#17181C" />
             <Text style={styles.marketplaceQuickFilterText}>Filters</Text>
           </Pressable>
         </View>
@@ -1011,8 +1011,8 @@ export default function BuyerDashboard() {
             <View style={styles.productCategoryGrid}>
               {([
                 { label: 'Denim', image: require('../../../../assets/categories/fabrics/denim.png'), tint: '#E6F0FC' },
-                { label: 'Woven', image: require('../../../../assets/categories/fabrics/woven.png'), tint: '#EAF4F1' },
-                { label: 'Knitted', image: require('../../../../assets/categories/fabrics/knitted.png'), tint: '#F5EAF4' },
+                { label: 'Woven', image: require('../../../../assets/categories/fabrics/woven.png'), tint: '#E8F6EF' },
+                { label: 'Knitted', image: require('../../../../assets/categories/fabrics/knitted.png'), tint: '#E9DCCB' },
               ] as const).map(item => (
                 <Pressable
                   key={item.label}
@@ -1045,7 +1045,7 @@ export default function BuyerDashboard() {
             </View>
             <View style={styles.productCategoryGrid}>
               {([
-                { label: 'Zippers', image: require('../../../../assets/categories/trims/zippers.png'), tint: '#EEF0F4' },
+                { label: 'Zippers', image: require('../../../../assets/categories/trims/zippers.png'), tint: '#E9DCCB' },
                 { label: 'Buttons', image: require('../../../../assets/categories/trims/buttons.png'), tint: '#FFF2DD' },
                 { label: 'Threads', image: require('../../../../assets/categories/trims/threads.png'), tint: '#FBEAF0' },
               ] as const).map(item => (
@@ -1113,7 +1113,7 @@ export default function BuyerDashboard() {
             </>
           ) : (
             <View style={styles.reelsEmpty}>
-              <MaterialCommunityIcons name="movie-play-outline" size={27} color="#9888B3" />
+              <MaterialCommunityIcons name="movie-play-outline" size={27} color="#6E685F" />
               <Text style={styles.reelsEmptyTitle}>Supplier Reels are coming soon</Text>
               <Text style={styles.reelsEmptyText}>Approved collection videos from verified suppliers will appear here.</Text>
             </View>
@@ -1122,7 +1122,7 @@ export default function BuyerDashboard() {
 
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
-            <MaterialCommunityIcons name="magnify" size={22} color="#929BA6" />
+            <MaterialCommunityIcons name="magnify" size={22} color="#6E685F" />
             <TextInput
               value={search}
               onChangeText={setSearch}
@@ -1132,7 +1132,7 @@ export default function BuyerDashboard() {
               returnKeyType="search"
               autoCapitalize="none"
             />
-            {search.length > 0 && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={20} color="#9AA1AA" /></Pressable>}
+            {search.length > 0 && <Pressable onPress={() => setSearch('')}><MaterialCommunityIcons name="close-circle" size={20} color="#8F877D" /></Pressable>}
           </View>
           <Pressable style={styles.filterButton} onPress={() => { setDraftCategory(category); setFilterOpen(true); }}>
             <MaterialCommunityIcons name="tune-variant" size={21} color={PURPLE} />
@@ -1145,14 +1145,14 @@ export default function BuyerDashboard() {
           <ListSkeleton count={3} />
         ) : refreshingError ? (
           <View style={styles.emptyState}>
-            <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#8A92A0" />
+            <MaterialCommunityIcons name="cloud-alert-outline" size={34} color="#6E685F" />
             <Text style={styles.emptyTitle}>Couldn't load suppliers</Text>
             <Text style={styles.emptyText}>{refreshingError}</Text>
             <Pressable onPress={() => void loadSuppliers()} style={styles.retryButton}><Text style={styles.retryText}>Try again</Text></Pressable>
           </View>
         ) : visibleSuppliers.length === 0 ? (
           <View style={styles.emptyState}>
-            <MaterialCommunityIcons name="factory" size={34} color="#A1A1AA" />
+            <MaterialCommunityIcons name="factory" size={34} color="#8F877D" />
             <Text style={styles.emptyTitle}>No production partners found</Text>
             <Text style={styles.emptyText}>Try adjusting your search terms or category filter.</Text>
             <Pressable onPress={() => { setSearch(''); setCategory('All'); }} style={styles.retryButton}><Text style={styles.retryText}>Reset filters</Text></Pressable>
@@ -1183,12 +1183,12 @@ export default function BuyerDashboard() {
         <Pressable style={styles.modalBackdrop} onPress={() => setFilterOpen(false)}>
           <Pressable style={styles.sheet} onPress={() => {}}>
             <View style={styles.dragHandle} />
-            <View style={styles.sheetHeader}><Text style={styles.sheetTitle}>Select Category</Text><Pressable onPress={() => setFilterOpen(false)}><MaterialCommunityIcons name="close" size={23} color="#7B8490" /></Pressable></View>
+            <View style={styles.sheetHeader}><Text style={styles.sheetTitle}>Select Category</Text><Pressable onPress={() => setFilterOpen(false)}><MaterialCommunityIcons name="close" size={23} color="#6E685F" /></Pressable></View>
             {FILTERS.map(item => {
               const active = draftCategory === item.value;
               return <Pressable key={item.value} style={styles.filterOption} onPress={() => setDraftCategory(item.value)}>
                 <Text style={[styles.filterOptionText, active && { color: PURPLE, fontWeight: '800' }]}>{item.label}</Text>
-                <MaterialCommunityIcons name={active ? 'checkbox-marked' : 'checkbox-blank-outline'} size={23} color={active ? PURPLE : '#A1A1AA'} />
+                <MaterialCommunityIcons name={active ? 'checkbox-marked' : 'checkbox-blank-outline'} size={23} color={active ? PURPLE : '#8F877D'} />
               </Pressable>;
             })}
             <View style={styles.sheetActions}>
@@ -1204,7 +1204,7 @@ export default function BuyerDashboard() {
           <View style={styles.profileSheet}>
             <View style={styles.sheetHeader}>
               <Text numberOfLines={1} style={styles.sheetTitle}>{selectedSupplier?.name}</Text>
-              <Pressable onPress={() => setSelectedSupplier(null)}><MaterialCommunityIcons name="close" size={23} color="#7B8490" /></Pressable>
+              <Pressable onPress={() => setSelectedSupplier(null)}><MaterialCommunityIcons name="close" size={23} color="#6E685F" /></Pressable>
             </View>
             {selectedSupplier && (
               <ScrollView showsVerticalScrollIndicator={false}>
@@ -1307,10 +1307,10 @@ export default function BuyerDashboard() {
 
 const styles = StyleSheet.create({
   screen:{flex:1,backgroundColor:ui.canvas},
-  marketplaceSwitcher:{width:'100%',maxWidth:840,alignSelf:'center',minHeight:52,marginTop:10,marginBottom:2,padding:4,borderRadius:999,backgroundColor:'#EEEAF7',borderWidth:1,borderColor:'#E4DDF1',flexDirection:'row',alignItems:'center',gap:4},
+  marketplaceSwitcher:{width:'100%',maxWidth:840,alignSelf:'center',minHeight:52,marginTop:10,marginBottom:2,padding:4,borderRadius:999,backgroundColor:'#F8E0C8',borderWidth:1,borderColor:'#E9DCCB',flexDirection:'row',alignItems:'center',gap:4},
   marketplaceTab:{flex:1,minHeight:42,borderRadius:999,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7,paddingHorizontal:8},
   marketplaceTabActive:{backgroundColor:PURPLE,shadowColor:PURPLE,shadowOpacity:.18,shadowRadius:5,shadowOffset:{width:0,height:2},elevation:3},
-  marketplaceTabText:{fontSize:14,fontWeight:'800',color:'#303746'},
+  marketplaceTabText:{fontSize:14,fontWeight:'800',color:'#17181C'},
   marketplaceTabTextActive:{color:'#FFFFFF'},
   productsBlankView:{flex:1,backgroundColor:ui.canvas},
   header:{minHeight:70,backgroundColor:ui.surface,borderBottomWidth:1,borderBottomColor:ui.border,paddingHorizontal:14,paddingBottom:6,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6,zIndex:2},
@@ -1321,7 +1321,7 @@ const styles = StyleSheet.create({
   notificationBadge:{position:'absolute',right:-1,top:-4,width:25,height:25,borderRadius:13,backgroundColor:'#D62828',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:ui.surface},
   notificationText:{fontSize: 13,fontWeight: '700',color:ui.surface},
   scrollContent:{paddingHorizontal:16,paddingTop:16,paddingBottom:20,gap:16,width:'100%',maxWidth:840,alignSelf:'center'},
-  hero:{height:220,backgroundColor:'#72508F',borderRadius:16,overflow:'hidden',paddingHorizontal:20,paddingVertical:15,justifyContent:'center',shadowColor:'#3B0AAB',shadowOpacity:0.12,shadowRadius:9,shadowOffset:{width:0,height:5},elevation:2},
+  hero:{height:220,backgroundColor:'#5C5852',borderRadius:16,overflow:'hidden',paddingHorizontal:20,paddingVertical:15,justifyContent:'center',shadowColor:'#D68B0E',shadowOpacity:0.12,shadowRadius:9,shadowOffset:{width:0,height:5},elevation:2},
   heroSlide:{height:220,alignItems:'flex-end',justifyContent:'center',paddingRight:4},
   heroSlideImage:{position:'absolute',left:0,top:0,width:'100%',height:'100%',opacity:1},
   heroDots:{position:'absolute',bottom:10,left:0,right:0,flexDirection:'row',justifyContent:'center',gap:6},
@@ -1331,10 +1331,10 @@ const styles = StyleSheet.create({
   heroTitle:{fontSize:18,lineHeight:22,fontWeight:'600',letterSpacing:-.2,color:'#FFFFFF',maxWidth:'58%',zIndex:2},
 
   heroSubtitle:{fontSize:15,lineHeight:22,color:ui.body,marginTop:9,maxWidth:380},
-  postRfqButton:{alignSelf:'flex-start',height:34,paddingHorizontal:14,backgroundColor:'#6500F5',borderRadius:20,marginTop:10,flexDirection:'row',alignItems:'center',gap:5,zIndex:2},
+  postRfqButton:{alignSelf:'flex-start',height:34,paddingHorizontal:14,backgroundColor:'#D68B0E',borderRadius:20,marginTop:10,flexDirection:'row',alignItems:'center',gap:5,zIndex:2},
   postRfqText:{fontSize:13,fontWeight:'700',color:ui.surface},
   categoryGrid:{width:'104%',marginLeft:'-2%',flexDirection:'row',gap:6},
-  categoryButtonShadow:{flex:1,aspectRatio:0.84,minHeight:104,borderRadius:16,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#E9E0F7',elevation:9,shadowColor:'#5420A8',shadowOpacity:0.34,shadowRadius:12,shadowOffset:{width:0,height:6}},
+  categoryButtonShadow:{flex:1,aspectRatio:0.84,minHeight:104,borderRadius:16,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#F8E0C8',elevation:9,shadowColor:'#D68B0E',shadowOpacity:0.34,shadowRadius:12,shadowOffset:{width:0,height:6}},
   categoryButton:{flex:1,borderRadius:16,overflow:'hidden',backgroundColor:'#FFFFFF',borderWidth:0},
 
   categoryButtonPressed:{opacity:0.76,transform:[{scale:0.98}]},
@@ -1342,15 +1342,15 @@ const styles = StyleSheet.create({
 
   productCategoriesSection:{marginTop:4,marginBottom:4,gap:11},
   productCategoriesTitle:{fontSize:19,fontWeight:'900',color:ui.ink,letterSpacing:-.25},
-  productCategorySection:{backgroundColor:'#FFFFFF',borderRadius:16,borderWidth:1,borderColor:'#ECE8F3',padding:10,gap:9,shadowColor:'#38205F',shadowOpacity:.045,shadowRadius:5,shadowOffset:{width:0,height:2},elevation:1},
+  productCategorySection:{backgroundColor:'#FFFFFF',borderRadius:16,borderWidth:1,borderColor:'#E9DCCB',padding:10,gap:9,shadowColor:'#B87409',shadowOpacity:.045,shadowRadius:5,shadowOffset:{width:0,height:2},elevation:1},
   productCategoryHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:26},
   productCategoryTitle:{fontSize:17,fontWeight:'900',color:ui.ink,letterSpacing:-.2},
   productCategoryViewAll:{flexDirection:'row',alignItems:'center',gap:1,paddingVertical:3,paddingLeft:8},
   productCategoryViewAllText:{fontSize:12,fontWeight:'800',color:PURPLE},
   productCategoryGrid:{flexDirection:'row',gap:8},
-  productCategoryItem:{flex:1,minWidth:0,minHeight:136,backgroundColor:'#FFFFFF',borderRadius:13,borderWidth:1,borderColor:'#EEEAF5',padding:6,alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  productCategoryItem:{flex:1,minWidth:0,minHeight:136,backgroundColor:'#FFFFFF',borderRadius:13,borderWidth:1,borderColor:'#E9DCCB',padding:6,alignItems:'center',justifyContent:'center',overflow:'hidden'},
   productCategoryItemPressed:{opacity:.78,transform:[{scale:.97}]},
-  productCategoryArtwork:{width:'100%',height:104,borderRadius:10,backgroundColor:'#F5F2FA',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  productCategoryArtwork:{width:'100%',height:104,borderRadius:10,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center',overflow:'hidden'},
   productCategoryPhoto:{width:'100%',height:'100%'},
   productCategoryLabel:{fontSize:12.5,fontWeight:'800',color:ui.ink,textAlign:'center',marginTop:6,marginBottom:2},
 
@@ -1358,34 +1358,34 @@ const styles = StyleSheet.create({
   trendyHeader:{flexDirection:'row',alignItems:'flex-start',justifyContent:'space-between',paddingHorizontal:1},
   trendyTitleBlock:{flex:1,minWidth:0,gap:2},
   trendyTitleRow:{flexDirection:'row',alignItems:'center',gap:7},
-  trendyTitle:{fontSize:19,fontWeight:'800',color:'#111625',letterSpacing:-.3},
-  trendySubtitle:{fontSize:12,color:'#6B7280'},
+  trendyTitle:{fontSize:19,fontWeight:'800',color:'#17181C',letterSpacing:-.3},
+  trendySubtitle:{fontSize:12,color:'#5C5852'},
   trendyViewAll:{flexDirection:'row',alignItems:'center',gap:3,paddingVertical:3},
   trendyViewAllText:{fontSize:13,fontWeight:'700',color:PURPLE},
   trendyList:{gap:8,paddingVertical:Math.round(8),alignItems:'center'},
-  trendyCard:{borderRadius:16,backgroundColor:'#F3F1F8',borderWidth:1,borderColor:'#EAE6F2',overflow:'hidden',position:'relative'},
-  trendyCardActive:{borderWidth:2,borderColor:'#7C3AED',shadowColor:'#6D28D9',shadowOpacity:.22,shadowRadius:8,shadowOffset:{width:0,height:3},elevation:4},
-  trendyImage:{width:'100%',height:'100%',backgroundColor:'#F3F1F8'},
+  trendyCard:{borderRadius:16,backgroundColor:'#FDFCF8',borderWidth:1,borderColor:'#E9DCCB',overflow:'hidden',position:'relative'},
+  trendyCardActive:{borderWidth:2,borderColor:'#D68B0E',shadowColor:'#D68B0E',shadowOpacity:.22,shadowRadius:8,shadowOffset:{width:0,height:3},elevation:4},
+  trendyImage:{width:'100%',height:'100%',backgroundColor:'#FDFCF8'},
   trendyNameGradient:{position:'absolute',left:0,right:0,bottom:0,height:'58%'},
   trendyCollectionName:{position:'absolute',left:9,right:9,bottom:8,fontSize:11,fontWeight:'800',lineHeight:14,color:'#FFFFFF',textShadowColor:'rgba(0,0,0,0.45)',textShadowOffset:{width:0,height:1},textShadowRadius:3},
   trendyCrownBadge:{position:'absolute',top:8,right:8,width:24,height:24,borderRadius:12,backgroundColor:'#F59E0B',alignItems:'center',justifyContent:'center',shadowColor:'#000000',shadowOpacity:.18,shadowRadius:4,shadowOffset:{width:0,height:1},elevation:2},
-  trendyLogoBadge:{position:'absolute',left:7,bottom:7,width:27,height:27,borderRadius:14,backgroundColor:'rgba(255,255,255,0.96)',borderWidth:1,borderColor:'#EEE8FA',alignItems:'center',justifyContent:'center',overflow:'hidden',shadowColor:'#1E1B4B',shadowOpacity:.12,shadowRadius:4,shadowOffset:{width:0,height:1},elevation:2},
+  trendyLogoBadge:{position:'absolute',left:7,bottom:7,width:27,height:27,borderRadius:14,backgroundColor:'rgba(255,255,255,0.96)',borderWidth:1,borderColor:'#FDFCF8',alignItems:'center',justifyContent:'center',overflow:'hidden',shadowColor:'#17181C',shadowOpacity:.12,shadowRadius:4,shadowOffset:{width:0,height:1},elevation:2},
   trendyLogoImg:{width:'100%',height:'100%'},
   trendyDotsRow:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,marginTop:-2},
-  trendyDot:{width:6,height:6,borderRadius:3,backgroundColor:'#D1D5DB'},
-  trendyDotActive:{width:16,height:6,borderRadius:3,backgroundColor:'#5B0EE8'},
-  trendyEmpty:{minHeight:62,borderWidth:1,borderStyle:'dashed',borderColor:'#DDD5EA',borderRadius:12,backgroundColor:'#FAF8FD',paddingHorizontal:12,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:9},
-  trendyEmptyText:{flex:1,fontSize:11,lineHeight:16,color:'#7B718D'},
-  marketplaceQuickFilters:{minHeight:48,marginTop:-4,marginBottom:2,backgroundColor:'#FFFFFF',borderTopWidth:1,borderBottomWidth:1,borderColor:'#E9E7ED',flexDirection:'row',alignItems:'center',justifyContent:'space-around',paddingHorizontal:3},
+  trendyDot:{width:6,height:6,borderRadius:3,backgroundColor:'#E9DCCB'},
+  trendyDotActive:{width:16,height:6,borderRadius:3,backgroundColor:'#D68B0E'},
+  trendyEmpty:{minHeight:62,borderWidth:1,borderStyle:'dashed',borderColor:'#E9DCCB',borderRadius:12,backgroundColor:'#FDFCF8',paddingHorizontal:12,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:9},
+  trendyEmptyText:{flex:1,fontSize:11,lineHeight:16,color:'#5C5852'},
+  marketplaceQuickFilters:{minHeight:48,marginTop:-4,marginBottom:2,backgroundColor:'#FFFFFF',borderTopWidth:1,borderBottomWidth:1,borderColor:'#E9DCCB',flexDirection:'row',alignItems:'center',justifyContent:'space-around',paddingHorizontal:3},
   marketplaceQuickFilterItem:{flex:1,minHeight:46,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,paddingHorizontal:2},
-  marketplaceQuickFilterText:{fontSize:12.5,fontWeight:'600',color:'#252331'},
-  marketplaceQuickFilterDivider:{width:1,height:22,backgroundColor:'#E6E2EB'},
+  marketplaceQuickFilterText:{fontSize:12.5,fontWeight:'600',color:'#17181C'},
+  marketplaceQuickFilterDivider:{width:1,height:22,backgroundColor:'#E9DCCB'},
   fullFill:{position:'absolute',top:0,left:0,right:0,bottom:0},
   reelsSection:{gap:12,marginTop:4,marginBottom:2},
   reelsHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingHorizontal:2},
-  reelsTitle:{fontSize:22,lineHeight:28,fontWeight:'900',color:'#5B13EC',letterSpacing:-.4},
-  reelsSubtitle:{fontSize:12,color:'#6F7785',marginTop:2},
-  reelsRefresh:{minHeight:34,paddingHorizontal:11,borderRadius:17,backgroundColor:'#F3EDFF',flexDirection:'row',alignItems:'center',gap:4},
+  reelsTitle:{fontSize:22,lineHeight:28,fontWeight:'900',color:'#D68B0E',letterSpacing:-.4},
+  reelsSubtitle:{fontSize:12,color:'#5C5852',marginTop:2},
+  reelsRefresh:{minHeight:34,paddingHorizontal:11,borderRadius:17,backgroundColor:'#FDFCF8',flexDirection:'row',alignItems:'center',gap:4},
   reelsRefreshText:{fontSize:11.5,fontWeight:'800',color:PURPLE},
   reelDeckStage:{width:'100%',alignItems:'center',justifyContent:'center',position:'relative',overflow:'hidden'},
   reelAnimatedSlot:{position:'absolute',alignItems:'center',justifyContent:'center'},
@@ -1393,63 +1393,63 @@ const styles = StyleSheet.create({
   reelPeekLeft:{left:2,transform:[{rotate:'-2deg'}]},
   reelPeekRight:{right:2,transform:[{rotate:'2deg'}]},
   reelCenterWrap:{zIndex:3,alignItems:'center',justifyContent:'center'},
-  reelCard:{borderRadius:22,overflow:'hidden',backgroundColor:'#1E1629',borderWidth:1.5,borderColor:'rgba(255,255,255,0.85)',shadowColor:'#2B145A',shadowOpacity:.26,shadowRadius:14,shadowOffset:{width:0,height:8},elevation:8},
+  reelCard:{borderRadius:22,overflow:'hidden',backgroundColor:'#1E1629',borderWidth:1.5,borderColor:'rgba(255,255,255,0.85)',shadowColor:'#17181C',shadowOpacity:.26,shadowRadius:14,shadowOffset:{width:0,height:8},elevation:8},
   reelCardFullscreen:{borderRadius:0,borderWidth:0},
   reelTopBadges:{position:'absolute',top:14,left:12,right:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
   mostSharedRow:{flexDirection:'row',alignItems:'center',gap:6},
-  mostSharedCircle:{width:24,height:24,borderRadius:12,backgroundColor:'#6D28D9',alignItems:'center',justifyContent:'center'},
+  mostSharedCircle:{width:24,height:24,borderRadius:12,backgroundColor:'#D68B0E',alignItems:'center',justifyContent:'center'},
   mostSharedText:{fontSize:13,fontWeight:'800',color:'#FFFFFF',textShadowColor:'rgba(0,0,0,0.45)',textShadowOffset:{width:0,height:1},textShadowRadius:4},
-  reelBadge:{minHeight:24,paddingHorizontal:8,borderRadius:14,backgroundColor:'rgba(24,17,31,.58)',borderWidth:1,borderColor:'rgba(255,255,255,.45)',flexDirection:'row',alignItems:'center',gap:4},
+  reelBadge:{minHeight:24,paddingHorizontal:8,borderRadius:14,backgroundColor:'rgba(23, 24, 28,.58)',borderWidth:1,borderColor:'rgba(255,255,255,.45)',flexDirection:'row',alignItems:'center',gap:4},
   reelBadgeText:{fontSize:10,fontWeight:'800',color:'#FFFFFF'},
-  reelPlayButton:{position:'absolute',top:'42%',alignSelf:'center',width:54,height:54,borderRadius:27,backgroundColor:'rgba(18,12,25,.52)',borderWidth:1.5,borderColor:'rgba(255,255,255,.85)',alignItems:'center',justifyContent:'center'},
+  reelPlayButton:{position:'absolute',top:'42%',alignSelf:'center',width:54,height:54,borderRadius:27,backgroundColor:'rgba(23, 24, 28,.52)',borderWidth:1.5,borderColor:'rgba(255,255,255,.85)',alignItems:'center',justifyContent:'center'},
   reelBottomInfo:{position:'absolute',left:14,right:14,bottom:16,gap:8},
   reelCollectionTitle:{fontSize:17.5,lineHeight:22,fontWeight:'800',color:'#FFFFFF',textShadowColor:'rgba(0,0,0,0.45)',textShadowOffset:{width:0,height:1},textShadowRadius:4},
   reelLooksRow:{flexDirection:'row',alignItems:'center',gap:8},
   reelAvatarStack:{flexDirection:'row',alignItems:'center'},
   reelAvatarMini:{width:24,height:24,borderRadius:12,backgroundColor:'#FFFFFF',borderWidth:1.5,borderColor:'#FFFFFF',alignItems:'center',justifyContent:'center',overflow:'hidden'},
-  reelAvatarOverlap:{marginLeft:-8,backgroundColor:'#F3ECFF'},
+  reelAvatarOverlap:{marginLeft:-8,backgroundColor:'#FDFCF8'},
   reelLogoImage:{width:'100%',height:'100%'},
   reelLooksText:{flex:1,fontSize:12.5,fontWeight:'600',color:'rgba(255,255,255,.94)'},
   shopLookButton:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:16,paddingVertical:9,borderRadius:999,backgroundColor:'rgba(20,16,28,0.56)',borderWidth:1,borderColor:'rgba(255,255,255,0.48)'},
   shopLookText:{fontSize:13.5,fontWeight:'700',color:'#FFFFFF'},
   reelControlsRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:4},
   reelDots:{flexDirection:'row',alignItems:'center',gap:7,paddingVertical:3},
-  reelDot:{width:8,height:8,borderRadius:4,backgroundColor:'#D6D3DD'},
+  reelDot:{width:8,height:8,borderRadius:4,backgroundColor:'#E9DCCB'},
   reelDotActive:{width:20,backgroundColor:PURPLE},
-  watchReelsButton:{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:11,paddingVertical:6,borderRadius:999,backgroundColor:'#F3EDFF',borderWidth:1,borderColor:'#E0D2FC'},
+  watchReelsButton:{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:11,paddingVertical:6,borderRadius:999,backgroundColor:'#FDFCF8',borderWidth:1,borderColor:'#F8E0C8'},
   watchReelsText:{fontSize:11.5,fontWeight:'700',color:PURPLE},
-  reelsFairNote:{minHeight:38,borderRadius:12,backgroundColor:'#F6F0FF',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,paddingHorizontal:12},
-  reelsFairText:{fontSize:11,fontWeight:'700',color:'#5C4A79',flexShrink:1},
-  reelsEmpty:{minHeight:116,borderWidth:1,borderStyle:'dashed',borderColor:'#D8CBEA',borderRadius:16,backgroundColor:'#FAF8FD',alignItems:'center',justifyContent:'center',padding:18,gap:7},
+  reelsFairNote:{minHeight:38,borderRadius:12,backgroundColor:'#FDFCF8',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,paddingHorizontal:12},
+  reelsFairText:{fontSize:11,fontWeight:'700',color:'#5C5852',flexShrink:1},
+  reelsEmpty:{minHeight:116,borderWidth:1,borderStyle:'dashed',borderColor:'#E9DCCB',borderRadius:16,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center',padding:18,gap:7},
   reelsEmptyTitle:{fontSize:14,fontWeight:'800',color:ui.ink},
   reelsEmptyText:{fontSize:11,lineHeight:16,color:ui.muted,textAlign:'center'},
   verticalReelModal:{flex:1,backgroundColor:'#0B0712'},
   verticalModalTopControls:{position:'absolute',right:16,zIndex:20,flexDirection:'row',alignItems:'center',gap:10},
-  verticalModalBtn:{width:40,height:40,borderRadius:20,backgroundColor:'rgba(18,14,26,0.62)',borderWidth:1,borderColor:'rgba(255,255,255,0.35)',alignItems:'center',justifyContent:'center'},
-  swipeUpHint:{position:'absolute',alignSelf:'center',flexDirection:'row',alignItems:'center',gap:4,paddingHorizontal:12,paddingVertical:5,borderRadius:999,backgroundColor:'rgba(18,14,26,0.5)'},
+  verticalModalBtn:{width:40,height:40,borderRadius:20,backgroundColor:'rgba(23, 24, 28,0.62)',borderWidth:1,borderColor:'rgba(255,255,255,0.35)',alignItems:'center',justifyContent:'center'},
+  swipeUpHint:{position:'absolute',alignSelf:'center',flexDirection:'row',alignItems:'center',gap:4,paddingHorizontal:12,paddingVertical:5,borderRadius:999,backgroundColor:'rgba(23, 24, 28,0.5)'},
   swipeUpHintText:{fontSize:11,fontWeight:'600',color:'rgba(255,255,255,0.88)'},
   searchRow:{flexDirection:'row',alignItems:'center',gap:12},
   searchBox:{flex:1,minHeight:52,borderRadius:12,backgroundColor:ui.surface,borderWidth:1,borderColor:ui.border,paddingHorizontal:14,flexDirection:'row',alignItems:'center',gap:8,shadowColor:'#000',shadowOpacity: 0,shadowRadius:4,elevation: 0},
-  searchInput:{flex:1,minWidth:0,fontSize:15,color:'#303744',paddingVertical:10},
-  filterButton:{width:52,height:52,borderRadius:12,backgroundColor:ui.accentSoft,borderWidth:1,borderColor:'#E9DFF8',alignItems:'center',justifyContent:'center'},
+  searchInput:{flex:1,minWidth:0,fontSize:15,color:'#17181C',paddingVertical:10},
+  filterButton:{width:52,height:52,borderRadius:12,backgroundColor:ui.accentSoft,borderWidth:1,borderColor:'#F8E0C8',alignItems:'center',justifyContent:'center'},
   activeFilter:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:7,backgroundColor:ui.accentSoft,paddingHorizontal:12,paddingVertical:7,borderRadius:18},
   activeFilterText:{fontSize:13,color:PURPLE,fontWeight:'700'},
-  supplierCard:{backgroundColor:'#FFFFFF',borderRadius:22,borderWidth:1,borderColor:'#ECE7F4',padding:13,shadowColor:'#4C1D95',shadowOpacity:0.09,shadowRadius:12,shadowOffset:{width:0,height:4},elevation:2},
+  supplierCard:{backgroundColor:'#FFFFFF',borderRadius:22,borderWidth:1,borderColor:'#E9DCCB',padding:13,shadowColor:'#D68B0E',shadowOpacity:0.09,shadowRadius:12,shadowOffset:{width:0,height:4},elevation:2},
   cardTopRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:17},
   statusPill:{minHeight:36,paddingHorizontal:11,borderRadius:22,borderWidth:1,flexDirection:'row',alignItems:'center',gap:6},
-  verifiedPill:{backgroundColor:'#F0FBF4',borderColor:'#BDE8CB'},
+  verifiedPill:{backgroundColor:'#E8F6EF',borderColor:'#B6E0CB'},
   reviewPill:{backgroundColor:'#FFFCED',borderColor:'#F5E6A1'},
   statusText:{fontSize:13,fontWeight:'700'},
-  categoryPill:{maxWidth:'52%',backgroundColor:'#F4EFFC',color:PURPLE,fontSize:13,fontWeight: '700',paddingHorizontal:12,paddingVertical:7,borderRadius:18,overflow:'hidden'},
+  categoryPill:{maxWidth:'52%',backgroundColor:'#FDFCF8',color:PURPLE,fontSize:13,fontWeight: '700',paddingHorizontal:12,paddingVertical:7,borderRadius:18,overflow:'hidden'},
   supplierInfo:{flexDirection:'row',alignItems:'flex-start',gap:12,marginBottom:14},
-  factoryPhoto:{width:104,height:112,borderRadius:14,backgroundColor:'#F4F0FA',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  factoryPhoto:{width:104,height:112,borderRadius:14,backgroundColor:'#FDFCF8',alignItems:'center',justifyContent:'center',overflow:'hidden'},
   factoryPhotoImage:{width:'100%',height:'100%'},
   supplierDetails:{flex:1,minWidth:0,gap:5},
-  supplierBusinessPill:{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#F0E8FF',paddingHorizontal:10,paddingVertical:5,borderRadius:16},
+  supplierBusinessPill:{alignSelf:'flex-start',maxWidth:'100%',backgroundColor:'#FDFCF8',paddingHorizontal:10,paddingVertical:5,borderRadius:16},
   supplierBusinessText:{fontSize:11,fontWeight:'700',color:PURPLE},
   supplierTags:{flexDirection:'row',flexWrap:'wrap',gap:5,marginTop:2},
-  supplierTag:{backgroundColor:'#F3EDFF',color:'#292044',fontSize:11,fontWeight:'600',paddingHorizontal:8,paddingVertical:5,borderRadius:14,overflow:'hidden'},
-  factoryIcon:{width:54,height:54,borderRadius:16,backgroundColor:'#F8F3FF',borderWidth:1,borderColor:'#F0E7FA',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  supplierTag:{backgroundColor:'#FDFCF8',color:'#17181C',fontSize:11,fontWeight:'600',paddingHorizontal:8,paddingVertical:5,borderRadius:14,overflow:'hidden'},
+  factoryIcon:{width:54,height:54,borderRadius:16,backgroundColor:'#FDFCF8',borderWidth:1,borderColor:'#F8E0C8',alignItems:'center',justifyContent:'center',overflow:'hidden'},
   supplierLogo:{width:'100%',height:'100%'},
   supplierName:{fontSize:19,fontWeight: '700',color:ui.ink,letterSpacing:-.3},
   locationRow:{flexDirection:'row',alignItems:'center',gap:4,marginTop:3},
@@ -1462,48 +1462,48 @@ const styles = StyleSheet.create({
   profileButton:{minHeight:42,paddingHorizontal:10,borderWidth:1,borderColor:PURPLE,borderRadius:12,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3,backgroundColor:'#FFFFFF'},
   profileButtonText:{fontSize: 12,fontWeight: '700',color:PURPLE},
   tagsRow:{display:'none'},
-  tagsText:{fontSize: 13,color:'#747C87',fontWeight:'500'},
-  bottomNav:{minHeight:75,backgroundColor:ui.surface,borderTopWidth:1,borderTopColor:'#E6E8ED',paddingTop:7,paddingHorizontal:5,flexDirection:'row',alignItems:'center',justifyContent:'space-around'},
+  tagsText:{fontSize: 13,color:'#5C5852',fontWeight:'500'},
+  bottomNav:{minHeight:75,backgroundColor:ui.surface,borderTopWidth:1,borderTopColor:'#E9DCCB',paddingTop:7,paddingHorizontal:5,flexDirection:'row',alignItems:'center',justifyContent:'space-around'},
   navItem:{minWidth:61,minHeight:61,borderRadius:18,alignItems:'center',justifyContent:'center',paddingHorizontal:8,paddingVertical:5,gap:2},
   navItemActive:{backgroundColor:ui.accentSoft},
   navLabel:{fontSize: 12,color:ui.muted,fontWeight:'600'},
   navLabelActive:{color:PURPLE,fontWeight: '700'},
-  loadingCard:{minHeight:100,borderRadius:22,borderWidth:1,borderColor:'#E7E8ED',backgroundColor:ui.surface,alignItems:'center',justifyContent:'center',gap:9},
+  loadingCard:{minHeight:100,borderRadius:22,borderWidth:1,borderColor:'#E9DCCB',backgroundColor:ui.surface,alignItems:'center',justifyContent:'center',gap:9},
   loadingText:{fontSize:13,color:ui.muted},
-  emptyState:{backgroundColor:ui.surface,borderRadius:22,borderWidth:1,borderColor:'#E7E8ED',padding:25,alignItems:'center',gap:10},
+  emptyState:{backgroundColor:ui.surface,borderRadius:22,borderWidth:1,borderColor:'#E9DCCB',padding:25,alignItems:'center',gap:10},
   emptyTitle:{fontSize:17,fontWeight: '700',color:ui.ink},
   emptyText:{fontSize:13,color:ui.muted,textAlign:'center',lineHeight:20},
   retryButton:{paddingHorizontal:18,paddingVertical:11,borderRadius:12,backgroundColor:ui.accentSoft,marginTop:4},
   retryText:{fontSize:13,color:PURPLE,fontWeight: '700'},
-  modalBackdrop:{flex:1,backgroundColor:'rgba(13,10,22,.48)',justifyContent:'flex-end'},
+  modalBackdrop:{flex:1,backgroundColor:'rgba(23, 24, 28,.48)',justifyContent:'flex-end'},
   sheet:{backgroundColor:ui.surface,borderTopLeftRadius:28,borderTopRightRadius:28,paddingHorizontal:22,paddingTop:12,paddingBottom:28},
-  dragHandle:{width:48,height:5,borderRadius:3,backgroundColor:'#D1D5DB',alignSelf:'center',marginBottom:17},
+  dragHandle:{width:48,height:5,borderRadius:3,backgroundColor:'#E9DCCB',alignSelf:'center',marginBottom:17},
   sheetHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,marginBottom:14},
   sheetTitle:{fontSize:18,fontWeight: '700',color:ui.ink,flex:1},
-  filterOption:{minHeight:54,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:1,borderBottomColor:'#F0F1F3'},
-  filterOptionText:{fontSize:15,color:'#3F4854',fontWeight:'600'},
+  filterOption:{minHeight:54,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:1,borderBottomColor:'#E9DCCB'},
+  filterOptionText:{fontSize:15,color:'#3F3D39',fontWeight:'600'},
   sheetActions:{flexDirection:'row',alignItems:'center',gap:12,marginTop:19},
-  clearButton:{height:50,paddingHorizontal:23,borderWidth:1,borderColor:'#E1E3E8',borderRadius:13,alignItems:'center',justifyContent:'center'},
-  clearText:{fontSize:14,color:'#515B67',fontWeight: '700'},
+  clearButton:{height:50,paddingHorizontal:23,borderWidth:1,borderColor:'#E9DCCB',borderRadius:13,alignItems:'center',justifyContent:'center'},
+  clearText:{fontSize:14,color:'#5C5852',fontWeight: '700'},
   applyButton:{height:50,flex:1,backgroundColor:PURPLE,borderRadius:13,alignItems:'center',justifyContent:'center'},
   applyText:{fontSize:15,color:ui.surface,fontWeight: '700'},
   profileSheet:{maxHeight:'88%',backgroundColor:ui.surface,borderTopLeftRadius:25,borderTopRightRadius:25,paddingHorizontal:20,paddingTop:22,paddingBottom:30},
-  profileSummary:{flexDirection:'row',alignItems:'center',gap:13,backgroundColor:'#F8F4FF',borderRadius:17,padding:13,marginBottom:19},
+  profileSummary:{flexDirection:'row',alignItems:'center',gap:13,backgroundColor:'#FDFCF8',borderRadius:17,padding:13,marginBottom:19},
   profileName:{fontSize:16,fontWeight: '700',color:ui.ink},
-  detailHeading:{fontSize: 13,fontWeight: '700',letterSpacing:.6,color:'#697381',marginBottom:9,marginTop:8},
-  description:{fontSize:14,color:'#4B5563',lineHeight:21,backgroundColor:'#F8F9FB',borderRadius:13,padding:13,marginBottom:14},
+  detailHeading:{fontSize: 13,fontWeight: '700',letterSpacing:.6,color:'#5C5852',marginBottom:9,marginTop:8},
+  description:{fontSize:14,color:'#3F3D39',lineHeight:21,backgroundColor:'#FDFCF8',borderRadius:13,padding:13,marginBottom:14},
   detailGrid:{flexDirection:'row',gap:10,marginBottom:15},
-  detailBox:{flex:1,backgroundColor:'#F8F9FB',borderRadius:13,padding:12},
-  catalogRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,padding:12,borderWidth:1,borderColor:'#E6E8ED',borderRadius:13,marginBottom:8},
+  detailBox:{flex:1,backgroundColor:'#FDFCF8',borderRadius:13,padding:12},
+  catalogRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,padding:12,borderWidth:1,borderColor:'#E9DCCB',borderRadius:13,marginBottom:8},
   catalogName:{fontSize:13,fontWeight: '700',color:ui.ink},
   catalogPrice:{fontSize:14,fontWeight: '700',color:PURPLE},
   directRfqButton:{minHeight:53,backgroundColor:PURPLE,borderRadius:14,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,marginTop:14},
   directRfqText:{fontSize:14,color:ui.surface,fontWeight: '700'},
   drawerLayer:{position:'absolute',left:0,right:0,zIndex:20,flexDirection:'row'},
-  drawerBackdrop:{flex:1,backgroundColor:'rgba(13,10,22,.38)'},
+  drawerBackdrop:{flex:1,backgroundColor:'rgba(23, 24, 28,.38)'},
   drawer:{width:'68%',maxWidth:320,backgroundColor:ui.surface,paddingTop:18,paddingHorizontal:14,elevation: 0,shadowColor:'#000',shadowOpacity: 0,shadowRadius:12,shadowOffset:{width:3,height:0}},
   drawerItem:{minHeight:49,borderRadius:12,marginBottom:3,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:14},
   drawerItemActive:{backgroundColor:PURPLE},
-  drawerItemText:{fontSize:15,fontWeight:'600',color:'#4B515B'},
+  drawerItemText:{fontSize:15,fontWeight:'600',color:'#3F3D39'},
   drawerItemTextActive:{color:ui.surface,fontWeight: '700'},
 });

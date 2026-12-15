@@ -201,7 +201,7 @@ export default function BuyerAddAddressScreen() {
             value={value}
             onChangeText={text => key === 'pincode' ? void handlePincodeChange(text) : setField(key, text as any)}
             placeholder={options?.placeholder || label}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#8F877D"
             keyboardType={options?.keyboardType || 'default'}
             multiline={options?.multiline}
             maxLength={options?.maxLength}
@@ -211,7 +211,7 @@ export default function BuyerAddAddressScreen() {
         </View>
         {fieldError ? <Text style={styles.fieldErrorText}>{fieldError}</Text> : null}
         {key === 'pincode' && pinLookupBusy ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 6 }}><ActivityIndicator size="small" color={CHECKOUT_PURPLE} /><Text style={styles.loadingText}>Finding locality, city, district and state...</Text></View> : null}
-        {key === 'pincode' && pinLookupMessage ? <Text style={{ color: '#6B7280', fontSize: 11, marginTop: 6 }}>{pinLookupMessage}</Text> : null}
+        {key === 'pincode' && pinLookupMessage ? <Text style={{ color: '#5C5852', fontSize: 11, marginTop: 6 }}>{pinLookupMessage}</Text> : null}
       </View>
     );
   };
@@ -296,7 +296,7 @@ export default function BuyerAddAddressScreen() {
             <Switch
               value={form.isDefault}
               onValueChange={val => setField('isDefault', val)}
-              trackColor={{ false: '#D1D5DB', true: CHECKOUT_PURPLE }}
+              trackColor={{ false: '#E9DCCB', true: CHECKOUT_PURPLE }}
               thumbColor="#FFFFFF"
             />
             <Text style={styles.defaultSwitchLabel}>Mark as Default</Text>
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#5C5852',
   },
   scroll: {
     flex: 1,
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   floatingLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#4B5563',
+    color: '#3F3D39',
   },
   requiredStar: {
     color: '#DC2626',
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
     justifyContent: 'center',
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     fontSize: 14,
-    color: '#111827',
+    color: '#17181C',
     padding: 0,
   },
   textInputMultiline: {
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
   defaultSwitchLabel: {
     fontSize: 13.5,
     fontWeight: '600',
-    color: '#111827',
+    color: '#17181C',
   },
   saveButton: {
     height: 48,

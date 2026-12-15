@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-const BRAND_PURPLE = '#5B13EC';
+const BRAND_PURPLE = '#D68B0E';
 const CARD_HEIGHT = 96;
 const CARD_GAP = 9;
 const SCROLL_SPEED_PX_PER_SEC = 26;
@@ -367,7 +367,7 @@ export const TrendingCreatorsSection = memo(function TrendingCreatorsSection({
           <MaterialCommunityIcons
             name="image-multiple-outline"
             size={19}
-            color="#8B819B"
+            color="#6E685F"
           />
           <Text style={styles.emptyText}>
             Approved supplier creator collections will appear here.
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 17.5,
     fontWeight: '800',
-    color: '#111827',
+    color: '#17181C',
     letterSpacing: -0.2,
   },
   viewAllBtn: {
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
     height: CARD_HEIGHT,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#C9C4BE',
+    backgroundColor: '#8F877D',
     position: 'relative',
     justifyContent: 'center',
   },
@@ -514,7 +514,7 @@ const styles = StyleSheet.create({
   skeletonCard: {
     height: CARD_HEIGHT,
     borderRadius: 12,
-    backgroundColor: '#EFEBF7',
+    backgroundColor: '#FDFCF8',
   },
   stateBox: {
     minHeight: 56,
@@ -550,8 +550,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#DDD5EA',
-    backgroundColor: '#FAF8FD',
+    borderColor: '#E9DCCB',
+    backgroundColor: '#FDFCF8',
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -560,6 +560,6 @@ const styles = StyleSheet.create({
   emptyText: {
     flex: 1,
     fontSize: 12,
-    color: '#6B7280',
+    color: '#5C5852',
   },
 });

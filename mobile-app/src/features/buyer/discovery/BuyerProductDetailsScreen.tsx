@@ -559,7 +559,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
             ? `${money(product.unitPrice, product.currency)}${product.maxUnitPrice != null && Number(product.maxUnitPrice) !== Number(product.unitPrice) ? ` – ${money(product.maxUnitPrice, product.currency)}` : ''}`
             : 'Price on request';
           return <Pressable key={product.id} style={s.relatedFeedCard} onPress={() => openProduct(product)}>
-            {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.relatedFeedImage} resizeMode="cover" /> : <View style={s.relatedFeedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#A59AB8"/></View>}
+            {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.relatedFeedImage} resizeMode="cover" /> : <View style={s.relatedFeedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#8F877D"/></View>}
             <Text numberOfLines={2} style={s.relatedName}>{product.name}</Text>
             <Text numberOfLines={1} style={s.relatedPrice}>{price}</Text>
             <Text style={s.relatedMoq}>MOQ: {product.moq || 'On request'} {product.businessCategory === 'Fabrics' ? 'm' : 'pcs'}</Text>
@@ -588,7 +588,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
               : 'Price on request';
             return (
               <Pressable key={product.id} style={s.relatedFeedCard} onPress={() => openProduct(product)}>
-                {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.vendorFeedImage} resizeMode="cover" /> : <View style={s.relatedFeedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#A59AB8"/></View>}
+                {photo ? <Image source={{ uri: imageUrl(photo) }} style={s.vendorFeedImage} resizeMode="cover" /> : <View style={s.relatedFeedPlaceholder}><MaterialCommunityIcons name="image-outline" size={28} color="#8F877D"/></View>}
                 <Text numberOfLines={2} style={s.relatedName}>{product.name}</Text>
                 <Text numberOfLines={1} style={s.relatedPrice}>{price}</Text>
                 <Text style={s.relatedMoq}>MOQ: {product.moq || 'On request'} {product.businessCategory === 'Fabrics' ? 'm' : 'pcs'}</Text>
@@ -704,13 +704,13 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
                   </View>
                 ))}
               </ScrollView>
-            ) : <MaterialCommunityIcons name="tshirt-crew-outline" size={70} color="#AAA"/>}
+            ) : <MaterialCommunityIcons name="tshirt-crew-outline" size={70} color="#8F877D"/>}
             <View style={s.galleryActions}>
               <Pressable onPress={() => void toggleProductWishlist()} style={s.offerActionButton} accessibilityRole="button" accessibilityLabel={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}>
-                <MaterialCommunityIcons name={isWishlisted ? 'heart' : 'heart-outline'} size={19} color={isWishlisted ? '#E11D48' : '#17152A'}/>
+                <MaterialCommunityIcons name={isWishlisted ? 'heart' : 'heart-outline'} size={19} color={isWishlisted ? '#E11D48' : '#17181C'}/>
               </Pressable>
               <Pressable onPress={() => void shareProduct()} style={s.offerActionButton} accessibilityRole="button" accessibilityLabel="Share product">
-                <MaterialCommunityIcons name="share-variant-outline" size={18} color="#17152A"/>
+                <MaterialCommunityIcons name="share-variant-outline" size={18} color="#17181C"/>
               </Pressable>
             </View>
           </View>
@@ -736,7 +736,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
           <View style={s.titleBlock}>
             <Pressable style={s.titleRow} onPress={() => setTitleExpanded(value => !value)}>
               <Text numberOfLines={titleExpanded ? undefined : 2} style={s.productName}>{item.name}</Text>
-              <MaterialCommunityIcons name={titleExpanded ? 'chevron-up' : 'chevron-down'} size={21} color="#1F2937" style={s.titleChevron}/>
+              <MaterialCommunityIcons name={titleExpanded ? 'chevron-up' : 'chevron-down'} size={21} color="#17181C" style={s.titleChevron}/>
             </Pressable>
             {titleExpanded && (
               <Text style={s.productSub}>{item.itemType} · {item.businessCategory || 'Product'}{item.gender ? ` · ${item.gender}` : ''}</Text>
@@ -861,7 +861,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
                 </Text>
               </View>
             </View>
-            <MaterialCommunityIcons name="chevron-right" size={20} color="#1F2937"/>
+            <MaterialCommunityIcons name="chevron-right" size={20} color="#17181C"/>
           </Pressable>
           {item.businessCategory === 'Trims' && <View style={s.trimQuickSpecs}>
             <View style={s.trimQuickHeader}><MaterialCommunityIcons name="tag-outline" size={20} color={P}/><Text style={s.trimQuickTitle}>Trim Specifications</Text><Pressable onPress={() => setTab('Details')}><Text style={s.trimViewDetails}>View details</Text></Pressable></View>
@@ -870,7 +870,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
           </View>}
           {!!supplier?.certifications?.length && <View style={s.certificationRow}>
             {supplier.certifications.slice(0, 3).map(cert => <View key={cert.id} style={s.certificationChip}>
-              <MaterialCommunityIcons name="check-decagram" size={16} color="#16804A"/>
+              <MaterialCommunityIcons name="check-decagram" size={16} color="#008F55"/>
               <Text numberOfLines={1} style={s.certificationText}>{cert.name}</Text>
             </View>)}
           </View>}
@@ -889,19 +889,19 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
             <Text style={s.orderProtectionSubtitle}>Support for your order, payment and product-related concerns.</Text>
             <View style={s.protectionBenefits}>
               <View style={s.protectionBenefit}>
-                <MaterialCommunityIcons name="shield-check-outline" size={23} color="#16833B"/>
+                <MaterialCommunityIcons name="shield-check-outline" size={23} color="#008F55"/>
                 <Text style={s.protectionBenefitText}>Secure{ '\n' }payments</Text>
               </View>
               <View style={s.protectionBenefit}>
-                <MaterialCommunityIcons name="cash-refund" size={23} color="#16833B"/>
+                <MaterialCommunityIcons name="cash-refund" size={23} color="#008F55"/>
                 <Text style={s.protectionBenefitText}>Payment{ '\n' }assistance</Text>
               </View>
               <View style={s.protectionBenefit}>
-                <MaterialCommunityIcons name="clock-time-four-outline" size={23} color="#16833B"/>
+                <MaterialCommunityIcons name="clock-time-four-outline" size={23} color="#008F55"/>
                 <Text style={s.protectionBenefitText}>Order{ '\n' }support</Text>
               </View>
               <View style={[s.protectionBenefit, s.protectionBenefitLast]}>
-                <MaterialCommunityIcons name="lock-outline" size={23} color="#16833B"/>
+                <MaterialCommunityIcons name="lock-outline" size={23} color="#008F55"/>
                 <Text style={s.protectionBenefitText}>Data{ '\n' }privacy</Text>
               </View>
             </View>
@@ -916,7 +916,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
               accessibilityLabel="View all key attributes"
             >
               <Text style={s.panelTitle}>Key attributes</Text>
-              {keyAttributes.length > 10 && <MaterialCommunityIcons name="chevron-right" size={22} color="#292929"/>}
+              {keyAttributes.length > 10 && <MaterialCommunityIcons name="chevron-right" size={22} color="#17181C"/>}
             </Pressable>
             <View style={s.keyAttributesGrid}>
               {keyAttributes.slice(0, 10).map(([label, value], index, visibleAttributes) => <View key={`${label}-${index}`} style={[
@@ -943,23 +943,23 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
           <View style={s.supplierCompanySection}>
             <View style={s.companyIdentity}>
               <View style={s.companyLogoWrap}>
-                {companyLogo ? <Image source={{ uri: imageUrl(companyLogo.url) }} style={s.companyLogo} resizeMode="contain"/> : <MaterialCommunityIcons name="factory" size={32} color="#278A5B"/>}
+                {companyLogo ? <Image source={{ uri: imageUrl(companyLogo.url) }} style={s.companyLogo} resizeMode="contain"/> : <MaterialCommunityIcons name="factory" size={32} color="#008F55"/>}
               </View>
               <View style={s.companyIdentityText}>
                 <Text numberOfLines={2} style={s.companyName}>{org?.name || 'Supplier company'}</Text>
                 <Text numberOfLines={2} style={s.companyType}>{org?.businessType || 'Manufacturer / Supplier'}</Text>
                 {!!supplier?.yearsInBusiness && <Text style={s.companyMeta}>{supplier.yearsInBusiness} years in business</Text>}
-                <Text style={s.companyLocation}><MaterialCommunityIcons name="map-marker-outline" size={13} color="#666"/> Located in {org?.country || 'Location not provided'}</Text>
+                <Text style={s.companyLocation}><MaterialCommunityIcons name="map-marker-outline" size={13} color="#5C5852"/> Located in {org?.country || 'Location not provided'}</Text>
               </View>
               {verified && <View style={s.companyVerifiedBadge}>
-                <MaterialCommunityIcons name="check-circle" size={13} color="#16804A"/>
+                <MaterialCommunityIcons name="check-circle" size={13} color="#008F55"/>
                 <Text style={s.companyVerifiedText}>Verified</Text>
               </View>}
             </View>
             <View style={s.companyOverview}>
               <View style={s.companyOverviewHeading}>
                 <Text style={s.companyOverviewTitle}>Company overview</Text>
-                <MaterialCommunityIcons name="information-outline" size={14} color="#777"/>
+                <MaterialCommunityIcons name="information-outline" size={14} color="#5C5852"/>
               </View>
               <View style={s.companyStats}>
                 <View style={s.companyStat}>
@@ -1027,7 +1027,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
           <View style={s.panel}>
             <View style={s.sectionTitleRow}><MaterialCommunityIcons name="text-box-outline" size={21} color={P}/><Text style={s.panelTitle}>Product Description</Text></View>
             <Text style={s.description}>{item.description || 'The supplier has not added a product description yet.'}</Text>
-            {!!item.customization && <View style={s.featureBadge}><MaterialCommunityIcons name="check-circle" size={16} color="#16804A"/><Text style={s.featureText}>Customization available</Text></View>}
+            {!!item.customization && <View style={s.featureBadge}><MaterialCommunityIcons name="check-circle" size={16} color="#008F55"/><Text style={s.featureText}>Customization available</Text></View>}
           </View>
           {!!item.productDetails?.customizationOptions?.length && <View style={s.panel}>
             <Text style={s.panelTitle}>Customization Options</Text>
@@ -1061,7 +1061,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
           {!!(supplier?.certifications?.length || capabilityCertifications?.length) && <View style={s.panel}>
             <View style={s.sectionTitleRow}><MaterialCommunityIcons name="certificate-outline" size={21} color={P}/><Text style={s.panelTitle}>Verified Certifications</Text></View>
             <View style={s.chipWrap}>
-              {[...(supplier?.certifications || []).map(c => c.name), ...(capabilityCertifications || [])].filter((v, i, a) => !!v && a.indexOf(v) === i).map(value => <View key={value} style={s.certChip}><MaterialCommunityIcons name="check-decagram" size={16} color="#16804A"/><Text style={s.optionText}>{value}</Text></View>)}
+              {[...(supplier?.certifications || []).map(c => c.name), ...(capabilityCertifications || [])].filter((v, i, a) => !!v && a.indexOf(v) === i).map(value => <View key={value} style={s.certChip}><MaterialCommunityIcons name="check-decagram" size={16} color="#008F55"/><Text style={s.optionText}>{value}</Text></View>)}
             </View>
           </View>}
           {!!supplier?.machineryEquipment?.length && <View style={s.panel}>
@@ -1162,7 +1162,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
                 <Text style={s.keyAttributesModalSubtitle}>{keyAttributes.length} product specifications</Text>
               </View>
               <Pressable style={s.keyAttributesModalClose} onPress={() => setKeyAttributesModalOpen(false)} accessibilityRole="button" accessibilityLabel="Close">
-                <MaterialCommunityIcons name="close" size={21} color="#30264A" />
+                <MaterialCommunityIcons name="close" size={21} color="#17181C" />
               </Pressable>
             </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.keyAttributesModalContent}>
@@ -1183,7 +1183,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
       <Modal visible={reviewModal} transparent animationType="slide" onRequestClose={() => setReviewModal(false)}>
         <View style={s.reviewOverlay}>
           <View style={s.reviewModalCard}>
-            <View style={s.sectionHead}><Text style={s.panelTitle}>Review this Product</Text><Pressable onPress={() => setReviewModal(false)}><MaterialCommunityIcons name="close" size={22} color="#6B6578"/></Pressable></View>
+            <View style={s.sectionHead}><Text style={s.panelTitle}>Review this Product</Text><Pressable onPress={() => setReviewModal(false)}><MaterialCommunityIcons name="close" size={22} color="#5C5852"/></Pressable></View>
             <Text style={s.muted}>Only buyers with a completed order can submit a verified review.</Text>
             <View style={s.reviewStarsPicker}>{[1,2,3,4,5].map(value => <Pressable key={value} onPress={() => setReviewRating(value)}><MaterialCommunityIcons name={value <= reviewRating ? 'star' : 'star-outline'} size={30} color="#F28A00"/></Pressable>)}</View>
             <TextInput value={reviewComment} onChangeText={setReviewComment} placeholder="Share your product experience…" multiline maxLength={3000} style={s.reviewInput}/>
@@ -1202,7 +1202,7 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
                 <Text style={s.factoryModalSubtitle}>{selectedFactoryPhoto ? 'Supplier-uploaded factory image' : `${factoryPhotos.length} factory ${factoryPhotos.length === 1 ? 'photo' : 'photos'}`}</Text>
               </View>
               <Pressable onPress={() => { if (selectedFactoryPhoto) setSelectedFactoryPhoto(null); else setFactoryGalleryOpen(false); }} style={s.factoryModalClose}>
-                <MaterialCommunityIcons name={selectedFactoryPhoto ? 'arrow-left' : 'close'} size={22} color="#30264A"/>
+                <MaterialCommunityIcons name={selectedFactoryPhoto ? 'arrow-left' : 'close'} size={22} color="#17181C"/>
               </Pressable>
             </View>
             {selectedFactoryPhoto ? <Image source={{ uri: imageUrl(selectedFactoryPhoto.url) }} style={s.factoryModalFullImage} resizeMode="contain"/> : <ScrollView contentContainerStyle={s.factoryModalGrid} showsVerticalScrollIndicator={false}>
@@ -1220,11 +1220,11 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
             <View style={s.variantHandle} />
             <View style={s.variantHeader}>
               <Text style={s.variantTitle}>{productCategory === 'Garments' ? 'Select Variant' : productCategory === 'Fabrics' ? 'Select Fabric Option' : 'Select Trim Option'}</Text>
-              <Pressable onPress={() => setVariantSheetOpen(false)} hitSlop={10}><MaterialCommunityIcons name="close" size={23} color="#252239" /></Pressable>
+              <Pressable onPress={() => setVariantSheetOpen(false)} hitSlop={10}><MaterialCommunityIcons name="close" size={23} color="#17181C" /></Pressable>
             </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.variantContent}>
               <View style={s.variantProductRow}>
-                {item?.imageUrl ? <Image source={{ uri: imageUrl(item.imageUrl) }} style={s.variantProductImage} resizeMode="cover" /> : <View style={s.variantProductImage}><MaterialCommunityIcons name="image-outline" size={28} color="#A6A0B2" /></View>}
+                {item?.imageUrl ? <Image source={{ uri: imageUrl(item.imageUrl) }} style={s.variantProductImage} resizeMode="cover" /> : <View style={s.variantProductImage}><MaterialCommunityIcons name="image-outline" size={28} color="#8F877D" /></View>}
                 <View style={{ flex: 1, gap: 3 }}>
                   <Text numberOfLines={2} style={s.variantProductName}>{item?.name}</Text>
                   <Text style={s.variantPrice}>{money(item?.unitPrice, item?.currency)} / {unit}</Text>
@@ -1248,9 +1248,9 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
                   <Text style={s.variantSizeLabel}>{size}</Text>
                   <Text style={s.variantUnitPrice}>{money(item?.unitPrice, item?.currency)} / {unit}</Text>
                   <View style={s.variantCounter}>
-                    <Pressable onPress={() => setVariantSizeQuantities(old => ({ ...old, [size]: Math.max(0, (Number(old[size]) || 0) - 1) }))} style={s.variantCounterButton}><MaterialCommunityIcons name="minus" size={17} color="#29243A" /></Pressable>
+                    <Pressable onPress={() => setVariantSizeQuantities(old => ({ ...old, [size]: Math.max(0, (Number(old[size]) || 0) - 1) }))} style={s.variantCounterButton}><MaterialCommunityIcons name="minus" size={17} color="#17181C" /></Pressable>
                     <TextInput value={variantSizeQuantities[size] ? String(variantSizeQuantities[size]) : ''} placeholder="0" keyboardType="number-pad" onChangeText={value => setVariantSizeQuantities(old => ({ ...old, [size]: Math.min(100000, Math.max(0, Math.floor(Number(value.replace(/[^0-9]/g, '')) || 0))) }))} style={s.variantCounterInput} />
-                    <Pressable onPress={() => setVariantSizeQuantities(old => ({ ...old, [size]: Math.min(100000, (Number(old[size]) || 0) + 1) }))} style={s.variantCounterButton}><MaterialCommunityIcons name="plus" size={17} color="#29243A" /></Pressable>
+                    <Pressable onPress={() => setVariantSizeQuantities(old => ({ ...old, [size]: Math.min(100000, (Number(old[size]) || 0) + 1) }))} style={s.variantCounterButton}><MaterialCommunityIcons name="plus" size={17} color="#17181C" /></Pressable>
                   </View>
                 </View>)}
               </> : <>
@@ -1272,9 +1272,9 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
                 <View style={s.variantQuantityRow}>
                   <Text style={s.variantMoq}>Minimum {variantMinQty.toLocaleString('en-IN')} {pluralizeUnit(unit, variantMinQty)}</Text>
                   <View style={s.variantCounter}>
-                    <Pressable onPress={() => setVariantQuantity(value => Math.max(0, value - 1))} style={s.variantCounterButton}><MaterialCommunityIcons name="minus" size={17} color="#29243A" /></Pressable>
+                    <Pressable onPress={() => setVariantQuantity(value => Math.max(0, value - 1))} style={s.variantCounterButton}><MaterialCommunityIcons name="minus" size={17} color="#17181C" /></Pressable>
                     <TextInput value={variantQuantity ? String(variantQuantity) : ''} placeholder="0" keyboardType="number-pad" onChangeText={value => setVariantQuantity(Math.min(100000, Math.max(0, Math.floor(Number(value.replace(/[^0-9]/g, '')) || 0))))} style={s.variantCounterInput} />
-                    <Pressable onPress={() => setVariantQuantity(value => Math.min(100000, value + 1))} style={s.variantCounterButton}><MaterialCommunityIcons name="plus" size={17} color="#29243A" /></Pressable>
+                    <Pressable onPress={() => setVariantQuantity(value => Math.min(100000, value + 1))} style={s.variantCounterButton}><MaterialCommunityIcons name="plus" size={17} color="#17181C" /></Pressable>
                   </View>
                 </View>
               </>}
@@ -1293,8 +1293,8 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
       </Modal>
       <View style={[s.bottomActions, { paddingBottom: Math.max(insets.bottom, 10) }]}>
         <Pressable style={s.addCartAction} onPress={openVariantSheet} disabled={cartBusy} accessibilityRole="button" accessibilityLabel={cartDone ? 'Done' : 'Add to cart'}>
-          {cartDone ? <MaterialCommunityIcons name="check-circle" size={19} color="#15803D"/> : !cartBusy ? <MaterialCommunityIcons name="cart-plus" size={19} color={P}/> : null}
-          <Text style={[s.addCartText, cartDone && { color: '#15803D' }]}>{cartDone ? 'Done' : cartBusy ? 'Adding...' : 'Add to Cart'}</Text>
+          {cartDone ? <MaterialCommunityIcons name="check-circle" size={19} color="#008F55"/> : !cartBusy ? <MaterialCommunityIcons name="cart-plus" size={19} color={P}/> : null}
+          <Text style={[s.addCartText, cartDone && { color: '#008F55' }]}>{cartDone ? 'Done' : cartBusy ? 'Adding...' : 'Add to Cart'}</Text>
         </Pressable>
         <Pressable style={s.inquiryButton} onPress={sendInquiry} accessibilityRole="button" accessibilityLabel="Order now">
           <Text style={s.inquiryText}>Order Now</Text>
@@ -1307,12 +1307,12 @@ export default function BuyerProductDetailsScreen({ guestMode = false }: { guest
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FFFFFF' },
   content: { padding: 13, paddingBottom: 104, gap: 11 },
-  tabs: { flexDirection: 'row', backgroundColor: '#EFECF7', borderRadius: 24, padding: 4, gap: 4 },
+  tabs: { flexDirection: 'row', backgroundColor: '#FDFCF8', borderRadius: 24, padding: 4, gap: 4 },
   tab: { flex: 1, minHeight: 39, alignItems: 'center', justifyContent: 'center', borderRadius: 21 },
   tabActive: { backgroundColor: P },
-  tabText: { color: '#252239', fontSize: 13, fontWeight: '800' },
+  tabText: { color: '#17181C', fontSize: 13, fontWeight: '800' },
   tabTextActive: { color: '#fff' },
-  gallery: { height: 390, marginHorizontal: -13, marginTop: -13, backgroundColor: '#F3EFEA', overflow: 'hidden', alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  gallery: { height: 390, marginHorizontal: -13, marginTop: -13, backgroundColor: '#E9DCCB', overflow: 'hidden', alignItems: 'center', justifyContent: 'center', position: 'relative' },
   galleryActions: { position: 'absolute', right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
   heroImage: { width: '100%', height: '100%' },
    galleryActionButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
@@ -1326,229 +1326,229 @@ const s = StyleSheet.create({
   offerTagIcon: { transform: [{ rotate: '-25deg' }] },
   offerBadgeText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900', letterSpacing: 0.3 },
   offerMessageWrap: { flex: 1, minWidth: 0, paddingHorizontal: 11, justifyContent: 'center' },
-  offerMessage: { color: '#111827', fontSize: 13, fontWeight: '700' },
+  offerMessage: { color: '#17181C', fontSize: 13, fontWeight: '700' },
   offerChevron: { marginRight: 10 },
   thumbnails: { gap: 9, paddingVertical: 5 },
-  thumbnail: { width: 68, height: 68, borderRadius: 8, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden', backgroundColor: '#F8F8FA' },
+  thumbnail: { width: 68, height: 68, borderRadius: 8, borderWidth: 1, borderColor: '#E9DCCB', overflow: 'hidden', backgroundColor: '#FDFCF8' },
   thumbnailActive: { borderWidth: 2, borderColor: P },
   thumbnailImage: { width: '100%', height: '100%', resizeMode: 'cover' },
-  moreThumbCard: { height: 68, paddingHorizontal: 12, borderRadius: 8, backgroundColor: '#F5F6F8', borderWidth: 1, borderColor: '#ECEEF2', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
-  moreThumbText: { color: '#111827', fontSize: 12.5, fontWeight: '700', textDecorationLine: 'underline' },
+  moreThumbCard: { height: 68, paddingHorizontal: 12, borderRadius: 8, backgroundColor: '#FDFCF8', borderWidth: 1, borderColor: '#E9DCCB', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  moreThumbText: { color: '#17181C', fontSize: 12.5, fontWeight: '700', textDecorationLine: 'underline' },
   titleBlock: { gap: 5 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  productName: { flex: 1, color: '#111827', fontSize: 16.5, lineHeight: 22, fontWeight: '500' },
+  productName: { flex: 1, color: '#17181C', fontSize: 16.5, lineHeight: 22, fontWeight: '500' },
   titleChevron: { marginTop: 2 },
-  productSub: { color: '#6B7280', fontSize: 12, fontWeight: '600' },
+  productSub: { color: '#5C5852', fontSize: 12, fontWeight: '600' },
   storeReviewsLinkWrap: { alignSelf: 'flex-start', paddingVertical: 2 },
-  storeReviewsLink: { color: '#111827', fontSize: 12.5, fontWeight: '500', textDecorationLine: 'underline' },
+  storeReviewsLink: { color: '#17181C', fontSize: 12.5, fontWeight: '500', textDecorationLine: 'underline' },
   ratingLine: { flexDirection: 'row', alignItems: 'center', gap: 7, flexWrap: 'wrap' },
   stars: { color: '#F28A00', fontSize: 17, letterSpacing: 1 },
-  ratingText: { color: '#403C50', fontSize: 11, fontWeight: '700' },
-  verticalDivider: { width: 1, height: 15, backgroundColor: '#D8D3E2', marginHorizontal: 2 },
-  pricePanel: { flexDirection: 'column', backgroundColor: '#F5F6F8', borderRadius: 12, paddingHorizontal: 13, paddingVertical: 13, gap: 11 },
+  ratingText: { color: '#17181C', fontSize: 11, fontWeight: '700' },
+  verticalDivider: { width: 1, height: 15, backgroundColor: '#E9DCCB', marginHorizontal: 2 },
+  pricePanel: { flexDirection: 'column', backgroundColor: '#FDFCF8', borderRadius: 12, paddingHorizontal: 13, paddingVertical: 13, gap: 11 },
   pricePanelHeader: { flexDirection: 'row', alignItems: 'center' },
   priceOfferBadge: { alignSelf: 'flex-start', backgroundColor: '#DE1B28', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3.5 },
   priceOfferBadgeText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '700', letterSpacing: 0.1 },
   pricePanelContent: { flexDirection: 'row', alignItems: 'stretch' },
-  priceTier: { flex: 1, minWidth: 0, alignItems: 'flex-start', justifyContent: 'center', borderRightWidth: 1, borderRightColor: '#DFE1E6', paddingHorizontal: 7 },
+  priceTier: { flex: 1, minWidth: 0, alignItems: 'flex-start', justifyContent: 'center', borderRightWidth: 1, borderRightColor: '#E9DCCB', paddingHorizontal: 7 },
   priceTierFirst: { paddingLeft: 0 },
   priceTierLast: { borderRightWidth: 0, paddingRight: 0 },
   tierPriceRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'nowrap', gap: 3, maxWidth: '100%' },
-  supplierQuickCard: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', padding: 12 },
-  supplierQuickMark: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#F3EEFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  supplierQuickCard: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E9DCCB', padding: 12 },
+  supplierQuickMark: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   supplierQuickInfo: { flex: 1, minWidth: 0, gap: 4 },
-  supplierQuickName: { color: '#111827', fontSize: 13.5, fontWeight: '700' },
-  supplierYearsBadge: { alignSelf: 'flex-start', backgroundColor: '#EDF2FF', borderRadius: 4, paddingHorizontal: 7, paddingVertical: 2.5 },
-  supplierYearsText: { color: '#3B5BDB', fontSize: 11, fontWeight: '600' },
-  trimQuickSpecs: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9E3F2', borderRadius: 14, padding: 13, marginTop: 13, gap: 8 },
+  supplierQuickName: { color: '#17181C', fontSize: 13.5, fontWeight: '700' },
+  supplierYearsBadge: { alignSelf: 'flex-start', backgroundColor: '#FDFCF8', borderRadius: 4, paddingHorizontal: 7, paddingVertical: 2.5 },
+  supplierYearsText: { color: '#B87409', fontSize: 11, fontWeight: '600' },
+  trimQuickSpecs: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 14, padding: 13, marginTop: 13, gap: 8 },
   trimQuickHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  trimQuickTitle: { flex: 1, color: '#1B1830', fontSize: 14, fontWeight: '900' },
+  trimQuickTitle: { flex: 1, color: '#17181C', fontSize: 14, fontWeight: '900' },
   trimViewDetails: { color: P, fontSize: 11, fontWeight: '800' },
   trimQuickGrid: { gap: 0 },
   trimColorRow: { gap: 7, paddingTop: 8 },
-  trimColorLabel: { color: '#777185', fontSize: 11, fontWeight: '700' },
+  trimColorLabel: { color: '#5C5852', fontSize: 11, fontWeight: '700' },
   trimColorChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  trimColorChip: { backgroundColor: '#F4F0FA', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
-  trimColorChipText: { color: '#3D3154', fontSize: 11, fontWeight: '700' }, 
-  price: { color: '#111827', fontSize: 22, fontWeight: '900', letterSpacing: -0.3 },
-  originalPrice: { color: '#8E95A2', fontSize: 14, fontWeight: '500', textDecorationLine: 'line-through', letterSpacing: -0.2, flexShrink: 1 },
-  priceCaption: { color: '#374151', fontSize: 12.5, fontWeight: '500', marginTop: 4 },
+  trimColorChip: { backgroundColor: '#FDFCF8', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
+  trimColorChipText: { color: '#17181C', fontSize: 11, fontWeight: '700' }, 
+  price: { color: '#17181C', fontSize: 22, fontWeight: '900', letterSpacing: -0.3 },
+  originalPrice: { color: '#6E685F', fontSize: 14, fontWeight: '500', textDecorationLine: 'line-through', letterSpacing: -0.2, flexShrink: 1 },
+  priceCaption: { color: '#3F3D39', fontSize: 12.5, fontWeight: '500', marginTop: 4 },
   certificationRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   certificationChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F0F8FF', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 7, maxWidth: '48%' },
-  certificationText: { color: '#35516F', fontSize: 10, fontWeight: '800', flexShrink: 1 },
-  supplierStrip: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', padding: 12, borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2' },
-  sizeSection: { backgroundColor: '#fff', borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2', padding: 13, gap: 10 },
-  orderProtection: { backgroundColor: '#fff', borderRadius: 12, padding: 12, gap: 9, borderTopWidth: 1, borderTopColor: '#F0EDF4', borderBottomWidth: 1, borderBottomColor: '#F0EDF4' },
+  certificationText: { color: '#008F55', fontSize: 10, fontWeight: '800', flexShrink: 1 },
+  supplierStrip: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', padding: 12, borderRadius: 13, borderWidth: 1, borderColor: '#E9DCCB' },
+  sizeSection: { backgroundColor: '#fff', borderRadius: 13, borderWidth: 1, borderColor: '#E9DCCB', padding: 13, gap: 10 },
+  orderProtection: { backgroundColor: '#fff', borderRadius: 12, padding: 12, gap: 9, borderTopWidth: 1, borderTopColor: '#E9DCCB', borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
   orderProtectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  orderProtectionTitle: { color: '#242424', fontSize: 15, fontWeight: '900' },
-  orderProtectionSubtitle: { color: '#777', fontSize: 10, lineHeight: 15 },
-  protectionBenefits: { flexDirection: 'row', backgroundColor: '#F7F7F7', borderRadius: 10, paddingVertical: 11, paddingHorizontal: 3 },
-  protectionBenefit: { flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 7, borderRightWidth: 1, borderRightColor: '#DADADA', paddingHorizontal: 3 },
+  orderProtectionTitle: { color: '#17181C', fontSize: 15, fontWeight: '900' },
+  orderProtectionSubtitle: { color: '#5C5852', fontSize: 10, lineHeight: 15 },
+  protectionBenefits: { flexDirection: 'row', backgroundColor: '#FDFCF8', borderRadius: 10, paddingVertical: 11, paddingHorizontal: 3 },
+  protectionBenefit: { flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 7, borderRightWidth: 1, borderRightColor: '#E9DCCB', paddingHorizontal: 3 },
   protectionBenefitLast: { borderRightWidth: 0 },
-  protectionBenefitText: { color: '#333', fontSize: 9, lineHeight: 12, textAlign: 'center' },
-  paymentMethodsNote: { color: '#888', fontSize: 9, lineHeight: 13 },
+  protectionBenefitText: { color: '#17181C', fontSize: 9, lineHeight: 12, textAlign: 'center' },
+  paymentMethodsNote: { color: '#6E685F', fontSize: 9, lineHeight: 13 },
   keyAttributesSection: { backgroundColor: '#fff', borderRadius: 10, padding: 11, gap: 9 },
   keyAttributesHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  keyAttributesGrid: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#F7F7F7', borderRadius: 9, overflow: 'hidden' },
+  keyAttributesGrid: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#FDFCF8', borderRadius: 9, overflow: 'hidden' },
   keyAttributeCell: { width: '50%', minHeight: 68, paddingHorizontal: 13, paddingVertical: 10, justifyContent: 'center' },
-  keyAttributeCellLeft: { borderRightWidth: 1, borderRightColor: '#DADADA' },
-  keyAttributeCellBottom: { borderBottomWidth: 1, borderBottomColor: '#DADADA' },
-  keyAttributesModalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(17, 14, 28, 0.42)' },
+  keyAttributeCellLeft: { borderRightWidth: 1, borderRightColor: '#E9DCCB' },
+  keyAttributeCellBottom: { borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
+  keyAttributesModalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(23, 24, 28, 0.42)' },
   keyAttributesModalBackdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   keyAttributesModalSheet: { maxHeight: '82%', minHeight: '42%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 10, paddingHorizontal: 16, gap: 13 },
-  keyAttributesModalHandle: { alignSelf: 'center', width: 42, height: 4, borderRadius: 3, backgroundColor: '#D7D3DE' },
-  keyAttributesModalHeader: { flexDirection: 'row', alignItems: 'center', paddingBottom: 11, borderBottomWidth: 1, borderBottomColor: '#EEEAF3' },
-  keyAttributesModalTitle: { color: '#191629', fontSize: 18, fontWeight: '900' },
-  keyAttributesModalSubtitle: { color: '#777185', fontSize: 11, fontWeight: '500' },
-  keyAttributesModalClose: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F3F0F8', alignItems: 'center', justifyContent: 'center' },
+  keyAttributesModalHandle: { alignSelf: 'center', width: 42, height: 4, borderRadius: 3, backgroundColor: '#E9DCCB' },
+  keyAttributesModalHeader: { flexDirection: 'row', alignItems: 'center', paddingBottom: 11, borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
+  keyAttributesModalTitle: { color: '#17181C', fontSize: 18, fontWeight: '900' },
+  keyAttributesModalSubtitle: { color: '#5C5852', fontSize: 11, fontWeight: '500' },
+  keyAttributesModalClose: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
   keyAttributesModalContent: { paddingBottom: 8 },
-  deliveryPanel: { backgroundColor: '#fff', borderRadius: 10, padding: 12, gap: 10, borderTopWidth: 5, borderTopColor: '#F1F0F5', borderBottomWidth: 5, borderBottomColor: '#F1F0F5' },
+  deliveryPanel: { backgroundColor: '#fff', borderRadius: 10, padding: 12, gap: 10, borderTopWidth: 5, borderTopColor: '#FDFCF8', borderBottomWidth: 5, borderBottomColor: '#FDFCF8' },
   deliveryHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  deliveryTitle: { color: '#292929', fontSize: 14, fontWeight: '900' },
-  deliveryCaption: { color: '#555', fontSize: 10, marginTop: 1 },
-  deliveryTierRow: { flexDirection: 'row', backgroundColor: '#F7F7F7', borderRadius: 8, paddingVertical: 12, paddingHorizontal: 5 },
-  deliveryTier: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, borderRightWidth: 1, borderRightColor: '#DADADA', gap: 6 },
+  deliveryTitle: { color: '#17181C', fontSize: 14, fontWeight: '900' },
+  deliveryCaption: { color: '#3F3D39', fontSize: 10, marginTop: 1 },
+  deliveryTierRow: { flexDirection: 'row', backgroundColor: '#FDFCF8', borderRadius: 8, paddingVertical: 12, paddingHorizontal: 5 },
+  deliveryTier: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, borderRightWidth: 1, borderRightColor: '#E9DCCB', gap: 6 },
   deliveryTierLast: { borderRightWidth: 0 },
-  deliveryDays: { color: '#16804A', fontSize: 13, fontWeight: '900', textAlign: 'center' },
-  deliveryQuantity: { color: '#777', fontSize: 10, textAlign: 'center' },
-  deliveryNote: { color: '#333', fontSize: 10, lineHeight: 15 },
-  supplierCompanySection: { backgroundColor: '#F0EFF3', borderRadius: 10, padding: 11, gap: 10, borderTopWidth: 5, borderTopColor: '#F7F6FA', borderBottomWidth: 5, borderBottomColor: '#F7F6FA' },
+  deliveryDays: { color: '#008F55', fontSize: 13, fontWeight: '900', textAlign: 'center' },
+  deliveryQuantity: { color: '#5C5852', fontSize: 10, textAlign: 'center' },
+  deliveryNote: { color: '#17181C', fontSize: 10, lineHeight: 15 },
+  supplierCompanySection: { backgroundColor: '#FDFCF8', borderRadius: 10, padding: 11, gap: 10, borderTopWidth: 5, borderTopColor: '#FDFCF8', borderBottomWidth: 5, borderBottomColor: '#FDFCF8' },
   companyIdentity: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  companyLogoWrap: { width: 53, height: 53, borderRadius: 7, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E7E4EA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  companyLogoWrap: { width: 53, height: 53, borderRadius: 7, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E9DCCB', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   companyLogo: { width: '92%', height: '92%' },
   companyIdentityText: { flex: 1, minWidth: 0, gap: 3 },
-  companyName: { color: '#202020', fontSize: 14, fontWeight: '900', textDecorationLine: 'underline' },
-  companyType: { color: '#303030', fontSize: 11, fontWeight: '700' },
-  companyMeta: { color: '#555', fontSize: 10 },
-  companyLocation: { color: '#555', fontSize: 10, marginTop: 1 },
-  companyVerifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: '#A7D9B8', borderRadius: 12, backgroundColor: '#F0FAF3' },
-  companyVerifiedText: { color: '#16804A', fontSize: 11, fontWeight: '800' },
+  companyName: { color: '#17181C', fontSize: 14, fontWeight: '900', textDecorationLine: 'underline' },
+  companyType: { color: '#17181C', fontSize: 11, fontWeight: '700' },
+  companyMeta: { color: '#3F3D39', fontSize: 10 },
+  companyLocation: { color: '#3F3D39', fontSize: 10, marginTop: 1 },
+  companyVerifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: '#B6E0CB', borderRadius: 12, backgroundColor: '#E8F6EF' },
+  companyVerifiedText: { color: '#008F55', fontSize: 11, fontWeight: '800' },
   companyOverview: { backgroundColor: '#FFFFFF', borderRadius: 9, padding: 10, gap: 9 },
   companyOverviewHeading: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  companyOverviewTitle: { color: '#242424', fontSize: 12, fontWeight: '900' },
+  companyOverviewTitle: { color: '#17181C', fontSize: 12, fontWeight: '900' },
   companyStats: { flexDirection: 'row', gap: 12 },
   companyStat: { flex: 1, gap: 4 },
-  companyStatValue: { color: '#242424', fontSize: 15, fontWeight: '900' },
-  companyStatLabel: { color: '#777', fontSize: 10 },
+  companyStatValue: { color: '#17181C', fontSize: 15, fontWeight: '900' },
+  companyStatLabel: { color: '#5C5852', fontSize: 10 },
   companyActions: { flexDirection: 'row', gap: 9 },
-  companyActionButton: { flex: 1, minHeight: 38, borderRadius: 22, borderWidth: 1, borderColor: '#292929', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 },
-  companyActionText: { color: '#252525', fontSize: 11, fontWeight: '800' },
-  a1ContentSection: { backgroundColor: '#F7F0FF', borderRadius: 14, borderWidth: 1, borderColor: '#E8D8FF', padding: 10, gap: 10 },
+  companyActionButton: { flex: 1, minHeight: 38, borderRadius: 22, borderWidth: 1, borderColor: '#17181C', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 },
+  companyActionText: { color: '#17181C', fontSize: 11, fontWeight: '800' },
+  a1ContentSection: { backgroundColor: '#FDFCF8', borderRadius: 14, borderWidth: 1, borderColor: '#F8E0C8', padding: 10, gap: 10 },
   a1ContentHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 7, paddingHorizontal: 2 },
   a1ContentTitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   a1ContentTitle: { color: P, fontSize: 19, fontWeight: '900' },
-  a1ContentTagline: { color: '#4B356B', backgroundColor: '#EFE2FF', borderRadius: 18, paddingHorizontal: 9, paddingVertical: 6, fontSize: 8, fontWeight: '800' },
+  a1ContentTagline: { color: '#5C5852', backgroundColor: '#F8E0C8', borderRadius: 18, paddingHorizontal: 9, paddingVertical: 6, fontSize: 8, fontWeight: '800' },
   a1Gallery: { marginHorizontal: -13, marginTop: 0, marginBottom: 0, padding: 0, borderRadius: 0, overflow: 'hidden', backgroundColor: '#FFFFFF' },
   a1GalleryGrid: { width: '100%', gap: 2, backgroundColor: '#FFFFFF' },
   a1GalleryRow: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   a1GalleryImageWrap: { overflow: 'hidden', backgroundColor: '#FFFFFF', padding: 0, margin: 0 },
   a1GalleryImage: { width: '100%' },
-  a1EmptyText: { color: '#716A80', fontSize: 11, lineHeight: 17, backgroundColor: '#FFFFFF', borderRadius: 9, padding: 12 },
+  a1EmptyText: { color: '#5C5852', fontSize: 11, lineHeight: 17, backgroundColor: '#FFFFFF', borderRadius: 9, padding: 12 },
   factorySnippetSection: { backgroundColor: 'transparent', borderRadius: 0, borderWidth: 0, borderColor: 'transparent', padding: 0, gap: 9 }, 
   factorySnippetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   factorySnippetTitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  factorySnippetTitle: { color: '#20163A', fontSize: 17, fontWeight: '900' },
-  factorySnippetCount: { color: P, backgroundColor: '#F2EAFE', borderRadius: 14, paddingHorizontal: 9, paddingVertical: 5, fontSize: 9, fontWeight: '800' },
-  factorySnippetSubtitle: { color: '#777185', fontSize: 10 },
-  factorySnippetEmptyText: { color: '#777185', fontSize: 11, lineHeight: 17, backgroundColor: '#F8F6FB', borderRadius: 9, padding: 12 },
+  factorySnippetTitle: { color: '#17181C', fontSize: 17, fontWeight: '900' },
+  factorySnippetCount: { color: P, backgroundColor: '#FDFCF8', borderRadius: 14, paddingHorizontal: 9, paddingVertical: 5, fontSize: 9, fontWeight: '800' },
+  factorySnippetSubtitle: { color: '#5C5852', fontSize: 10 },
+  factorySnippetEmptyText: { color: '#5C5852', fontSize: 11, lineHeight: 17, backgroundColor: '#FDFCF8', borderRadius: 9, padding: 12 },
   factorySnippetGrid: { flexDirection: 'column', gap: 0 },
   factorySnippetRow: { width: '100%', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 0 },
-  factorySnippetPhotoWrap: { borderRadius: 0, overflow: 'hidden', backgroundColor: '#F1EDF7' },
+  factorySnippetPhotoWrap: { borderRadius: 0, overflow: 'hidden', backgroundColor: '#FDFCF8' },
   factorySnippetPhoto: { width: '100%', height: '100%' },
-  factorySnippetViewAll: { minHeight: 38, borderRadius: 20, borderWidth: 1, borderColor: '#D8C5F8', backgroundColor: '#FBF9FF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
+  factorySnippetViewAll: { minHeight: 38, borderRadius: 20, borderWidth: 1, borderColor: '#E9DCCB', backgroundColor: '#FDFCF8', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
   factorySnippetViewAllText: { color: P, fontSize: 11, fontWeight: '900' },
-  factoryModalOverlay: { flex: 1, backgroundColor: 'rgba(16,12,28,0.72)', justifyContent: 'center', padding: 14 },
+  factoryModalOverlay: { flex: 1, backgroundColor: 'rgba(23, 24, 28,0.72)', justifyContent: 'center', padding: 14 },
   factoryModalCard: { maxHeight: '82%', minHeight: 260, backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12, gap: 11 },
   factoryModalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  factoryModalTitle: { color: '#20163A', fontSize: 16, fontWeight: '900' },
-  factoryModalSubtitle: { color: '#777185', fontSize: 10, marginTop: 2 },
-  factoryModalClose: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F2EAFE', alignItems: 'center', justifyContent: 'center' },
+  factoryModalTitle: { color: '#17181C', fontSize: 16, fontWeight: '900' },
+  factoryModalSubtitle: { color: '#5C5852', fontSize: 10, marginTop: 2 },
+  factoryModalClose: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
   factoryModalGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 4 },
-  factoryModalPhotoWrap: { width: '48.5%', aspectRatio: 1, borderRadius: 9, overflow: 'hidden', backgroundColor: '#F1EDF7' },
+  factoryModalPhotoWrap: { width: '48.5%', aspectRatio: 1, borderRadius: 9, overflow: 'hidden', backgroundColor: '#FDFCF8' },
   factoryModalPhoto: { width: '100%', height: '100%' },
-  factoryModalFullImage: { width: '100%', height: 420, backgroundColor: '#171321', borderRadius: 10 },
-  keyAttributeValue: { color: '#292929', fontSize: 12, fontWeight: '700' },
-  keyAttributeLabel: { color: '#888', fontSize: 10, marginTop: 4 },
-  supplierMark: { width: 45, height: 45, borderRadius: 11, backgroundColor: '#F5F0FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  factoryModalFullImage: { width: '100%', height: 420, backgroundColor: '#17181C', borderRadius: 10 },
+  keyAttributeValue: { color: '#17181C', fontSize: 12, fontWeight: '700' },
+  keyAttributeLabel: { color: '#6E685F', fontSize: 10, marginTop: 4 },
+  supplierMark: { width: 45, height: 45, borderRadius: 11, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   supplierLogo: { width: '90%', height: '90%' },
   verifiedLine: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   verifiedText: { color: '#1677E8', fontSize: 12, fontWeight: '900' },
-  supplierName: { color: '#19162B', fontSize: 13, fontWeight: '900', marginTop: 2 },
-  descriptionPanel: { backgroundColor: '#fff', borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2', padding: 13, gap: 9 },
+  supplierName: { color: '#17181C', fontSize: 13, fontWeight: '900', marginTop: 2 },
+  descriptionPanel: { backgroundColor: '#fff', borderRadius: 13, borderWidth: 1, borderColor: '#E9DCCB', padding: 13, gap: 9 },
   descriptionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   descriptionTitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  descriptionTitle: { color: '#1B1830', fontSize: 14, fontWeight: '900' },
-  descriptionBody: { color: '#454052', fontSize: 12, lineHeight: 19 },
+  descriptionTitle: { color: '#17181C', fontSize: 14, fontWeight: '900' },
+  descriptionBody: { color: '#3F3D39', fontSize: 12, lineHeight: 19 },
   descriptionToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 3, paddingTop: 2 },
   descriptionToggleText: { color: P, fontSize: 11, fontWeight: '900' },
-  muted: { color: '#7B7689', fontSize: 11, marginTop: 3 },
-  quickSpecs: { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E8E2F2', paddingHorizontal: 12, paddingVertical: 5 },
-  panel: { backgroundColor: '#fff', borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2', padding: 13, gap: 9 },
-  panelTitle: { color: '#1B1830', fontSize: 14, fontWeight: '900' },
+  muted: { color: '#5C5852', fontSize: 11, marginTop: 3 },
+  quickSpecs: { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E9DCCB', paddingHorizontal: 12, paddingVertical: 5 },
+  panel: { backgroundColor: '#fff', borderRadius: 13, borderWidth: 1, borderColor: '#E9DCCB', padding: 13, gap: 9 },
+  panelTitle: { color: '#17181C', fontSize: 14, fontWeight: '900' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  relatedFeedSection: { backgroundColor: '#FFFFFF', borderRadius: 13, borderWidth: 1, borderColor: '#E8E2F2', padding: 12, gap: 10 },
+  relatedFeedSection: { backgroundColor: '#FFFFFF', borderRadius: 13, borderWidth: 1, borderColor: '#E9DCCB', padding: 12, gap: 10 },
   relatedFeedGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
   relatedFeedCard: { width: '49%', backgroundColor: 'transparent', borderRadius: 0, borderWidth: 0, padding: 0, gap: 5 },
-  relatedFeedImage: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 6, backgroundColor: '#F1EFF5' },
-  vendorFeedImage: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 6, backgroundColor: '#F1EFF5' },
-  relatedFeedPlaceholder: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 6, backgroundColor: '#F1EFF5', alignItems: 'center', justifyContent: 'center' },
+  relatedFeedImage: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 6, backgroundColor: '#FDFCF8' },
+  vendorFeedImage: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 6, backgroundColor: '#FDFCF8' },
+  relatedFeedPlaceholder: { width: '100%', aspectRatio: 0.85, minHeight: 150, borderRadius: 6, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
   relatedFeedLoading: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  relatedFeedEnd: { color: '#8A8498', fontSize: 10, textAlign: 'center', paddingVertical: 8 },
+  relatedFeedEnd: { color: '#6E685F', fontSize: 10, textAlign: 'center', paddingVertical: 8 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  specRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: '#F0EDF5' },
-  specLabel: { flex: 1, color: '#777185', fontSize: 11 },
-  specValue: { flex: 1, color: '#242037', fontSize: 11, fontWeight: '800', textAlign: 'right' },
+  specRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: '#FDFCF8' },
+  specLabel: { flex: 1, color: '#5C5852', fontSize: 11 },
+  specValue: { flex: 1, color: '#17181C', fontSize: 11, fontWeight: '800', textAlign: 'right' },
   inlineLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7 },
   inlineLinkText: { color: P, fontSize: 11, fontWeight: '900' },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  optionChip: { paddingHorizontal: 13, paddingVertical: 9, borderRadius: 10, backgroundColor: '#F5F3F9', borderWidth: 1, borderColor: '#E6E0F0' },
-  optionSelected: { backgroundColor: '#F0E6FF', borderColor: P },
-  optionText: { color: '#3B3650', fontSize: 11, fontWeight: '700' },
+  optionChip: { paddingHorizontal: 13, paddingVertical: 9, borderRadius: 10, backgroundColor: '#FDFCF8', borderWidth: 1, borderColor: '#E9DCCB' },
+  optionSelected: { backgroundColor: '#FDFCF8', borderColor: P },
+  optionText: { color: '#17181C', fontSize: 11, fontWeight: '700' },
   optionTextSelected: { color: P },
-  quantityControl: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#F5F1FC', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
-  quantityText: { minWidth: 25, textAlign: 'center', color: '#171329', fontWeight: '900' },
-  description: { color: '#454052', fontSize: 12, lineHeight: 19 },
-  featureBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#ECFDF3', borderRadius: 8, padding: 9 },
-  featureText: { color: '#16804A', fontSize: 11, fontWeight: '800' },
-  emptyInline: { color: '#8A8498', fontSize: 11, lineHeight: 17 },
-  factoryImage: { width: 230, height: 132, borderRadius: 10, backgroundColor: '#F1EFF5' },
+  quantityControl: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#FDFCF8', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
+  quantityText: { minWidth: 25, textAlign: 'center', color: '#17181C', fontWeight: '900' },
+  description: { color: '#3F3D39', fontSize: 12, lineHeight: 19 },
+  featureBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E8F6EF', borderRadius: 8, padding: 9 },
+  featureText: { color: '#008F55', fontSize: 11, fontWeight: '800' },
+  emptyInline: { color: '#6E685F', fontSize: 11, lineHeight: 17 },
+  factoryImage: { width: 230, height: 132, borderRadius: 10, backgroundColor: '#FDFCF8' },
   rail: { gap: 9, paddingVertical: 2 },
-  certChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#F1FAF5', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 8 },
+  certChip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#E8F6EF', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 8 },
   supplierHero: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#EEF6FF', borderRadius: 13, padding: 12, borderWidth: 1, borderColor: '#D9EAFE' },
   supplierMarkLarge: { width: 58, height: 58, borderRadius: 12, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   supplierLogoLarge: { width: '90%', height: '90%' },
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 1, backgroundColor: '#E9E4F0', borderRadius: 9, overflow: 'hidden' },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 1, backgroundColor: '#E9DCCB', borderRadius: 9, overflow: 'hidden' },
   stat: { width: '49.8%', minHeight: 60, backgroundColor: '#fff', padding: 9, justifyContent: 'center' },
-  statValue: { color: '#171329', fontSize: 14, fontWeight: '900' },
-  statLabel: { color: '#777185', fontSize: 10, marginTop: 3 },
+  statValue: { color: '#17181C', fontSize: 14, fontWeight: '900' },
+  statLabel: { color: '#5C5852', fontSize: 10, marginTop: 3 },
   mediaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  mediaGridImage: { width: '31.5%', height: 88, borderRadius: 8, backgroundColor: '#F1EFF5' },
+  mediaGridImage: { width: '31.5%', height: 88, borderRadius: 8, backgroundColor: '#FDFCF8' },
   reviewSummary: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 5 },
-  reviewScore: { color: '#171329', fontSize: 29, fontWeight: '900' },
+  reviewScore: { color: '#17181C', fontSize: 29, fontWeight: '900' },
   breakdownRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  breakdownTrack: { flex: 1, height: 7, borderRadius: 5, backgroundColor: '#EEEAF4', overflow: 'hidden' },
+  breakdownTrack: { flex: 1, height: 7, borderRadius: 5, backgroundColor: '#E9DCCB', overflow: 'hidden' },
   breakdownFill: { height: '100%', backgroundColor: P, borderRadius: 5 },
-  reviewItem: { borderTopWidth: 1, borderTopColor: '#F0EDF5', paddingTop: 9, gap: 5 },
-  reviewPhoto: { width: 82, height: 72, borderRadius: 8, backgroundColor: '#F1EFF5' },
-  writeReviewButton: { marginLeft: 'auto', backgroundColor: '#F0E6FF', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 },
+  reviewItem: { borderTopWidth: 1, borderTopColor: '#FDFCF8', paddingTop: 9, gap: 5 },
+  reviewPhoto: { width: 82, height: 72, borderRadius: 8, backgroundColor: '#FDFCF8' },
+  writeReviewButton: { marginLeft: 'auto', backgroundColor: '#FDFCF8', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 9 },
   writeReviewText: { color: P, fontSize: 10, fontWeight: '900' },
-  reviewOverlay: { flex: 1, backgroundColor: 'rgba(17,14,29,.48)', justifyContent: 'flex-end' },
+  reviewOverlay: { flex: 1, backgroundColor: 'rgba(23, 24, 28,.48)', justifyContent: 'flex-end' },
   reviewModalCard: { backgroundColor: '#fff', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, gap: 13 },
   reviewStarsPicker: { flexDirection: 'row', justifyContent: 'center', gap: 12, paddingVertical: 6 },
-  reviewInput: { minHeight: 105, borderWidth: 1, borderColor: '#E4DFEE', borderRadius: 11, padding: 12, color: '#201C31', textAlignVertical: 'top', fontSize: 13 },
+  reviewInput: { minHeight: 105, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 11, padding: 12, color: '#17181C', textAlignVertical: 'top', fontSize: 13 },
   submitReviewButton: { height: 46, borderRadius: 23, backgroundColor: P, alignItems: 'center', justifyContent: 'center' },
-  reviewName: { color: '#29253B', fontSize: 11, fontWeight: '900' },
-  count: { color: '#8A8498', fontSize: 10, fontWeight: '700' },
-  relatedCard: { width: 142, backgroundColor: '#FAF9FC', borderRadius: 10, borderWidth: 1, borderColor: '#E9E4F0', padding: 7, gap: 4 },
-  relatedImage: { width: '100%', height: 105, borderRadius: 7, backgroundColor: '#F1EFF5' },
-  relatedPlaceholder: { height: 105, borderRadius: 7, backgroundColor: '#F1EFF5', alignItems: 'center', justifyContent: 'center' },
-  relatedName: { color: '#201C31', fontSize: 11, fontWeight: '800', minHeight: 28 },
-  relatedPrice: { color: '#19162B', fontSize: 11, fontWeight: '900' },
-  relatedMoq: { color: '#777185', fontSize: 9 },
+  reviewName: { color: '#17181C', fontSize: 11, fontWeight: '900' },
+  count: { color: '#6E685F', fontSize: 10, fontWeight: '700' },
+  relatedCard: { width: 142, backgroundColor: '#FDFCF8', borderRadius: 10, borderWidth: 1, borderColor: '#E9DCCB', padding: 7, gap: 4 },
+  relatedImage: { width: '100%', height: 105, borderRadius: 7, backgroundColor: '#FDFCF8' },
+  relatedPlaceholder: { height: 105, borderRadius: 7, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
+  relatedName: { color: '#17181C', fontSize: 11, fontWeight: '800', minHeight: 28 },
+  relatedPrice: { color: '#17181C', fontSize: 11, fontWeight: '900' },
+  relatedMoq: { color: '#5C5852', fontSize: 9 },
   vendorName: { color: P, fontSize: 9, fontWeight: '800' },
-  bottomActions: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 10, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#ECEEF2' },
+  bottomActions: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 10, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E9DCCB' },
   addCartAction: { flex: 1, height: 48, borderRadius: 12, borderWidth: 1.4, borderColor: P, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
-  addCartText: { color: '#211638', fontSize: 13, fontWeight: '800' },
+  addCartText: { color: '#17181C', fontSize: 13, fontWeight: '800' },
   inquiryButton: { flex: 1, height: 48, borderRadius: 12, backgroundColor: P, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   inquiryText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '800' },
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24 },
@@ -1558,35 +1558,35 @@ const s = StyleSheet.create({
   variantBackdrop: { flex: 1, backgroundColor: 'rgba(16,14,26,0.48)', justifyContent: 'flex-end' },
   variantDismissArea: { flex: 1 },
   variantSheet: { maxHeight: '86%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 16, paddingTop: 8 },
-  variantHandle: { width: 42, height: 4, borderRadius: 3, backgroundColor: '#C9C7D0', alignSelf: 'center', marginBottom: 12 },
-  variantHeader: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#EEEAF4', paddingBottom: 10 },
-  variantTitle: { fontSize: 17, fontWeight: '800', color: '#19162A' },
+  variantHandle: { width: 42, height: 4, borderRadius: 3, backgroundColor: '#E9DCCB', alignSelf: 'center', marginBottom: 12 },
+  variantHeader: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#E9DCCB', paddingBottom: 10 },
+  variantTitle: { fontSize: 17, fontWeight: '800', color: '#17181C' },
   variantContent: { paddingTop: 13, paddingBottom: 14, gap: 9 },
-  variantProductRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#F0EDF4' },
-  variantProductImage: { width: 76, height: 76, borderRadius: 9, backgroundColor: '#F2F0F5', alignItems: 'center', justifyContent: 'center' },
-  variantProductName: { fontSize: 14, fontWeight: '800', color: '#1D1A2B' },
+  variantProductRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E9DCCB' },
+  variantProductImage: { width: 76, height: 76, borderRadius: 9, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
+  variantProductName: { fontSize: 14, fontWeight: '800', color: '#17181C' },
   variantPrice: { fontSize: 14, fontWeight: '800', color: P },
-  variantMoq: { fontSize: 12, color: '#777383' },
-  variantSectionTitle: { fontSize: 14, fontWeight: '800', color: '#211D30', marginTop: 7 },
+  variantMoq: { fontSize: 12, color: '#5C5852' },
+  variantSectionTitle: { fontSize: 14, fontWeight: '800', color: '#17181C', marginTop: 7 },
   variantOptionWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  variantColorOption: { minHeight: 38, paddingHorizontal: 11, borderRadius: 9, borderWidth: 1, borderColor: '#E5E2EB', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '48%' },
-  variantChip: { minHeight: 38, minWidth: 58, paddingHorizontal: 13, borderRadius: 9, borderWidth: 1, borderColor: '#E5E2EB', alignItems: 'center', justifyContent: 'center' },
-  variantOptionSelected: { borderColor: P, backgroundColor: '#F5F0FF' },
-  variantOptionText: { fontSize: 12, color: '#3D394B', fontWeight: '600' },
+  variantColorOption: { minHeight: 38, paddingHorizontal: 11, borderRadius: 9, borderWidth: 1, borderColor: '#E9DCCB', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '48%' },
+  variantChip: { minHeight: 38, minWidth: 58, paddingHorizontal: 13, borderRadius: 9, borderWidth: 1, borderColor: '#E9DCCB', alignItems: 'center', justifyContent: 'center' },
+  variantOptionSelected: { borderColor: P, backgroundColor: '#FDFCF8' },
+  variantOptionText: { fontSize: 12, color: '#17181C', fontWeight: '600' },
   variantOptionTextSelected: { color: P, fontWeight: '800' },
-  variantSizeRow: { minHeight: 43, flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderBottomColor: '#F1EFF4' },
-  variantSizeLabel: { width: 52, fontSize: 13, fontWeight: '800', color: '#242033' },
-  variantUnitPrice: { flex: 1, fontSize: 11, color: '#777383' },
-  variantCounter: { height: 34, minWidth: 108, borderWidth: 1, borderColor: '#E7E4EC', borderRadius: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#FFFFFF' },
-  variantCounterButton: { width: 34, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F4F7', borderRadius: 8 },
-  variantCounterValue: { minWidth: 30, textAlign: 'center', fontSize: 13, fontWeight: '800', color: '#211D30' },
-  variantCounterInput: { minWidth: 34, maxWidth: 54, height: 32, padding: 0, textAlign: 'center', fontSize: 13, fontWeight: '800', color: '#211D30' },
+  variantSizeRow: { minHeight: 43, flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderBottomColor: '#FDFCF8' },
+  variantSizeLabel: { width: 52, fontSize: 13, fontWeight: '800', color: '#17181C' },
+  variantUnitPrice: { flex: 1, fontSize: 11, color: '#5C5852' },
+  variantCounter: { height: 34, minWidth: 108, borderWidth: 1, borderColor: '#E9DCCB', borderRadius: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#FFFFFF' },
+  variantCounterButton: { width: 34, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FDFCF8', borderRadius: 8 },
+  variantCounterValue: { minWidth: 30, textAlign: 'center', fontSize: 13, fontWeight: '800', color: '#17181C' },
+  variantCounterInput: { minWidth: 34, maxWidth: 54, height: 32, padding: 0, textAlign: 'center', fontSize: 13, fontWeight: '800', color: '#17181C' },
   variantPurchaseType: { flexDirection: 'row' },
-  variantPurchaseActive: { minHeight: 39, paddingHorizontal: 15, borderWidth: 1.2, borderColor: P, borderRadius: 9, backgroundColor: '#F5F0FF', alignItems: 'center', justifyContent: 'center' },
+  variantPurchaseActive: { minHeight: 39, paddingHorizontal: 15, borderWidth: 1.2, borderColor: P, borderRadius: 9, backgroundColor: '#FDFCF8', alignItems: 'center', justifyContent: 'center' },
   variantPurchaseActiveText: { fontSize: 12, color: P, fontWeight: '800' },
   variantQuantityRow: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  variantFooter: { minHeight: 74, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: '#EEEAF4', paddingTop: 10 },
-  variantTotalLabel: { fontSize: 12, color: '#29243A', fontWeight: '700' },
+  variantFooter: { minHeight: 74, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: '#E9DCCB', paddingTop: 10 },
+  variantTotalLabel: { fontSize: 12, color: '#17181C', fontWeight: '700' },
   variantTotalPrice: { fontSize: 20, color: P, fontWeight: '900' },
   variantAddButton: { minWidth: 155, height: 48, paddingHorizontal: 15, borderRadius: 11, backgroundColor: P, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
   variantAddButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },

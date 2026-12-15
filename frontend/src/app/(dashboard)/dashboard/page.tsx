@@ -430,7 +430,7 @@ export default function DashboardPage() {
       const isAwarded = r.status === "AWARDED";
 
       let status = "New RFQ";
-      let statusStyle = "bg-purple-50 text-purple-700 border-purple-200";
+      let statusStyle = "bg-[#F8E0C8] text-[#B87409] border-[#E9DCCB]";
       let actionType: "view_rfq" | "send_quote" | "view_details" = "view_rfq";
 
       if (isAwarded) {
@@ -469,17 +469,17 @@ export default function DashboardPage() {
       <div className="space-y-5 md:space-y-6 max-w-7xl mx-auto pb-28 md:pb-12">
         {isSupplier && <PaymentSetupReminder placement="dashboard" />}
         {/* Mobile supplier hero: visual refresh only; existing catalogue action is preserved. */}
-        <section className="md:hidden relative isolate overflow-hidden rounded-[26px] border border-purple-100 bg-gradient-to-br from-[#f8f3ff] via-[#f0e7ff] to-[#e5d5ff] px-5 py-6 shadow-sm">
+        <section className="md:hidden relative isolate overflow-hidden rounded-[26px] border border-[#E9DCCB] bg-gradient-to-br from-[#FDFCF8] via-[#F8E0C8] to-[#F8E0C8] px-5 py-6 shadow-sm">
           <div className="absolute -right-10 -top-8 h-48 w-48 rounded-full bg-white/45 blur-2xl" />
           <div className="absolute right-0 top-0 bottom-0 w-[38%] overflow-hidden">
             <div className="absolute -right-12 top-8 h-36 w-36 rounded-full border-[18px] border-white/35" />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 h-24 w-24 rounded-[28px] bg-gradient-to-br from-[#6d28ff] to-[#3f0cae] shadow-xl flex items-center justify-center rotate-6">
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 h-24 w-24 rounded-[28px] bg-gradient-to-br from-[#D68B0E] to-[#9A6004] shadow-xl flex items-center justify-center rotate-6">
               <span className="material-symbols-outlined text-white text-[58px]">precision_manufacturing</span>
             </div>
             <div className="absolute right-8 bottom-5 h-3 w-24 rounded-full bg-white/55 blur-sm" />
           </div>
           <div className="relative z-10 max-w-[76%]">
-            <span className="inline-block text-xs uppercase font-extrabold tracking-[0.2em] text-[#5B13EC] mb-2">
+            <span className="inline-block text-xs uppercase font-extrabold tracking-[0.2em] text-[#D68B0E] mb-2">
               Supplier Dashboard
             </span>
             <h1 className="font-extrabold text-3xl leading-[1.2] tracking-tight text-slate-950">
@@ -491,7 +491,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setIsUpdateCatalogOpen(true)}
-              className="mt-4 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-sm font-semibold shadow-md transition-all active:scale-95 leading-[1.4]"
+              className="mt-4 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-sm font-semibold shadow-md transition-all active:scale-95 leading-[1.4]"
             >
               <span className="material-symbols-outlined text-[18px]">add</span>
               <span>Update Catalogue</span>
@@ -502,7 +502,7 @@ export default function DashboardPage() {
         {/* Desktop hero retained exactly as before. */}
         <div className="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="inline-block text-xs uppercase font-bold text-[#5B13EC] tracking-wider mb-1">
+            <span className="inline-block text-xs uppercase font-bold text-[#D68B0E] tracking-wider mb-1">
               SUPPLIER DASHBOARD
             </span>
             <h1 className="font-extrabold text-3xl text-slate-900 tracking-tight leading-[1.2]">
@@ -515,7 +515,7 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => setIsUpdateCatalogOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-98 shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-98 shrink-0"
           >
             <span className="material-symbols-outlined text-[18px]">add</span>
             <span>Update Catalogue</span>
@@ -523,11 +523,11 @@ export default function DashboardPage() {
         </div>
 
         {/* Mobile profile completion: circular progress with the same profile action. */}
-        <section className="md:hidden rounded-[24px] border border-purple-100 bg-white p-4 shadow-sm">
+        <section className="md:hidden rounded-[24px] border border-[#E9DCCB] bg-white p-4 shadow-sm">
           <div className="flex items-center gap-3.5">
             <div
               className="h-[72px] w-[72px] shrink-0 rounded-full p-[7px]"
-              style={{ background: "conic-gradient(#5B13EC 0deg 270deg, #eadfff 270deg 360deg)" }}
+              style={{ background: "conic-gradient(#D68B0E 0deg 270deg, #F8E0C8 270deg 360deg)" }}
               aria-label="Profile completion 75 percent"
             >
               <div className="h-full w-full rounded-full bg-white flex items-center justify-center">
@@ -542,7 +542,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setIsCompleteProfileOpen(true)}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#5B13EC]"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#D68B0E]"
               >
                 Complete Profile
                 <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -558,7 +558,7 @@ export default function DashboardPage() {
             <span className="font-mono font-bold text-sm sm:text-base text-slate-900">75%</span>
           </div>
           <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-            <div className="h-full bg-[#5B13EC] rounded-full transition-all duration-500" style={{ width: "75%" }} />
+            <div className="h-full bg-[#D68B0E] rounded-full transition-all duration-500" style={{ width: "75%" }} />
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             <p className="text-xs text-slate-500">Complete your business profile to get more RFQs and orders.</p>
@@ -582,7 +582,7 @@ export default function DashboardPage() {
               <select
                 value={timeRange}
                 onChange={(e) => setTimeRange(e.target.value)}
-                className="h-9 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 appearance-none focus:outline-none focus:border-[#5B13EC] cursor-pointer"
+                className="h-9 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 appearance-none focus:outline-none focus:border-[#D68B0E] cursor-pointer"
               >
                 <option value="This Month">This Month</option>
                 <option value="This Week">This Week</option>
@@ -597,8 +597,8 @@ export default function DashboardPage() {
           {/* 4 Stat Cards Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {/* Card 1: New RFQs */}
-            <div className="p-3 sm:p-4 rounded-2xl bg-[#f8f5fe] border border-purple-100/80 flex items-center gap-2.5 sm:gap-3.5 shadow-2xs min-w-0">
-              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-purple-100 text-[#5B13EC] flex items-center justify-center shrink-0">
+            <div className="p-3 sm:p-4 rounded-2xl bg-[#FDFCF8] border border-[#E9DCCB]/80 flex items-center gap-2.5 sm:gap-3.5 shadow-2xs min-w-0">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-[22px]">description</span>
               </div>
               <div>
@@ -623,7 +623,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Card 3: Active Orders */}
-            <div className="p-3 sm:p-4 rounded-2xl bg-[#f0fbf4] border border-emerald-100/80 flex items-center gap-2.5 sm:gap-3.5 shadow-2xs min-w-0">
+            <div className="p-3 sm:p-4 rounded-2xl bg-[#E8F6EF] border border-emerald-100/80 flex items-center gap-2.5 sm:gap-3.5 shadow-2xs min-w-0">
               <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-[22px]">inventory_2</span>
               </div>
@@ -658,7 +658,7 @@ export default function DashboardPage() {
             </h3>
             <Link
               href="/rfqs"
-              className="text-xs sm:text-sm font-bold text-[#5B13EC] hover:underline flex items-center gap-1"
+              className="text-xs sm:text-sm font-bold text-[#D68B0E] hover:underline flex items-center gap-1"
             >
               <span>View All RFQs</span>
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -708,7 +708,7 @@ export default function DashboardPage() {
                   displayRecentRfqs.map((rfq) => (
                     <tr key={rfq.id} className="hover:bg-slate-50/50 transition-colors">
                       {/* RFQ ID */}
-                      <td className="py-4 px-5 font-bold font-mono text-[#5B13EC]">
+                      <td className="py-4 px-5 font-bold font-mono text-[#D68B0E]">
                         {rfq.rfqIdDisplay}
                       </td>
 
@@ -745,7 +745,7 @@ export default function DashboardPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedRfqForDetails(rfq.raw)}
-                            className="px-4 py-1.5 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs font-bold transition-all shadow-xs"
+                            className="px-4 py-1.5 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs font-bold transition-all shadow-xs"
                           >
                             View RFQ
                           </button>
@@ -753,7 +753,7 @@ export default function DashboardPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedRfqForQuote(rfq.raw)}
-                            className="px-4 py-1.5 rounded-xl border border-purple-300 text-[#5B13EC] hover:bg-purple-50 text-xs font-bold transition-all shadow-2xs"
+                            className="px-4 py-1.5 rounded-xl border border-[#E9DCCB] text-[#D68B0E] hover:bg-[#F8E0C8] text-xs font-bold transition-all shadow-2xs"
                           >
                             Send Quote
                           </button>
@@ -789,7 +789,7 @@ export default function DashboardPage() {
                   className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono font-bold text-xs text-[#5B13EC]">
+                    <span className="font-mono font-bold text-xs text-[#D68B0E]">
                       {rfq.rfqIdDisplay}
                     </span>
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${rfq.statusStyle}`}>
@@ -812,7 +812,7 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedRfqForDetails(rfq.raw)}
-                        className="w-full py-2.5 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs font-bold transition-all shadow-xs"
+                        className="w-full py-2.5 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs font-bold transition-all shadow-xs"
                       >
                         View RFQ
                       </button>
@@ -820,7 +820,7 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedRfqForQuote(rfq.raw)}
-                        className="w-full py-2.5 rounded-xl border border-purple-300 text-[#5B13EC] hover:bg-purple-50 text-xs font-bold transition-all shadow-2xs"
+                        className="w-full py-2.5 rounded-xl border border-[#E9DCCB] text-[#D68B0E] hover:bg-[#F8E0C8] text-xs font-bold transition-all shadow-2xs"
                       >
                         Send Quote
                       </button>
@@ -883,7 +883,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* 1. HERO BANNER: Deep Purple, Matches Reference Screenshot */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#5B13EC] text-white p-7 sm:p-9 shadow-lg">
+      <div className="relative overflow-hidden rounded-3xl bg-[#D68B0E] text-white p-7 sm:p-9 shadow-lg">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2">
             <div className="inline-flex items-center px-3 py-1 rounded-full bg-black/20 text-white text-xs font-bold tracking-wider uppercase backdrop-blur-xs">
@@ -892,14 +892,14 @@ export default function DashboardPage() {
             <h1 className="text-3xl font-extrabold tracking-tight text-white leading-[1.2]">
               Find the right production partner.
             </h1>
-            <p className="text-purple-100 text-sm sm:text-base font-normal max-w-xl leading-[1.5]">
+            <p className="text-[#F8E0C8] text-sm sm:text-base font-normal max-w-xl leading-[1.5]">
               Explore verified businesses by category, location and capability.
             </p>
           </div>
 
           <button
             onClick={() => openRfqModalWithSupplier()}
-            className="self-start sm:self-center px-5 py-3 rounded-xl bg-white text-[#5B13EC] font-semibold text-sm sm:text-base shadow-md hover:bg-purple-50 transition-all flex items-center gap-2 shrink-0 active:scale-95 cursor-pointer leading-[1.4]"
+            className="self-start sm:self-center px-5 py-3 rounded-xl bg-white text-[#D68B0E] font-semibold text-sm sm:text-base shadow-md hover:bg-[#F8E0C8] transition-all flex items-center gap-2 shrink-0 active:scale-95 cursor-pointer leading-[1.4]"
           >
             <span className="material-symbols-outlined text-[18px]">add</span>
             <span>Post RFQ</span>
@@ -919,7 +919,7 @@ export default function DashboardPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name, capability or location..."
-            className="w-full pl-11 pr-10 py-3 bg-white text-xs sm:text-sm text-gray-900 rounded-full border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] shadow-2xs transition-all placeholder:text-gray-400"
+            className="w-full pl-11 pr-10 py-3 bg-white text-xs sm:text-sm text-gray-900 rounded-full border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] shadow-2xs transition-all placeholder:text-gray-400"
           />
           {searchQuery && (
             <button
@@ -938,7 +938,7 @@ export default function DashboardPage() {
             setTempCategory(selectedCategory);
             setIsCategoryFilterModalOpen(true);
           }}
-          className="w-11 h-11 rounded-2xl bg-[#f4effc] border border-purple-200/80 text-[#5B13EC] flex items-center justify-center shrink-0 shadow-2xs hover:bg-purple-100 active:scale-95 transition-all md:hidden cursor-pointer"
+          className="w-11 h-11 rounded-2xl bg-[#F8E0C8] border border-[#E9DCCB]/80 text-[#D68B0E] flex items-center justify-center shrink-0 shadow-2xs hover:bg-[#F8E0C8] active:scale-95 transition-all md:hidden cursor-pointer"
           title="Filter by Category"
         >
           <span className="material-symbols-outlined text-[20px]">tune</span>
@@ -955,7 +955,7 @@ export default function DashboardPage() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                 isActive
-                  ? "bg-[#5B13EC] text-white shadow-xs"
+                  ? "bg-[#D68B0E] text-white shadow-xs"
                   : "bg-white text-gray-700 hover:text-gray-900 border border-gray-200 hover:border-gray-300"
               }`}
             >
@@ -991,7 +991,7 @@ export default function DashboardPage() {
         </div>
       ) : suppliers.length === 0 ? (
         <div className="bg-white rounded-2xl border border-dashed border-gray-300 p-12 text-center flex flex-col items-center justify-center">
-          <div className="w-12 h-12 rounded-full bg-purple-50 text-primary flex items-center justify-center mb-3">
+          <div className="w-12 h-12 rounded-full bg-[#F8E0C8] text-primary flex items-center justify-center mb-3">
             <span className="material-symbols-outlined text-[28px]">search_off</span>
           </div>
           <h3 className="font-bold text-base text-gray-900">No production partners found</h3>
@@ -1003,7 +1003,7 @@ export default function DashboardPage() {
               setSearchQuery("");
               setSelectedCategory("All");
             }}
-            className="px-4 py-2 rounded-xl bg-purple-50 text-primary hover:bg-purple-100 text-xs font-bold transition-all"
+            className="px-4 py-2 rounded-xl bg-[#F8E0C8] text-primary hover:bg-[#F8E0C8] text-xs font-bold transition-all"
           >
             Reset Filters
           </button>
@@ -1036,14 +1036,14 @@ export default function DashboardPage() {
                     )}
 
                     {/* Category Pill */}
-                    <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#f4effc] text-[#5B13EC] text-[11px] font-semibold">
+                    <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#F8E0C8] text-[#D68B0E] text-[11px] font-semibold">
                       {supplier.businessType}
                     </span>
                   </div>
 
                   {/* Supplier Info Row: Icon + Name + Location */}
                   <div className="flex items-start gap-3.5 mb-4">
-                    <div className="w-11 h-11 rounded-xl bg-purple-50 text-primary flex items-center justify-center shrink-0 border border-purple-100/80">
+                    <div className="w-11 h-11 rounded-xl bg-[#F8E0C8] text-primary flex items-center justify-center shrink-0 border border-[#E9DCCB]/80">
                       <span className="material-symbols-outlined text-[22px]">{iconName}</span>
                     </div>
                     <div className="flex-1 min-w-0">
@@ -1078,7 +1078,7 @@ export default function DashboardPage() {
 
                     <button
                       onClick={() => setSelectedSupplierForModal(supplier)}
-                      className="px-3 py-1.5 rounded-xl border border-purple-200 text-[#5B13EC] hover:bg-purple-50 text-sm font-semibold transition-all flex items-center gap-1 shrink-0 ml-auto whitespace-nowrap leading-[1.4]"
+                      className="px-3 py-1.5 rounded-xl border border-[#E9DCCB] text-[#D68B0E] hover:bg-[#F8E0C8] text-sm font-semibold transition-all flex items-center gap-1 shrink-0 ml-auto whitespace-nowrap leading-[1.4]"
                     >
                       <span>View supplier profile</span>
                       <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
@@ -1106,9 +1106,9 @@ export default function DashboardPage() {
         >
           <div className="space-y-5">
             {/* Header info */}
-            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-purple-50/60 border border-purple-100">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-[#F8E0C8]/60 border border-[#E9DCCB]">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-white text-primary flex items-center justify-center shadow-xs border border-purple-100">
+                <div className="w-12 h-12 rounded-xl bg-white text-primary flex items-center justify-center shadow-xs border border-[#E9DCCB]">
                   <span className="material-symbols-outlined text-[24px]">
                     {getSupplierIcon(selectedSupplierForModal.businessType)}
                   </span>
@@ -1136,7 +1136,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="px-3 py-1 rounded-full bg-[#5B13EC] text-white text-xs font-semibold">
+              <div className="px-3 py-1 rounded-full bg-[#D68B0E] text-white text-xs font-semibold">
                 {selectedSupplierForModal.businessType}
               </div>
             </div>
@@ -1171,9 +1171,9 @@ export default function DashboardPage() {
                 <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Verified Production Catalog</h4>
                 <div className="space-y-2">
                   {selectedSupplierForModal.catalog.map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-white border border-gray-200 hover:border-purple-200 transition-colors">
+                    <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-white border border-gray-200 hover:border-[#E9DCCB] transition-colors">
                       <div className="flex items-center gap-2">
-                        <span className="material-symbols-outlined text-purple-600 text-[18px]">check_circle</span>
+                        <span className="material-symbols-outlined text-[#D68B0E] text-[18px]">check_circle</span>
                         <div>
                           <span className="text-xs font-bold text-gray-900 block">{item.name}</span>
                           {item.moq && (
@@ -1200,7 +1200,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => openRfqModalWithSupplier(selectedSupplierForModal)}
-                className="px-5 py-2 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white text-xs font-bold shadow-md transition-all flex items-center gap-1.5"
+                className="px-5 py-2 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-xs font-bold shadow-md transition-all flex items-center gap-1.5"
               >
                 <span className="material-symbols-outlined text-[16px]">send</span>
                 <span>Send Direct RFQ to this Supplier</span>
@@ -1236,7 +1236,7 @@ export default function DashboardPage() {
           onClick={() => setIsCategoryFilterModalOpen(false)}
         >
           <div
-            className="w-full max-w-md bg-white rounded-t-[28px] p-6 pb-8 shadow-2xl flex flex-col border-t border-purple-100 animate-slideUp"
+            className="w-full max-w-md bg-white rounded-t-[28px] p-6 pb-8 shadow-2xl flex flex-col border-t border-[#E9DCCB] animate-slideUp"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Drag Indicator Handle */}
@@ -1268,7 +1268,7 @@ export default function DashboardPage() {
                     onClick={() => setTempCategory(cat.value)}
                     className={`w-full px-3.5 py-3 rounded-xl flex items-center justify-between transition-colors text-left cursor-pointer ${
                       isSelected
-                        ? "bg-[#f4effc] text-[#5B13EC] font-semibold"
+                        ? "bg-[#F8E0C8] text-[#D68B0E] font-semibold"
                         : "text-gray-800 hover:bg-gray-50 font-medium border-b border-gray-100 last:border-b-0"
                     }`}
                   >
@@ -1276,7 +1276,7 @@ export default function DashboardPage() {
                     <div
                       className={`w-5 h-5 rounded-md flex items-center justify-center transition-all shrink-0 ${
                         isSelected
-                          ? "bg-[#5B13EC] text-white"
+                          ? "bg-[#D68B0E] text-white"
                           : "border-2 border-gray-300 bg-white"
                       }`}
                     >
@@ -1306,7 +1306,7 @@ export default function DashboardPage() {
                   setSelectedCategory(tempCategory);
                   setIsCategoryFilterModalOpen(false);
                 }}
-                className="flex-1 py-3 rounded-xl bg-[#5B13EC] text-white font-bold text-sm hover:bg-[#4d0ecf] shadow-md active:scale-98 transition-all cursor-pointer text-center"
+                className="flex-1 py-3 rounded-xl bg-[#D68B0E] text-white font-bold text-sm hover:bg-[#B87409] shadow-md active:scale-98 transition-all cursor-pointer text-center"
               >
                 Apply
               </button>

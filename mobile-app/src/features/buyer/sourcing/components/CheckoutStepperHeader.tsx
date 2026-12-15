@@ -4,9 +4,9 @@ import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-export const CHECKOUT_PURPLE = '#5B13EC';
-export const CHECKOUT_LIGHT_PURPLE = '#F5F0FE';
-export const CHECKOUT_GREEN = '#0D9448';
+export const CHECKOUT_PURPLE = '#D68B0E';
+export const CHECKOUT_LIGHT_PURPLE = '#F8E0C8';
+export const CHECKOUT_GREEN = '#008F55';
 
 type Props = {
   title: string;
@@ -65,7 +65,7 @@ export function CheckoutStepperHeader({
               accessibilityRole="button"
               accessibilityLabel="Search marketplace"
             >
-              <MaterialCommunityIcons name="magnify" size={20} color="#111827" />
+              <MaterialCommunityIcons name="magnify" size={20} color="#17181C" />
             </Pressable>
             <Pressable
               onPress={() =>
@@ -76,7 +76,7 @@ export function CheckoutStepperHeader({
               accessibilityRole="button"
               accessibilityLabel="Saved wishlist"
             >
-              <MaterialCommunityIcons name="heart-outline" size={20} color="#111827" />
+              <MaterialCommunityIcons name="heart-outline" size={20} color="#17181C" />
             </Pressable>
           </View>
         </View>
@@ -89,7 +89,7 @@ export function CheckoutStepperHeader({
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
-            <MaterialCommunityIcons name="arrow-left" size={20} color="#111827" />
+            <MaterialCommunityIcons name="arrow-left" size={20} color="#17181C" />
           </Pressable>
           <Text style={styles.flowBrandWordmark}>
             <Text style={styles.brandDark}>STITCH</Text>
@@ -107,7 +107,7 @@ export function CheckoutStepperHeader({
           accessibilityRole="button"
           accessibilityLabel={`Back from ${title}`}
         >
-          <MaterialCommunityIcons name="arrow-left" size={21} color="#111827" />
+          <MaterialCommunityIcons name="arrow-left" size={21} color="#17181C" />
         </Pressable>
         <Text style={styles.screenTitle} numberOfLines={1}>
           {title}
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#F1EFF6',
+    borderBottomColor: '#FDFCF8',
   },
   brandRow: {
     height: 46,
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
   },
   brandDark: {
-    color: '#111827',
+    color: '#17181C',
   },
   brandPurple: {
     color: CHECKOUT_PURPLE,
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#F4F4F8',
+    backgroundColor: '#FDFCF8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#FDFCF8',
   },
   flowBrandWordmark: {
     fontSize: 16.5,
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 17,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
     letterSpacing: -0.2,
   },
   rightActionText: {
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
   stepNum: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#6B7280',
+    color: '#5C5852',
   },
   stepNumActive: {
     color: '#FFFFFF',
@@ -302,16 +302,16 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 11,
     fontWeight: '500',
-    color: '#6B7280',
+    color: '#5C5852',
   },
   stepLabelActive: {
-    color: '#111827',
+    color: '#17181C',
     fontWeight: '600',
   },
   connector: {
     flex: 1,
     height: 1.5,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#E9DCCB',
     marginTop: 10.5,
     marginHorizontal: -10,
   },
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     backgroundColor: CHECKOUT_PURPLE,
   },
   trustBanner: {
-    backgroundColor: '#F5F1FE',
+    backgroundColor: '#FDFCF8',
     paddingVertical: 11,
     paddingHorizontal: 18,
     flexDirection: 'row',
@@ -331,14 +331,14 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#D68B0E',
     alignItems: 'center',
     justifyContent: 'center',
   },
   trustText: {
     fontSize: 11.5,
     lineHeight: 15.5,
-    color: '#374151',
+    color: '#3F3D39',
     fontWeight: '500',
   },
 });

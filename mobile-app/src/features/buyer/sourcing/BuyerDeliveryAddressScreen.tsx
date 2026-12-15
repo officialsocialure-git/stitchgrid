@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   },
   mutedText: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#5C5852',
   },
   errorText: {
     fontSize: 13.5,
@@ -353,9 +353,9 @@ const styles = StyleSheet.create({
   addNewBtn: {
     height: 46,
     borderRadius: 10,
-    backgroundColor: '#F5F0FE',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#EAE1FA',
+    borderColor: '#F8E0C8',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -370,8 +370,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#FAFAFE',
+    borderColor: '#E9DCCB',
+    backgroundColor: '#FDFCF8',
     padding: 24,
     alignItems: 'center',
     gap: 8,
@@ -379,18 +379,18 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   emptySubtitle: {
     fontSize: 13,
     lineHeight: 19,
-    color: '#6B7280',
+    color: '#5C5852',
     textAlign: 'center',
   },
   addressCard: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
@@ -416,10 +416,10 @@ const styles = StyleSheet.create({
   nameText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#111827',
+    color: '#17181C',
   },
   defaultBadge: {
-    backgroundColor: '#F3EBFF',
+    backgroundColor: '#FDFCF8',
     borderRadius: 6,
     paddingHorizontal: 7,
     paddingVertical: 2,
@@ -432,13 +432,13 @@ const styles = StyleSheet.create({
   phoneText: {
     fontSize: 13.5,
     fontWeight: '600',
-    color: '#1F2937',
+    color: '#17181C',
   },
   fullAddressText: {
     marginTop: 2,
     fontSize: 13,
     lineHeight: 18,
-    color: '#4B5563',
+    color: '#3F3D39',
   },
   makeDefaultLink: {
     marginTop: 4,
@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: '#D1D5DB',
+    borderColor: '#E9DCCB',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     height: 40,
     flexDirection: 'row',
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: '#E9DCCB',
     backgroundColor: '#FFFFFF',
   },
   cardActionHalf: {
@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
   },
   verticalDivider: {
     width: 1,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#E9DCCB',
   },
   removeActionText: {
     fontSize: 12.5,
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
   bottomSection: {
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#F1EFF6',
+    borderTopColor: '#FDFCF8',
   },
   bottomBtnWrap: {
     paddingHorizontal: 16,

@@ -193,7 +193,7 @@ export function PostRfqModal({
         {/* Header */}
         <div className="flex items-start justify-between pb-4 sm:pb-5 border-b border-gray-100 gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-purple-50 text-[#5B13EC] flex items-center justify-center shrink-0 border border-purple-100 shadow-xs">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center shrink-0 border border-[#E9DCCB] shadow-xs">
               <span className="material-symbols-outlined text-[22px] sm:text-[24px]">assignment</span>
             </div>
             <div>
@@ -241,7 +241,7 @@ export function PostRfqModal({
               className="flex items-center justify-between cursor-pointer select-none pb-2 sm:pb-3"
             >
               <div className="flex items-center gap-2.5">
-                <span className="material-symbols-outlined text-[#5B13EC] text-[20px]">checkroom</span>
+                <span className="material-symbols-outlined text-[#D68B0E] text-[20px]">checkroom</span>
                 <h3 className="font-bold text-sm sm:text-base text-gray-900">Product Details</h3>
               </div>
               <span className="material-symbols-outlined text-gray-400 text-[20px] sm:hidden">
@@ -262,7 +262,7 @@ export function PostRfqModal({
                     value={rfqTitle}
                     onChange={(e) => setRfqTitle(e.target.value)}
                     placeholder="e.g. 5,000 Oversized T-Shirts"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
                   />
                 </div>
 
@@ -274,14 +274,14 @@ export function PostRfqModal({
                     <select
                       value={productCategory}
                       onChange={(e) => setProductCategory(e.target.value)}
-                      className="w-full appearance-none px-3.5 py-2.5 pl-9 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all cursor-pointer"
+                      className="w-full appearance-none px-3.5 py-2.5 pl-9 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all cursor-pointer"
                     >
                       <option value="Garment (Apparel)">Garment (Apparel)</option>
                       <option value="Fabric (Textiles & Knits)">Fabric (Textiles & Knits)</option>
                       <option value="Trims & Accessories">Trims & Accessories</option>
                       <option value="Job Work & Processing">Job Work & Processing</option>
                     </select>
-                    <span className="material-symbols-outlined text-[18px] text-[#5B13EC] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                    <span className="material-symbols-outlined text-[18px] text-[#D68B0E] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
                       checkroom
                     </span>
                     <span className="material-symbols-outlined text-[18px] text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
@@ -301,7 +301,7 @@ export function PostRfqModal({
                     <select
                       value={productType}
                       onChange={(e) => setProductType(e.target.value)}
-                      className="w-full appearance-none px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all cursor-pointer"
+                      className="w-full appearance-none px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all cursor-pointer"
                     >
                       <option value="T-Shirt">T-Shirt</option>
                       <option value="Hoodie / Sweatshirt">Hoodie / Sweatshirt</option>
@@ -327,7 +327,7 @@ export function PostRfqModal({
                     value={fabricSpec}
                     onChange={(e) => setFabricSpec(e.target.value)}
                     placeholder="e.g. 240 GSM, 100% Cotton Single Jersey"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
                   />
                 </div>
               </div>
@@ -339,7 +339,7 @@ export function PostRfqModal({
                   <label className="block text-xs font-bold text-gray-800 mb-1.5">
                     Colorways
                   </label>
-                  <div className="p-2 sm:p-2.5 rounded-xl border border-gray-200 bg-white min-h-[46px] flex flex-wrap items-center gap-1.5 focus-within:ring-2 focus-within:ring-[#5B13EC]/20 focus-within:border-[#5B13EC]">
+                  <div className="p-2 sm:p-2.5 rounded-xl border border-gray-200 bg-white min-h-[46px] flex flex-wrap items-center gap-1.5 focus-within:ring-2 focus-within:ring-[#D68B0E]/20 focus-within:border-[#D68B0E]">
                     {colorways.map((color) => (
                       <span
                         key={color}
@@ -371,12 +371,12 @@ export function PostRfqModal({
                             }
                           }}
                           placeholder="Color name"
-                          className="w-24 px-2 py-0.5 text-xs rounded border border-purple-300 focus:outline-none"
+                          className="w-24 px-2 py-0.5 text-xs rounded border border-[#E9DCCB] focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={handleAddColor}
-                          className="text-xs text-[#5B13EC] font-bold px-1.5 py-0.5 rounded bg-purple-50 hover:bg-purple-100"
+                          className="text-xs text-[#D68B0E] font-bold px-1.5 py-0.5 rounded bg-[#F8E0C8] hover:bg-[#F8E0C8]"
                         >
                           Add
                         </button>
@@ -392,7 +392,7 @@ export function PostRfqModal({
                       <button
                         type="button"
                         onClick={() => setIsAddingColor(true)}
-                        className="text-xs text-[#5B13EC] hover:text-[#4d0ecf] font-semibold px-2 py-1 rounded-lg hover:bg-purple-50 transition-colors flex items-center gap-0.5"
+                        className="text-xs text-[#D68B0E] hover:text-[#B87409] font-semibold px-2 py-1 rounded-lg hover:bg-[#F8E0C8] transition-colors flex items-center gap-0.5"
                       >
                         <span className="material-symbols-outlined text-[14px]">add</span>
                         <span>Add Color</span>
@@ -415,9 +415,9 @@ export function PostRfqModal({
                   />
 
                   {uploadedFile ? (
-                    <div className="p-3 rounded-xl border border-purple-200 bg-purple-50/50 flex items-center justify-between">
+                    <div className="p-3 rounded-xl border border-[#E9DCCB] bg-[#F8E0C8]/50 flex items-center justify-between">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="material-symbols-outlined text-[#5B13EC] text-[20px]">
+                        <span className="material-symbols-outlined text-[#D68B0E] text-[20px]">
                           attach_file
                         </span>
                         <div className="truncate">
@@ -436,15 +436,15 @@ export function PostRfqModal({
                   ) : (
                     <div
                       onClick={() => fileInputRef.current?.click()}
-                      className="p-3 rounded-xl border border-dashed border-gray-300 hover:border-[#5B13EC] bg-gray-50/60 hover:bg-purple-50/30 flex items-center gap-3 cursor-pointer transition-all"
+                      className="p-3 rounded-xl border border-dashed border-gray-300 hover:border-[#D68B0E] bg-gray-50/60 hover:bg-[#F8E0C8]/30 flex items-center gap-3 cursor-pointer transition-all"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-purple-100 text-[#5B13EC] flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center shrink-0">
                         <span className="material-symbols-outlined text-[18px]">cloud_upload</span>
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-gray-800 truncate">
                           <span className="hidden sm:inline">Drag &amp; drop files or </span>
-                          <span className="text-[#5B13EC] underline">click to upload</span>
+                          <span className="text-[#D68B0E] underline">click to upload</span>
                         </p>
                         <p className="text-[10px] text-gray-500">PDF, JPG, PNG (Max 10 MB)</p>
                       </div>
@@ -464,7 +464,7 @@ export function PostRfqModal({
               className="flex items-center justify-between cursor-pointer select-none pb-2 sm:pb-3"
             >
               <div className="flex items-center gap-2.5">
-                <span className="material-symbols-outlined text-[#5B13EC] text-[20px]">layers</span>
+                <span className="material-symbols-outlined text-[#D68B0E] text-[20px]">layers</span>
                 <div>
                   <h3 className="font-bold text-sm sm:text-base text-gray-900">
                     Quantity &amp; Specifications
@@ -497,7 +497,7 @@ export function PostRfqModal({
                     value={totalQuantity}
                     onChange={(e) => setTotalQuantity(parseInt(e.target.value, 10) || 0)}
                     placeholder="5,000"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
                   />
                 </div>
 
@@ -510,7 +510,7 @@ export function PostRfqModal({
                     <select
                       value={unit}
                       onChange={(e) => setUnit(e.target.value)}
-                      className="w-full appearance-none px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all cursor-pointer"
+                      className="w-full appearance-none px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all cursor-pointer"
                     >
                       <option value="Pieces">Pieces</option>
                       <option value="Meters">Meters</option>
@@ -533,7 +533,7 @@ export function PostRfqModal({
                       <button
                         type="button"
                         onClick={() => setTotalQuantity(sizeSum)}
-                        className="text-[10px] text-[#5B13EC] font-semibold hover:underline"
+                        className="text-[10px] text-[#D68B0E] font-semibold hover:underline"
                         title="Sync total quantity to size breakdown sum"
                       >
                         Set Total to {sizeSum.toLocaleString()}
@@ -549,7 +549,7 @@ export function PostRfqModal({
                           type="number"
                           value={sizes[sz]}
                           onChange={(e) => handleSizeChange(sz, e.target.value)}
-                          className="w-full px-1.5 sm:px-2 py-1.5 sm:py-2 text-center text-xs font-semibold rounded-lg border border-gray-200 bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#5B13EC] focus:border-[#5B13EC]"
+                          className="w-full px-1.5 sm:px-2 py-1.5 sm:py-2 text-center text-xs font-semibold rounded-lg border border-gray-200 bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#D68B0E] focus:border-[#D68B0E]"
                         />
                       </div>
                     ))}
@@ -578,7 +578,7 @@ export function PostRfqModal({
                   value={requirementDetails}
                   onChange={(e) => setRequirementDetails(e.target.value)}
                   placeholder="Sample: Yes (5 pcs) | Quality: AQL 2.5 | Packaging: Individual polybag, size sticker, 20 pcs per carton | Additional: Custom woven label, brand tag, and export quality stitching."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] leading-relaxed transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] leading-relaxed transition-all"
                 />
               </div>
             </div>
@@ -593,7 +593,7 @@ export function PostRfqModal({
               className="flex items-center justify-between cursor-pointer select-none pb-2 sm:pb-3"
             >
               <div className="flex items-center gap-2.5">
-                <span className="material-symbols-outlined text-[#5B13EC] text-[20px]">local_shipping</span>
+                <span className="material-symbols-outlined text-[#D68B0E] text-[20px]">local_shipping</span>
                 <div>
                   <h3 className="font-bold text-sm sm:text-base text-gray-900">
                     Delivery &amp; Publish
@@ -625,7 +625,7 @@ export function PostRfqModal({
                       required
                       value={targetDeliveryDate}
                       onChange={(e) => setTargetDeliveryDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 pl-9 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all cursor-pointer"
+                      className="w-full px-3.5 py-2.5 pl-9 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all cursor-pointer"
                     />
                     <span className="material-symbols-outlined text-[18px] text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
                       calendar_today
@@ -645,7 +645,7 @@ export function PostRfqModal({
                       value={deliveryLocation}
                       onChange={(e) => setDeliveryLocation(e.target.value)}
                       placeholder="e.g. Noida, Uttar Pradesh – 201301"
-                      className="w-full px-3.5 py-2.5 pl-9 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all"
+                      className="w-full px-3.5 py-2.5 pl-9 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all"
                     />
                     <span className="material-symbols-outlined text-[18px] text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
                       location_on
@@ -664,7 +664,7 @@ export function PostRfqModal({
                       required
                       value={quoteDeadline}
                       onChange={(e) => setQuoteDeadline(e.target.value)}
-                      className="w-full px-3.5 py-2.5 pl-9 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#5B13EC]/20 focus:border-[#5B13EC] transition-all cursor-pointer"
+                      className="w-full px-3.5 py-2.5 pl-9 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all cursor-pointer"
                     />
                     <span className="material-symbols-outlined text-[18px] text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
                       calendar_month
@@ -685,7 +685,7 @@ export function PostRfqModal({
             type="button"
             disabled={isSubmitting}
             onClick={() => handleSubmit("DRAFT")}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#f4effc] text-[#5B13EC] hover:bg-purple-100 font-bold text-xs sm:text-sm border border-purple-200/60 transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F8E0C8] text-[#D68B0E] hover:bg-[#F8E0C8] font-bold text-xs sm:text-sm border border-[#E9DCCB]/60 transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98"
           >
             <span className="material-symbols-outlined text-[18px]">bookmark</span>
             <span>{isSubmitting && submitMode === "DRAFT" ? "Saving Draft..." : "Save as Draft"}</span>
@@ -696,7 +696,7 @@ export function PostRfqModal({
             type="button"
             disabled={isSubmitting}
             onClick={() => handleSubmit("PUBLISH")}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#5B13EC] hover:bg-[#4d0ecf] text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98"
+            className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98"
           >
             {isSubmitting && submitMode === "PUBLISH" ? (
               <>

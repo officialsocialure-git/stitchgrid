@@ -19,35 +19,38 @@ const config: Config = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: "#5300b7",
-          container: "#6d28d9",
-          fixed: "#ebddff",
-          "fixed-dim": "#d3bbff"
+          DEFAULT: "#D68B0E",
+          container: "#B87409",
+          fixed: "#F8E0C8",
+          "fixed-dim": "#E9DCCB"
         },
         secondary: {
-          DEFAULT: "#565e74",
-          container: "#dae2fd",
-          fixed: "#dae2fd"
+          DEFAULT: "#5C5852",
+          container: "#F8E0C8",
+          fixed: "#F8E0C8"
         },
         surface: {
-          DEFAULT: "#f8f9ff",
-          dim: "#cbdbf5",
-          bright: "#f8f9ff",
-          container: "#e5eeff",
-          "container-low": "#eff4ff",
-          "container-high": "#dce9ff",
-          "container-highest": "#d3e4fe",
-          "container-lowest": "#ffffff"
+          DEFAULT: "#FDFCF8",
+          dim: "#F8E0C8",
+          bright: "#FDFCF8",
+          container: "#FBF5EC",
+          "container-low": "#FDFCF8",
+          "container-high": "#F8E0C8",
+          "container-highest": "#E9DCCB",
+          "container-lowest": "#FFFFFF"
         },
         on: {
-          surface: "#0b1c30",
-          "surface-variant": "#4a4455",
-          primary: "#ffffff",
-          "primary-container": "#dac5ff"
+          surface: "#17181C",
+          "surface-variant": "#5C5852",
+          primary: "#FFFFFF",
+          "primary-container": "#17181C"
         },
         outline: {
-          DEFAULT: "#7b7486",
-          variant: "#ccc3d7"
+          DEFAULT: "#8A7D6B",
+          variant: "#E9DCCB"
+        },
+        success: {
+          DEFAULT: "#008F55",
         }
       },
       fontFamily: {

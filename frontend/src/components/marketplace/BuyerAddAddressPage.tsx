@@ -11,6 +11,7 @@ import {
   type AddressFormValues,
 } from "@/services/buyerCheckout.service";
 import { CheckoutStepperHeader, TrustSecurityBanner } from "./CheckoutStepperHeader";
+import { DesktopCheckoutShell } from "./DesktopCheckoutShell";
 import "@/app/guest-marketplace.css";
 import "@/app/checkout.css";
 
@@ -158,8 +159,318 @@ export default function BuyerAddAddressPage() {
     }
   };
 
+  const handleCancelDesktop = () => {
+    const suffix = guestMode ? "?guest=1" : "";
+    if (returnTo === "payment") {
+      router.push(`/buyer/delivery-address?returnTo=payment${guestMode ? "&guest=1" : ""}`);
+    } else {
+      router.push(`/buyer/delivery-address${suffix}`);
+    }
+  };
+
   return (
-    <div className="sg-home-viewport">
+    <>
+      <DesktopCheckoutShell
+        title={editId ? "Edit Address" : "Add Address"}
+        currentStep={2}
+        guestMode={guestMode}
+        onBack={handleCancelDesktop}
+      >
+        <div className="sg-ck-dk-grid">
+          {/* Left Column: Address Form Card */}
+          <form
+            onSubmit={handleSave}
+            noValidate
+            className="sg-ck-dk-card p-6 space-y-4"
+          >
+            {submitError && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+                {submitError}
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="dk-addr-name"
+                  className="block text-[12px] font-bold text-[#17181C] mb-1.5"
+                >
+                  Name <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  id="dk-addr-name"
+                  type="text"
+                  value={form.fullName}
+                  onChange={(e) => setField("fullName", e.target.value)}
+                  placeholder="Enter recipient / buyer name"
+                  className={`w-full h-11 rounded-xl border px-3.5 text-[13.5px] text-[#17181C] bg-white outline-none transition ${
+                    errors.fullName
+                      ? "border-rose-500"
+                      : "border-[#E9DCCB] focus:border-[#D68B0E]"
+                  }`}
+                />
+                {errors.fullName && (
+                  <p className="mt-1 text-[11.5px] font-medium text-rose-600">
+                    {errors.fullName}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="dk-addr-phone"
+                  className="block text-[12px] font-bold text-[#17181C] mb-1.5"
+                >
+                  Phone <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  id="dk-addr-phone"
+                  type="tel"
+                  maxLength={16}
+                  value={form.phone}
+                  onChange={(e) => setField("phone", e.target.value)}
+                  placeholder="+91 9876543210"
+                  className={`w-full h-11 rounded-xl border px-3.5 text-[13.5px] text-[#17181C] bg-white outline-none transition ${
+                    errors.phone
+                      ? "border-rose-500"
+                      : "border-[#E9DCCB] focus:border-[#D68B0E]"
+                  }`}
+                />
+                {errors.phone && (
+                  <p className="mt-1 text-[11.5px] font-medium text-rose-600">{errors.phone}</p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="dk-addr-line"
+                className="block text-[12px] font-bold text-[#17181C] mb-1.5"
+              >
+                Address <span className="text-rose-600">*</span>
+              </label>
+              <input
+                id="dk-addr-line"
+                type="text"
+                value={form.addressLine}
+                onChange={(e) => setField("addressLine", e.target.value)}
+                placeholder="Building, Street, Industrial Area"
+                className={`w-full h-11 rounded-xl border px-3.5 text-[13.5px] text-[#17181C] bg-white outline-none transition ${
+                  errors.addressLine
+                    ? "border-rose-500"
+                    : "border-[#E9DCCB] focus:border-[#D68B0E]"
+                }`}
+              />
+              {errors.addressLine && (
+                <p className="mt-1 text-[11.5px] font-medium text-rose-600">
+                  {errors.addressLine}
+                </p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="dk-addr-pincode"
+                  className="block text-[12px] font-bold text-[#17181C] mb-1.5"
+                >
+                  Pincode <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  id="dk-addr-pincode"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={form.pincode}
+                  onChange={(e) => void handlePincodeChange(e.target.value)}
+                  placeholder="6-digit pincode"
+                  className={`w-full h-11 rounded-xl border px-3.5 text-[13.5px] text-[#17181C] bg-white outline-none transition ${
+                    errors.pincode
+                      ? "border-rose-500"
+                      : "border-[#E9DCCB] focus:border-[#D68B0E]"
+                  }`}
+                />
+                {errors.pincode && (
+                  <p className="mt-1 text-[11.5px] font-medium text-rose-600">
+                    {errors.pincode}
+                  </p>
+                )}
+                {pinLookupBusy && (
+                  <p className="mt-1 text-[11.5px] text-[#5C5852]">
+                    Finding locality, city, district and state...
+                  </p>
+                )}
+                {!pinLookupBusy && pinLookupMessage && (
+                  <p className="mt-1 text-[11.5px] text-[#5C5852]">{pinLookupMessage}</p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="dk-addr-locality"
+                  className="block text-[12px] font-bold text-[#17181C] mb-1.5"
+                >
+                  Locality
+                </label>
+                <input
+                  id="dk-addr-locality"
+                  type="text"
+                  value={form.locality}
+                  onChange={(e) => setField("locality", e.target.value)}
+                  placeholder="Area / Sector"
+                  className="w-full h-11 rounded-xl border border-[#E9DCCB] focus:border-[#D68B0E] px-3.5 text-[13.5px] text-[#17181C] bg-white outline-none transition"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <label
+                  htmlFor="dk-addr-city"
+                  className="block text-[12px] font-bold text-[#17181C] mb-1.5"
+                >
+                  City <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  id="dk-addr-city"
+                  type="text"
+                  value={form.city}
+                  onChange={(e) => setField("city", e.target.value)}
+                  placeholder="Enter city"
+                  className={`w-full h-11 rounded-xl border px-3.5 text-[13.5px] text-[#17181C] bg-white outline-none transition ${
+                    errors.city
+                      ? "border-rose-500"
+                      : "border-[#E9DCCB] focus:border-[#D68B0E]"
+                  }`}
+                />
+                {errors.city && (
+                  <p className="mt-1 text-[11.5px] font-medium text-rose-600">{errors.city}</p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="dk-addr-district"
+                  className="block text-[12px] font-bold text-[#17181C] mb-1.5"
+                >
+                  District <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  id="dk-addr-district"
+                  type="text"
+                  value={form.district}
+                  onChange={(e) => setField("district", e.target.value)}
+                  placeholder="Enter district"
+                  className={`w-full h-11 rounded-xl border px-3.5 text-[13.5px] text-[#17181C] bg-white outline-none transition ${
+                    errors.district
+                      ? "border-rose-500"
+                      : "border-[#E9DCCB] focus:border-[#D68B0E]"
+                  }`}
+                />
+                {errors.district && (
+                  <p className="mt-1 text-[11.5px] font-medium text-rose-600">
+                    {errors.district}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="dk-addr-state"
+                  className="block text-[12px] font-bold text-[#17181C] mb-1.5"
+                >
+                  State <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  id="dk-addr-state"
+                  type="text"
+                  value={form.state}
+                  onChange={(e) => setField("state", e.target.value)}
+                  placeholder="Enter state"
+                  className={`w-full h-11 rounded-xl border px-3.5 text-[13.5px] text-[#17181C] bg-white outline-none transition ${
+                    errors.state
+                      ? "border-rose-500"
+                      : "border-[#E9DCCB] focus:border-[#D68B0E]"
+                  }`}
+                />
+                {errors.state && (
+                  <p className="mt-1 text-[11.5px] font-medium text-rose-600">{errors.state}</p>
+                )}
+              </div>
+            </div>
+
+            <label className="sg-ck-switch-row pt-1">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={form.isDefault}
+                className={`sg-ck-switch-track ${form.isDefault ? "on" : ""}`}
+                onClick={() => setField("isDefault", !form.isDefault)}
+              >
+                <span className="sg-ck-switch-thumb" />
+              </button>
+              <span className="text-[13.5px] font-semibold text-[#17181C]">
+                Mark as Default
+              </span>
+            </label>
+
+            <div className="grid grid-cols-3 gap-4 pt-2">
+              <button
+                type="button"
+                onClick={handleCancelDesktop}
+                className="sg-ck-dk-soft-btn col-span-1"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="sg-ck-dk-primary-btn col-span-2"
+              >
+                {saving ? "Saving Address..." : "Save Address"}
+              </button>
+            </div>
+          </form>
+
+          {/* Right Column: Address Tips Card matching Reference */}
+          <div className="sg-ck-dk-sticky-col">
+            <aside className="rounded-2xl border border-[#E9DCCB] bg-[#FFF9EE] p-6">
+              <div className="flex items-center gap-2">
+                <span
+                  className="material-symbols-outlined text-[20px] text-[#D68B0E]"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  info
+                </span>
+                <h2 className="text-[15.5px] font-extrabold text-[#17181C]">Address Tips</h2>
+              </div>
+
+              <ul className="mt-4 space-y-3.5">
+                <li className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[#5C5852]">
+                  <span className="material-symbols-outlined mt-0.5 text-[17px] text-[#D68B0E]">
+                    check
+                  </span>
+                  <span>Use your factory, office, or warehouse address.</span>
+                </li>
+                <li className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[#5C5852]">
+                  <span className="material-symbols-outlined mt-0.5 text-[17px] text-[#D68B0E]">
+                    check
+                  </span>
+                  <span>Enter a valid pincode (6 digits).</span>
+                </li>
+                <li className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[#5C5852]">
+                  <span className="material-symbols-outlined mt-0.5 text-[17px] text-[#D68B0E]">
+                    check
+                  </span>
+                  <span>Ensure the address is complete for smooth delivery.</span>
+                </li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </DesktopCheckoutShell>
+
+      <div className="sg-home-viewport sg-ck-mobile-root">
       <div className="sg-home-shell sg-ck-shell no-footer">
         <CheckoutStepperHeader
           title={editId ? "Edit Address" : "Add Address"}
@@ -327,6 +638,7 @@ export default function BuyerAddAddressPage() {
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

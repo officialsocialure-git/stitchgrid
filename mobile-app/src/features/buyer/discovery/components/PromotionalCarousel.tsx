@@ -124,9 +124,9 @@ const SlideCommercialVideo = memo(function SlideCommercialVideo({
         />
         <LinearGradient
           colors={[
-            'rgba(22, 12, 46, 0.88)',
-            'rgba(48, 18, 108, 0.56)',
-            'rgba(22, 12, 46, 0.14)',
+            'rgba(23, 24, 28, 0.88)',
+            'rgba(23, 24, 28, 0.56)',
+            'rgba(23, 24, 28, 0.14)',
           ]}
           locations={[0, 0.52, 1]}
           start={{ x: 0, y: 0.5 }}
@@ -294,7 +294,7 @@ const SlideCollectionShowcase = memo(function SlideCollectionShowcase({
   return (
     <Pressable onPress={onPress} style={styles.slidePress}>
       <LinearGradient
-        colors={['#FAF8FF', '#EFE7FF', '#E3D5FF']}
+        colors={['#FDFCF8', '#FDFCF8', '#F8E0C8']}
         start={{ x: 0, y: 0.2 }}
         end={{ x: 1, y: 0.8 }}
         style={styles.slideGradient}
@@ -382,7 +382,7 @@ const SlideTrendingStable = memo(function SlideTrendingStable({
   return (
     <Pressable onPress={onPress} style={styles.slidePress}>
       <LinearGradient
-        colors={['#FAF8FF', '#F2EBFF', '#E6DAFF']}
+        colors={['#FDFCF8', '#FDFCF8', '#F8E0C8']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.slideGradient}
@@ -434,9 +434,9 @@ const SlideRemoteGeneric = memo(function SlideRemoteGeneric({
         ) : null}
         <LinearGradient
           colors={[
-            'rgba(22, 12, 46, 0.86)',
-            'rgba(68, 22, 160, 0.52)',
-            'rgba(22, 12, 46, 0.14)',
+            'rgba(23, 24, 28, 0.86)',
+            'rgba(23, 24, 28, 0.52)',
+            'rgba(23, 24, 28, 0.14)',
           ]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
@@ -681,8 +681,8 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E5DAF8',
-    backgroundColor: '#F4EFFC',
+    borderColor: '#F8E0C8',
+    backgroundColor: '#FDFCF8',
     shadowColor: ui.accent,
     shadowOpacity: 0.11,
     shadowRadius: 10,
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
     flex: 1,
     position: 'relative',
     justifyContent: 'center',
-    backgroundColor: '#1E103E',
+    backgroundColor: '#17181C',
   },
   videoOverlayContent: {
     width: '62%',
@@ -723,7 +723,7 @@ const styles = StyleSheet.create({
     flex: 1,
     position: 'relative',
     justifyContent: 'center',
-    backgroundColor: '#F4EFFC',
+    backgroundColor: '#FDFCF8',
   },
   showcaseTextCol: {
     width: '58%',
@@ -763,10 +763,10 @@ const styles = StyleSheet.create({
     height: 124,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#EDE4FF',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    shadowColor: '#2B1F51',
+    shadowColor: '#17181C',
     shadowOpacity: 0.12,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
@@ -786,8 +786,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5DAF8',
-    shadowColor: '#2B1F51',
+    borderColor: '#F8E0C8',
+    shadowColor: '#17181C',
     shadowOpacity: 0.08,
     shadowRadius: 5,
     shadowOffset: { width: 0, height: 2 },
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter',
     fontSize: 9.5,
     fontWeight: '700',
-    color: '#1F1B2E',
+    color: '#17181C',
   },
   trendingTextCol: {
     width: '48%',
@@ -821,7 +821,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 22,
     fontWeight: '800',
-    color: '#171226',
+    color: '#17181C',
     letterSpacing: -0.35,
   },
   heroTitleMediumDark: {
@@ -829,7 +829,7 @@ const styles = StyleSheet.create({
     fontSize: 16.5,
     lineHeight: 20,
     fontWeight: '800',
-    color: '#171226',
+    color: '#17181C',
     letterSpacing: -0.3,
   },
   heroSubtitleDark: {
@@ -837,7 +837,7 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     lineHeight: 14,
     fontWeight: '600',
-    color: '#4E4668',
+    color: '#3F3D39',
   },
   heroTitleLight: {
     fontFamily: 'Inter',
@@ -852,7 +852,7 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     lineHeight: 14,
     fontWeight: '500',
-    color: '#EDE9FE',
+    color: '#FDFCF8',
   },
   ctaPillPrimary: {
     marginTop: 4,
@@ -876,7 +876,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#10B981',
+    backgroundColor: '#008F55',
     paddingHorizontal: 12,
     paddingVertical: 6.5,
     borderRadius: 999,
@@ -899,7 +899,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#D6CEE8',
+    backgroundColor: '#E9DCCB',
   },
   dotActive: {
     width: 18,
@@ -909,9 +909,9 @@ const styles = StyleSheet.create({
   },
   skeletonBanner: {
     borderRadius: 18,
-    backgroundColor: '#EFE9FB',
+    backgroundColor: '#FDFCF8',
     borderWidth: 1,
-    borderColor: '#E5DAF8',
+    borderColor: '#F8E0C8',
   },
   errorBanner: {
     flexDirection: 'row',

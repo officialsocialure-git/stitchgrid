@@ -12,7 +12,7 @@ export default function BuyerProductsRoute() {
   const isCategoryListing = Boolean(params.categorySlug && params.categorySlug !== 'all-categories');
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#F8F7FC' }}>
+    <View style={{ flex: 1, backgroundColor: '#FDFCF8' }}>
       {!isCategoryListing ? (
         <AppHeader
           role="BUYER"
