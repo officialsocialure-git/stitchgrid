@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/services/api";
+import { isMobileWebViewport } from "@/services/buyerCheckout.service";
 import {
   ALL_SUBCATEGORIES,
   SORT_OPTIONS,
@@ -225,7 +226,7 @@ export default function GuestMarketplace() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  // Keep state synchronized when URL query params change (e.g. browser Back/Forward navigation)
+  // Keep auth + state synchronized when URL params or session events change
   useEffect(() => {
     setAuth(readAuthSnapshot());
     setSelectedDualSlug(urlSlugParam || "all-categories");
@@ -254,6 +255,21 @@ export default function GuestMarketplace() {
     urlStockParam,
     urlQParam,
   ]);
+
+  useEffect(() => {
+    if (!isMobileWebViewport()) return;
+    const syncAuth = () => setAuth(readAuthSnapshot());
+    window.addEventListener("storage", syncAuth);
+    window.addEventListener("sg_workspace_changed", syncAuth);
+    window.addEventListener("sg_session_expired", syncAuth);
+    window.addEventListener("focus", syncAuth);
+    return () => {
+      window.removeEventListener("storage", syncAuth);
+      window.removeEventListener("sg_workspace_changed", syncAuth);
+      window.removeEventListener("sg_session_expired", syncAuth);
+      window.removeEventListener("focus", syncAuth);
+    };
+  }, []);
 
   // Debounce search query
   useEffect(() => {
@@ -619,6 +635,9 @@ export default function GuestMarketplace() {
           await api.put(`/product-favorites/${encodeURIComponent(productId)}`, {});
           showToast("Saved to wishlist");
         }
+        if (isMobileWebViewport()) {
+          window.dispatchEvent(new CustomEvent("sg-wishlist-updated"));
+        }
       } catch (err: any) {
         setWishlistIds(wishlistIds);
         showToast(err?.message || "Could not update wishlist", "err");
@@ -644,6 +663,7 @@ export default function GuestMarketplace() {
           quantity: nextQty,
         });
         await loadWishlistAndCart();
+        if (isMobileWebViewport()) window.dispatchEvent(new CustomEvent("sg-cart-updated"));
       } catch (err: any) {
         showToast(err?.message || "Failed to update quantity", "err");
       }
@@ -667,6 +687,7 @@ export default function GuestMarketplace() {
           )}`
         );
         await loadWishlistAndCart();
+        if (isMobileWebViewport()) window.dispatchEvent(new CustomEvent("sg-cart-updated"));
         showToast("Removed from cart");
       } catch (err: any) {
         showToast(err?.message || "Failed to remove item", "err");
@@ -685,6 +706,7 @@ export default function GuestMarketplace() {
     try {
       await api.delete(`/cart?organizationId=${encodeURIComponent(auth.buyerOrgId)}`);
       setCartItems([]);
+      if (isMobileWebViewport()) window.dispatchEvent(new CustomEvent("sg-cart-updated"));
       showToast("Cart cleared");
     } catch (err: any) {
       showToast(err?.message || "Failed to clear cart", "err");
@@ -867,29 +889,40 @@ export default function GuestMarketplace() {
   }, [filters.businessCategory]);
 
   const handleBottomNav = (tab: "home" | "categories" | "orders" | "chats" | "profile") => {
-    const guestSuffix = !auth.isAuthenticated || searchParams.get("guest") === "1" ? "?guest=1" : "";
+    const mobileGuest = isMobileWebViewport()
+      ? !auth.isAuthenticated || (!auth.isBuyer && searchParams.get("guest") === "1")
+      : !auth.isAuthenticated || searchParams.get("guest") === "1";
+    const navGuestSuffix = mobileGuest ? "?guest=1" : "";
     if (tab === "home") {
       if (isCategoryPlpMode) {
-        router.push(`/buyer/products${guestSuffix}`);
+        router.push(`/buyer/products${navGuestSuffix}`);
       } else {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
       return;
     }
     if (tab === "categories") {
-      router.push(`/buyer/categories${guestSuffix}`);
+      router.push(`/buyer/categories${navGuestSuffix}`);
       return;
     }
     if (!auth.isAuthenticated) {
-      router.push("/login");
+      const target = tab === "orders" ? "/orders" : tab === "chats" ? "/messages" : "/buyer/account";
+      router.push(
+        isMobileWebViewport() ? `/login?redirect=${encodeURIComponent(target)}` : "/login"
+      );
       return;
     }
     if (tab === "orders") router.push("/orders");
     else if (tab === "chats") router.push("/messages");
-    else if (tab === "profile") router.push("/settings");
+    else if (tab === "profile") router.push(isMobileWebViewport() ? "/buyer/account" : "/settings");
   };
 
-  const guestSuffix = !auth.isAuthenticated || searchParams.get("guest") === "1" ? "?guest=1" : "";
+  const guestSuffix =
+    isMobileWebViewport() && auth.isAuthenticated && auth.isBuyer
+      ? ""
+      : !auth.isAuthenticated || searchParams.get("guest") === "1"
+        ? "?guest=1"
+        : "";
 
   return (
     <>
@@ -1732,7 +1765,13 @@ export default function GuestMarketplace() {
         onRemoveItem={(entry) => void removeCartItem(entry)}
         onClearCart={() => void clearCart()}
         onSubmitRfq={submitCartRfq}
-        onSignIn={() => router.push("/login")}
+        onSignIn={() =>
+          router.push(
+            isMobileWebViewport()
+              ? `/login?redirect=${encodeURIComponent("/buyer/products")}`
+              : "/login"
+          )
+        }
         onClose={() => setCartOpen(false)}
       />
 

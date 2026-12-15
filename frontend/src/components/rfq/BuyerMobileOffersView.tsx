@@ -388,7 +388,7 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
                 className="flex-1 min-w-0 text-left"
               >
                 <div className="flex items-center gap-1">
-                  <h1 className="text-[17.5px] font-extrabold text-[#17181C] truncate leading-tight">
+                  <h1 className="text-[16px] font-semibold text-[#17181C] truncate leading-tight">
                     Supplier Quotes ({rfqCode(activeRfq.id)})
                   </h1>
                   {rfqs.length > 1 && (
@@ -408,9 +408,9 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
                 type="button"
                 onClick={() => void handleShareQuotes()}
                 aria-label="Share supplier quotes"
-                className="w-9 h-9 shrink-0 flex items-center justify-center text-[#17181C]"
+                className="w-10 h-10 -mr-1.5 shrink-0 flex items-center justify-center text-[#17181C]"
               >
-                <span className="material-symbols-outlined text-[21px]">share</span>
+                <span className="material-symbols-outlined text-[20px]">share</span>
               </button>
             </div>
 
@@ -451,17 +451,17 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
                 <img
                   src={resolveMediaUrl(activeRfq.sampleImageUrl)}
                   alt={activeRfq.items?.[0]?.name || activeRfq.title}
-                  className="w-14 h-[58px] rounded-[10px] bg-white border border-[#E9DCCB] object-contain p-0.5 shrink-0"
+                  className="w-16 h-16 rounded-[10px] bg-white border border-[#E9DCCB] object-contain p-0.5 shrink-0"
                 />
               ) : (
-                <div className="w-14 h-[56px] rounded-[12px] bg-white border border-[#E9DCCB] flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(23,24,28,0.03)]">
-                  <span className="material-symbols-outlined text-[26px] text-[#D68B0E]">
+                <div className="w-16 h-16 rounded-[10px] bg-white border border-[#E9DCCB] flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(23,24,28,0.03)]">
+                  <span className="material-symbols-outlined text-[24px] text-[#D68B0E]">
                     checkroom
                   </span>
                 </div>
               )}
               <div className="flex-1 min-w-0 space-y-0.5">
-                <p className="text-[15px] font-extrabold text-[#17181C] leading-snug">
+                <p className="text-[13.5px] font-semibold text-[#17181C] leading-snug">
                   {activeRfq.items?.[0]?.name || activeRfq.title}
                 </p>
                 {!!activeRfq.fabricSpec && (
@@ -517,14 +517,14 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
                           setSelectedQuoteId(quote.id);
                         }
                       }}
-                      className={`relative rounded-[16px] bg-white px-3 pt-3.5 pb-2.5 space-y-2 cursor-pointer transition-all ${
+                      className={`relative rounded-[16px] bg-white p-3 space-y-2 cursor-pointer transition-all ${
                         isSelected
                           ? "border-[1.5px] border-[#D68B0E] shadow-[0_3px_12px_rgba(214,139,14,0.16)]"
                           : "border border-[#E9DCCB] shadow-[0_2px_8px_rgba(23,24,28,0.05)]"
                       }`}
                     >
                       {best && (
-                        <span className="absolute -top-[11px] left-3.5 z-10 rounded-full bg-[#D68B0E] px-3 py-[3px] text-[10.5px] font-extrabold text-white">
+                        <span className="absolute -top-[11px] left-3 z-10 rounded-full bg-[#D68B0E] px-2.5 py-[2.5px] text-[11px] font-medium text-white">
                           Best Value
                         </span>
                       )}
@@ -534,11 +534,11 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
                           <img
                             src={imageUrl}
                             alt={quote.supplier?.name || "Supplier"}
-                            className="w-[70px] h-[54px] rounded-[8px] bg-[#E9DCCB] object-cover shrink-0"
+                            className="w-16 h-16 rounded-[10px] bg-[#E9DCCB] object-cover shrink-0"
                           />
                         ) : (
-                          <div className="w-[70px] h-[54px] rounded-[8px] bg-[#E9DCCB] flex items-center justify-center shrink-0">
-                            <span className="material-symbols-outlined text-[24px] text-[#8F877D]">
+                          <div className="w-16 h-16 rounded-[10px] bg-[#E9DCCB] flex items-center justify-center shrink-0">
+                            <span className="material-symbols-outlined text-[22px] text-[#8F877D]">
                               factory
                             </span>
                           </div>
@@ -546,7 +546,7 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
 
                         <div className="flex-1 min-w-0 space-y-0.5">
                           <div className="flex items-center gap-1">
-                            <p className="text-[13.5px] font-extrabold text-[#17181C] truncate">
+                            <p className="text-[13.5px] font-semibold text-[#17181C] truncate">
                               {quote.supplier?.name || "Supplier"}
                             </p>
                             {quote.supplier?.verificationStatus === "APPROVED" && (
@@ -558,39 +558,39 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
                               </span>
                             )}
                           </div>
-                          <p className="text-[11.5px] text-[#5C5852] truncate">
+                          <p className="text-[12px] text-[#5C5852] truncate">
                             {companyLocation || "Location not provided"}
                           </p>
                           <div className="flex items-center gap-1 min-h-[16px]">
                             {rating?.count ? (
                               <>
                                 <span
-                                  className="material-symbols-outlined text-[13px] text-[#E7A62B]"
+                                  className="material-symbols-outlined text-[14px] text-[#E7A62B]"
                                   style={{ fontVariationSettings: "'FILL' 1" }}
                                 >
                                   star
                                 </span>
-                                <span className="text-[11.5px] font-extrabold text-[#A16C08]">
+                                <span className="text-[12px] font-semibold text-[#A16C08]">
                                   {Number(rating.average || 0).toFixed(1)}
                                 </span>
-                                <span className="text-[11px] text-[#5C5852]">({rating.count})</span>
+                                <span className="text-[12px] text-[#5C5852]">({rating.count})</span>
                               </>
                             ) : (
-                              <span className="text-[11px] text-[#5C5852]">No reviews yet</span>
+                              <span className="text-[12px] text-[#5C5852]">No reviews yet</span>
                             )}
                           </div>
                         </div>
 
                         <div className="flex flex-col items-end justify-between min-w-[92px] shrink-0 gap-1">
                           <span
-                            className="material-symbols-outlined text-[21px]"
+                            className="material-symbols-outlined text-[20px]"
                             style={{ color: isSelected ? "#D68B0E" : "#8F877D" }}
                           >
                             {isSelected ? "radio_button_checked" : "radio_button_unchecked"}
                           </span>
                           <div className="text-right leading-tight">
                             <div className="flex items-baseline justify-end gap-0.5">
-                              <span className="text-[17px] font-black text-[#17181C]">
+                              <span className="text-[15.5px] font-semibold text-[#17181C]">
                                 {quote.items && quote.items.length > 1
                                   ? "Multi"
                                   : formatMoney(price, quote.currency)}
@@ -677,7 +677,7 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
               type="button"
               disabled={!selectedQuote}
               onClick={() => selectedQuote && setDetailQuote(selectedQuote)}
-              className="flex-1 min-h-[44px] rounded-full border-[1.4px] border-[#D68B0E] bg-white text-[13.5px] font-bold text-[#D68B0E] flex items-center justify-center disabled:opacity-45"
+              className="flex-1 min-h-[42px] rounded-[12px] border-[1.4px] border-[#D68B0E] bg-white text-[13.5px] font-semibold text-[#D68B0E] flex items-center justify-center disabled:opacity-45"
             >
               View Details
             </button>
@@ -685,7 +685,7 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
               <button
                 type="button"
                 onClick={() => router.push("/orders")}
-                className="flex-1 min-h-[44px] rounded-full bg-[#D68B0E] text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 px-3 shadow-[0_2px_6px_rgba(214,139,14,0.25)]"
+                className="flex-1 min-h-[42px] rounded-[12px] bg-[#D68B0E] text-white text-[13.5px] font-semibold flex items-center justify-center gap-1.5 px-3 shadow-[0_2px_6px_rgba(214,139,14,0.25)]"
               >
                 <span className="material-symbols-outlined text-[18px]">inventory_2</span>
                 <span>View Order</span>
@@ -695,7 +695,7 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
                 type="button"
                 disabled={!canAccept || busy}
                 onClick={() => setConfirmOpen(true)}
-                className="flex-1 min-h-[44px] rounded-full bg-[#D68B0E] text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 px-3 shadow-[0_2px_6px_rgba(214,139,14,0.25)] disabled:opacity-45"
+                className="flex-1 min-h-[42px] rounded-[12px] bg-[#D68B0E] text-white text-[13.5px] font-semibold flex items-center justify-center gap-1.5 px-3 shadow-[0_2px_6px_rgba(214,139,14,0.25)] disabled:opacity-45"
               >
                 <span className="material-symbols-outlined text-[18px]">check_circle</span>
                 <span>{busy ? "Processing..." : "Accept Quote"}</span>
@@ -732,24 +732,24 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
             paddingBottom: "env(safe-area-inset-bottom, 0px)",
           }}
         >
-          <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#FDFCF8]">
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#FDFCF8]">
             <button
               type="button"
               onClick={() => setDetailQuote(null)}
               aria-label="Back to quotes"
-              className="w-[34px] h-10 flex items-center justify-center text-[#17181C]"
+              className="w-10 h-10 -ml-2 flex items-center justify-center text-[#17181C]"
             >
-              <span className="material-symbols-outlined text-[23px]">arrow_back</span>
+              <span className="material-symbols-outlined text-[20px]">arrow_back</span>
             </button>
-            <h2 className="flex-1 text-[18px] font-extrabold text-[#17181C] ml-1">Quote Detail</h2>
+            <h2 className="flex-1 text-[18px] font-semibold text-[#17181C] ml-1">Quote Detail</h2>
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => void handleShareQuotes()}
                 aria-label="Share quote"
-                className="w-9 h-9 flex items-center justify-center text-[#17181C]"
+                className="w-10 h-10 flex items-center justify-center text-[#17181C]"
               >
-                <span className="material-symbols-outlined text-[21px]">share</span>
+                <span className="material-symbols-outlined text-[20px]">share</span>
               </button>
               <button
                 type="button"
@@ -758,9 +758,9 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
                   router.push("/buyer/wishlist");
                 }}
                 aria-label="Saved Wishlist"
-                className="w-9 h-9 flex items-center justify-center text-[#17181C]"
+                className="w-10 h-10 -mr-2 flex items-center justify-center text-[#17181C]"
               >
-                <span className="material-symbols-outlined text-[22px]">favorite_border</span>
+                <span className="material-symbols-outlined text-[20px]">favorite_border</span>
               </button>
             </div>
           </div>
@@ -847,7 +847,7 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
               </div>
             </div>
 
-            <h3 className="text-[15px] font-extrabold text-[#17181C] pt-1">Quote Summary</h3>
+            <h3 className="text-[14.5px] font-semibold text-[#17181C] pt-1">Quote Summary</h3>
 
             <div
               className="flex items-center gap-2.5 rounded-[16px] border border-[#F8E0C8] p-3"
@@ -859,24 +859,24 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
                 <img
                   src={resolveMediaUrl(activeRfq.sampleImageUrl)}
                   alt={activeRfq?.items?.[0]?.name || detailQuote.rfqTitle || "Product"}
-                  className="w-[54px] h-[54px] rounded-[12px] bg-white border border-[#E9DCCB]/70 object-contain shrink-0 p-0.5"
+                  className="w-16 h-16 rounded-[10px] bg-white border border-[#E9DCCB]/70 object-contain shrink-0 p-0.5"
                 />
               ) : (
-                <div className="w-[54px] h-[54px] rounded-[12px] bg-white border border-[#E9DCCB]/70 flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[25px] text-[#D68B0E]">
+                <div className="w-16 h-16 rounded-[10px] bg-white border border-[#E9DCCB]/70 flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[24px] text-[#D68B0E]">
                     checkroom
                   </span>
                 </div>
               )}
 
               <div className="flex-1 min-w-0 space-y-0.5">
-                <p className="text-[15px] font-extrabold text-[#17181C] truncate">
+                <p className="text-[13.5px] font-semibold text-[#17181C] truncate">
                   {activeRfq?.items?.[0]?.name ||
                     detailQuote.rfqTitle ||
                     activeRfq?.title ||
                     "Garment Order"}
                 </p>
-                <p className="text-[12px] text-[#3F3D39]">
+                <p className="text-[12.5px] text-[#3F3D39]">
                   Qty:{" "}
                   {Number(
                     activeRfq?.targetQuantity || detailQuote.items?.[0]?.quantity || 0
@@ -887,7 +887,7 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
 
               <div className="text-right shrink-0">
                 <div className="flex items-baseline justify-end gap-0.5">
-                  <span className="text-[18px] font-black text-[#D68B0E]">
+                  <span className="text-[15.5px] font-semibold text-[#D68B0E]">
                     {detailQuote.items && detailQuote.items.length > 1
                       ? "Multi"
                       : formatMoney(
@@ -1014,7 +1014,7 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
             <button
               type="button"
               onClick={() => setDetailQuote(null)}
-              className="flex-1 min-h-[46px] rounded-full border border-[#D68B0E] bg-white text-[13.5px] font-bold text-[#D68B0E]"
+              className="flex-1 min-h-[42px] rounded-[12px] border border-[#D68B0E] bg-white text-[13.5px] font-semibold text-[#D68B0E]"
             >
               Back to Quotes
             </button>
@@ -1025,7 +1025,7 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
                   setDetailQuote(null);
                   router.push("/orders");
                 }}
-                className="flex-[1.3] min-h-[46px] rounded-full bg-[#D68B0E] text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 px-3"
+                className="flex-[1.3] min-h-[42px] rounded-[12px] bg-[#D68B0E] text-white text-[13.5px] font-semibold flex items-center justify-center gap-1.5 px-3"
               >
                 <span className="material-symbols-outlined text-[18px]">inventory_2</span>
                 <span>View Order</span>
@@ -1040,7 +1040,7 @@ export function BuyerMobileOffersView({ organizationId }: Props) {
                   setSelectedQuoteId(detailQuote.id);
                   setConfirmOpen(true);
                 }}
-                className="flex-[1.3] min-h-[46px] rounded-full bg-[#D68B0E] text-white text-[13.5px] font-bold flex items-center justify-center gap-1.5 px-3 disabled:opacity-45"
+                className="flex-[1.3] min-h-[42px] rounded-[12px] bg-[#D68B0E] text-white text-[13.5px] font-semibold flex items-center justify-center gap-1.5 px-3 disabled:opacity-45"
               >
                 <span className="material-symbols-outlined text-[18px]">check</span>
                 <span>{busy ? "Processing..." : "Accept This Quote"}</span>

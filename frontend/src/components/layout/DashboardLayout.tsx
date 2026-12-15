@@ -22,7 +22,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     if (!loading && typeof window !== "undefined") {
       const token = localStorage.getItem("sg_token");
       if (!token) {
-        router.push("/login");
+        if (window.matchMedia("(max-width: 767px)").matches) {
+          const dest = `${window.location.pathname}${window.location.search}`;
+          router.replace(`/login?redirect=${encodeURIComponent(dest)}`);
+        } else {
+          router.push("/login");
+        }
       }
     }
   }, [loading, router]);

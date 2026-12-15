@@ -4,6 +4,8 @@ import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authService } from "@/services/auth.service";
+import { isMobileWebViewport, mergeGuestDataOnLogin } from "@/services/buyerCheckout.service";
+import { realtime } from "@/services/realtime.service";
 
 const CATEGORY_CAPABILITIES: Record<string, string[]> = {
   Garments: ["T-Shirts", "Shirts", "Hoodies", "Activewear", "Polo Shirts", "Denim & Jeans", "Trousers", "Dresses", "Kids Wear", "Knitwear"],
@@ -299,6 +301,10 @@ function RegisterContent() {
       if (chosenMembership) {
         localStorage.setItem("sg_membership", JSON.stringify(chosenMembership));
       }
+      if (isMobileWebViewport() && chosenMembership?.role === "BUYER") {
+        await mergeGuestDataOnLogin().catch(() => {});
+      }
+      realtime.refreshAuthToken();
       window.dispatchEvent(new CustomEvent("sg_workspace_changed", { detail: chosenMembership }));
       window.location.href = adminMembership
         ? "/admin"

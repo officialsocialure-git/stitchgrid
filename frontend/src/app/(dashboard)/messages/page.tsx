@@ -956,22 +956,22 @@ function MessagesContent() {
         </section>
       </div>
 
-      {/* ==================== MOBILE & TABLET VIEW (< 1024px) — UNCHANGED ==================== */}
-      <div className="lg:hidden relative isolate h-[calc(100dvh-8rem)] min-h-0 max-w-7xl mx-auto flex rounded-2xl bg-surface-container-lowest border border-outline-variant/30 shadow-sm overflow-hidden">
+      {/* ==================== MOBILE & TABLET VIEW (< 1024px) ==================== */}
+      <div className="lg:hidden relative isolate h-[calc(100dvh-8rem)] min-h-0 max-w-7xl mx-auto flex rounded-2xl max-md:rounded-[16px] bg-surface-container-lowest max-md:bg-[#FDFCF8] border border-outline-variant/30 max-md:border-[#E9DCCB] shadow-sm overflow-hidden">
         {/* WhatsApp-style mobile inbox: list first, selected chat as a full-screen panel. */}
         <div
-          className={`w-full md:w-80 border-r border-surface-container-high flex-col shrink-0 ${
+          className={`w-full md:w-80 border-r border-surface-container-high max-md:border-[#E9DCCB] flex-col shrink-0 ${
             isMobileChatOpen ? "hidden md:flex" : "flex"
           }`}
         >
-          <div className="p-4 border-b border-surface-container-high">
-            <h2 className="font-bold text-lg sm:text-xl text-on-surface leading-[1.2]">
+          <div className="p-4 max-md:py-3 border-b border-surface-container-high max-md:border-[#E9DCCB] max-md:bg-white">
+            <h2 className="font-bold text-lg sm:text-xl max-md:text-[18px] max-md:font-semibold text-on-surface max-md:text-[#17181C] leading-[1.25]">
               {isSupplier ? "Factory Communications" : "Chat"}
             </h2>
-            <p className="text-sm text-secondary mt-0.5 leading-[1.5]">Live Direct Messages</p>
+            <p className="text-sm max-md:text-[12.5px] text-secondary max-md:text-[#5C5852] mt-0.5 leading-[1.4]">Live Direct Messages</p>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-surface-container-high">
+          <div className="flex-1 overflow-y-auto divide-y divide-surface-container-high max-md:divide-[#EFE7DA]">
             {loadingConv ? (
               <div className="p-6 text-center text-xs font-mono text-secondary">
                 Loading channels...
@@ -991,23 +991,23 @@ function MessagesContent() {
                     setActiveChatId(c.id);
                     setIsMobileChatOpen(true);
                   }}
-                  className={`w-full p-4 text-left flex items-start gap-3 transition-colors ${
+                  className={`w-full p-4 max-md:p-3 text-left flex items-start gap-3 transition-colors ${
                     activeChatId === c.id
-                      ? "bg-surface-container-low"
-                      : "hover:bg-surface-container-lowest"
+                      ? "bg-surface-container-low max-md:bg-[#FFF4DF]"
+                      : "hover:bg-surface-container-lowest max-md:bg-white"
                   }`}
                 >
-                  <div className="w-10 h-10 rounded-xl bg-primary-fixed text-primary font-bold flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl max-md:rounded-[10px] bg-primary-fixed max-md:bg-[#F8E0C8] text-primary max-md:text-[#B87409] font-bold flex items-center justify-center shrink-0">
                     {c.name[0]}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <span className="font-sans font-bold text-xs text-on-surface truncate">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-sans font-bold max-md:text-[13.5px] max-md:font-semibold text-xs text-on-surface max-md:text-[#17181C] truncate">
                         {c.name}
                       </span>
-                      <span className="text-[10px] text-secondary font-mono">{c.time}</span>
+                      <span className="text-[11px] text-secondary max-md:text-[#6E685F] font-mono">{c.time}</span>
                     </div>
-                    <p className="text-xs text-secondary truncate mt-1">{c.lastMsg}</p>
+                    <p className="text-xs max-md:text-[12.5px] text-secondary max-md:text-[#5C5852] truncate mt-1">{c.lastMsg}</p>
                   </div>
                 </button>
               ))
@@ -1017,7 +1017,7 @@ function MessagesContent() {
 
         {/* Chat view opens full-screen on mobile after selecting a conversation. */}
         <div
-          className={`min-w-0 flex-1 flex-col bg-surface-container-lowest ${
+          className={`min-w-0 flex-1 flex-col bg-surface-container-lowest max-md:bg-[#FDFCF8] ${
             isMobileChatOpen
               ? "fixed inset-0 z-[60] flex h-[100dvh] w-full md:relative md:inset-auto md:z-auto md:h-auto md:w-auto"
               : "hidden md:flex"
@@ -1025,24 +1025,24 @@ function MessagesContent() {
         >
           {activeChat ? (
             <>
-              <div className="p-3 sm:p-4 border-b border-surface-container-high flex items-center justify-between gap-2">
+              <div className="p-3 sm:p-4 max-md:px-4 max-md:py-2.5 border-b border-surface-container-high max-md:border-[#E9DCCB] max-md:bg-white flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                   <button
                     type="button"
                     aria-label="Back to conversations"
                     onClick={() => setIsMobileChatOpen(false)}
-                    className="md:hidden h-9 w-9 shrink-0 rounded-full flex items-center justify-center text-primary hover:bg-primary-fixed"
+                    className="md:hidden h-10 w-10 -ml-2 shrink-0 rounded-full flex items-center justify-center text-primary max-md:text-[#17181C] hover:bg-primary-fixed"
                   >
-                    <span className="material-symbols-outlined">arrow_back</span>
+                    <span className="material-symbols-outlined text-[20px]">arrow_back</span>
                   </button>
-                  <div className="w-9 h-9 rounded-xl bg-primary-fixed text-primary font-bold flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl max-md:rounded-[10px] bg-primary-fixed max-md:bg-[#F8E0C8] text-primary max-md:text-[#B87409] font-bold flex items-center justify-center shrink-0">
                     {activeChat.name[0]}
                   </div>
-                  <div>
-                    <h3 className="font-sans font-bold text-sm text-on-surface">
+                  <div className="min-w-0">
+                    <h3 className="font-sans font-bold max-md:text-[14.5px] max-md:font-semibold text-sm text-on-surface max-md:text-[#17181C] truncate">
                       {activeChat.name}
                     </h3>
-                    <span className="text-[11px] text-emerald-600 font-medium">
+                    <span className="text-[11px] font-medium text-emerald-600 max-md:text-[#008F55]">
                       ● Active Channel
                     </span>
                   </div>
@@ -1059,7 +1059,7 @@ function MessagesContent() {
                 </div>
               </div>
 
-              <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-surface-container-low/30">
+              <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-surface-container-low/30 max-md:bg-[#FDFCF8]">
                 {messages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-secondary text-xs">
                     <span className="material-symbols-outlined text-[32px] mb-2">forum</span>
@@ -1069,19 +1069,19 @@ function MessagesContent() {
                   messages.map((m) => (
                     <div key={m.id} className={`flex ${m.isMe ? "justify-end" : "justify-start"}`}>
                       <div
-                        className={`max-w-md p-3.5 rounded-2xl text-xs shadow-sm ${
+                        className={`max-w-md p-3.5 max-md:p-3 rounded-2xl max-md:rounded-[16px] text-xs max-md:text-[13px] shadow-sm ${
                           m.isMe
-                            ? "bg-primary text-white"
-                            : "bg-surface-container-lowest border border-outline-variant/30 text-on-surface"
+                            ? "bg-primary max-md:bg-[#F8E0C8] text-white max-md:text-[#17181C]"
+                            : "bg-surface-container-lowest max-md:bg-white border border-outline-variant/30 max-md:border-[#E9DCCB] text-on-surface max-md:text-[#17181C]"
                         }`}
                       >
                         {!m.isMe && (
-                          <p className="font-semibold text-primary mb-1">{m.senderName}</p>
+                          <p className="font-semibold text-primary max-md:text-[#B87409] mb-1">{m.senderName}</p>
                         )}
                         <p>{m.body}</p>
                         <span
-                          className={`block mt-1 text-[10px] font-mono text-right ${
-                            m.isMe ? "text-[#F8E0C8]" : "text-secondary"
+                          className={`block mt-1 text-[11px] font-mono text-right ${
+                            m.isMe ? "text-[#F8E0C8] max-md:text-[#6E685F]" : "text-secondary max-md:text-[#6E685F]"
                           }`}
                         >
                           {m.time}
@@ -1094,23 +1094,23 @@ function MessagesContent() {
 
               <form
                 onSubmit={handleSendMessage}
-                className="p-4 border-t border-surface-container-high flex items-center gap-3 bg-surface-container-lowest"
+                className="p-4 max-md:p-3 border-t border-surface-container-high max-md:border-[#E9DCCB] flex items-center gap-2.5 bg-surface-container-lowest max-md:bg-white"
               >
                 <input
                   type="text"
                   value={messageText}
                   onChange={(e) => setMessageText(e.target.value)}
                   placeholder="Type a message or milestone update..."
-                  className="flex-1 h-11 px-4 rounded-xl border border-outline-variant/40 text-sm focus:outline-none focus:border-primary"
+                  className="flex-1 h-11 px-4 rounded-xl max-md:rounded-[12px] border border-outline-variant/40 max-md:border-[#E9DCCB] text-sm max-md:text-[13px] focus:outline-none focus:border-primary max-md:focus:border-[#D68B0E]"
                 />
                 <button
                   type="submit"
                   disabled={sending || !messageText.trim()}
                   aria-label="Send message"
                   title="Send message"
-                  className="h-11 w-11 shrink-0 rounded-full bg-[#D68B0E] text-white flex items-center justify-center shadow-sm hover:bg-[#B87409] active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-11 w-11 shrink-0 rounded-full max-md:rounded-[12px] bg-[#D68B0E] text-white flex items-center justify-center shadow-sm hover:bg-[#B87409] active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <span className="material-symbols-outlined text-[21px]">send</span>
+                  <span className="material-symbols-outlined text-[20px]">send</span>
                 </button>
               </form>
             </>

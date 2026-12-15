@@ -1,13 +1,19 @@
 import { api } from "@/services/api";
 import {
   readGuestCartEntries,
+  readGuestWishlistIds,
   writeGuestCartEntries,
+  writeGuestWishlistIds,
   resolveMediaUrl,
   type CartEntry,
   type CartVariantLine,
   type CartVariantSelections,
   type MarketplaceProduct,
 } from "@/components/marketplace/homeConfig";
+
+export function isMobileWebViewport(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+}
 
 export type CartItemDisplayRow = {
   id: string;
@@ -588,7 +594,30 @@ export async function mergeGuestDataOnLogin(): Promise<void> {
     writeAddressListToStorage("guest", []);
   }
 
-  // 2. Merge Guest Cart Items into Authenticated Buyer Backend Cart
+  // 2. Merge Guest Wishlist into Authenticated Buyer Favorites (Mobile Web Parity)
+  if (isMobileWebViewport()) {
+    const guestWishlist = readGuestWishlistIds();
+    if (guestWishlist.length > 0) {
+      try {
+        const currentFav = await api.get<{ items?: string[] }>("/product-favorites");
+        const existingSet = new Set(Array.isArray(currentFav?.items) ? currentFav.items : []);
+        const failedIds: string[] = [];
+        for (const productId of guestWishlist) {
+          if (existingSet.has(productId)) continue;
+          try {
+            await api.put(`/product-favorites/${encodeURIComponent(productId)}`, {});
+          } catch {
+            failedIds.push(productId);
+          }
+        }
+        writeGuestWishlistIds(failedIds);
+      } catch {
+        // Retain guest wishlist for retry if network/auth call fails
+      }
+    }
+  }
+
+  // 3. Merge Guest Cart Items into Authenticated Buyer Backend Cart
   const guestRows = readGuestCartEntries();
   if (!guestRows.length) return;
 
@@ -606,6 +635,10 @@ export async function mergeGuestDataOnLogin(): Promise<void> {
     }
   }
   writeGuestCartEntries(remaining);
+  if (isMobileWebViewport() && typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("sg-cart-updated"));
+    window.dispatchEvent(new CustomEvent("sg-wishlist-updated"));
+  }
 }
 
 export function buildVariantLineTitle(

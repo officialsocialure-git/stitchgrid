@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/services/api";
+import { isMobileWebViewport } from "@/services/buyerCheckout.service";
 import {
   computePriceInfo,
   readGuestCartEntries,
@@ -172,9 +173,13 @@ export default function BuyerProductDetailsPage({ productId }: { productId: stri
     const syncAuth = () => setAuth(readAuthSnapshot());
     window.addEventListener("storage", syncAuth);
     window.addEventListener("sg_workspace_changed", syncAuth);
+    window.addEventListener("sg_session_expired", syncAuth);
+    window.addEventListener("focus", syncAuth);
     return () => {
       window.removeEventListener("storage", syncAuth);
       window.removeEventListener("sg_workspace_changed", syncAuth);
+      window.removeEventListener("sg_session_expired", syncAuth);
+      window.removeEventListener("focus", syncAuth);
     };
   }, []);
 
@@ -185,8 +190,9 @@ export default function BuyerProductDetailsPage({ productId }: { productId: stri
   }, []);
 
   const guestSuffix = useMemo(() => {
+    if (isMobileWebViewport() && auth.isAuthenticated && auth.isBuyer) return "";
     return !auth.isAuthenticated || searchParams.get("guest") === "1" ? "?guest=1" : "";
-  }, [auth.isAuthenticated, searchParams]);
+  }, [auth.isAuthenticated, auth.isBuyer, searchParams]);
 
   const navigateToProduct = useCallback(
     (target: MarketplaceProduct) => {
@@ -420,6 +426,9 @@ export default function BuyerProductDetailsPage({ productId }: { productId: stri
           await api.put(`/product-favorites/${encodeURIComponent(targetId)}`, {});
           showToast("Saved to wishlist");
         }
+        if (isMobileWebViewport()) {
+          window.dispatchEvent(new CustomEvent("sg-wishlist-updated"));
+        }
       } catch (err: any) {
         setWishlistIds(wishlistIds);
         showToast(err?.message || "Could not update wishlist", "err");
@@ -479,6 +488,7 @@ export default function BuyerProductDetailsPage({ productId }: { productId: stri
             variantSelections,
           });
           await loadWishlistAndCart();
+          if (isMobileWebViewport()) window.dispatchEvent(new CustomEvent("sg-cart-updated"));
         }
         setVariantModalOpen(false);
         setCartDone(true);
@@ -534,6 +544,7 @@ export default function BuyerProductDetailsPage({ productId }: { productId: stri
           )}`
         );
         await loadWishlistAndCart();
+        if (isMobileWebViewport()) window.dispatchEvent(new CustomEvent("sg-cart-updated"));
         showToast("Removed from cart");
       } catch (err: any) {
         showToast(err?.message || "Failed to remove item", "err");
@@ -552,6 +563,7 @@ export default function BuyerProductDetailsPage({ productId }: { productId: stri
     try {
       await api.delete(`/cart?organizationId=${encodeURIComponent(auth.buyerOrgId)}`);
       setCartItems([]);
+      if (isMobileWebViewport()) window.dispatchEvent(new CustomEvent("sg-cart-updated"));
       showToast("Cart cleared");
     } catch (err: any) {
       showToast(err?.message || "Failed to clear cart", "err");

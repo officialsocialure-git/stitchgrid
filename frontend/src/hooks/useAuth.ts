@@ -62,11 +62,21 @@ export function useAuth() {
         setMembership(data.memberships[0]);
         localStorage.setItem("sg_membership", JSON.stringify(data.memberships[0]));
       }
-    } catch {
-      authService.logout();
-      setUser(null);
-      setMembership(null);
-      setMemberships([]);
+    } catch (err) {
+      const isMobile =
+        typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+      const msg = err instanceof Error ? err.message : "";
+      const isAuthRejection =
+        !isMobile ||
+        /401|403|unauthori[sz]ed|invalid.*token|token.*expired|jwt.*expired|user not found|account is inactive|authentication required/i.test(
+          msg
+        );
+      if (isAuthRejection) {
+        authService.logout();
+        setUser(null);
+        setMembership(null);
+        setMemberships([]);
+      }
     } finally {
       setLoading(false);
     }

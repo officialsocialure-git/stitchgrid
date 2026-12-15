@@ -4,7 +4,12 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/services/api";
 import { authService } from "@/services/auth.service";
-import { loadCartDisplayRows, readBuyerAuthScope } from "@/services/buyerCheckout.service";
+import {
+  isMobileWebViewport,
+  loadCartDisplayRows,
+  readBuyerAuthScope,
+} from "@/services/buyerCheckout.service";
+import { realtime } from "@/services/realtime.service";
 import { readGuestWishlistIds, resolveMediaUrl } from "@/components/marketplace/homeConfig";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { BuyerMobileHeader } from "@/components/marketplace/BuyerMobileHeader";
@@ -347,6 +352,14 @@ export default function BuyerAccountPage() {
   const handleConfirmLogout = () => {
     setLogoutConfirmOpen(false);
     authService.logout();
+    if (isMobileWebViewport()) {
+      realtime.refreshAuthToken();
+      window.dispatchEvent(new CustomEvent("sg-cart-updated"));
+      window.dispatchEvent(new CustomEvent("sg-wishlist-updated"));
+      window.dispatchEvent(new CustomEvent("sg_workspace_changed", { detail: null }));
+      window.location.href = "/";
+      return;
+    }
     window.location.href = "/buyer/products?guest=1";
   };
 
@@ -484,8 +497,8 @@ export default function BuyerAccountPage() {
             guestMode={!isAuthenticated}
           />
 
-          <main className="px-4 py-4 space-y-4 flex-1">
-            <h1 className="text-[20px] font-extrabold tracking-tight text-[#17181C]">
+          <main className="px-4 py-4 space-y-3 flex-1">
+            <h1 className="text-[18px] font-semibold tracking-tight text-[#17181C]">
               My Account
             </h1>
 
@@ -551,7 +564,7 @@ export default function BuyerAccountPage() {
                 {/* Company Profile Card */}
                 <section
                   aria-label="Buyer Profile"
-                  className="rounded-2xl border border-[#E9DCCB] p-4 flex items-center justify-between gap-3"
+                  className="rounded-[16px] border border-[#E9DCCB] p-3 flex items-center justify-between gap-3"
                   style={{
                     background:
                       "linear-gradient(115deg, #FFFFFF 42%, #FFF5E4 80%, #F8E0C8 100%)",
@@ -571,16 +584,16 @@ export default function BuyerAccountPage() {
                     </div>
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <h2 className="text-[15.5px] font-extrabold text-[#17181C] truncate">
+                        <h2 className="text-[14.5px] font-semibold text-[#17181C] truncate">
                           {displayName}
                         </h2>
-                        <span className="rounded-full bg-[#F8E0C8] px-2 py-0.5 text-[10px] font-bold text-[#B87409]">
+                        <span className="rounded-full bg-[#F8E0C8] px-2 py-0.5 text-[11px] font-medium text-[#B87409]">
                           Buyer
                         </span>
                       </div>
-                      <p className="text-[11.5px] text-[#5C5852]">Enterprise Buyer Account</p>
+                      <p className="text-[12px] text-[#5C5852]">Enterprise Buyer Account</p>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${verificationMeta.pillClass}`}
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${verificationMeta.pillClass}`}
                       >
                         {verificationMeta.pillLabel}
                       </span>
@@ -591,11 +604,11 @@ export default function BuyerAccountPage() {
                 {/* My Orders */}
                 <section
                   aria-label="My Orders"
-                  className="rounded-2xl border border-[#E9DCCB] bg-white p-4 space-y-3"
+                  className="rounded-[16px] border border-[#E9DCCB] bg-white p-3 space-y-3"
                 >
                   <div className="flex items-center gap-2">
                     <span className="h-3.5 w-1 rounded-full bg-[#D68B0E]" />
-                    <h2 className="text-[14px] font-extrabold text-[#17181C]">My Orders</h2>
+                    <h2 className="text-[14.5px] font-semibold text-[#17181C]">My Orders</h2>
                   </div>
                   <div className="grid grid-cols-5 gap-1.5">
                     {orderShortcuts.map((item) => (
@@ -624,11 +637,11 @@ export default function BuyerAccountPage() {
                 {/* Buyer Account Shortcuts */}
                 <section
                   aria-label="Buyer Shortcuts"
-                  className="rounded-2xl border border-[#E9DCCB] bg-white p-4 space-y-3"
+                  className="rounded-[16px] border border-[#E9DCCB] bg-white p-3 space-y-3"
                 >
                   <div className="flex items-center gap-2">
                     <span className="h-3.5 w-1 rounded-full bg-[#D68B0E]" />
-                    <h2 className="text-[14px] font-extrabold text-[#17181C]">Account Shortcuts</h2>
+                    <h2 className="text-[14.5px] font-semibold text-[#17181C]">Account Shortcuts</h2>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     {accountShortcuts.map((item) => (
@@ -636,16 +649,16 @@ export default function BuyerAccountPage() {
                         key={item.label}
                         type="button"
                         onClick={() => item.label === "RFQs" ? router.push("/rfqs?createRfq=1") : item.onClick()}
-                        className="relative flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[#F2EBE1] bg-[#FDFCF8] py-3 px-2 text-center"
+                        className="relative flex flex-col items-center justify-center gap-1.5 rounded-[12px] border border-[#F2EBE1] bg-[#FDFCF8] py-3 px-2 text-center"
                       >
-                        <span className="material-symbols-outlined text-[21px] text-[#D68B0E]">
+                        <span className="material-symbols-outlined text-[20px] text-[#D68B0E]">
                           {item.icon}
                         </span>
-                        <span className="text-[11px] font-semibold text-[#17181C] leading-tight">
+                        <span className="text-[11px] font-medium text-[#17181C] leading-tight">
                           {item.label}
                         </span>
                         {item.count > 0 && (
-                          <span className="absolute top-1 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#D68B0E] text-white text-[9px] font-extrabold flex items-center justify-center">
+                          <span className="absolute top-1 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#D68B0E] text-white text-[9px] font-bold flex items-center justify-center">
                             {item.count}
                           </span>
                         )}
@@ -656,7 +669,7 @@ export default function BuyerAccountPage() {
 
                 {/* Verification Banner */}
                 <section
-                  className={`rounded-2xl border p-3.5 flex items-start gap-2.5 ${verificationMeta.bannerClass}`}
+                  className={`rounded-[16px] border p-3 flex items-start gap-2.5 ${verificationMeta.bannerClass}`}
                 >
                   <span
                     className="material-symbols-outlined text-[20px] shrink-0"
@@ -665,20 +678,20 @@ export default function BuyerAccountPage() {
                     verified_user
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-extrabold text-[#17181C]">
+                    <p className="text-[13.5px] font-semibold text-[#17181C]">
                       {verificationMeta.title}
                     </p>
-                    <p className="text-[11.5px] text-[#5C5852] mt-0.5">
+                    <p className="text-[12px] text-[#5C5852] mt-0.5">
                       {verificationMeta.subtitle}
                     </p>
                   </div>
                 </section>
 
                 {/* Organization Profile & Compliance */}
-                <section className="rounded-2xl border border-[#E9DCCB] bg-white p-4 space-y-2.5">
+                <section className="rounded-[16px] border border-[#E9DCCB] bg-white p-3 space-y-2.5">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="h-3.5 w-1 rounded-full bg-[#D68B0E]" />
-                    <h2 className="text-[14px] font-extrabold text-[#17181C]">
+                    <h2 className="text-[14.5px] font-semibold text-[#17181C]">
                       Organization Profile & Compliance
                     </h2>
                   </div>
@@ -747,7 +760,7 @@ export default function BuyerAccountPage() {
                 <button
                   type="button"
                   onClick={() => setLogoutConfirmOpen(true)}
-                  className="w-full h-11 rounded-xl border border-rose-200 bg-white text-rose-700 text-[13.5px] font-bold flex items-center justify-center gap-2"
+                  className="w-full min-h-[42px] rounded-[12px] border border-rose-200 bg-white text-rose-700 text-[13.5px] font-semibold flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-outlined text-[18px]">logout</span>
                   <span>Log Out</span>

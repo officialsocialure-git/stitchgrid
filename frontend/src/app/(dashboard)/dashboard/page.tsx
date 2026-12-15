@@ -469,7 +469,7 @@ export default function DashboardPage() {
       <div className="space-y-5 md:space-y-6 max-w-7xl mx-auto pb-28 md:pb-12">
         {isSupplier && <PaymentSetupReminder placement="dashboard" />}
         {/* Mobile supplier hero: visual refresh only; existing catalogue action is preserved. */}
-        <section className="md:hidden relative isolate overflow-hidden rounded-[26px] border border-[#E9DCCB] bg-gradient-to-br from-[#FDFCF8] via-[#F8E0C8] to-[#F8E0C8] px-5 py-6 shadow-sm">
+        <section className="md:hidden relative isolate overflow-hidden rounded-[16px] border border-[#E9DCCB] bg-gradient-to-br from-[#FDFCF8] via-[#F8E0C8] to-[#F8E0C8] p-4 shadow-sm">
           <div className="absolute -right-10 -top-8 h-48 w-48 rounded-full bg-white/45 blur-2xl" />
           <div className="absolute right-0 top-0 bottom-0 w-[38%] overflow-hidden">
             <div className="absolute -right-12 top-8 h-36 w-36 rounded-full border-[18px] border-white/35" />
@@ -479,19 +479,19 @@ export default function DashboardPage() {
             <div className="absolute right-8 bottom-5 h-3 w-24 rounded-full bg-white/55 blur-sm" />
           </div>
           <div className="relative z-10 max-w-[76%]">
-            <span className="inline-block text-xs uppercase font-extrabold tracking-[0.2em] text-[#D68B0E] mb-2">
+            <span className="inline-block text-[11px] uppercase font-medium tracking-[0.16em] text-[#D68B0E] mb-1.5">
               Supplier Dashboard
             </span>
-            <h1 className="font-extrabold text-3xl leading-[1.2] tracking-tight text-slate-950">
+            <h1 className="font-semibold text-[18px] leading-[1.25] tracking-tight text-slate-950">
               Your Factory,<br />More Opportunities.
             </h1>
-            <p className="text-sm leading-[1.5] text-slate-600 mt-2.5">
+            <p className="text-[12.5px] leading-[1.45] text-slate-600 mt-2">
               Get RFQs, send quotes, manage orders and samples in one place.
             </p>
             <button
               type="button"
               onClick={() => setIsUpdateCatalogOpen(true)}
-              className="mt-4 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white text-sm font-semibold shadow-md transition-all active:scale-95 leading-[1.4]"
+              className="mt-3.5 inline-flex min-h-[42px] items-center justify-center gap-2 px-4 py-2 rounded-[12px] bg-[#D68B0E] hover:bg-[#B87409] text-white text-[13.5px] font-semibold shadow-md transition-all active:scale-95 leading-[1.4]"
             >
               <span className="material-symbols-outlined text-[18px]">add</span>
               <span>Update Catalogue</span>
@@ -883,23 +883,23 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* 1. HERO BANNER: Deep Purple, Matches Reference Screenshot */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#D68B0E] text-white p-7 sm:p-9 shadow-lg">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative z-10">
-          <div className="space-y-2">
-            <div className="inline-flex items-center px-3 py-1 rounded-full bg-black/20 text-white text-xs font-bold tracking-wider uppercase backdrop-blur-xs">
+      <div className="relative overflow-hidden rounded-3xl max-md:rounded-[16px] bg-[#D68B0E] text-white p-7 max-md:p-4 sm:p-9 shadow-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 max-md:gap-3 relative z-10">
+          <div className="space-y-2 max-md:space-y-1.5">
+            <div className="inline-flex items-center px-3 py-1 rounded-full bg-black/20 text-white text-xs max-md:text-[11px] max-md:font-medium font-bold tracking-wider uppercase backdrop-blur-xs">
               FIND SUPPLIERS
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-white leading-[1.2]">
+            <h1 className="text-3xl max-md:text-[18px] max-md:font-semibold font-extrabold tracking-tight text-white leading-[1.2]">
               Find the right production partner.
             </h1>
-            <p className="text-[#F8E0C8] text-sm sm:text-base font-normal max-w-xl leading-[1.5]">
+            <p className="text-[#F8E0C8] text-sm max-md:text-[12.5px] sm:text-base font-normal max-w-xl leading-[1.5]">
               Explore verified businesses by category, location and capability.
             </p>
           </div>
 
           <button
             onClick={() => openRfqModalWithSupplier()}
-            className="self-start sm:self-center px-5 py-3 rounded-xl bg-white text-[#D68B0E] font-semibold text-sm sm:text-base shadow-md hover:bg-[#F8E0C8] transition-all flex items-center gap-2 shrink-0 active:scale-95 cursor-pointer leading-[1.4]"
+            className="self-start sm:self-center px-5 max-md:px-4 py-3 max-md:py-2 max-md:min-h-[42px] rounded-xl max-md:rounded-[12px] bg-white text-[#D68B0E] font-semibold text-sm max-md:text-[13.5px] sm:text-base shadow-md hover:bg-[#F8E0C8] transition-all flex items-center gap-2 shrink-0 active:scale-95 cursor-pointer leading-[1.4]"
           >
             <span className="material-symbols-outlined text-[18px]">add</span>
             <span>Post RFQ</span>

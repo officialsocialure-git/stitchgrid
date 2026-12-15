@@ -17,6 +17,11 @@ export function useNotifications() {
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
+    if (typeof window !== "undefined" && !localStorage.getItem("sg_token")) {
+      setNotifications([]);
+      setLoading(false);
+      return;
+    }
     try {
       const data = await api.get<AppNotification[]>("/notifications");
       setNotifications(Array.isArray(data) ? data : []);

@@ -43,7 +43,18 @@ class ApiClient {
         localStorage.removeItem("sg_user");
         localStorage.removeItem("sg_membership");
         window.dispatchEvent(new CustomEvent("sg_session_expired"));
-        if (window.location.pathname !== "/login") {
+        window.dispatchEvent(new CustomEvent("sg-cart-updated"));
+        window.dispatchEvent(new CustomEvent("sg-wishlist-updated"));
+        const isMobile = window.matchMedia("(max-width: 767px)").matches;
+        if (isMobile) {
+          // On Welcome screen (`/`), let WelcomeLanding stay on `/` cleanly like mobile-app SessionGate
+          if (window.location.pathname !== "/login" && window.location.pathname !== "/") {
+            const currentDest = `${window.location.pathname}${window.location.search}`;
+            window.location.assign(
+              `/login?session=expired&redirect=${encodeURIComponent(currentDest)}`
+            );
+          }
+        } else if (window.location.pathname !== "/login") {
           window.location.assign("/login?session=expired");
         }
       }

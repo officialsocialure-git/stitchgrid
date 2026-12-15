@@ -12,6 +12,7 @@ import {
   formatInr,
   getAppliedTierUnitPrice,
   getProductBaseUnit,
+  isMobileWebViewport,
   loadCartDisplayRows,
   pluralizeUnitLabel,
   readBuyerAuthScope,
@@ -97,6 +98,17 @@ export default function BuyerCartPage() {
   useEffect(() => {
     void load();
     void loadWishlist();
+    if (!isMobileWebViewport()) return;
+    const sync = () => {
+      void load(true);
+      void loadWishlist();
+    };
+    window.addEventListener("sg_workspace_changed", sync);
+    window.addEventListener("sg_session_expired", sync);
+    return () => {
+      window.removeEventListener("sg_workspace_changed", sync);
+      window.removeEventListener("sg_session_expired", sync);
+    };
   }, [load, loadWishlist]);
 
   useEffect(() => {
@@ -137,6 +149,7 @@ export default function BuyerCartPage() {
   };
 
   const guestSuffix = useMemo(() => {
+    if (isMobileWebViewport() && !isGuest) return "";
     return isGuest || searchParams.get("guest") === "1" ? "?guest=1" : "";
   }, [isGuest, searchParams]);
 
@@ -342,7 +355,9 @@ export default function BuyerCartPage() {
       <DesktopCheckoutShell
         title={`My Cart (${items.length})`}
         currentStep={1}
-        guestMode={isGuest || searchParams.get("guest") === "1"}
+        guestMode={
+          isMobileWebViewport() ? isGuest : isGuest || searchParams.get("guest") === "1"
+        }
         cartCountOverride={items.length}
         onBack={() => router.push(`/buyer/products${guestSuffix}`)}
         rightAction={

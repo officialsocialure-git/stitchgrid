@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/services/api";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
+import { isMobileWebViewport, readBuyerAuthScope } from "@/services/buyerCheckout.service";
 import { BuyerMobileHeader } from "@/components/marketplace/BuyerMobileHeader";
 
 function formatNotificationDate(value: string) {
@@ -59,6 +60,15 @@ export default function BuyerNotificationsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const guestMode = searchParams.get("guest") === "1";
+
+  useEffect(() => {
+    if (!isMobileWebViewport()) return;
+    const scope = readBuyerAuthScope();
+    if (!scope.isAuthenticated || !scope.isBuyer) {
+      router.replace(`/login?redirect=${encodeURIComponent("/buyer/notifications")}`);
+    }
+  }, [router]);
+
   const { notifications, unreadCount, loading, refresh, markRead, clearAll } = useNotifications();
   const [busy, setBusy] = useState<"read" | "clear" | "">("");
   const [error, setError] = useState("");

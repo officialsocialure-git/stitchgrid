@@ -44,13 +44,33 @@ export function BuyerMobileBottomNav({
   const [isCategoryPlpQuery, setIsCategoryPlpQuery] = useState(false);
 
   useEffect(() => {
-    const scope = readBuyerAuthScope();
-    setIsAuthenticated(scope.isAuthenticated);
-    const params =
-      typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-    const hasGuest = params?.get("guest") === "1";
-    setResolvedGuest(guestMode !== undefined ? guestMode : !scope.isAuthenticated || hasGuest);
-    setIsCategoryPlpQuery(params?.get("mode") === "category");
+    const syncNavAuth = () => {
+      const scope = readBuyerAuthScope();
+      setIsAuthenticated(scope.isAuthenticated);
+      const params =
+        typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+      const hasGuest = params?.get("guest") === "1";
+      const nextGuest =
+        scope.isAuthenticated && scope.isBuyer
+          ? false
+          : guestMode !== undefined
+            ? guestMode
+            : !scope.isAuthenticated || hasGuest;
+      setResolvedGuest(nextGuest);
+      setIsCategoryPlpQuery(params?.get("mode") === "category");
+    };
+
+    syncNavAuth();
+    window.addEventListener("sg_workspace_changed", syncNavAuth);
+    window.addEventListener("sg_session_expired", syncNavAuth);
+    window.addEventListener("storage", syncNavAuth);
+    window.addEventListener("focus", syncNavAuth);
+    return () => {
+      window.removeEventListener("sg_workspace_changed", syncNavAuth);
+      window.removeEventListener("sg_session_expired", syncNavAuth);
+      window.removeEventListener("storage", syncNavAuth);
+      window.removeEventListener("focus", syncNavAuth);
+    };
   }, [pathname, guestMode]);
 
   const effectiveTab: BuyerBottomNavTab =

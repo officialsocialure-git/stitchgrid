@@ -474,17 +474,17 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
   return (
     <div className="md:hidden -m-4 min-h-[calc(100dvh-132px)] bg-[#FDFCF8] text-[#17181C] px-4 pt-3 pb-24 space-y-3">
       {/* ==================== MY SAMPLES LISTING (REFERENCE IMAGE 1) ==================== */}
-      <div className="flex items-center justify-between min-h-[38px]">
-        <div className="flex items-center gap-2.5">
+      <div className="flex items-center justify-between min-h-[40px]">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => router.back()}
             aria-label="Go back"
-            className="w-8 h-9 flex items-center justify-start text-[#17181C]"
+            className="w-10 h-10 -ml-2 flex items-center justify-center text-[#17181C]"
           >
-            <span className="material-symbols-outlined text-[22px]">arrow_back</span>
+            <span className="material-symbols-outlined text-[20px]">arrow_back</span>
           </button>
-          <h1 className="text-[20px] font-extrabold tracking-tight text-[#17181C]">My Samples</h1>
+          <h1 className="text-[18px] font-semibold tracking-tight text-[#17181C]">My Samples</h1>
         </div>
 
         <button
@@ -496,11 +496,11 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
             setFilterOpen(true);
           }}
           aria-label="Filter and search samples"
-          className="relative w-9 h-9 flex items-center justify-end text-[#B87409]"
+          className="relative w-10 h-10 -mr-2 flex items-center justify-center text-[#B87409]"
         >
           <svg
             viewBox="0 0 24 24"
-            className="w-[22px] h-[22px]"
+            className="w-5 h-5"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.9"
@@ -617,15 +617,15 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
                     openSampleDetail(sample);
                   }
                 }}
-                className="rounded-[16px] bg-white border border-[#E9DCCB] p-3.5 shadow-[0_1px_4px_rgba(23,24,28,0.04)] cursor-pointer active:scale-[0.995] transition-transform"
+                className="rounded-[16px] bg-white border border-[#E9DCCB] p-3 shadow-[0_1px_4px_rgba(23,24,28,0.04)] cursor-pointer active:scale-[0.995] transition-transform"
               >
                 <div className="flex items-start gap-3">
                   {/* Left Product Photo */}
-                  <div className="w-[68px] h-[68px] rounded-[12px] bg-[#FDFCF8] border border-[#E9DCCB]/70 overflow-hidden flex items-center justify-center shrink-0 p-0.5">
+                  <div className="w-16 h-16 rounded-[10px] bg-[#FDFCF8] border border-[#E9DCCB]/70 overflow-hidden flex items-center justify-center shrink-0 p-0.5">
                     {thumb ? (
                       <img src={thumb} alt={title} className="w-full h-full object-contain" />
                     ) : (
-                      <span className="material-symbols-outlined text-[28px] text-[#D68B0E]">
+                      <span className="material-symbols-outlined text-[26px] text-[#D68B0E]">
                         checkroom
                       </span>
                     )}
@@ -634,14 +634,14 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
                   {/* Right Card Body */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-[14.5px] font-bold text-[#17181C] leading-snug line-clamp-2">
+                      <p className="text-[13.5px] font-semibold text-[#17181C] leading-snug line-clamp-2">
                         {title}
                       </p>
                       <span
-                        className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-[2.5px] text-[11px] font-semibold ${pill.bgClass} ${pill.textClass}`}
+                        className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-[2.5px] text-[11px] font-medium ${pill.bgClass} ${pill.textClass}`}
                       >
                         {pill.icon && (
-                          <span className="material-symbols-outlined text-[12px]">
+                          <span className="material-symbols-outlined text-[14px]">
                             {pill.icon}
                           </span>
                         )}
@@ -663,7 +663,7 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
                         </span>
                         <span className="text-[12.5px] font-medium">{dueDate}</span>
                       </div>
-                      <span className="material-symbols-outlined text-[19px] text-[#9A5B00]/80">
+                      <span className="material-symbols-outlined text-[18px] text-[#9A5B00]/80">
                         chevron_right
                       </span>
                     </div>
@@ -721,26 +721,26 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
             }}
           >
             {/* Sample Details Subheader */}
-            <div className="px-4 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-[#FDFCF8]">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="px-4 py-2 flex items-center justify-between gap-2 shrink-0 bg-[#FDFCF8]">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <button
                   type="button"
                   onClick={closeSampleDetail}
                   aria-label="Back to My Samples"
-                  className="w-8 h-9 flex items-center justify-start text-[#17181C] shrink-0"
+                  className="w-10 h-10 -ml-2 flex items-center justify-center text-[#17181C] shrink-0"
                 >
-                  <span className="material-symbols-outlined text-[22px]">arrow_back</span>
+                  <span className="material-symbols-outlined text-[20px]">arrow_back</span>
                 </button>
-                <h2 className="text-[18.5px] font-extrabold text-[#17181C] truncate">
+                <h2 className="text-[18px] font-semibold text-[#17181C] truncate">
                   Sample Details
                 </h2>
               </div>
 
               <span
-                className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[11px] font-semibold ${pill.bgClass} ${pill.textClass}`}
+                className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[11px] font-medium ${pill.bgClass} ${pill.textClass}`}
               >
                 {pill.icon && (
-                  <span className="material-symbols-outlined text-[12px]">{pill.icon}</span>
+                  <span className="material-symbols-outlined text-[14px]">{pill.icon}</span>
                 )}
                 <span>{pill.label}</span>
               </span>
@@ -1282,7 +1282,7 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
 
             {/* Bottom 3-Button Action Footer (Reference Image 2) */}
             {isActionableDispatched && (
-              <div className="bg-white border-t border-[#E9DCCB] px-3 py-2.5 flex items-center gap-2 shrink-0">
+              <div className="bg-white border-t border-[#E9DCCB] px-4 py-2.5 flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   disabled={submitting}
@@ -1291,7 +1291,7 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
                       feedback: "Sample approved by buyer.",
                     })
                   }
-                  className="flex-1 min-h-[46px] rounded-[12px] bg-[#A36606] text-white text-[12.5px] font-bold flex items-center justify-center gap-1 disabled:opacity-45"
+                  className="flex-1 min-h-[42px] rounded-[12px] bg-[#A36606] text-white text-[13px] font-semibold flex items-center justify-center gap-1 disabled:opacity-45"
                 >
                   <span className="material-symbols-outlined text-[16px]">check</span>
                   <span>{submitting ? "Saving..." : "Approve"}</span>
@@ -1314,7 +1314,7 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
                       feedback: feedbackText.trim(),
                     });
                   }}
-                  className="flex-1 min-h-[46px] rounded-[12px] border border-[#D68B0E] bg-white text-[#A36606] text-[12px] font-bold flex items-center justify-center gap-1 leading-tight text-center px-1.5 disabled:opacity-45"
+                  className="flex-1 min-h-[42px] rounded-[12px] border border-[#D68B0E] bg-white text-[#A36606] text-[13px] font-semibold flex items-center justify-center gap-1 leading-tight text-center px-1.5 disabled:opacity-45"
                 >
                   <span className="material-symbols-outlined text-[16px] shrink-0">refresh</span>
                   <span>{feedbackAction === "REVISION_REQUIRED" ? "Send Changes" : "Ask for Changes"}</span>
@@ -1337,7 +1337,7 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
                       feedback: feedbackText.trim(),
                     });
                   }}
-                  className="flex-1 min-h-[46px] rounded-[12px] border border-[#D68B0E] bg-white text-[#A36606] text-[12.5px] font-bold flex items-center justify-center gap-1 disabled:opacity-45"
+                  className="flex-1 min-h-[42px] rounded-[12px] border border-[#D68B0E] bg-white text-[#A36606] text-[13px] font-semibold flex items-center justify-center gap-1 disabled:opacity-45"
                 >
                   <span className="material-symbols-outlined text-[16px]">close</span>
                   <span>{feedbackAction === "REJECTED" ? "Confirm Reject" : "Reject"}</span>

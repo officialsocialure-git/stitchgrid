@@ -142,41 +142,41 @@ export default function BuyerToPayPage() {
         <BuyerMobileHeader />
       </div>
       <div className="mx-auto w-full max-w-3xl md:hidden">
-        <div className="flex h-[68px] items-center gap-4 border-b border-[#E9DCCB] bg-white px-5">
-          <button type="button" onClick={() => router.back()} aria-label="Go back" className="grid h-10 w-8 place-items-center text-[#17181C]"><span className="material-symbols-outlined text-[28px]">arrow_back</span></button>
-          <h1 className="text-[22px] font-extrabold tracking-tight">To Pay</h1>
+        <div className="flex h-[52px] items-center gap-2 border-b border-[#E9DCCB] bg-white px-4">
+          <button type="button" onClick={() => router.back()} aria-label="Go back" className="grid h-10 w-10 -ml-2 place-items-center text-[#17181C]"><span className="material-symbols-outlined text-[20px]">arrow_back</span></button>
+          <h1 className="text-[18px] font-semibold tracking-[-0.2px]">To Pay</h1>
         </div>
 
-        <div className="border-b border-[#F0E7DB] bg-white px-4 pt-4 pb-4">
-          <div className="flex items-center gap-2 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="border-b border-[#E9DCCB] bg-white px-4 pt-3 pb-3 space-y-2.5">
+          <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {tabs.map((tab) => (
               <button key={tab.key} type="button" onClick={() => setActiveTab(tab.key)}
-                className={`shrink-0 rounded-full border px-5 py-2.5 text-[14px] font-semibold transition ${activeTab === tab.key ? "border-[#D68B0E] bg-[#D68B0E] text-white shadow-sm" : "border-[#E9DCCB] bg-white text-[#34343A] hover:bg-[#FFF7EA]"}`}>
+                className={`shrink-0 min-h-[36px] rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition ${activeTab === tab.key ? "border-[#D68B0E] bg-[#D68B0E] text-white font-semibold" : "border-[#E9DCCB] bg-white text-[#17181C] hover:bg-[#FFF7EA]"}`}>
                 {tab.label} ({counts[tab.key]})
               </button>
             ))}
           </div>
-          <label className="flex h-[54px] items-center gap-3 rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] px-4 focus-within:border-[#D68B0E] focus-within:ring-2 focus-within:ring-[#D68B0E]/10">
-            <span className="material-symbols-outlined text-[22px] text-[#747984]">search</span>
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by Order ID, Supplier..." className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#9297A1]" />
-            {search && <button type="button" onClick={() => setSearch("")} className="text-sm font-semibold text-[#A66B08]">Clear</button>}
+          <label className="flex h-[42px] items-center gap-2.5 rounded-[12px] border border-[#E9DCCB] bg-[#FDFCF8] px-3 focus-within:border-[#D68B0E]">
+            <span className="material-symbols-outlined text-[18px] text-[#5C5852]">search</span>
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by Order ID, Supplier..." className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#8F877D]" />
+            {search && <button type="button" onClick={() => setSearch("")} className="text-[12px] font-semibold text-[#A66B08]">Clear</button>}
           </label>
         </div>
 
-        <main className="min-h-[calc(100dvh-250px)] space-y-4 bg-[#F7F7F9] px-4 py-5">
+        <main className="min-h-[calc(100dvh-250px)] space-y-3 bg-[#FDFCF8] px-4 py-3">
           {loading ? (
-            <div className="space-y-4">{[0, 1].map((key) => <div key={key} className="h-[250px] animate-pulse rounded-[22px] border border-[#E9DCCB] bg-white" />)}</div>
+            <div className="space-y-3">{[0, 1].map((key) => <div key={key} className="h-[196px] animate-pulse rounded-[16px] border border-[#E9DCCB] bg-white" />)}</div>
           ) : error ? (
-            <div className="rounded-2xl border border-rose-200 bg-white p-6 text-center">
-              <p className="font-bold text-[#17181C]">Unable to load payments</p><p className="mt-2 text-sm text-[#6B7280]">{error}</p>
-              <button type="button" onClick={() => { setLoading(true); void load(); }} className="mt-4 rounded-xl bg-[#D68B0E] px-6 py-3 font-bold text-white">Try Again</button>
+            <div className="rounded-[16px] border border-rose-200 bg-white p-4 text-center">
+              <p className="text-[14px] font-semibold text-[#17181C]">Unable to load payments</p><p className="mt-1.5 text-[12.5px] text-[#5C5852]">{error}</p>
+              <button type="button" onClick={() => { setLoading(true); void load(); }} className="mt-3 min-h-[42px] rounded-[12px] bg-[#D68B0E] px-5 text-[13.5px] font-semibold text-white">Try Again</button>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-2xl border border-[#E9DCCB] bg-white px-6 py-12 text-center">
-              <span className="material-symbols-outlined text-[46px] text-[#D68B0E]">payments</span>
-              <h2 className="mt-3 text-lg font-extrabold">No pending payments</h2>
-              <p className="mt-2 text-sm leading-6 text-[#777B84]">Orders awaiting sample, production, or final milestone payments appear here.</p>
-              <button type="button" onClick={() => router.push("/payments")} className="mt-5 rounded-xl border border-[#D68B0E] px-5 py-3 text-sm font-bold text-[#A66B08]">Open Payments</button>
+            <div className="rounded-[16px] border border-[#E9DCCB] bg-white px-4 py-8 text-center">
+              <span className="material-symbols-outlined text-[36px] text-[#D68B0E]">payments</span>
+              <h2 className="mt-2.5 text-[14.5px] font-semibold">No pending payments</h2>
+              <p className="mt-1 text-[12.5px] text-[#5C5852]">Orders awaiting sample, production, or final milestone payments appear here.</p>
+              <button type="button" onClick={() => router.push("/payments")} className="mt-4 min-h-[42px] rounded-[12px] border border-[#D68B0E] px-4 text-[13.5px] font-semibold text-[#A66B08]">Open Payments</button>
             </div>
           ) : (
             filtered.map((order) => {
@@ -186,37 +186,37 @@ export default function BuyerToPayPage() {
               const quantity = (order.items || []).reduce((sum, row) => sum + Number(row.quantity || 0), 0);
               const image = imageFor(order);
               return (
-                <article key={order.id} className="rounded-[22px] border border-[#E4E4E8] bg-white p-4 shadow-[0_1px_2px_rgba(20,20,30,0.03)]">
-                  <div className="flex items-start justify-between gap-3">
+                <article key={order.id} className="rounded-[16px] border border-[#E9DCCB] bg-white p-3 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h2 className="break-all text-[20px] font-extrabold tracking-tight">#{order.poNumber}</h2>
-                      <p className="mt-1 truncate text-[15px] text-[#5E626B]">{order.supplier?.name || "Verified Supplier"}</p>
+                      <h2 className="break-all text-[13.5px] font-semibold text-[#17181C]">#{order.poNumber}</h2>
+                      <p className="mt-0.5 truncate text-[12px] text-[#5C5852]">{order.supplier?.name || "Verified Supplier"}</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-[#FCEBD0] px-3 py-2 text-[12px] font-bold text-[#9A6208]">{due.label}</span>
+                    <span className="shrink-0 rounded-full bg-[#F8E0C8] px-2.5 py-1 text-[11px] font-medium text-[#9A5B00]">{due.label}</span>
                   </div>
 
-                  <button type="button" onClick={() => router.push(`/orders?orderId=${encodeURIComponent(order.id)}`)} className="mt-5 flex w-full items-center gap-3 text-left">
-                    <div className="h-[92px] w-[104px] shrink-0 overflow-hidden rounded-xl border border-[#E9DCCB] bg-[#F8F6F2]">
-                      {image ? <img src={image} alt={title} className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center"><span className="material-symbols-outlined text-[36px] text-[#C6A66B]">checkroom</span></div>}
+                  <button type="button" onClick={() => router.push(`/orders?orderId=${encodeURIComponent(order.id)}`)} className="flex w-full items-center gap-3 text-left">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-[10px] border border-[#E9DCCB] bg-[#FDFCF8]">
+                      {image ? <img src={image} alt={title} className="h-full w-full object-contain p-0.5" /> : <div className="grid h-full w-full place-items-center"><span className="material-symbols-outlined text-[24px] text-[#D68B0E]">checkroom</span></div>}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-[17px] font-bold">{title}</p>
-                      <p className="mt-1 text-[14px] text-[#7A7E87]">Qty: {quantity.toLocaleString("en-IN")} pcs</p>
-                      <p className="mt-1 text-[21px] font-extrabold">{money(due.amount || order.totalAmount, order.currency)}</p>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <p className="line-clamp-2 text-[13.5px] font-semibold text-[#17181C]">{title}</p>
+                      <p className="text-[12px] text-[#5C5852]">Qty: {quantity.toLocaleString("en-IN")} pcs</p>
+                      <p className="text-[15.5px] font-semibold text-[#17181C]">{money(due.amount || order.totalAmount, order.currency)}</p>
                     </div>
-                    <span className="material-symbols-outlined text-[26px] text-[#777B84]">chevron_right</span>
+                    <span className="material-symbols-outlined text-[18px] text-[#5C5852]">chevron_right</span>
                   </button>
 
-                  <div className="mt-5 grid grid-cols-2 gap-3">
-                    <button type="button" onClick={() => router.push(`/payments?orderId=${encodeURIComponent(order.id)}`)} className="h-[54px] rounded-xl bg-[#D68B0E] px-3 text-[15px] font-extrabold text-white shadow-sm transition hover:bg-[#B97708] active:scale-[0.99]">Pay Now</button>
-                    <button type="button" onClick={() => router.push(`/orders?orderId=${encodeURIComponent(order.id)}`)} className="h-[54px] rounded-xl border border-[#D9D9DE] bg-white px-3 text-[15px] font-bold text-[#252832] transition hover:border-[#D68B0E] active:scale-[0.99]">View Details</button>
+                  <div className="grid grid-cols-2 gap-2.5 pt-0.5">
+                    <button type="button" onClick={() => router.push(`/payments?orderId=${encodeURIComponent(order.id)}`)} className="min-h-[42px] rounded-[12px] bg-[#D68B0E] px-3 text-[13.5px] font-semibold text-white transition hover:bg-[#B87409]">Pay Now</button>
+                    <button type="button" onClick={() => router.push(`/orders?orderId=${encodeURIComponent(order.id)}`)} className="min-h-[42px] rounded-[12px] border border-[#E9DCCB] bg-white px-3 text-[13.5px] font-semibold text-[#17181C] transition hover:border-[#D68B0E]">View Details</button>
                   </div>
                 </article>
               );
             })
           )}
           {!loading && !error && filtered.length > 0 && (
-            <button type="button" onClick={() => { setRefreshing(true); void load(); }} className="mx-auto flex items-center gap-2 py-3 text-sm font-semibold text-[#A66B08]">
+            <button type="button" onClick={() => { setRefreshing(true); void load(); }} className="mx-auto flex min-h-[40px] items-center gap-1.5 py-2 text-[12.5px] font-semibold text-[#A66B08]">
               <span className={`material-symbols-outlined text-[18px] ${refreshing ? "animate-spin" : ""}`}>refresh</span> Refresh payments
             </button>
           )}

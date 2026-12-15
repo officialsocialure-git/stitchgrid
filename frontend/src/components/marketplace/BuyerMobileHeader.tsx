@@ -42,7 +42,11 @@ export function BuyerMobileHeader({
       typeof window !== "undefined" &&
       new URLSearchParams(window.location.search).get("guest") === "1";
     const isGuest =
-      guestMode !== undefined ? guestMode : !scope.isAuthenticated || hasGuestQuery;
+      scope.isAuthenticated && scope.isBuyer
+        ? false
+        : guestMode !== undefined
+          ? guestMode
+          : !scope.isAuthenticated || hasGuestQuery;
     setResolvedGuest(isGuest);
 
     if (cartCount === undefined) {
@@ -59,9 +63,7 @@ export function BuyerMobileHeader({
         setAutoWishlistCount(readGuestWishlistIds().length);
       } else {
         try {
-          const wRes = await api.get<{ items?: unknown[] }>(
-            `/wishlist?organizationId=${encodeURIComponent(scope.buyerOrgId)}`
-          );
+          const wRes = await api.get<{ items?: unknown[] }>("/product-favorites");
           setAutoWishlistCount(Array.isArray(wRes?.items) ? wRes.items.length : 0);
         } catch {
           // Preserve existing count if network request fails
@@ -78,11 +80,15 @@ export function BuyerMobileHeader({
     };
     window.addEventListener("sg-cart-updated", handleSync);
     window.addEventListener("sg-wishlist-updated", handleSync);
+    window.addEventListener("sg_workspace_changed", handleSync);
+    window.addEventListener("sg_session_expired", handleSync);
     window.addEventListener("storage", handleSync);
     window.addEventListener("focus", handleSync);
     return () => {
       window.removeEventListener("sg-cart-updated", handleSync);
       window.removeEventListener("sg-wishlist-updated", handleSync);
+      window.removeEventListener("sg_workspace_changed", handleSync);
+      window.removeEventListener("sg_session_expired", handleSync);
       window.removeEventListener("storage", handleSync);
       window.removeEventListener("focus", handleSync);
     };

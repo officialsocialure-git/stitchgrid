@@ -56,9 +56,9 @@
   background: transparent;
   padding: 2px 0;
   cursor: pointer;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 800;
-  letter-spacing: 0.45px;
+  letter-spacing: 0.4px;
   line-height: 1;
 }
 
@@ -78,8 +78,8 @@
 
 .sg-header-icon-btn {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
   border: none;
   background: transparent;
@@ -95,8 +95,8 @@
 }
 
 .sg-header-svg {
-  width: 23px;
-  height: 23px;
+  width: 20px;
+  height: 20px;
 }
 
 .sg-wishlist-dot {
@@ -1482,7 +1482,8 @@
 .sg-nav-item {
   border: none;
   background: transparent;
-  padding: 6px 2px;
+  min-height: 44px;
+  padding: 5px 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1490,18 +1491,19 @@
   gap: 3px;
   color: var(--color-text-primary);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 400;
+  line-height: 1.1;
   cursor: pointer;
 }
 
 .sg-nav-item.active {
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sg-nav-svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 /* ==================== MODALS & BOTTOM SHEETS ==================== */
@@ -2596,7 +2598,7 @@
     grid-template-columns: 34px minmax(0, 1fr) auto;
   }
   .sg-filter-screen-header h2 {
-    font-size: 19px;
+    font-size: 18px;
   }
   .sg-filter-screen-content {
     padding: 17px 12px 20px;
@@ -2604,5 +2606,84 @@
   .sg-filter-screen-tabs button {
     padding-left: 12px;
     font-size: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .sg-home-header {
+    padding: env(safe-area-inset-top, 0px) 16px 0;
+  }
+
+  .sg-plp-header {
+    padding: 6px 16px;
+  }
+
+  .sg-plp-title {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .sg-plp-back-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .sg-plp-back-btn svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .sg-search-row {
+    padding: 10px 16px 8px;
+  }
+
+  .sg-section-head {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .sg-section-title,
+  .sg-trending-title {
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  .sg-product-grid {
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 12px;
+  }
+
+  .sg-product-card {
+    border-radius: 16px;
+  }
+
+  .sg-product-info {
+    padding: 12px;
+  }
+
+  .sg-product-name {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .sg-product-price {
+    font-size: 15.5px;
+    font-weight: 600;
+  }
+
+  .sg-product-category,
+  .sg-product-moq,
+  .sg-supplier-name,
+  .sg-supplier-loc {
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .sg-load-more-btn {
+    min-height: 42px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
   }
 }

@@ -59,33 +59,33 @@ export default function BuyerPaymentHistoryPage() {
   const transactionCount = useMemo(() => items.length, [items]);
 
   return (
-    <div className="min-h-[100dvh] bg-[#F5F6FA] text-[#17181C] md:hidden">
+    <div className="min-h-[100dvh] bg-[#FDFCF8] text-[#17181C] md:hidden">
       <BuyerMobileHeader />
-      <main className="min-h-[calc(100dvh-180px)] px-[14px] pt-[18px] pb-[calc(100px+env(safe-area-inset-bottom))]">
-        <div className="mb-[14px]">
-          <h1 className="text-[23px] font-bold tracking-[-0.3px]">Transactions</h1>
-          <p className="mt-[5px] text-[13px] leading-[19px] text-[#737780]">Verified payments, failed attempts and refund request updates for your orders.</p>
+      <main className="min-h-[calc(100dvh-180px)] px-4 pt-4 pb-[calc(84px+env(safe-area-inset-bottom))]">
+        <div className="mb-3">
+          <h1 className="text-[18px] font-semibold tracking-[-0.2px]">Transactions</h1>
+          <p className="mt-1 text-[12.5px] leading-[18px] text-[#5C5852]">Verified payments, failed attempts and refund request updates for your orders.</p>
         </div>
-        {loading ? <div className="space-y-3">{[0,1,2].map((i) => <div key={i} className="h-[180px] animate-pulse rounded-[16px] border border-[#E5E7EB] bg-white" />)}</div>
-        : error ? <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 text-center"><p className="font-bold">Couldn't load payment history</p><p className="mt-2 text-[13px] text-[#737780]">{error}</p><button type="button" onClick={() => void load()} className="mt-3 rounded-[10px] bg-[#D68B0E] px-4 py-2 text-[13px] font-bold text-white">Try Again</button></div>
-        : transactionCount === 0 ? <div className="rounded-[16px] border border-[#E5E7EB] bg-white p-6 text-center"><span className="material-symbols-outlined text-[32px] text-[#8F877D]">receipt_long</span><p className="mt-2 text-[15px] font-bold">No transactions yet</p><p className="mt-1 text-[13px] leading-[19px] text-[#737780]">Test payment attempts and their simulated results will appear here.</p></div>
+        {loading ? <div className="space-y-3">{[0,1,2].map((i) => <div key={i} className="h-[170px] animate-pulse rounded-[16px] border border-[#E9DCCB] bg-white" />)}</div>
+        : error ? <div className="rounded-[16px] border border-[#E9DCCB] bg-white p-4 text-center"><p className="text-[14px] font-semibold">Couldn&apos;t load payment history</p><p className="mt-1.5 text-[12.5px] text-[#5C5852]">{error}</p><button type="button" onClick={() => void load()} className="mt-3 min-h-[42px] rounded-[12px] bg-[#D68B0E] px-4 text-[13.5px] font-semibold text-white">Try Again</button></div>
+        : transactionCount === 0 ? <div className="rounded-[16px] border border-[#E9DCCB] bg-white p-5 text-center"><span className="material-symbols-outlined text-[30px] text-[#D68B0E]">receipt_long</span><p className="mt-2 text-[14.5px] font-semibold">No transactions yet</p><p className="mt-1 text-[12.5px] leading-[18px] text-[#5C5852]">Test payment attempts and their simulated results will appear here.</p></div>
         : <div className="space-y-3">
           {items.map(({ order, transaction, milestoneTitle }) => (
-            <article key={transaction.id} className="rounded-[16px] border border-[#E1E4E8] bg-white p-[14px]">
+            <article key={transaction.id} className="rounded-[16px] border border-[#E9DCCB] bg-white p-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0"><h2 className="text-[20px] font-bold text-[#D68B0E]">{money(transaction.amount, transaction.currency)}</h2><p className="mt-[4px] text-[12px] leading-[18px] text-[#737780]">{order.poNumber} · {milestoneTitle}</p></div>
-                <span className={`shrink-0 rounded-full px-[9px] py-[5px] text-[10px] font-bold ${statusTone(transaction.status)}`}>{transaction.status.replaceAll("_", " ")}</span>
+                <div className="min-w-0"><h2 className="text-[15.5px] font-semibold text-[#D68B0E]">{money(transaction.amount, transaction.currency)}</h2><p className="mt-0.5 text-[12px] leading-[17px] text-[#5C5852]">{order.poNumber} · {milestoneTitle}</p></div>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${statusTone(transaction.status)}`}>{transaction.status.replaceAll("_", " ")}</span>
               </div>
-              <div className="my-[10px] h-px bg-[#E5E7EB]" />
+              <div className="my-2.5 h-px bg-[#E9DCCB]" />
               <Info label="Supplier" value={order.supplier?.name || "Supplier"} />
               <Info label="Date" value={dateLabel(transaction.capturedAt || transaction.createdAt)} />
               <Info label="Payment type" value={transaction.provider === "MOCK_TEST" ? "TEST SIMULATOR · NO REAL MONEY" : [transaction.provider, transaction.paymentMethod].filter(Boolean).join(" · ")} />
               <Info label="Transaction ID" value={transaction.razorpayPaymentId || transaction.id} />
-              {(transaction.refunds || []).map((refund) => <div key={refund.id} className="mt-2 rounded-[10px] bg-[#FDFCF8] p-[10px]"><p className="text-[12px] font-bold">Refund · {money(refund.amount, transaction.currency)}</p><p className="mt-1 text-[11px] leading-4 text-[#737780]">{refund.status.replaceAll("_", " ")}{refund.reason ? ` · ${refund.reason}` : ""}</p></div>)}
+              {(transaction.refunds || []).map((refund) => <div key={refund.id} className="mt-2 rounded-[10px] bg-[#FDFCF8] p-2.5"><p className="text-[12px] font-semibold">Refund · {money(refund.amount, transaction.currency)}</p><p className="mt-0.5 text-[11.5px] leading-4 text-[#5C5852]">{refund.status.replaceAll("_", " ")}{refund.reason ? ` · ${refund.reason}` : ""}</p></div>)}
             </article>
           ))}
         </div>}
-        <button type="button" onClick={() => { setRefreshing(true); void load(); }} className="mx-auto mt-4 flex items-center gap-2 py-2 text-[12px] font-semibold text-[#A66B08]"><span className={`material-symbols-outlined text-[17px] ${refreshing ? "animate-spin" : ""}`}>refresh</span>Refresh transactions</button>
+        <button type="button" onClick={() => { setRefreshing(true); void load(); }} className="mx-auto mt-3 flex min-h-[40px] items-center gap-1.5 py-2 text-[12.5px] font-semibold text-[#A66B08]"><span className={`material-symbols-outlined text-[18px] ${refreshing ? "animate-spin" : ""}`}>refresh</span>Refresh transactions</button>
       </main>
       <BuyerMobileBottomNav activeTab="orders" />
     </div>

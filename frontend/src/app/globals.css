@@ -253,3 +253,51 @@
 @media (max-width: 639px) {
   .admin-shell main h1 { font-size: 22px; }
 }
+
+/* ==================== GLOBAL MOBILE UI DESIGN STANDARD (< 768px, EXCLUDES ADMIN PANEL) ==================== */
+@media (max-width: 767px) {
+  :root {
+    --mob-page-px: 16px;
+    --mob-card-gap: 12px;
+    --mob-card-pad: 12px;
+    --mob-card-radius: 16px;
+    --mob-thumb-size: 64px;
+    --mob-thumb-radius: 10px;
+    --mob-btn-radius: 12px;
+    --mob-touch-min: 42px;
+    --mob-logo-size: 19px;
+    --mob-title-size: 18px;
+    --mob-section-size: 14.5px;
+    --mob-card-title-size: 13.5px;
+    --mob-body-size: 12.5px;
+    --mob-price-size: 15.5px;
+    --mob-pill-size: 11px;
+    --mob-btn-size: 13.5px;
+    --mob-nav-size: 11px;
+    --mob-stepper-size: 10.5px;
+
+    --text-h1: 18px;
+    --text-h2: 14.5px;
+    --text-h3: 14px;
+    --text-h4: 13.5px;
+    --text-h5: 13px;
+    --text-body: 13px;
+    --text-secondary: 12.5px;
+    --text-label: 12.5px;
+    --text-table: 12.5px;
+    --text-button: 13.5px;
+    --text-caption: 11px;
+  }
+
+  body:not(:has(.admin-shell)) main h1 {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  body:not(:has(.admin-shell)) main h2 {
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+}

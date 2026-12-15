@@ -42,7 +42,36 @@
 .sg-wishlist-bottom-nav{position:fixed;z-index:30;left:0;right:0;bottom:0;height:112px;padding:12px 18px 18px;background:#fff;border-top:1px solid var(--color-border);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;box-shadow:0 -2px 8px #11182705}
 .sg-wishlist-bottom-nav button{height:78px;padding:2px 0;border:0;background:transparent;color:var(--color-text-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:18px;font-weight:500;cursor:pointer}
 .sg-wishlist-bottom-nav button svg{width:34px;height:34px}
-@media(max-width:600px){.sg-wishlist-page{padding-bottom:88px}.sg-wishlist-heading{height:78px;padding:12px 22px;gap:13px}.sg-wishlist-back{width:34px;height:42px}.sg-wishlist-heading h1{font-size:25px;letter-spacing:-.5px}.sg-wishlist-content{padding:22px 24px 30px}.sg-wishlist-toolbar{margin-bottom:28px;gap:10px}.sg-wishlist-toolbar h2{font-size:18px}.sg-wishlist-sort{height:48px;min-width:0;padding:0 13px;border-radius:17px;font-size:14px;gap:9px}.sg-wishlist-sort .material-symbols-outlined{font-size:21px}.sg-wishlist-grid{grid-template-columns:minmax(0,330px);gap:22px}.sg-wishlist-stock{top:calc(min(330px, 100vw - 48px) - 38px);min-height:38px;padding:0 11px;font-size:13px;gap:7px}.sg-wishlist-stock i{width:8px;height:8px;flex-basis:8px}.sg-wishlist-heart{width:50px;height:50px;top:12px;right:12px}.sg-wishlist-heart svg{width:23px;height:23px}.sg-wishlist-product-name{font-size:17px;margin-top:13px}.sg-wishlist-supplier{font-size:13px;margin-top:8px;gap:5px}.sg-wishlist-verified-icon{font-size:18px!important}.sg-wishlist-supplier strong{font-size:12px}.sg-wishlist-price{font-size:22px;margin-top:12px}.sg-wishlist-price span{font-size:14px}.sg-wishlist-meta{gap:9px;margin-top:11px}.sg-wishlist-meta-item{font-size:12px;gap:6px}.sg-wishlist-meta-item svg{width:18px;height:18px}.sg-wishlist-meta-divider{height:20px}.sg-wishlist-bottom-nav{height:82px;padding:7px 9px 9px}.sg-wishlist-bottom-nav button{height:63px;gap:4px;font-size:12px}.sg-wishlist-bottom-nav button svg{width:27px;height:27px}}
+@media(max-width:767px){
+  .sg-wishlist-page{padding-bottom:calc(78px + env(safe-area-inset-bottom, 0px));background:var(--color-background)}
+  .sg-wishlist-heading{height:52px;padding:0 16px;gap:10px;border-bottom:1px solid var(--color-border);background:#fff}
+  .sg-wishlist-back{width:40px;height:40px;align-items:center}
+  .sg-wishlist-back svg{width:21px;height:21px}
+  .sg-wishlist-heading h1{font-size:18px;font-weight:600;letter-spacing:-0.2px}
+  .sg-wishlist-content{padding:16px}
+  .sg-wishlist-toolbar{margin-bottom:12px;gap:10px}
+  .sg-wishlist-toolbar h2{font-size:14.5px;font-weight:600}
+  .sg-wishlist-sort{height:40px;min-width:0;padding:0 12px;border-width:1px;border-radius:12px;font-size:12.5px;gap:6px}
+  .sg-wishlist-sort .material-symbols-outlined{font-size:18px}
+  .sg-wishlist-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .sg-wishlist-card{max-width:100%;border-radius:16px;border:1px solid var(--color-border);background:#fff;padding:12px}
+  .sg-wishlist-photo{border-radius:10px}
+  .sg-wishlist-stock{top:auto;bottom:auto;top:calc(min(300px, 100vw - 56px) - 30px);left:12px;min-height:30px;padding:0 10px;font-size:11px;font-weight:600;gap:6px;border-radius:0 8px 0 0}
+  .sg-wishlist-stock i{width:7px;height:7px;flex-basis:7px}
+  .sg-wishlist-heart{width:40px;height:40px;top:20px;right:20px}
+  .sg-wishlist-heart svg{width:19px;height:19px}
+  .sg-wishlist-product-name{font-size:13.5px;font-weight:600;margin-top:10px}
+  .sg-wishlist-supplier{font-size:12px;margin-top:6px;gap:5px}
+  .sg-wishlist-verified-icon{font-size:15px!important}
+  .sg-wishlist-supplier strong{font-size:11px;font-weight:500}
+  .sg-wishlist-price{font-size:15.5px;font-weight:600;margin-top:8px}
+  .sg-wishlist-price span{font-size:12px}
+  .sg-wishlist-meta{gap:8px;margin-top:8px}
+  .sg-wishlist-meta-item{font-size:12px;gap:5px}
+  .sg-wishlist-meta-item svg{width:15px;height:15px}
+  .sg-wishlist-meta-divider{height:16px}
+  .sg-wishlist-state button,.sg-wishlist-empty button{min-height:42px;border-radius:12px;font-size:13.5px;font-weight:600;padding:0 18px}
+}
 @media(min-width:601px) and (max-width:900px){.sg-wishlist-heading{height:94px}.sg-wishlist-heading h1{font-size:31px}.sg-wishlist-toolbar h2{font-size:23px}.sg-wishlist-sort{height:60px;min-width:230px;font-size:18px}.sg-wishlist-product-name{font-size:21px}}
 
 /* Native-inspired mobile wishlist layout; desktop styling remains unchanged. */

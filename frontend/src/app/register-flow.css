@@ -873,3 +873,34 @@
     white-space: normal;
   }
 }
+
+/* Global Mobile Standard Alignment (< 768px) */
+@media (max-width: 767px) {
+  .sg-login-stage,
+  .register-form-stage {
+    padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  }
+
+  .sg-login-card,
+  .register-form-card {
+    border-radius: 16px;
+    padding: 16px 12px;
+  }
+
+  .sg-login-heading h1,
+  .register-role-heading h1,
+  .register-form-heading h1,
+  .register-manufacturer-heading h1 {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+
+  .register-role-continue {
+    min-height: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+}

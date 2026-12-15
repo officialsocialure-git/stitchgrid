@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth.service";
+import { isMobileWebViewport, mergeGuestDataOnLogin } from "@/services/buyerCheckout.service";
 import { StitchgridLogo } from "@/components/common/StitchgridLogo";
 
 const CATEGORIES = ["T-Shirts", "Shirts", "Hoodies", "Activewear", "Polo Shirts", "Denim & Jeans", "Trousers", "Dresses", "Kids Wear", "Knitwear", "Woven Fabric"];
@@ -19,7 +20,9 @@ export default function GoogleOnboardingPage() {
   const [error, setError] = useState("");
 
   React.useEffect(() => {
-    if (!localStorage.getItem("sg_token")) router.replace("/login");
+    if (!localStorage.getItem("sg_token")) {
+      router.replace(isMobileWebViewport() ? "/" : "/login");
+    }
   }, [router]);
 
   const toggleCategory = (category: string) => {
@@ -48,6 +51,11 @@ export default function GoogleOnboardingPage() {
         categories: accountType === "SUPPLIER" ? categories : undefined,
         businessType: accountType === "SUPPLIER" ? "Garments & Textiles" : "Brand / Buyer",
       });
+      if (isMobileWebViewport() && accountType === "BUYER") {
+        await mergeGuestDataOnLogin().catch(() => {});
+        window.location.href = "/buyer/products";
+        return;
+      }
       window.location.href = "/dashboard";
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to complete your organization setup.");

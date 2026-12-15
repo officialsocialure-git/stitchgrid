@@ -7,6 +7,7 @@ import {
   formatFullAddress,
   formatInr,
   getSelectedAddress,
+  isMobileWebViewport,
   loadCartDisplayRows,
   resolveCartImageUrl,
   type BuyerDeliveryAddress,
@@ -98,6 +99,7 @@ export default function BuyerPaymentMethodPage() {
   }, [loadData]);
 
   const guestMode = useMemo(() => {
+    if (isMobileWebViewport() && !isGuest) return false;
     return isGuest || searchParams.get("guest") === "1";
   }, [isGuest, searchParams]);
 
@@ -119,6 +121,12 @@ export default function BuyerPaymentMethodPage() {
     }
 
     if (guestMode) {
+      if (isMobileWebViewport()) {
+        const proceedToLogin = window.confirm(
+          "Sign in required to submit RFQ\n\nYour cart and delivery address are saved safely on this browser. Sign in to submit your quotation request to verified suppliers."
+        );
+        if (!proceedToLogin) return;
+      }
       router.push(
         `/login?redirect=${encodeURIComponent("/buyer/payment-method")}`
       );

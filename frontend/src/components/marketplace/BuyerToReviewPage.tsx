@@ -137,23 +137,23 @@ export default function BuyerToReviewPage() {
   return (
     <div className="min-h-[100dvh] bg-white text-[#17181C] md:hidden">
       <BuyerMobileHeader />
-      <div className="flex h-[46px] items-center gap-[10px] border-b border-[#FDFCF8] bg-white px-[14px]">
-        <button type="button" onClick={() => router.back()} aria-label="Go back" className="p-[2px] text-[#17181C]">
-          <span className="material-symbols-outlined text-[22px]">arrow_back</span>
+      <div className="flex h-[52px] items-center gap-2 border-b border-[#E9DCCB] bg-white px-4">
+        <button type="button" onClick={() => router.back()} aria-label="Go back" className="grid h-10 w-10 -ml-2 place-items-center text-[#17181C]">
+          <span className="material-symbols-outlined text-[20px]">arrow_back</span>
         </button>
-        <h1 className="text-[18px] font-bold tracking-[-0.2px]">To Review</h1>
+        <h1 className="text-[18px] font-semibold tracking-[-0.2px]">To Review</h1>
       </div>
 
-      <section className="flex flex-col gap-[10px] border-b border-[#FDFCF8] bg-white px-[14px] pt-[10px] pb-[10px]">
+      <section className="flex flex-col gap-2.5 border-b border-[#E9DCCB] bg-white px-4 py-2.5">
         <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {([{ key: "PENDING", label: "Pending Review" }, { key: "REVIEWED", label: "Reviewed" }] as const).map((tab) => (
             <button key={tab.key} type="button" onClick={() => setActiveTab(tab.key)}
-              className={`shrink-0 rounded-full border px-3 py-[6px] text-[12px] font-semibold ${activeTab === tab.key ? "border-[#D68B0E] bg-[#D68B0E] font-bold text-white" : "border-[#E9DCCB] bg-white text-[#3F3D39]"}`}>
+              className={`shrink-0 min-h-[36px] rounded-full border px-3 py-1.5 text-[12px] font-medium ${activeTab === tab.key ? "border-[#D68B0E] bg-[#D68B0E] font-semibold text-white" : "border-[#E9DCCB] bg-white text-[#17181C]"}`}>
               {tab.label} ({counts[tab.key]})
             </button>
           ))}
         </div>
-        <label className="flex h-10 items-center gap-2 rounded-[10px] border border-[#E9DCCB] bg-[#FDFCF8] px-3">
+        <label className="flex h-[42px] items-center gap-2 rounded-[12px] border border-[#E9DCCB] bg-[#FDFCF8] px-3">
           <span className="material-symbols-outlined text-[18px] text-[#5C5852]">search</span>
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by Order ID, Supplier..." className="min-w-0 flex-1 bg-transparent p-0 text-[13px] text-[#17181C] outline-none placeholder:text-[#8F877D]" />
           {search && <button type="button" onClick={() => setSearch("")} className="text-[#8F877D]"><span className="material-symbols-outlined text-[16px]">close</span></button>}
@@ -161,73 +161,73 @@ export default function BuyerToReviewPage() {
       </section>
 
       {loading ? (
-        <main className="min-h-[calc(100dvh-285px)] space-y-3 bg-[#F7F7F9] p-[14px] pb-[100px]">
-          {[0, 1].map((item) => <div key={item} className="h-[190px] animate-pulse rounded-[14px] border border-[#E9DCCB] bg-white" />)}
+        <main className="min-h-[calc(100dvh-285px)] space-y-3 bg-[#FDFCF8] p-4 pb-[calc(84px+env(safe-area-inset-bottom))]">
+          {[0, 1].map((item) => <div key={item} className="h-[190px] animate-pulse rounded-[16px] border border-[#E9DCCB] bg-white" />)}
         </main>
       ) : error ? (
-        <main className="flex min-h-[calc(100dvh-285px)] flex-col items-center justify-center gap-[10px] bg-white px-7 pb-[100px] text-center">
-          <span className="material-symbols-outlined text-[34px] text-[#8F877D]">cloud_alert</span>
-          <p className="text-[17px] font-extrabold">Unable to load orders</p>
-          <p className="text-[13px] leading-[19px] text-[#5C5852]">{error}</p>
-          <button type="button" onClick={() => void load(false)} className="mt-1 rounded-[10px] bg-[#D68B0E] px-5 py-[10px] text-[13.5px] font-bold text-white">Try Again</button>
+        <main className="flex min-h-[calc(100dvh-285px)] flex-col items-center justify-center gap-2.5 bg-[#FDFCF8] px-4 pb-[calc(84px+env(safe-area-inset-bottom))] text-center">
+          <span className="material-symbols-outlined text-[30px] text-[#8F877D]">cloud_alert</span>
+          <p className="text-[14.5px] font-semibold">Unable to load orders</p>
+          <p className="text-[12.5px] leading-[18px] text-[#5C5852]">{error}</p>
+          <button type="button" onClick={() => void load(false)} className="mt-1 min-h-[42px] rounded-[12px] bg-[#D68B0E] px-5 text-[13.5px] font-semibold text-white">Try Again</button>
         </main>
       ) : filtered.length === 0 ? (
-        <main className="flex min-h-[calc(100dvh-285px)] flex-col items-center justify-center gap-[10px] bg-white px-7 pb-[100px] text-center">
-          <span className="material-symbols-outlined text-[44px] text-[#D68B0E]">star</span>
-          <p className="text-[17px] font-extrabold">{activeTab === "PENDING" ? "No pending reviews" : "No submitted reviews yet"}</p>
-          <p className="max-w-[340px] text-[13px] leading-[19px] text-[#777777]">{activeTab === "PENDING" ? "Delivered and completed purchase orders ready for your feedback appear here." : "Orders you have reviewed will appear in this list."}</p>
+        <main className="flex min-h-[calc(100dvh-285px)] flex-col items-center justify-center gap-2.5 bg-[#FDFCF8] px-4 pb-[calc(84px+env(safe-area-inset-bottom))] text-center">
+          <span className="material-symbols-outlined text-[36px] text-[#D68B0E]">star</span>
+          <p className="text-[14.5px] font-semibold">{activeTab === "PENDING" ? "No pending reviews" : "No submitted reviews yet"}</p>
+          <p className="max-w-[340px] text-[12.5px] leading-[18px] text-[#5C5852]">{activeTab === "PENDING" ? "Delivered and completed purchase orders ready for your feedback appear here." : "Orders you have reviewed will appear in this list."}</p>
         </main>
       ) : (
-        <main className="min-h-[calc(100dvh-285px)] space-y-3 bg-[#F7F7F9] p-[14px] pb-[calc(100px+env(safe-area-inset-bottom))]">
+        <main className="min-h-[calc(100dvh-285px)] space-y-3 bg-[#FDFCF8] px-4 py-3 pb-[calc(84px+env(safe-area-inset-bottom))]">
           {filtered.map((order) => {
             const summary = getSummary(order);
             const reviewed = Boolean(order.buyerReviewSubmitted);
             return (
-              <article key={order.id} className="flex flex-col gap-2 rounded-[14px] border border-[#E9DCCB] bg-white p-[13px]">
+              <article key={order.id} className="flex flex-col gap-2.5 rounded-[16px] border border-[#E9DCCB] bg-white p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h2 className="text-[14.5px] font-extrabold">#{order.poNumber}</h2>
-                    <p className="mt-[1px] truncate text-[12.5px] font-medium text-[#3F3D39]">{order.supplier?.name || "Verified Supplier"}</p>
+                    <h2 className="text-[13.5px] font-semibold">#{order.poNumber}</h2>
+                    <p className="mt-0.5 truncate text-[12px] font-normal text-[#5C5852]">{order.supplier?.name || "Verified Supplier"}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#E8F6EF] px-[10px] py-1 text-[11px] font-bold text-[#008F55]">Delivered</span>
+                  <span className="shrink-0 rounded-full bg-[#E8F6EF] px-2.5 py-1 text-[11px] font-medium text-[#008F55]">Delivered</span>
                 </div>
-                <button type="button" onClick={() => router.push(`/orders?orderId=${encodeURIComponent(order.id)}`)} className="flex items-center gap-3 py-[6px] text-left">
-                  <div className="flex h-[62px] w-[62px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[#FDFCF8] bg-[#FDFCF8] p-1">
-                    {summary.image ? <img src={summary.image} alt={summary.title} className="h-full w-full object-contain" /> : <span className="material-symbols-outlined text-[28px] text-[#8F877D]">checkroom</span>}
+                <button type="button" onClick={() => router.push(`/orders?orderId=${encodeURIComponent(order.id)}`)} className="flex items-center gap-3 py-1 text-left">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[#E9DCCB] bg-[#FDFCF8] p-1">
+                    {summary.image ? <img src={summary.image} alt={summary.title} className="h-full w-full object-contain" /> : <span className="material-symbols-outlined text-[24px] text-[#D68B0E]">checkroom</span>}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-[13.5px] font-bold">{summary.title}</p>
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <p className="line-clamp-2 text-[13.5px] font-semibold">{summary.title}</p>
                     <p className="text-[12px] text-[#5C5852]">Qty: {summary.quantity.toLocaleString("en-IN")} pcs</p>
-                    <p className="mt-[1px] text-[15px] font-extrabold">{formatMoney(order.totalAmount, order.currency)}</p>
+                    <p className="text-[15.5px] font-semibold">{formatMoney(order.totalAmount, order.currency)}</p>
                   </div>
-                  <span className="material-symbols-outlined text-[20px] text-[#5C5852]">chevron_right</span>
+                  <span className="material-symbols-outlined text-[18px] text-[#5C5852]">chevron_right</span>
                 </button>
                 {reviewed ? (
-                  <div className="mt-1 flex items-center justify-between">
+                  <div className="mt-0.5 flex items-center justify-between">
                     <div className="flex items-center gap-[5px] text-[#008F55]">
                       <span className="material-symbols-outlined text-[16px]">check_circle</span>
-                      <span className="text-[12.5px] font-bold">Review Submitted</span>
+                      <span className="text-[12.5px] font-semibold">Review Submitted</span>
                     </div>
-                    <button type="button" onClick={() => router.push(`/orders?orderId=${encodeURIComponent(order.id)}`)} className="rounded-[8px] border border-[#E9DCCB] px-[14px] py-[7px] text-[12px] font-bold">View Details</button>
+                    <button type="button" onClick={() => router.push(`/orders?orderId=${encodeURIComponent(order.id)}`)} className="min-h-[40px] rounded-[12px] border border-[#E9DCCB] px-3.5 text-[13px] font-semibold">View Details</button>
                   </div>
                 ) : (
                   <div className="mt-[2px] flex flex-col items-center gap-2">
-                    <p className="text-[12.5px] font-bold">Rate your experience</p>
+                    <p className="text-[12.5px] font-semibold">Rate your experience</p>
                     <div className="flex items-center justify-center gap-2">
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <button key={star} type="button" onClick={() => openReview(order, star)} aria-label={`Rate ${star} stars`} className="text-[#D68B0E]">
-                          <span className="material-symbols-outlined text-[24px]">star</span>
+                        <button key={star} type="button" onClick={() => openReview(order, star)} aria-label={`Rate ${star} stars`} className="text-[#D68B0E] p-1">
+                          <span className="material-symbols-outlined text-[22px]">star</span>
                         </button>
                       ))}
                     </div>
-                    <button type="button" onClick={() => openReview(order)} className="mt-[2px] h-10 w-full rounded-[10px] bg-[#D68B0E] text-[13.5px] font-bold text-white">Write a Review</button>
+                    <button type="button" onClick={() => openReview(order)} className="mt-[2px] min-h-[42px] w-full rounded-[12px] bg-[#D68B0E] text-[13.5px] font-semibold text-white">Write a Review</button>
                   </div>
                 )}
               </article>
             );
           })}
-          <button type="button" onClick={() => { setRefreshing(true); void load(true); }} className="mx-auto flex items-center gap-2 py-2 text-[12px] font-semibold text-[#A66B08]">
-            <span className={`material-symbols-outlined text-[17px] ${refreshing ? "animate-spin" : ""}`}>refresh</span> Refresh orders
+          <button type="button" onClick={() => { setRefreshing(true); void load(true); }} className="mx-auto flex min-h-[40px] items-center gap-1.5 py-2 text-[12.5px] font-semibold text-[#A66B08]">
+            <span className={`material-symbols-outlined text-[18px] ${refreshing ? "animate-spin" : ""}`}>refresh</span> Refresh orders
           </button>
         </main>
       )}

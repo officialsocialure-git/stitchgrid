@@ -698,11 +698,11 @@ export function BuyerMobileOrdersView() {
               type="button"
               onClick={() => router.push("/orders")}
               aria-label="Back to My Orders"
-              className="w-9 h-9 flex items-center justify-start text-[#17181C]"
+              className="w-10 h-10 -ml-2 flex items-center justify-center text-[#17181C]"
             >
-              <span className="material-symbols-outlined text-[22px]">arrow_back</span>
+              <span className="material-symbols-outlined text-[20px]">arrow_back</span>
             </button>
-            <h1 className="text-[18.5px] font-extrabold text-[#17181C]">Order Details</h1>
+            <h1 className="text-[18px] font-semibold text-[#17181C]">Order Details</h1>
             <button
               type="button"
               onClick={() => router.push("/resources")}
@@ -739,48 +739,48 @@ export function BuyerMobileOrdersView() {
     const pendingQcReport = activeOrder.qcReports?.find((r) => r.status === "SUBMITTED");
 
     return (
-      <div className="md:hidden -m-4 min-h-[calc(100dvh-132px)] bg-[#FDFCF8] px-4 pt-3 pb-24 space-y-3.5 text-[#17181C]">
+      <div className="md:hidden -m-4 min-h-[calc(100dvh-132px)] bg-[#FDFCF8] px-4 pt-3 pb-24 space-y-3 text-[#17181C]">
         {/* Header Bar */}
-        <div className="flex items-center justify-between min-h-[38px]">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between min-h-[40px]">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => router.push("/orders")}
               aria-label="Back to My Orders"
-              className="w-8 h-9 flex items-center justify-start text-[#17181C]"
+              className="w-10 h-10 -ml-2 flex items-center justify-center text-[#17181C]"
             >
-              <span className="material-symbols-outlined text-[22px]">arrow_back</span>
+              <span className="material-symbols-outlined text-[20px]">arrow_back</span>
             </button>
-            <h1 className="text-[19px] font-extrabold tracking-tight text-[#17181C]">
+            <h1 className="text-[18px] font-semibold tracking-tight text-[#17181C]">
               Order Details
             </h1>
           </div>
           <button
             type="button"
             onClick={() => router.push("/resources")}
-            className="text-[14px] font-semibold text-[#B87409]"
+            className="min-h-[40px] px-2 text-[13.5px] font-semibold text-[#B87409]"
           >
             Help
           </button>
         </div>
 
         {/* Summary Card */}
-        <section className="rounded-[16px] bg-white border border-[#E9DCCB] p-3.5 flex items-start gap-3.5 shadow-[0_1px_4px_rgba(23,24,28,0.04)]">
-          <div className="w-[74px] h-[74px] rounded-[12px] bg-[#FDFCF8] border border-[#E9DCCB]/70 overflow-hidden flex items-center justify-center shrink-0 p-1">
+        <section className="rounded-[16px] bg-white border border-[#E9DCCB] p-3 flex items-start gap-3 shadow-[0_1px_4px_rgba(23,24,28,0.04)]">
+          <div className="w-16 h-16 rounded-[10px] bg-[#FDFCF8] border border-[#E9DCCB]/70 overflow-hidden flex items-center justify-center shrink-0 p-1">
             {photo ? (
               <img src={photo} alt={productName} className="w-full h-full object-contain" />
             ) : (
-              <span className="material-symbols-outlined text-[30px] text-[#8F877D]">
+              <span className="material-symbols-outlined text-[26px] text-[#8F877D]">
                 checkroom
               </span>
             )}
           </div>
           <div className="flex-1 min-w-0 space-y-0.5">
-            <p className="text-[15.5px] font-bold text-[#17181C] leading-snug">
+            <p className="text-[13.5px] font-semibold text-[#17181C] leading-snug">
               Order #{activeOrder.poNumber}
             </p>
             <span
-              className={`inline-block rounded-full px-2.5 py-[2px] text-[11px] font-semibold ${pill.bgClass} ${pill.textClass}`}
+              className={`inline-block rounded-full px-2.5 py-[2px] text-[11px] font-medium ${pill.bgClass} ${pill.textClass}`}
             >
               {pill.label}
             </span>
@@ -790,15 +790,15 @@ export function BuyerMobileOrdersView() {
             <p className="text-[12.5px] text-[#5C5852]">
               Qty: {totalQty.toLocaleString("en-IN")} pcs
             </p>
-            <p className="text-[16.5px] font-extrabold text-[#17181C] pt-0.5">
+            <p className="text-[15.5px] font-semibold text-[#17181C] pt-0.5">
               {formatCompactMoney(activeOrder.totalAmount, activeOrder.currency)}
             </p>
           </div>
         </section>
 
         {/* Production Progress Horizontal 5-Step Tracker */}
-        <section className="rounded-[16px] bg-white border border-[#E9DCCB] px-3 py-4 space-y-3.5 shadow-[0_1px_4px_rgba(23,24,28,0.04)]">
-          <h2 className="text-[15.5px] font-bold text-[#17181C] px-1">Production Progress</h2>
+        <section className="rounded-[16px] bg-white border border-[#E9DCCB] p-3 space-y-3 shadow-[0_1px_4px_rgba(23,24,28,0.04)]">
+          <h2 className="text-[14.5px] font-semibold text-[#17181C] px-1">Production Progress</h2>
 
           <div className="relative grid grid-cols-5 gap-1 pt-0.5">
             {steps.map((step, idx) => {
@@ -1358,17 +1358,17 @@ export function BuyerMobileOrdersView() {
   return (
     <div className="md:hidden -m-4 min-h-[calc(100dvh-132px)] bg-[#FDFCF8] px-4 pt-3 pb-24 space-y-3.5 text-[#17181C]">
       {/* Page Title & Filter Funnel Row */}
-      <div className="flex items-center justify-between min-h-[34px]">
-        <h1 className="text-[21px] font-extrabold tracking-tight text-[#17181C]">My Orders</h1>
+      <div className="flex items-center justify-between min-h-[40px]">
+        <h1 className="text-[18px] font-semibold tracking-tight text-[#17181C]">My Orders</h1>
         <button
           type="button"
           onClick={() => setFilterSheetOpen(true)}
           aria-label="Filter and search orders"
-          className="relative w-9 h-9 flex items-center justify-end text-[#B87409]"
+          className="relative w-10 h-10 -mr-2 flex items-center justify-center text-[#B87409]"
         >
           <svg
             viewBox="0 0 24 24"
-            className="w-[22px] h-[22px]"
+            className="w-5 h-5"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.9"
@@ -1479,15 +1479,15 @@ export function BuyerMobileOrdersView() {
                     router.push(`/orders?orderId=${encodeURIComponent(order.id)}`);
                   }
                 }}
-                className="rounded-[16px] bg-white border border-[#E9DCCB] p-3.5 shadow-[0_1px_4px_rgba(23,24,28,0.04)] cursor-pointer active:scale-[0.995] transition-transform"
+                className="rounded-[16px] bg-white border border-[#E9DCCB] p-3 shadow-[0_1px_4px_rgba(23,24,28,0.04)] cursor-pointer active:scale-[0.995] transition-transform"
               >
                 <div className="flex items-start gap-3">
                   {/* Product Thumbnail */}
-                  <div className="w-[74px] h-[74px] rounded-[12px] bg-[#FDFCF8] border border-[#E9DCCB]/60 overflow-hidden flex items-center justify-center shrink-0 p-1">
+                  <div className="w-16 h-16 rounded-[10px] bg-[#FDFCF8] border border-[#E9DCCB]/60 overflow-hidden flex items-center justify-center shrink-0 p-1">
                     {photo ? (
                       <img src={photo} alt={productName} className="w-full h-full object-contain" />
                     ) : (
-                      <span className="material-symbols-outlined text-[30px] text-[#8F877D]">
+                      <span className="material-symbols-outlined text-[26px] text-[#8F877D]">
                         checkroom
                       </span>
                     )}
@@ -1496,11 +1496,11 @@ export function BuyerMobileOrdersView() {
                   {/* Order Info + Right Pill / Chevron */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-[15px] font-bold text-[#17181C] leading-[1.25] break-words">
+                      <p className="text-[13.5px] font-semibold text-[#17181C] leading-[1.25] break-words">
                         Order #{order.poNumber}
                       </p>
                       <span
-                        className={`shrink-0 rounded-full px-2.5 py-[3px] text-[11px] font-semibold ${pill.bgClass} ${pill.textClass}`}
+                        className={`shrink-0 rounded-full px-2.5 py-[3px] text-[11px] font-medium ${pill.bgClass} ${pill.textClass}`}
                       >
                         {pill.label}
                       </span>
@@ -1514,10 +1514,10 @@ export function BuyerMobileOrdersView() {
                     </p>
 
                     <div className="flex items-center justify-between mt-1">
-                      <span className="text-[16px] font-extrabold text-[#17181C]">
+                      <span className="text-[15.5px] font-semibold text-[#17181C]">
                         {formatCompactMoney(order.totalAmount, order.currency)}
                       </span>
-                      <span className="material-symbols-outlined text-[19px] text-[#9A5B00]/80">
+                      <span className="material-symbols-outlined text-[18px] text-[#9A5B00]/80">
                         chevron_right
                       </span>
                     </div>

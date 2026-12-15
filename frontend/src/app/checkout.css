@@ -1639,3 +1639,76 @@
     color: var(--color-primary);
   }
 }
+
+@media (max-width: 767px) {
+  .sg-ck-title-row {
+    padding: 0 16px;
+  }
+
+  .sg-ck-back-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .sg-ck-back-btn .material-symbols-outlined {
+    font-size: 20px;
+  }
+
+  .sg-ck-screen-title {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .sg-ck-step-label {
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  .sg-ck-list-scroll,
+  .sg-ck-pay-scroll,
+  .sg-ck-addr-scroll {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .sg-ck-product-card,
+  .sg-ck-address-card,
+  .sg-ck-pay-card,
+  .sg-ck-price-card {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .sg-ck-prod-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+  }
+
+  .sg-ck-prod-title {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .sg-ck-prod-cat,
+  .sg-ck-prod-supplier {
+    font-size: 12px;
+  }
+
+  .sg-ck-prod-price,
+  .sg-ck-sticky-amount,
+  .sg-ck-total-val,
+  .sg-ck-pay-amt {
+    font-size: 15.5px;
+    font-weight: 600;
+  }
+
+  .sg-ck-continue-btn,
+  .sg-ck-pay-cta,
+  .sg-ck-primary-pill {
+    min-height: 42px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+}

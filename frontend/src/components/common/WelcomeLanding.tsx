@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { authService } from "@/services/auth.service";
+import { isMobileWebViewport } from "@/services/buyerCheckout.service";
 
 function AccountIcon() {
   return (
@@ -70,16 +72,74 @@ export default function WelcomeLanding() {
 
   useEffect(() => {
     if (!localStorage.getItem("sg_token")) return;
-    try {
-      const raw = localStorage.getItem("sg_membership");
-      const m = raw ? JSON.parse(raw) : null;
-      const role = String(m?.role || "").toUpperCase();
+
+    const routeByRole = (roleValue?: string | null) => {
+      const role = String(roleValue || "").toUpperCase();
       if (role === "ADMIN") router.replace("/admin");
       else if (role === "BUYER") router.replace("/buyer/products");
       else router.replace("/dashboard");
-    } catch {
-      router.replace("/dashboard");
+    };
+
+    if (!isMobileWebViewport()) {
+      try {
+        const raw = localStorage.getItem("sg_membership");
+        const m = raw ? JSON.parse(raw) : null;
+        routeByRole(m?.role);
+      } catch {
+        router.replace("/dashboard");
+      }
+      return;
     }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const profile = await authService.me();
+        if (cancelled) return;
+        const activeMembership = profile.activeMembership || profile.memberships?.[0] || null;
+        localStorage.setItem(
+          "sg_user",
+          JSON.stringify({
+            id: profile.id,
+            fullName: profile.fullName,
+            email: profile.email,
+            phone: profile.phone,
+            isActive: true,
+          })
+        );
+        if (activeMembership) {
+          localStorage.setItem("sg_membership", JSON.stringify(activeMembership));
+        } else {
+          localStorage.removeItem("sg_membership");
+        }
+        routeByRole(activeMembership?.role);
+      } catch (err) {
+        if (cancelled) return;
+        const msg = err instanceof Error ? err.message : "";
+        const isAuthRejection =
+          /401|403|unauthori[sz]ed|invalid.*token|token.*expired|jwt.*expired|user not found|account is inactive|authentication required/i.test(
+            msg
+          );
+        if (isAuthRejection) {
+          authService.logout();
+          return;
+        }
+        // Transient network outage: match mobile-app restoreSession() by keeping stored session
+        try {
+          const rawUser = localStorage.getItem("sg_user");
+          const rawMember = localStorage.getItem("sg_membership");
+          if (rawUser && rawMember) {
+            routeByRole(JSON.parse(rawMember)?.role);
+          }
+        } catch {
+          // stay on Welcome
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   return (

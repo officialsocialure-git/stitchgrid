@@ -485,3 +485,14 @@
     line-height: 13px;
   }
 }
+
+/* Global Mobile Standard Alignment (< 768px) */
+@media (max-width: 767px) {
+  .welcome-primary,
+  .welcome-secondary {
+    min-height: 44px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+}

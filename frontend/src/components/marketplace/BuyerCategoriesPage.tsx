@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/services/api";
+import { isMobileWebViewport } from "@/services/buyerCheckout.service";
 import {
   computePriceInfo,
   readGuestCartEntries,
@@ -134,9 +135,24 @@ export default function BuyerCategoriesPage() {
 
   useEffect(() => {
     setAuth(readAuthSnapshot());
+    if (!isMobileWebViewport()) return;
+    const syncAuth = () => setAuth(readAuthSnapshot());
+    window.addEventListener("storage", syncAuth);
+    window.addEventListener("sg_workspace_changed", syncAuth);
+    window.addEventListener("sg_session_expired", syncAuth);
+    window.addEventListener("focus", syncAuth);
+    return () => {
+      window.removeEventListener("storage", syncAuth);
+      window.removeEventListener("sg_workspace_changed", syncAuth);
+      window.removeEventListener("sg_session_expired", syncAuth);
+      window.removeEventListener("focus", syncAuth);
+    };
   }, []);
 
-  const guestMode = !auth.isAuthenticated || isGuestQuery;
+  const guestMode =
+    isMobileWebViewport() && auth.isAuthenticated && auth.isBuyer
+      ? false
+      : !auth.isAuthenticated || isGuestQuery;
 
   const activeConfig: CategoryScreenConfig = useMemo(
     () => CATEGORY_MODULE_SCREENS.find((s) => s.key === activeKey) || CATEGORY_MODULE_SCREENS[0],
@@ -344,15 +360,16 @@ export default function BuyerCategoriesPage() {
       }
 
       if (action.type === "rfq") {
-        if (!auth.isAuthenticated) {
-          router.push("/login");
+        const rfqUrl = `/rfqs?category=${encodeURIComponent(action.category)}&productName=${encodeURIComponent(
+          action.productName
+        )}`;
+        if (isMobileWebViewport() ? !auth.isBuyer : !auth.isAuthenticated) {
+          router.push(
+            isMobileWebViewport() ? `/login?redirect=${encodeURIComponent(rfqUrl)}` : "/login"
+          );
           return;
         }
-        router.push(
-          `/rfqs?category=${encodeURIComponent(action.category)}&productName=${encodeURIComponent(
-            action.productName
-          )}`
-        );
+        router.push(rfqUrl);
         return;
       }
 
@@ -432,6 +449,9 @@ export default function BuyerCategoriesPage() {
           await api.put(`/product-favorites/${encodeURIComponent(productId)}`, {});
           showToast("Saved to wishlist");
         }
+        if (isMobileWebViewport()) {
+          window.dispatchEvent(new CustomEvent("sg-wishlist-updated"));
+        }
       } catch (err: any) {
         setWishlistIds(wishlistIds);
         showToast(err?.message || "Could not update wishlist", "err");
@@ -477,6 +497,7 @@ export default function BuyerCategoriesPage() {
           )}`
         );
         await loadWishlistAndCart();
+        if (isMobileWebViewport()) window.dispatchEvent(new CustomEvent("sg-cart-updated"));
         showToast("Removed from cart");
       } catch (err: any) {
         showToast(err?.message || "Failed to remove item", "err");
@@ -495,6 +516,7 @@ export default function BuyerCategoriesPage() {
     try {
       await api.delete(`/cart?organizationId=${encodeURIComponent(auth.buyerOrgId)}`);
       setCartItems([]);
+      if (isMobileWebViewport()) window.dispatchEvent(new CustomEvent("sg-cart-updated"));
       showToast("Cart cleared");
     } catch (err: any) {
       showToast(err?.message || "Failed to clear cart", "err");
@@ -938,18 +960,21 @@ export default function BuyerCategoriesPage() {
                           onClick={() => {
                             const title = activeService.title;
                             const biz = activeService.businessCategory || "Manufacturing";
+                            const targetUrl = `/rfqs?supplierOrgId=${encodeURIComponent(
+                              org.id || ""
+                            )}&productCategory=${encodeURIComponent(
+                              biz
+                            )}&productName=${encodeURIComponent(title)}`;
                             setActiveService(null);
-                            if (!auth.isAuthenticated) {
-                              router.push("/login");
+                            if (isMobileWebViewport() ? !auth.isBuyer : !auth.isAuthenticated) {
+                              router.push(
+                                isMobileWebViewport()
+                                  ? `/login?redirect=${encodeURIComponent(targetUrl)}`
+                                  : "/login"
+                              );
                               return;
                             }
-                            router.push(
-                              `/rfqs?supplierOrgId=${encodeURIComponent(
-                                org.id || ""
-                              )}&productCategory=${encodeURIComponent(
-                                biz
-                              )}&productName=${encodeURIComponent(title)}`
-                            );
+                            router.push(targetUrl);
                           }}
                         >
                           Send RFQ
@@ -988,16 +1013,19 @@ export default function BuyerCategoriesPage() {
                 className="sg-filter-apply-btn"
                 onClick={() => {
                   const current = activeService;
+                  const targetUrl = `/rfqs?productCategory=${encodeURIComponent(
+                    current.businessCategory || "Manufacturing"
+                  )}&productName=${encodeURIComponent(current.title)}`;
                   setActiveService(null);
-                  if (!auth.isAuthenticated) {
-                    router.push("/login");
+                  if (isMobileWebViewport() ? !auth.isBuyer : !auth.isAuthenticated) {
+                    router.push(
+                      isMobileWebViewport()
+                        ? `/login?redirect=${encodeURIComponent(targetUrl)}`
+                        : "/login"
+                    );
                     return;
                   }
-                  router.push(
-                    `/rfqs?productCategory=${encodeURIComponent(
-                      current.businessCategory || "Manufacturing"
-                    )}&productName=${encodeURIComponent(current.title)}`
-                  );
+                  router.push(targetUrl);
                 }}
               >
                 Request Quote

@@ -35,12 +35,12 @@ const inputClass = "h-[48px] w-full rounded-[12px] border border-[#E9DCCB] bg-wh
 const selectClass = "h-[49px] w-full appearance-none rounded-[12px] border border-[#E9DCCB] bg-white px-[13px] text-[14px] text-[#17181C] outline-none focus:border-[#D68B0E] focus:ring-2 focus:ring-[#D68B0E]/15";
 
 function Section({ title, icon, expanded, onToggle, children }: { title: string; icon: string; expanded: boolean; onToggle: () => void; children: React.ReactNode }) {
-  return <section className="rounded-[21px] border border-[#E9DCCB] bg-white p-[14px]">
-    <button type="button" onClick={onToggle} aria-expanded={expanded} className="flex min-h-[34px] w-full items-center justify-between text-left">
-      <span className="flex items-center gap-[11px]"><span className="material-symbols-outlined text-[25px] text-[#D68B0E]">{icon}</span><span className="text-[16px] font-bold text-[#17181C]">{title}</span></span>
-      <span className="material-symbols-outlined text-[23px] text-[#8F877D]">{expanded ? "expand_less" : "expand_more"}</span>
+  return <section className="rounded-[16px] border border-[#E9DCCB] bg-white p-3">
+    <button type="button" onClick={onToggle} aria-expanded={expanded} className="flex min-h-[36px] w-full items-center justify-between text-left">
+      <span className="flex items-center gap-2.5"><span className="material-symbols-outlined text-[20px] text-[#D68B0E]">{icon}</span><span className="text-[14.5px] font-semibold text-[#17181C]">{title}</span></span>
+      <span className="material-symbols-outlined text-[20px] text-[#8F877D]">{expanded ? "expand_less" : "expand_more"}</span>
     </button>
-    {expanded && <div className="space-y-[13px] pt-3">{children}</div>}
+    {expanded && <div className="space-y-3 pt-3">{children}</div>}
   </section>;
 }
 
@@ -180,17 +180,17 @@ export default function MobileBuyerCreateRfqModal({ onClose, onSuccess }: Props)
 
   const updateDate = (value: string, setter: (value: string) => void) => setter(value);
 
-  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 px-[15px] py-[70px] md:hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-rfq-title">
-    <div className="flex h-full max-h-[calc(100dvh-86px)] w-full max-w-[680px] flex-col overflow-hidden rounded-[27px] border border-[#E9DCCB] bg-white px-[15px] pb-3 pt-4 shadow-2xl">
-      <header className="flex shrink-0 items-start gap-[9px] border-b border-[#FDFCF8] pb-[14px]">
-        <div className="flex min-w-0 flex-1 items-center gap-[11px]">
-          <div className="flex h-[47px] w-[47px] shrink-0 items-center justify-center rounded-[16px] bg-[#FFF7EA]"><span className="material-symbols-outlined text-[27px] text-[#D68B0E]">assignment</span></div>
+  return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 px-4 py-[70px] md:hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-rfq-title">
+    <div className="flex h-full max-h-[calc(100dvh-86px)] w-full max-w-[680px] flex-col overflow-hidden rounded-[16px] border border-[#E9DCCB] bg-white px-4 pb-3 pt-4 shadow-2xl">
+      <header className="flex shrink-0 items-start gap-2.5 border-b border-[#FDFCF8] pb-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#FFF7EA]"><span className="material-symbols-outlined text-[20px] text-[#D68B0E]">assignment</span></div>
           <div className="min-w-0 flex-1">
-            <h2 id="mobile-rfq-title" className="text-[20px] font-bold leading-[25px] text-[#17181C]">Post New RFQ</h2>
-            <p className="mt-[3px] text-[13px] leading-[19px] text-[#5C5852]">Publish your sourcing requirement and receive quotes from verified suppliers.</p>
+            <h2 id="mobile-rfq-title" className="text-[18px] font-semibold leading-[24px] text-[#17181C]">Post New RFQ</h2>
+            <p className="mt-[2px] text-[12.5px] leading-[18px] text-[#5C5852]">Publish your sourcing requirement and receive quotes from verified suppliers.</p>
           </div>
         </div>
-        <button type="button" onClick={close} disabled={submitting} aria-label="Close RFQ form" className="flex h-[48px] w-[38px] shrink-0 items-center justify-center text-[#8F877D] disabled:opacity-40"><span className="material-symbols-outlined text-[27px]">close</span></button>
+        <button type="button" onClick={close} disabled={submitting} aria-label="Close RFQ form" className="flex h-10 w-10 -mr-2 shrink-0 items-center justify-center text-[#8F877D] disabled:opacity-40"><span className="material-symbols-outlined text-[20px]">close</span></button>
       </header>
 
       {error && <div className="mt-2 flex shrink-0 items-start gap-2 rounded-[11px] bg-[#FFF1F0] p-[10px] text-[13px] leading-[17px] text-[#B42318]"><span className="material-symbols-outlined text-[19px]">error_outline</span><span>{error}</span></div>}
@@ -229,9 +229,9 @@ export default function MobileBuyerCreateRfqModal({ onClose, onSuccess }: Props)
         </div>
       </div>
 
-      <footer className="shrink-0 space-y-[9px] border-t border-[#E9DCCB] pt-[11px]">
-        <button type="button" onClick={() => void submit("DRAFT")} disabled={submitting} className="flex min-h-[47px] w-full items-center justify-center gap-[9px] rounded-[13px] bg-[#FFF4E5] text-[14px] font-bold text-[#B87409] disabled:opacity-50"><span className="material-symbols-outlined text-[21px]">{submitting && submitMode === "DRAFT" ? "progress_activity" : "bookmark_border"}</span>{submitting && submitMode === "DRAFT" ? "Saving Draft..." : "Save as Draft"}</button>
-        <button type="button" onClick={() => void submit("PUBLISH")} disabled={submitting} className="flex min-h-[49px] w-full items-center justify-center gap-[9px] rounded-[13px] bg-[#D68B0E] text-[15px] font-bold text-white disabled:opacity-50"><span className="material-symbols-outlined text-[21px]">{submitting && submitMode === "PUBLISH" ? "progress_activity" : "send"}</span>{submitting && submitMode === "PUBLISH" ? "Publishing RFQ..." : "Publish RFQ"}</button>
+      <footer className="shrink-0 space-y-2 border-t border-[#E9DCCB] pt-3">
+        <button type="button" onClick={() => void submit("DRAFT")} disabled={submitting} className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#FFF4E5] text-[13.5px] font-semibold text-[#B87409] disabled:opacity-50"><span className="material-symbols-outlined text-[18px]">{submitting && submitMode === "DRAFT" ? "progress_activity" : "bookmark_border"}</span>{submitting && submitMode === "DRAFT" ? "Saving Draft..." : "Save as Draft"}</button>
+        <button type="button" onClick={() => void submit("PUBLISH")} disabled={submitting} className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#D68B0E] text-[13.5px] font-semibold text-white disabled:opacity-50"><span className="material-symbols-outlined text-[18px]">{submitting && submitMode === "PUBLISH" ? "progress_activity" : "send"}</span>{submitting && submitMode === "PUBLISH" ? "Publishing RFQ..." : "Publish RFQ"}</button>
       </footer>
     </div>
   </div>;

@@ -6,6 +6,7 @@ import {
   calculateCartSummary,
   formatFullAddress,
   formatInr,
+  isMobileWebViewport,
   listSavedAddresses,
   loadCartDisplayRows,
   markDefaultBuyerAddress,
@@ -58,6 +59,7 @@ export default function BuyerDeliveryAddressPage() {
   const summary = useMemo(() => calculateCartSummary(cartItems), [cartItems]);
 
   const guestMode = useMemo(() => {
+    if (isMobileWebViewport() && !isGuest) return false;
     return isGuest || searchParams.get("guest") === "1";
   }, [isGuest, searchParams]);
 

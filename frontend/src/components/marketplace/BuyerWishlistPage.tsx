@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/services/api";
+import { isMobileWebViewport } from "@/services/buyerCheckout.service";
 import { computePriceInfo, readGuestWishlistIds, resolveMediaUrl, writeGuestWishlistIds, type MarketplaceProduct } from "@/components/marketplace/homeConfig";
 import { BuyerMobileHeader } from "@/components/marketplace/BuyerMobileHeader";
 import { BuyerMobileBottomNav } from "@/components/marketplace/BuyerMobileBottomNav";
@@ -32,7 +33,16 @@ function Icon({ name, size = 24, filled = false }: { name: string; size?: number
 export default function BuyerWishlistPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const guestMode = searchParams.get("guest") === "1";
+  const [clientBuyer, setClientBuyer] = useState(false);
+
+  useEffect(() => {
+    setClientBuyer(isBuyer());
+  }, []);
+
+  const guestMode = useMemo(() => {
+    if (isMobileWebViewport() && clientBuyer) return false;
+    return searchParams.get("guest") === "1";
+  }, [clientBuyer, searchParams]);
   const [items, setItems] = useState<WishlistProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,10 +65,22 @@ export default function BuyerWishlistPage() {
 
   useEffect(() => {
     void loadWishlist();
-    const sync = () => void loadWishlist();
+    const sync = () => {
+      setClientBuyer(isBuyer());
+      void loadWishlist();
+    };
     window.addEventListener("storage", sync);
     window.addEventListener("sg_wishlist_updated", sync);
-    return () => { window.removeEventListener("storage", sync); window.removeEventListener("sg_wishlist_updated", sync); };
+    window.addEventListener("sg-wishlist-updated", sync);
+    window.addEventListener("sg_workspace_changed", sync);
+    window.addEventListener("sg_session_expired", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("sg_wishlist_updated", sync);
+      window.removeEventListener("sg-wishlist-updated", sync);
+      window.removeEventListener("sg_workspace_changed", sync);
+      window.removeEventListener("sg_session_expired", sync);
+    };
   }, [loadWishlist]);
 
   const sortedItems = useMemo(() => {
@@ -74,8 +96,14 @@ export default function BuyerWishlistPage() {
     setItems((current) => current.filter((p) => p.id !== id));
     setRemovingId(id);
     try {
-      if (!guestMode && isBuyer()) await api.delete("/product-favorites/" + encodeURIComponent(id));
-      else writeGuestWishlistIds(readGuestWishlistIds().filter((savedId) => savedId !== id));
+      if (!guestMode && isBuyer()) {
+        await api.delete("/product-favorites/" + encodeURIComponent(id));
+        if (isMobileWebViewport()) {
+          window.dispatchEvent(new CustomEvent("sg-wishlist-updated"));
+        }
+      } else {
+        writeGuestWishlistIds(readGuestWishlistIds().filter((savedId) => savedId !== id));
+      }
     } catch (err) {
       setItems(previous);
       setError(err instanceof Error ? err.message : "Could not remove this item. Please try again.");

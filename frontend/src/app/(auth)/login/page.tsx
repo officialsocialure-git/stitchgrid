@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { authService } from "@/services/auth.service";
-import { mergeGuestDataOnLogin } from "@/services/buyerCheckout.service";
+import { isMobileWebViewport, mergeGuestDataOnLogin } from "@/services/buyerCheckout.service";
+import { realtime } from "@/services/realtime.service";
 
 function getSafePostLoginRedirect(): string | null {
   if (typeof window === "undefined") return null;
@@ -108,6 +109,12 @@ export default function LoginPage() {
       if (savedRemember !== null) {
         setRememberMe(savedRemember === "true");
       }
+      if (
+        isMobileWebViewport() &&
+        new URLSearchParams(window.location.search).get("session") === "expired"
+      ) {
+        setError("Your session has expired. Please sign in again.");
+      }
     }
   }, []);
 
@@ -151,6 +158,7 @@ export default function LoginPage() {
       if (chosenMembership?.role === "BUYER") {
         await mergeGuestDataOnLogin().catch(() => {});
       }
+      realtime.refreshAuthToken();
       window.dispatchEvent(new CustomEvent("sg_workspace_changed", { detail: chosenMembership }));
       const safeRedirect = getSafePostLoginRedirect();
       window.location.href = adminMembership
@@ -188,6 +196,7 @@ export default function LoginPage() {
       if (!res.requiresOnboarding && chosenMembership?.role === "BUYER") {
         await mergeGuestDataOnLogin().catch(() => {});
       }
+      realtime.refreshAuthToken();
       window.dispatchEvent(new CustomEvent("sg_workspace_changed", { detail: chosenMembership }));
       const safeRedirect = getSafePostLoginRedirect();
       window.location.href = res.requiresOnboarding

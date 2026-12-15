@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   getAddressById,
+  isMobileWebViewport,
   readBuyerAuthScope,
   saveBuyerAddress,
   validateAddressForm,
@@ -57,10 +58,16 @@ export default function BuyerAddAddressPage() {
     }
   }, [editId]);
 
+  const [clientIsBuyer, setClientIsBuyer] = useState(false);
+
+  useEffect(() => {
+    setClientIsBuyer(readBuyerAuthScope().isBuyer);
+  }, []);
+
   const guestMode = useMemo(() => {
-    const scope = readBuyerAuthScope();
-    return !scope.isBuyer || searchParams.get("guest") === "1";
-  }, [searchParams]);
+    if (isMobileWebViewport() && clientIsBuyer) return false;
+    return !clientIsBuyer || searchParams.get("guest") === "1";
+  }, [clientIsBuyer, searchParams]);
 
   const setField = <K extends keyof AddressFormValues>(key: K, value: AddressFormValues[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
