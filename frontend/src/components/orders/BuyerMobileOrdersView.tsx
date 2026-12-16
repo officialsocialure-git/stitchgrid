@@ -1526,6 +1526,67 @@ export function BuyerMobileOrdersView() {
                   </div>
                 </div>
 
+                {/* Payment Milestones summary — mirrors the native Buyer My Orders card */}
+                {(() => {
+                  const paymentMilestones = [...(order.paymentPlan?.milestones || [])].sort((a, b) => a.sequence - b.sequence);
+                  const orderSample = (order.samples || []).find((sample) => {
+                    const meta = parseSampleMeta(sample);
+                    return meta.samplePrice > 0;
+                  });
+                  const sampleMeta = orderSample ? parseSampleMeta(orderSample) : null;
+                  const sampleDue = Boolean(orderSample && sampleMeta && sampleMeta.samplePrice > 0 &&
+                    !["PAID", "COMPLETED"].includes(sampleMeta.samplePaymentStatus) &&
+                    !["PO_CREATED", "PENDING_ACCEPTANCE", "CANCELLED"].includes(order.status));
+                  const sampleApprovalCompleted = !orderSample ||
+                    ["SAMPLE_APPROVED", "PRODUCTION_STARTED", "IN_PRODUCTION", "QC_PENDING", "QC", "READY_TO_DISPATCH", "DISPATCHED", "DELIVERED", "COMPLETED"].includes(order.status);
+                  const activeMilestones = paymentMilestones.filter((milestone) => {
+                    const status = String(milestone.status).toUpperCase();
+                    return ["DUE", "APPROVED", "FAILED", "PAYMENT_PENDING"].includes(status) &&
+                      (!/production|advance/i.test(milestone.title) || sampleApprovalCompleted);
+                  });
+                  if (!sampleDue && activeMilestones.length === 0) return null;
+                  return (
+                    <section className="mt-3 rounded-[12px] border border-[#F0E6F5] bg-[#FFFCFF] px-3 py-2.5" onClick={(event) => event.stopPropagation()}>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <span className="text-[11.5px] font-semibold text-[#76558C]">Payment Milestones</span>
+                        <button type="button" onClick={() => router.push(`/buyer/payment-history?orderId=${encodeURIComponent(order.id)}`)} className="text-[11px] font-semibold text-[#76558C]">Payment History</button>
+                      </div>
+                      <div className="space-y-1.5">
+                        {sampleDue && orderSample && sampleMeta && (
+                          <button type="button" onClick={() => router.push(`/buyer/to-pay?orderId=${encodeURIComponent(order.id)}&paymentType=SAMPLE`)} className="flex min-h-[46px] w-full items-center gap-2.5 rounded-[9px] px-1.5 text-left active:bg-[#F8F0FA]">
+                            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#D96A65] text-[11px] font-bold text-white">1</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-[11.5px] font-semibold text-[#29252D]">Sample Payment</span>
+                              <span className="block text-[9.5px] leading-[13px] text-[#817987]">For sample production &amp; approval</span>
+                            </span>
+                            <span className="rounded-full bg-[#F5EAF8] px-2 py-1 text-[9px] font-medium text-[#76558C]">Due</span>
+                            <span className="text-[11.5px] font-bold text-[#29252D]">{formatCompactMoney(sampleMeta.samplePrice, order.currency)}</span>
+                            <span className="material-symbols-outlined text-[17px] text-[#76558C]">chevron_right</span>
+                          </button>
+                        )}
+                        {activeMilestones.map((milestone, index) => {
+                          const status = String(milestone.status).toUpperCase();
+                          const isPending = status === "PAYMENT_PENDING";
+                          const isFailed = status === "FAILED";
+                          const paymentType = /production|advance/i.test(milestone.title) ? "PRODUCTION" : "FINAL";
+                          return (
+                            <button key={milestone.id} type="button" onClick={() => router.push(`/buyer/to-pay?orderId=${encodeURIComponent(order.id)}&paymentType=${paymentType}`)} className="flex min-h-[46px] w-full items-center gap-2.5 rounded-[9px] px-1.5 text-left active:bg-[#F8F0FA]">
+                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#D96A65] text-[11px] font-bold text-white">{index + (sampleDue ? 2 : 1)}</span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-[11.5px] font-semibold text-[#29252D]">{milestone.title}</span>
+                                <span className="block text-[9.5px] leading-[13px] text-[#817987]">{/production|advance/i.test(milestone.title) ? "After sample approval" : "Final order balance"}</span>
+                              </span>
+                              <span className={`rounded-full px-2 py-1 text-[9px] font-medium ${isPending || isFailed ? "bg-[#FFF0E1] text-[#A66B08]" : "bg-[#F5EAF8] text-[#76558C]"}`}>{isPending ? "Processing" : isFailed ? "Retry" : "Due"}</span>
+                              <span className="text-[11.5px] font-bold text-[#29252D]">{formatCompactMoney(milestone.amount, order.paymentPlan?.currency || order.currency)}</span>
+                              <span className="material-symbols-outlined text-[17px] text-[#76558C]">chevron_right</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  );
+                })()}
+
                 {/* Inline Green Status Banner on Accepted Orders */}
                 {isAcceptedSample && (
                   <div className="mt-3 rounded-[10px] bg-[#E8F6EF] px-3 py-2 flex items-center gap-2.5">

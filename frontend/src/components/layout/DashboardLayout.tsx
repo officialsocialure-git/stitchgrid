@@ -160,7 +160,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             <div className="hidden md:block">
               <Topbar />
             </div>
-            {!isMobileRfqCreatePage && <BuyerMobileHeader fullWidth className="md:hidden" />}
+            {!isMobileRfqCreatePage && pathname !== "/payments" && <BuyerMobileHeader fullWidth className="md:hidden" />}
           </>
         )}
 

@@ -11,6 +11,7 @@ import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 
 type TabKey = "ALL" | "SAMPLE" | "PRODUCTION" | "FINAL";
 const TO_PAY_TOPICS = ["order:created", "order:updated", "payment:updated", "payment:refund_updated", "sample:created", "sample:updated", "milestone:updated"];
+type DuePayment = { kind: "SAMPLE" | "PRODUCTION" | "FINAL" | null; label: string; amount: number; sampleId?: string; milestoneId?: string; milestoneTitle?: string };
 type OrderRecord = {
   id: string;
   poNumber: string;
@@ -37,7 +38,7 @@ function imageFor(order: OrderRecord) {
   return image ? resolveMediaUrl(image) : "";
 }
 
-function dueStage(order: OrderRecord) {
+function dueStage(order: OrderRecord): DuePayment {
   let sampleAmount = 0;
   for (const sample of order.samples || []) {
     let meta = sample.parsedMeta;
@@ -58,9 +59,16 @@ function dueStage(order: OrderRecord) {
     return Number(meta?.samplePrice || 0) > 0;
   });
   const productionEligible = !hasSample || ["SAMPLE_APPROVED", "PRODUCTION_STARTED", "IN_PRODUCTION", "QC_PENDING", "QC", "READY_TO_DISPATCH", "DISPATCHED", "DELIVERED", "COMPLETED"].includes(order.status);
-  if (eligible && sampleAmount > 0) return { kind: "SAMPLE" as const, label: "Sample Payment", amount: sampleAmount };
-  if (production && productionEligible) return { kind: "PRODUCTION" as const, label: "Production Payment", amount: Number(production.amount || order.totalAmount || 0) };
-  if (final && productionEligible) return { kind: "FINAL" as const, label: "Final Payment", amount: Number(final.amount || order.totalAmount || 0) };
+  const dueSample = (order.samples || []).find((sample) => {
+    let meta = sample.parsedMeta;
+    if (!meta) { try { meta = sample.notes ? JSON.parse(sample.notes) : {}; } catch { meta = {}; } }
+    const amount = Number(meta?.samplePrice || 0);
+    const status = String(meta?.samplePaymentStatus || sample.status || "").toUpperCase();
+    return amount > 0 && !["PAID", "COMPLETED"].includes(status);
+  });
+  if (eligible && sampleAmount > 0 && dueSample) return { kind: "SAMPLE" as const, label: "Sample Payment", amount: sampleAmount, sampleId: dueSample.id };
+  if (production && productionEligible) return { kind: "PRODUCTION" as const, label: "Production Payment", amount: Number(production.amount || order.totalAmount || 0), milestoneId: production.id, milestoneTitle: production.title };
+  if (final && productionEligible) return { kind: "FINAL" as const, label: "Final Payment", amount: Number(final.amount || order.totalAmount || 0), milestoneId: final.id, milestoneTitle: final.title };
   return { kind: null, label: "", amount: Number(order.totalAmount || 0) };
 }
 
@@ -72,6 +80,11 @@ export default function BuyerToPayPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [mockPaymentsEnabled, setMockPaymentsEnabled] = useState(false);
+  const [paymentTarget, setPaymentTarget] = useState<{ order: OrderRecord; due: DuePayment } | null>(null);
+  const [paymentDialogStep, setPaymentDialogStep] = useState<"prompt" | "outcome">("outcome");
+  const [paymentBusy, setPaymentBusy] = useState(false);
+  const [paymentMessage, setPaymentMessage] = useState("");
 
   const load = useCallback(async () => {
     setError("");
@@ -84,8 +97,9 @@ export default function BuyerToPayPage() {
       const [ordersResult, samplesResult, paymentResult] = await Promise.all([
         api.get<OrderRecord[]>("/purchase-orders"),
         api.get<any[]>("/samples").catch(() => []),
-        api.get<{ orders?: any[] }>("/payments/dashboard").catch(() => ({ orders: [] })),
+        api.get<{ orders?: any[]; mockPaymentsEnabled?: boolean }>("/payments/dashboard").catch(() => ({ orders: [], mockPaymentsEnabled: false })),
       ]);
+      setMockPaymentsEnabled(Boolean(paymentResult?.mockPaymentsEnabled));
       const samplesByOrder = new Map<string, any[]>();
       (Array.isArray(samplesResult) ? samplesResult : []).forEach((sample) => {
         if (!sample.purchaseOrderId) return;
@@ -130,6 +144,30 @@ export default function BuyerToPayPage() {
       return [order.poNumber, order.supplier?.name, title].some((value) => String(value || "").toLowerCase().includes(query));
     });
   }, [orders, activeTab, search]);
+
+  const runTestPayment = async (outcome: "SUCCESS" | "FAILED" | "PENDING") => {
+    if (!paymentTarget) return;
+    if (!mockPaymentsEnabled) {
+      setPaymentMessage("Sandbox mode is disabled. No payment was attempted.");
+      setPaymentTarget(null);
+      return;
+    }
+    setPaymentBusy(true);
+    setPaymentMessage("");
+    try {
+      const endpoint = paymentTarget.due.kind === "SAMPLE"
+        ? `/payments/samples/${paymentTarget.due.sampleId}/test-payment`
+        : `/payments/milestones/${paymentTarget.due.milestoneId}/test-payment`;
+      const result = await api.post<{ message?: string }>(endpoint, { outcome });
+      setPaymentTarget(null);
+      await load();
+      setPaymentMessage(result?.message || (outcome === "SUCCESS" ? "Test payment successful." : outcome === "FAILED" ? "Test payment failed." : "Test payment is pending."));
+    } catch (e) {
+      setPaymentMessage(e instanceof Error ? e.message : "Test payment could not be completed.");
+    } finally {
+      setPaymentBusy(false);
+    }
+  };
 
   const tabs: { key: TabKey; label: string }[] = [
     { key: "ALL", label: "All" }, { key: "SAMPLE", label: "Sample" },
@@ -208,7 +246,7 @@ export default function BuyerToPayPage() {
                   </button>
 
                   <div className="grid grid-cols-2 gap-2.5 pt-0.5">
-                    <button type="button" onClick={() => router.push(`/payments?orderId=${encodeURIComponent(order.id)}`)} className="min-h-[42px] rounded-[12px] bg-[#D68B0E] px-3 text-[13.5px] font-semibold text-white transition hover:bg-[#B87409]">Pay Now</button>
+                    <button type="button" onClick={() => { setPaymentMessage(""); setPaymentDialogStep(due.kind === "SAMPLE" ? "outcome" : "prompt"); setPaymentTarget({ order, due }); }} className="min-h-[42px] rounded-[12px] bg-[#D68B0E] px-3 text-[13.5px] font-semibold text-white transition hover:bg-[#B87409]">Pay Now</button>
                     <button type="button" onClick={() => router.push(`/orders?orderId=${encodeURIComponent(order.id)}`)} className="min-h-[42px] rounded-[12px] border border-[#E9DCCB] bg-white px-3 text-[13.5px] font-semibold text-[#17181C] transition hover:border-[#D68B0E]">View Details</button>
                   </div>
                 </article>
@@ -225,6 +263,27 @@ export default function BuyerToPayPage() {
       <div className="md:hidden">
         <BuyerMobileBottomNav activeTab="orders" />
       </div>
+      {paymentTarget && (
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/45 px-5" onClick={() => !paymentBusy && setPaymentTarget(null)}>
+          <section role="dialog" aria-modal="true" aria-labelledby="test-payment-title" className="w-full max-w-[440px] rounded-[4px] bg-white px-5 py-6 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <h2 id="test-payment-title" className="text-[20px] font-medium text-[#292929]">{paymentTarget.due.kind === "SAMPLE" ? "Sample sandbox payment" : paymentDialogStep === "prompt" ? "Payment due" : "Test payment"}</h2>
+            <p className="mt-3 text-[15px] leading-[21px] text-[#666]">{paymentTarget.due.kind === "SAMPLE" ? "Choose a simulated test outcome. No real money will be collected." : paymentDialogStep === "prompt" ? `${paymentTarget.due.milestoneTitle || paymentTarget.due.label} for PO #${paymentTarget.order.poNumber} is ready for payment (${money(paymentTarget.due.amount, paymentTarget.order.currency)}). Would you like to test the payment now?` : "Choose a test result. This simulator does not collect real money."}</p>
+            {!mockPaymentsEnabled && <p className="mt-3 text-[12px] text-[#B42318]">Sandbox is disabled on the backend.</p>}
+            <div className="mt-7 flex flex-wrap items-center justify-end gap-x-5 gap-y-3 text-[13px] font-semibold uppercase tracking-wide">
+              {paymentDialogStep === "prompt" && paymentTarget.due.kind !== "SAMPLE" ? <>
+                <button type="button" disabled={paymentBusy} onClick={() => setPaymentTarget(null)} className="min-h-10 px-2 text-[#777] disabled:opacity-50">Later</button>
+                <button type="button" disabled={paymentBusy || !mockPaymentsEnabled} onClick={() => setPaymentDialogStep("outcome")} className="min-h-10 px-2 text-[#008F55] disabled:opacity-40">Pay now</button>
+              </> : <>
+                <button type="button" disabled={paymentBusy} onClick={() => setPaymentTarget(null)} className="min-h-10 px-2 text-[#777] disabled:opacity-50">Cancel</button>
+                <button type="button" disabled={paymentBusy || !mockPaymentsEnabled} onClick={() => void runTestPayment("SUCCESS")} className="min-h-10 px-2 text-[#008F55] disabled:opacity-40">{paymentBusy ? "Please wait…" : "Success"}</button>
+                <button type="button" disabled={paymentBusy || !mockPaymentsEnabled} onClick={() => void runTestPayment("FAILED")} className="min-h-10 px-2 text-[#B42318] disabled:opacity-40">Failed</button>
+                <button type="button" disabled={paymentBusy || !mockPaymentsEnabled} onClick={() => void runTestPayment("PENDING")} className="min-h-10 px-2 text-[#8A650E] disabled:opacity-40">Pending</button>
+              </>}
+            </div>
+          </section>
+        </div>
+      )}
+      {paymentMessage && <div role="status" className="fixed bottom-20 left-1/2 z-[160] w-[calc(100%-32px)] max-w-[480px] -translate-x-1/2 rounded-[12px] border border-[#E9DCCB] bg-white px-4 py-3 text-[13px] font-medium text-[#17181C] shadow-lg">{paymentMessage}<button type="button" onClick={() => setPaymentMessage("")} className="ml-3 font-bold text-[#A66B08]">OK</button></div>}
       <div className="hidden md:block mx-auto max-w-3xl p-8 text-center text-sm text-[#6B7280]">
         This dedicated To Pay screen is optimized for the STITCHGRID mobile web experience. <a className="font-bold text-[#A66B08] underline" href="/payments">Open Payments on desktop</a>.
       </div>
