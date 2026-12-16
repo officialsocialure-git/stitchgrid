@@ -139,27 +139,45 @@ export function NotificationsModal({
           notifications.map((item) => {
             const unread = !item.readAt;
             return (
-              <button
+              <article
                 key={item.id}
-                type="button"
-                onClick={() => {
-                  if (unread) void onMarkRead(item.id);
-                  onClose();
-                  router.push(resolveSupplierNotificationRoute(item));
-                }}
                 className={`w-full rounded-[16px] border p-3 text-left transition ${
                   unread ? "border-[#D68B0E]/45 bg-[#FDF6EA]" : "border-[#E9DCCB] bg-white"
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-[13px] font-semibold text-[#17181C]">{item.title || "Notification"}</p>
-                  {unread && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#D68B0E]" />}
-                </div>
-                {item.body && <p className="mt-1 text-[12px] leading-relaxed text-[#5C5852]">{item.body}</p>}
-                <p className="mt-1.5 text-[11px] text-[#6E685F]">
-                  {new Date(item.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
-                </p>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (unread) void onMarkRead(item.id);
+                    onClose();
+                    router.push(resolveSupplierNotificationRoute(item));
+                  }}
+                  className="w-full text-left"
+                  aria-label={`Open notification: ${item.title || "Notification"}`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[13px] font-semibold text-[#17181C]">{item.title || "Notification"}</p>
+                    {unread && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#D68B0E]" />}
+                  </div>
+                  {item.body && <p className="mt-1 text-[12px] leading-relaxed text-[#5C5852]">{item.body}</p>}
+                  <p className="mt-1.5 text-[11px] text-[#6E685F]">
+                    {new Date(item.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                  </p>
+                </button>
+                {/sample approved/i.test(item.title || "") ? (
+                  <button type="button" onClick={() => { if (unread) void onMarkRead(item.id); onClose(); router.push("/orders?stage=in-production"); }} className="mt-3 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#5B16E8] px-3 text-[13px] font-bold text-white active:opacity-85">
+                    <span className="material-symbols-outlined text-[18px]">factory</span><span>Continue to Production</span><span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </button>
+                ) : /sample payment received/i.test(item.title || "") && /is (?:successful|paid)/i.test(item.body || "") ? (
+                  <button type="button" onClick={() => { if (unread) void onMarkRead(item.id); onClose(); router.push("/samples"); }} className="mt-3 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#5B16E8] px-3 text-[13px] font-bold text-white active:opacity-85">
+                    <span className="material-symbols-outlined text-[18px]">checkroom</span><span>Make Sample</span><span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </button>
+                ) : /quality inspection action available/i.test(item.title || "") ? (
+                  <button type="button" onClick={() => { if (unread) void onMarkRead(item.id); onClose(); router.push("/orders?stage=in-production"); }} className="mt-3 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#5B16E8] px-3 text-[13px] font-bold text-white active:opacity-85">
+                    <span className="material-symbols-outlined text-[18px]">verified</span><span>Submit for Quality Inspection</span><span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </button>
+                ) : null}
+              </article>
             );
           })
         )}

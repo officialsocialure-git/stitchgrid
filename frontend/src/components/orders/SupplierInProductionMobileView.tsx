@@ -655,7 +655,7 @@ export function SupplierInProductionMobileView() {
               type="button"
               aria-label="Close"
               onClick={() => setFirstPaymentOrder(null)}
-              className="absolute right-3.5 top-3.5 flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#E9DCCB] text-[#5C5852]"
+              className="absolute right-3.5 top-3.5 flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#F3F4F6] text-[#5C5852]"
             >
               <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" aria-hidden="true">
                 <path
@@ -665,7 +665,7 @@ export function SupplierInProductionMobileView() {
               </svg>
             </button>
 
-            <div className="relative mx-auto my-[18px] flex h-[92px] w-[92px] items-center justify-center rounded-full bg-[#FDFCF8] border border-[#E9DCCB]">
+            <div className="relative mx-auto my-[18px] flex h-[92px] w-[92px] items-center justify-center rounded-full bg-[#F8E0C8]">
               <WalletOutlineIcon className="h-[42px] w-[42px]" color="#D68B0E" />
               <div className="absolute right-[5px] bottom-[4px] flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-[#F8E0C8] bg-white">
                 <span className="text-[15px] font-extrabold text-[#D68B0E]">₹</span>

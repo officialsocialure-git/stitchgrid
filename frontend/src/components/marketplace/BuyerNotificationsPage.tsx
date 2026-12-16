@@ -140,7 +140,14 @@ export default function BuyerNotificationsPage() {
           ) : notifications.length ? (
             <div className="sg-notifications-list">
               {notifications.map((item) => {
-                const quoteAction = /new supplier quotation received/i.test(item.title);
+                const title = String(item.title || "").toLowerCase();
+                const quoteAction = /new supplier quotation received/i.test(title);
+                const sampleAction = /sample approved/i.test(title);
+                const samplePaymentAction = /sample payment received/i.test(title);
+                const paymentAction = /payment|refund/i.test(title);
+                const actionLabel = quoteAction ? "View" : sampleAction ? "View Sample" : samplePaymentAction ? "View Sample" : paymentAction ? "View Payment" : "";
+                const actionIcon = quoteAction ? <FileIcon /> : sampleAction || samplePaymentAction ? <span className="material-symbols-outlined">checkroom</span> : <span className="material-symbols-outlined">account_balance_wallet</span>;
+                const hasAction = Boolean(actionLabel);
                 return (
                   <article className={`sg-notification-card ${item.readAt ? "" : "is-unread"}`} key={item.id}>
                     <div className="sg-notification-icon"><BellIcon /></div>
@@ -149,9 +156,9 @@ export default function BuyerNotificationsPage() {
                       {item.body && <span className="sg-notification-body">{item.body}</span>}
                       <span className="sg-notification-date">{formatNotificationDate(item.createdAt)}</span>
                     </button>
-                    {quoteAction ? (
+                    {hasAction ? (
                       <button type="button" className="sg-notification-view" onClick={() => void openNotification(item)}>
-                        <FileIcon /><span>View</span><ArrowIcon />
+                        {actionIcon}<span>{actionLabel}</span><ArrowIcon />
                       </button>
                     ) : (
                       <button type="button" className="sg-notification-chevron" onClick={() => void openNotification(item)} aria-label="Open update">›</button>
