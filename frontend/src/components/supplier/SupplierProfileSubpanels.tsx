@@ -2344,7 +2344,7 @@ export function TrendyCollectionPanel({
                   {product.imageUrl ? <img src={resolveMediaUrl(product.imageUrl)} alt="" className="h-11 w-11 rounded-lg object-cover" /> : <span className="material-symbols-outlined flex h-11 w-11 items-center justify-center rounded-lg bg-[#FFFAF2] text-[#D68B0E]">inventory_2</span>}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[12.5px] font-bold text-[#17181C]">{product.name}</span>
-                    <span className="block text-[10.5px] text-[#6E685F]">{product.businessCategory || product.itemType || "Catalog product"}</span>
+                    <span className="block text-[10.5px] text-[#6E685F]">{product.category?.name || product.itemType || "Catalog product"}</span>
                   </span>
                   <span className="material-symbols-outlined text-[#9CA3AF]">chevron_right</span>
                 </button>
