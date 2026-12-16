@@ -10,6 +10,7 @@ import { NAVIGATION_LINKS } from "@/constants";
 import { Role } from "@/types";
 import { cn } from "@/utils";
 import { useNotifications } from "@/hooks/useNotifications";
+import { HeaderBellIcon } from "@/components/supplier/SupplierProfileIcons";
 
 export function Topbar() {
   const { user, membership } = useAuth();
@@ -85,10 +86,17 @@ export function Topbar() {
     : SUPPLIER_NAV_LINKS;
 
   return (
-    <header className="h-16 px-4 sm:px-6 bg-white border-b border-slate-200/80 sticky top-0 z-30 flex items-center justify-between">
-      {/* Left: Brand Logo (Matches Reference Image) */}
+    <header
+      className={cn(
+        "bg-white sticky top-0 z-30 flex items-center justify-between border-b",
+        isBuyer
+          ? "h-16 px-4 sm:px-6 border-slate-200/80"
+          : "h-[54px] md:h-16 px-4 md:px-6 border-[#E9DCCB] md:border-slate-200/80"
+      )}
+    >
+      {/* Left: Brand Logo */}
       <div className="flex items-center gap-3">
-        {/* Supplier mobile header follows the approved logo-and-bell layout; buyer drawer remains unchanged. */}
+        {/* Supplier mobile header follows the constant STITCHGRID + Golden bell layout; buyer drawer remains unchanged. */}
         {isBuyer && (
           <button
             type="button"
@@ -103,33 +111,60 @@ export function Topbar() {
         )}
 
         {/* Brand Logo Link (Only shown on mobile when sidebar is hidden) */}
-        <Link href="/dashboard" className="flex md:hidden items-center group transition-opacity hover:opacity-90">
-          <Image
-            src="/stitchgrid-logo-transparent.png"
-            alt="STITCHGRID"
-            width={140}
-            height={31}
-            priority
-            className="h-9 w-auto object-contain"
-          />
-        </Link>
+        {isBuyer ? (
+          <Link href="/dashboard" className="flex md:hidden items-center group transition-opacity hover:opacity-90">
+            <Image
+              src="/stitchgrid-logo-transparent.png"
+              alt="STITCHGRID"
+              width={140}
+              height={31}
+              priority
+              className="h-9 w-auto object-contain"
+            />
+          </Link>
+        ) : (
+          <Link
+            href="/dashboard"
+            className="flex md:hidden text-[20px] font-black tracking-tight leading-none select-none"
+          >
+            <span className="text-[#17181C]">STITCH</span>
+            <span className="text-[#D68B0E]">GRID</span>
+          </Link>
+        )}
       </div>
 
       {/* Right Section: Mobile vs Desktop */}
       <div className="flex items-center">
-        {/* MOBILE VIEW (Matches Reference Image 1 & 2) */}
+        {/* MOBILE VIEW */}
         <div className="flex items-center gap-2 md:hidden relative">
           {/* Notifications */}
-          <button
-            type="button"
-            onClick={() => setNotificationsOpen((open) => !open)}
-            className="w-10 h-10 rounded-full bg-transparent text-[#D68B0E] relative flex items-center justify-center border-0 shadow-none hover:bg-[#FDFCF8] transition-colors"
-            title="Notifications"
-            aria-label="Open notifications"
-          >
-            <span className="material-symbols-outlined text-[20px]">notifications</span>
-            {unreadCount > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[#D68B0E] text-white text-[10px] font-bold flex items-center justify-center">{unreadCount > 99 ? "99+" : unreadCount}</span>}
-          </button>
+          {isBuyer ? (
+            <button
+              type="button"
+              onClick={() => setNotificationsOpen((open) => !open)}
+              className="w-10 h-10 rounded-full bg-transparent text-[#D68B0E] relative flex items-center justify-center border-0 shadow-none hover:bg-[#FDFCF8] transition-colors"
+              title="Notifications"
+              aria-label="Open notifications"
+            >
+              <span className="material-symbols-outlined text-[20px]">notifications</span>
+              {unreadCount > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[#D68B0E] text-white text-[10px] font-bold flex items-center justify-center">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setNotificationsOpen((open) => !open)}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full active:opacity-70"
+              title="Notifications"
+              aria-label="Open notifications"
+            >
+              <HeaderBellIcon className="h-[24px] w-[24px]" />
+              {unreadCount > 0 && (
+                <span className="absolute right-[1px] top-[3px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-[1.5px] border-white bg-[#D68B0E] px-1 text-[10px] font-extrabold text-white">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
+            </button>
+          )}
 
           {/* Supplier profile is accessed from bottom navigation, matching the approved mobile header. */}
           {isBuyer && (

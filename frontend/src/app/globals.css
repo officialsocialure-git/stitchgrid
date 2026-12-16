@@ -300,4 +300,37 @@
     font-weight: 600;
     line-height: 1.3;
   }
+
+  /* Supplier Login Global Mobile Design Standard (< 768px, non-Admin) */
+  .supplier-mobile-shell:not(:has(.admin-shell)) {
+    font-family: var(--font-family);
+    background-color: #FDFCF8;
+    color: #17181C;
+    overflow-x: clip;
+  }
+
+  .supplier-mobile-shell:not(:has(.admin-shell)) main h1 {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+  }
+
+  .supplier-mobile-shell:not(:has(.admin-shell)) main h2 {
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.32;
+  }
+
+  .supplier-mobile-shell:not(:has(.admin-shell)) main h3 {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .supplier-mobile-shell:not(:has(.admin-shell)) main h4 {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
 }

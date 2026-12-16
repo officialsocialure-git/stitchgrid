@@ -31,6 +31,7 @@ export type OrgProfileData = {
   address?: string | null;
   city?: string | null;
   country?: string | null;
+  serviceableRegions?: string | null;
   description?: string | null;
   yearsInBusiness?: number | null;
   certifications?: string[];

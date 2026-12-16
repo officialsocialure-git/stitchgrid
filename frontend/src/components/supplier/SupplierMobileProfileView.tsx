@@ -23,13 +23,12 @@ import {
 } from "./supplierProfileUtils";
 import {
   BusinessSetupIcon,
-  HeaderBellIcon,
   LegalRowIcon,
   OrderShortcutIcon,
   WorkspaceShortcutIcon,
 } from "./SupplierProfileIcons";
+import { SupplierConstantMobileHeader } from "./SupplierConstantMobileHeader";
 import {
-  BusinessCategoriesPanel,
   BusinessGalleryPanel,
   CertificationsPanel,
   CompanyInformationPanel,
@@ -43,6 +42,10 @@ import {
   TrendyCollectionPanel,
   ViralTrendsPanel,
 } from "./SupplierProfileSubpanels";
+import {
+  SupplierBusinessCategoriesView,
+  SupplierCategoryManagementHubView,
+} from "./SupplierBusinessCategoriesFlow";
 
 type SummaryOrder = {
   id: string;
@@ -117,6 +120,8 @@ export function SupplierMobileProfileView() {
   const [legalMode, setLegalMode] = useState<"help" | "terms" | "privacy" | null>(null);
 
   const activePanel = searchParams.get("panel") as SupplierPanelKey | null;
+  const activeCat = searchParams.get("cat");
+  const activeSub = (searchParams.get("sub") as "products" | "capabilities" | null) || null;
 
   const setActivePanel = useCallback(
     (panel: SupplierPanelKey | null) => {
@@ -302,30 +307,15 @@ export function SupplierMobileProfileView() {
 
   return (
     <div className="md:hidden -mx-4 -mt-4 bg-[#FDFCF8] text-[#17181C] font-sans min-h-[calc(100vh-56px)] pb-24">
-      {/* Header matching reference screenshot */}
-      <header className="sticky top-0 z-30 flex h-[54px] items-center justify-between border-b border-[#E9DCCB] bg-white px-4">
-        <Link href="/dashboard" className="text-[20px] font-black tracking-tight leading-none select-none">
-          <span className="text-[#17181C]">STITCH</span>
-          <span className="text-[#D68B0E]">GRID</span>
-        </Link>
-        <button
-          type="button"
-          onClick={() => setNotificationsOpen(true)}
-          aria-label="Open notifications"
-          className="relative flex h-10 w-10 items-center justify-center rounded-full active:opacity-70"
-        >
-          <HeaderBellIcon />
-          {unreadNotifications > 0 && (
-            <span className="absolute right-[1px] top-[3px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-[1.5px] border-white bg-[#D68B0E] px-1 text-[10px] font-extrabold text-white">
-              {unreadNotifications > 99 ? "99+" : unreadNotifications}
-            </span>
-          )}
-        </button>
-      </header>
+      {/* Constant Supplier Mobile Header matching reference screenshot */}
+      <SupplierConstantMobileHeader
+        unreadCount={unreadNotifications}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+      />
 
-      <div className="px-3.5 pt-3.5 space-y-3">
+      <div className="px-4 pt-3 space-y-3">
         {/* Page Heading */}
-        <h1 className="text-[21px] font-extrabold tracking-[-0.02em] text-[#17181C] leading-[1.2]">
+        <h1 className="text-[18px] font-semibold tracking-[-0.015em] text-[#17181C] leading-[1.25]">
           My Business Profile
         </h1>
 
@@ -337,25 +327,25 @@ export function SupplierMobileProfileView() {
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") setPreviewOpen(true);
           }}
-          className="flex items-center gap-3 rounded-2xl border border-[#E9DCCB] bg-white p-[15px] shadow-[0_2px_8px_rgba(23,24,28,0.03)] active:opacity-90 cursor-pointer"
+          className="flex items-center gap-3 rounded-[16px] border border-[#E9DCCB] bg-white p-3 shadow-[0_2px_8px_rgba(23,24,28,0.03)] active:opacity-90 cursor-pointer"
         >
-          <div className="flex h-[62px] w-[62px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FDF6EA]">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FDF6EA]">
             {logoUrl ? (
-              <img src={logoUrl} alt={companyName} className="h-[52px] w-[52px] rounded-full object-contain" />
+              <img src={logoUrl} alt={companyName} className="h-12 w-12 rounded-full object-contain" />
             ) : (
               <OrderShortcutIcon stageKey="in-production" />
             )}
           </div>
 
           <div className="flex-1 min-w-0">
-            <p className="truncate text-[16.5px] font-extrabold text-[#17181C] leading-[1.25]">{companyName}</p>
-            <p className="mt-1 truncate text-[12.5px] text-[#5C5852]">
+            <p className="truncate text-[14px] font-semibold text-[#17181C] leading-[1.25]">{companyName}</p>
+            <p className="mt-1 truncate text-[12px] text-[#5C5852]">
               {businessCategoriesList.length > 0 ? `${businessCategoriesList[0]} · ` : ""}
               {locationText}
             </p>
             <div className="mt-1.5">
               <span
-                className="inline-flex items-center rounded-full px-2.5 py-[3px] text-[11px] font-bold"
+                className="inline-flex items-center rounded-full px-2.5 py-[3px] text-[11px] font-medium"
                 style={{ backgroundColor: verification.bg, color: verification.color }}
               >
                 {verification.label}
@@ -370,9 +360,9 @@ export function SupplierMobileProfileView() {
               e.stopPropagation();
               setActivePanel("company-information");
             }}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FDF6EA] text-[#D68B0E] active:bg-[#F8E0C8]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#FDF6EA] text-[#D68B0E] active:bg-[#F8E0C8]"
           >
-            <svg viewBox="0 0 24 24" className="h-[20px] w-[20px]" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true">
               <path
                 d="M14.06 9.02L14.98 9.94L5.92 19H5V18.08L14.06 9.02ZM17.66 3C17.41 3 17.15 3.1 16.96 3.29L15.13 5.12L18.88 8.87L20.71 7.04C21.1 6.65 21.1 6.02 20.71 5.63L18.37 3.29C18.17 3.09 17.92 3 17.66 3ZM14.06 6.19L3 17.25V21H6.75L17.81 9.94L14.06 6.19Z"
                 fill="#D68B0E"
@@ -382,14 +372,14 @@ export function SupplierMobileProfileView() {
         </div>
 
         {/* Profile Completion Card */}
-        <div className="rounded-2xl border border-[#E9DCCB] bg-white p-[15px] shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
+        <div className="rounded-[16px] border border-[#E9DCCB] bg-white p-3 shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
           <div className="flex items-center justify-between">
-            <span className="text-[14.5px] font-bold text-[#17181C]">Profile completion</span>
-            <span className="text-[15px] font-extrabold text-[#D68B0E]">
+            <span className="text-[13.5px] font-semibold text-[#17181C]">Profile completion</span>
+            <span className="text-[14px] font-semibold text-[#D68B0E]">
               {loading ? "—" : `${completion.percentage}%`}
             </span>
           </div>
-          <div className="mt-2.5 h-[7px] w-full overflow-hidden rounded-full bg-[#F3EADB]">
+          <div className="mt-2 h-[7px] w-full overflow-hidden rounded-full bg-[#F3EADB]">
             <div
               className="h-full rounded-full bg-[#D68B0E] transition-all duration-300"
               style={{ width: `${completion.percentage}%` }}
@@ -403,10 +393,10 @@ export function SupplierMobileProfileView() {
         </div>
 
         {/* My Orders Card (5 status shortcuts matching reference - clean bare icons) */}
-        <section className="rounded-2xl border border-[#E9DCCB] bg-white p-[15px] shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
+        <section className="rounded-[16px] border border-[#E9DCCB] bg-white p-3 shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-[15.5px] font-extrabold text-[#17181C]">My Orders</h2>
-            <Link href="/orders" className="text-[13.5px] font-bold text-[#D68B0E]">
+            <h2 className="text-[14.5px] font-semibold text-[#17181C]">My Orders</h2>
+            <Link href="/orders" className="text-[13px] font-semibold text-[#D68B0E]">
               View all
             </Link>
           </div>
@@ -439,8 +429,8 @@ export function SupplierMobileProfileView() {
 
         {/* Workspace 4-Column Grid (11 tiles matching WORKSPACE_SHORTCUTS - bare icons on white card) */}
         <section className="space-y-2.5 pt-0.5">
-          <h2 className="text-[16px] font-extrabold text-[#17181C]">Workspace</h2>
-          <div className="grid grid-cols-4 gap-y-[18px] rounded-2xl border border-[#E9DCCB] bg-white px-1.5 py-4 shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
+          <h2 className="text-[14.5px] font-semibold text-[#17181C]">Workspace</h2>
+          <div className="grid grid-cols-4 gap-y-[18px] rounded-[16px] border border-[#E9DCCB] bg-white px-2 py-3.5 shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
             {WORKSPACE_TILES.map((tile) => {
               const badge = tile.badgeKey ? workspaceBadges[tile.badgeKey] || 0 : 0;
               return (
@@ -458,7 +448,7 @@ export function SupplierMobileProfileView() {
                       </span>
                     )}
                   </div>
-                  <span className="whitespace-pre-line text-center text-[11.5px] font-semibold leading-[15px] text-[#3F3D39]">
+                  <span className="whitespace-pre-line text-center text-[11px] font-medium leading-[14px] text-[#3F3D39]">
                     {tile.label}
                   </span>
                 </button>
@@ -469,36 +459,36 @@ export function SupplierMobileProfileView() {
 
         {/* Business Setup (2 cards) */}
         <section className="space-y-2.5 pt-0.5">
-          <h2 className="text-[16px] font-extrabold text-[#17181C]">Business setup</h2>
-          <div className="space-y-2.5">
+          <h2 className="text-[14.5px] font-semibold text-[#17181C]">Business setup</h2>
+          <div className="space-y-3">
             <button
               type="button"
               onClick={() => setActivePanel("business-categories")}
-              className="flex w-full items-center gap-3 rounded-2xl border border-[#E9DCCB] bg-white px-3.5 py-3.5 text-left shadow-[0_2px_6px_rgba(23,24,28,0.03)] active:opacity-85"
+              className="flex w-full items-center gap-3 rounded-[16px] border border-[#E9DCCB] bg-white p-3 text-left shadow-[0_2px_6px_rgba(23,24,28,0.03)] active:opacity-85"
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center">
                 <BusinessSetupIcon type="categories" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[14.5px] font-bold text-[#17181C]">Business Categories</p>
+                <p className="text-[13.5px] font-semibold text-[#17181C]">Business Categories</p>
                 <p className="text-[12px] text-[#5C5852]">Select your business types and add details</p>
               </div>
-              <span className="material-symbols-outlined text-[21px] text-[#5C5852]">chevron_right</span>
+              <span className="material-symbols-outlined text-[18px] text-[#5C5852]">chevron_right</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setActivePanel("reviews")}
-              className="flex w-full items-center gap-3 rounded-2xl border border-[#E9DCCB] bg-white px-3.5 py-3.5 text-left shadow-[0_2px_6px_rgba(23,24,28,0.03)] active:opacity-85"
+              onClick={() => router.push("/reviews")}
+              className="flex w-full items-center gap-3 rounded-[16px] border border-[#E9DCCB] bg-white p-3 text-left shadow-[0_2px_6px_rgba(23,24,28,0.03)] active:opacity-85"
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center">
                 <BusinessSetupIcon type="reviews" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[14.5px] font-bold text-[#17181C]">Reviews &amp; Ratings</p>
+                <p className="text-[13.5px] font-semibold text-[#17181C]">Reviews &amp; Ratings</p>
                 <p className="text-[12px] text-[#5C5852]">View buyer reviews and ratings</p>
               </div>
-              <span className="material-symbols-outlined text-[21px] text-[#5C5852]">chevron_right</span>
+              <span className="material-symbols-outlined text-[18px] text-[#5C5852]">chevron_right</span>
             </button>
           </div>
         </section>
@@ -580,11 +570,48 @@ export function SupplierMobileProfileView() {
       )}
 
       {activePanel === "business-categories" && (
-        <BusinessCategoriesPanel
+        <SupplierBusinessCategoriesView
           organizationId={organizationId}
           profile={profile}
+          unreadCount={unreadNotifications}
           onBack={() => setActivePanel(null)}
           onSaved={loadSummary}
+          onContinueToManagement={(firstCat) =>
+            router.push(
+              `/settings?panel=supplier-category-management${
+                firstCat ? `&cat=${encodeURIComponent(firstCat)}` : ""
+              }`
+            )
+          }
+          onOpenNotifications={() => setNotificationsOpen(true)}
+        />
+      )}
+
+      {activePanel === "supplier-category-management" && (
+        <SupplierCategoryManagementHubView
+          organizationId={organizationId}
+          profile={profile}
+          unreadCount={unreadNotifications}
+          initialCategory={activeCat}
+          subScreen={activeSub}
+          onSelectCategory={(cat) =>
+            router.replace(`/settings?panel=supplier-category-management&cat=${encodeURIComponent(cat)}`)
+          }
+          onOpenSubScreen={(cat, sub) =>
+            sub
+              ? router.push(
+                  `/settings?panel=supplier-category-management&cat=${encodeURIComponent(
+                    cat
+                  )}&sub=${sub}`
+                )
+              : router.replace(
+                  `/settings?panel=supplier-category-management&cat=${encodeURIComponent(cat)}`
+                )
+          }
+          onBack={() => router.replace("/settings?panel=business-categories")}
+          onSelectCategoriesPage={() => router.replace("/settings?panel=business-categories")}
+          onOpenNotifications={() => setNotificationsOpen(true)}
+          onDataChanged={loadSummary}
         />
       )}
 

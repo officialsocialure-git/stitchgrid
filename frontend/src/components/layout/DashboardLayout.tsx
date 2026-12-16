@@ -32,7 +32,8 @@ function SupplierMobileBottomNav({ pathname }: { pathname: string }) {
       {tabs.map((item) => {
         const isActive =
           pathname === item.href ||
-          (item.href !== "/dashboard" && pathname.startsWith(item.href));
+          (item.href !== "/dashboard" && pathname.startsWith(item.href)) ||
+          (item.key === "profile" && pathname === "/reviews");
         const showBadge = item.key === "profile" && unreadCount > 0;
         return (
           <Link
@@ -97,8 +98,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     !isSupplier && pathname === "/rfqs" && createRfqParam;
   const hideSupplierMobileTopbar =
     isSupplier &&
-    (pathname.startsWith("/settings") ||
-      (pathname === "/orders" && orderStageParam === "in-production"));
+    (pathname === "/quotations" ||
+      pathname === "/payments" ||
+      pathname.startsWith("/settings") ||
+      (pathname === "/orders" &&
+        ["in-production", "to-ship", "shipped", "returns"].includes(orderStageParam)));
 
   useEffect(() => {
     if (!loading && typeof window !== "undefined") {
@@ -130,7 +134,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-surface">
+    <div className={isSupplier ? "flex min-h-screen bg-surface max-md:bg-[#FDFCF8] supplier-mobile-shell" : "flex min-h-screen bg-surface"}>
       <Suspense fallback={null}>
         <RfqCreateParamSync
           onCreateChange={setCreateRfqParam}

@@ -15,6 +15,7 @@ import {
   SupplierTestimonial,
   formatVerificationBadge,
 } from "./supplierProfileUtils";
+import { SupplierConstantMobileHeader } from "./SupplierConstantMobileHeader";
 
 export type SupplierPanelKey =
   | "company-information"
@@ -25,6 +26,7 @@ export type SupplierPanelKey =
   | "trendy-collection"
   | "viral-trends"
   | "business-categories"
+  | "supplier-category-management"
   | "reviews";
 
 function fileToDataUrl(file: File): Promise<string> {
@@ -56,22 +58,19 @@ function getVideoDurationSeconds(file: File): Promise<number> {
 
 function PanelTopBar({ title, onBack }: { title: string; onBack: () => void }) {
   return (
-    <div className="sticky top-0 z-20 flex h-[54px] items-center justify-between border-b border-[#E9DCCB] bg-white px-4">
-      <div className="flex items-center gap-2.5 min-w-0">
+    <div className="sticky top-0 z-20 bg-white">
+      <SupplierConstantMobileHeader />
+      <div className="flex items-center gap-2 border-b border-[#E9DCCB]/80 bg-white px-3.5 py-2">
         <button
           type="button"
           onClick={onBack}
           aria-label="Go back"
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-[#17181C] active:bg-[#FDFCF8]"
+          className="flex h-9 w-9 items-center justify-center rounded-xl text-[#17181C] active:bg-[#FDF6EA]"
         >
-          <span className="material-symbols-outlined text-[21px]">arrow_back</span>
+          <span className="material-symbols-outlined text-[20px]">arrow_back</span>
         </button>
-        <span className="truncate text-[17px] font-bold text-[#17181C]">{title}</span>
+        <span className="truncate text-[15px] font-extrabold text-[#17181C]">{title}</span>
       </div>
-      <Link href="/dashboard" className="text-[15px] font-extrabold tracking-tight select-none">
-        <span className="text-[#17181C]">STITCH</span>
-        <span className="text-[#D68B0E]">GRID</span>
-      </Link>
     </div>
   );
 }
@@ -751,43 +750,57 @@ export function FactorySettingsPanel({
   onBack: () => void;
   onSaved: () => Promise<void> | void;
 }) {
-  const [capacity, setCapacity] = useState(
-    profile?.supplierProfile?.productionCapacity ? String(profile.supplierProfile.productionCapacity) : ""
-  );
-  const [moq, setMoq] = useState(profile?.supplierProfile?.moq ? String(profile.supplierProfile.moq) : "");
-  const [leadTime, setLeadTime] = useState(
-    profile?.supplierProfile?.leadTimeDays ? String(profile.supplierProfile.leadTimeDays) : ""
-  );
-  const [categories, setCategories] = useState(
-    (profile?.supplierProfile?.categories || []).join(", ")
-  );
+  const [name, setName] = useState(profile?.name || "");
+  const [legalName, setLegalName] = useState(profile?.legalName || "");
+  const [taxId, setTaxId] = useState(profile?.taxId || "");
+  const [city, setCity] = useState(profile?.city || "");
+  const [country, setCountry] = useState(profile?.country || "India");
+  const [address, setAddress] = useState(profile?.address || "");
+  const [serviceableRegions, setServiceableRegions] = useState(profile?.serviceableRegions || "");
+  const [years, setYears] = useState(profile?.yearsInBusiness != null ? String(profile.yearsInBusiness) : "");
+  const [capacity, setCapacity] = useState(profile?.supplierProfile?.productionCapacity != null ? String(profile.supplierProfile.productionCapacity) : "");
+  const [description, setDescription] = useState(profile?.description || "");
+  const [categories, setCategories] = useState((profile?.supplierProfile?.categories || []).join(", "));
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   useEffect(() => {
-    if (!profile?.supplierProfile) return;
-    setCapacity(profile.supplierProfile.productionCapacity ? String(profile.supplierProfile.productionCapacity) : "");
-    setMoq(profile.supplierProfile.moq ? String(profile.supplierProfile.moq) : "");
-    setLeadTime(profile.supplierProfile.leadTimeDays ? String(profile.supplierProfile.leadTimeDays) : "");
-    setCategories((profile.supplierProfile.categories || []).join(", "));
+    setName(profile?.name || "");
+    setLegalName(profile?.legalName || "");
+    setTaxId(profile?.taxId || "");
+    setCity(profile?.city || "");
+    setCountry(profile?.country || "India");
+    setAddress(profile?.address || "");
+    setServiceableRegions(profile?.serviceableRegions || "");
+    setYears(profile?.yearsInBusiness != null ? String(profile.yearsInBusiness) : "");
+    setCapacity(profile?.supplierProfile?.productionCapacity != null ? String(profile.supplierProfile.productionCapacity) : "");
+    setDescription(profile?.description || "");
+    setCategories((profile?.supplierProfile?.categories || []).join(", "));
   }, [profile]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     setMsg(null);
+    if (name.trim().length < 2) return setMsg({ type: "err", text: "Enter a valid organization / company name." });
+    if (years && (!Number.isInteger(Number(years)) || Number(years) < 0 || Number(years) > 150)) return setMsg({ type: "err", text: "Years in business must be a whole number from 0 to 150." });
+    if (capacity && (!Number.isFinite(Number(capacity)) || Number(capacity) < 0)) return setMsg({ type: "err", text: "Enter a valid monthly production capacity." });
+    setSaving(true);
     try {
       await api.put("/organization-profile", {
         organizationId,
-        productionCapacity: Number(capacity) || 0,
-        moq: Number(moq) || 0,
-        leadTimeDays: Number(leadTime) || 0,
-        categories: categories
-          .split(",")
-          .map((c) => c.trim())
-          .filter(Boolean),
+        name: name.trim(),
+        legalName: legalName.trim(),
+        taxId: taxId.trim().toUpperCase(),
+        city: city.trim(),
+        country: country.trim() || "India",
+        address: address.trim(),
+        serviceableRegions: serviceableRegions.trim(),
+        yearsInBusiness: years === "" ? undefined : Number(years),
+        productionCapacity: capacity === "" ? undefined : Number(capacity),
+        description: description.trim(),
+        categories: categories.split(",").map((c) => c.trim()).filter(Boolean),
       });
-      setMsg({ type: "ok", text: "Factory capabilities saved successfully." });
+      setMsg({ type: "ok", text: "Factory settings saved successfully." });
       await onSaved();
     } catch (err) {
       setMsg({ type: "err", text: err instanceof Error ? err.message : "Failed to save factory settings." });
@@ -796,50 +809,49 @@ export function FactorySettingsPanel({
     }
   };
 
+  const fieldClass = "mt-1 h-[50px] w-full rounded-[13px] border border-[#E5E5E5] bg-white px-3.5 text-[14px] text-[#252525] outline-none focus:border-[#D68B0E] focus:ring-1 focus:ring-[#D68B0E]/20";
+  const labelClass = "block text-[11px] font-bold uppercase tracking-[0.01em] text-[#62666D]";
+
   return (
-    <div className="fixed inset-0 z-[65] flex flex-col bg-[#FDFCF8] md:hidden">
+    <div className="fixed inset-0 z-[65] flex flex-col bg-[#F4F6FB] md:hidden">
       <PanelTopBar title="Factory Settings" onBack={onBack} />
-      <form onSubmit={handleSave} className="flex-1 overflow-y-auto px-4 py-4 pb-24 space-y-3">
-        {msg && (
-          <div
-            className={`rounded-xl border p-3 text-[12px] font-medium ${
-              msg.type === "ok"
-                ? "border-[#A7F3D0] bg-[#E6F4EE] text-[#008F55]"
-                : "border-[#FECACA] bg-[#FEE2E2] text-[#B91C1C]"
-            }`}
-          >
-            {msg.text}
-          </div>
-        )}
-        <div className="rounded-2xl border border-[#E9DCCB] bg-white p-4 space-y-3">
-          <h3 className="text-[14px] font-semibold text-[#17181C]">Production & MOQ Capabilities</h3>
-          <div>
-            <label className="block text-[11px] font-semibold uppercase text-[#5C5852]">Monthly Production Capacity (Units)</label>
-            <input type="number" min={0} value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="e.g. 50000" className="mt-1 h-11 w-full rounded-xl border border-[#E9DCCB] px-3 text-[13px] outline-none focus:border-[#D68B0E]" />
-          </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
-              <label className="block text-[11px] font-semibold uppercase text-[#5C5852]">Default MOQ (pcs)</label>
-              <input type="number" min={0} value={moq} onChange={(e) => setMoq(e.target.value)} placeholder="e.g. 200" className="mt-1 h-11 w-full rounded-xl border border-[#E9DCCB] px-3 text-[13px] outline-none focus:border-[#D68B0E]" />
+      <div className="shrink-0 px-6 pt-5 pb-4">
+        <h1 className="text-[21px] font-extrabold leading-tight text-[#17181C]">Company Profile & Factory Settings</h1>
+        <p className="mt-5 text-[14px] leading-[1.55] text-[#777E88]">Manage your factory details, production capacities, GST verification, and manufacturing capabilities.</p>
+      </div>
+      <form onSubmit={handleSave} className="min-h-0 flex-1 overflow-y-auto px-3 pb-24">
+        {msg && <div className={`mb-3 rounded-xl border p-3 text-[12px] font-medium ${msg.type === "ok" ? "border-[#A7F3D0] bg-[#E6F4EE] text-[#008F55]" : "border-[#FECACA] bg-[#FEE2E2] text-[#B91C1C]"}`}>{msg.text}</div>}
+        <div className="rounded-[22px] border border-[#E2E5E9] bg-white px-3 py-4 shadow-[0_1px_3px_rgba(23,24,28,0.03)]">
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#E5E5E5] pb-4">
+            <div className="min-w-0">
+              <h2 className="text-[16px] font-extrabold text-[#17181C]">Verification Status</h2>
+              <p className="mt-1 text-[13px] text-[#777E88]">{profile?.verificationStatus === "APPROVED" ? "Enterprise identity verified" : profile?.verificationStatus === "REJECTED" ? "Verification needs attention" : "Pending identity & GST verification"}</p>
             </div>
-            <div>
-              <label className="block text-[11px] font-semibold uppercase text-[#5C5852]">Lead Time (Days)</label>
-              <input type="number" min={0} value={leadTime} onChange={(e) => setLeadTime(e.target.value)} placeholder="e.g. 21" className="mt-1 h-11 w-full rounded-xl border border-[#E9DCCB] px-3 text-[13px] outline-none focus:border-[#D68B0E]" />
-            </div>
+            <span className={`shrink-0 rounded-full px-4 py-3 text-[11px] font-bold ${profile?.verificationStatus === "APPROVED" ? "bg-[#E8F6EF] text-[#267B54]" : "bg-[#FFF3DE] text-[#94600C]"}`}>{profile?.verificationStatus || "PENDING"}</span>
           </div>
-          <div>
-            <label className="block text-[11px] font-semibold uppercase text-[#5C5852]">Specialized Product Lines (Comma-separated)</label>
-            <input value={categories} onChange={(e) => setCategories(e.target.value)} placeholder="e.g. Knitwear, Fleece Hoodies, Woven Shirts" className="mt-1 h-11 w-full rounded-xl border border-[#E9DCCB] px-3 text-[13px] outline-none focus:border-[#D68B0E]" />
+          <div className="space-y-5">
+            <div><label className={labelClass}>Organization / Company Name</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter company name" className={fieldClass} /></div>
+            <div><label className={labelClass}>Legal Name</label><input value={legalName} onChange={(e) => setLegalName(e.target.value)} placeholder="Registered legal name (optional)" className={fieldClass} /></div>
+            <div><label className={labelClass}>GSTIN / Tax Identification</label><input value={taxId} onChange={(e) => setTaxId(e.target.value.toUpperCase())} placeholder="Enter GSTIN / Tax ID" className={fieldClass} /></div>
+            <div><label className={labelClass}>Primary Operating City</label><input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Enter operating city" className={fieldClass} /></div>
+            <div><label className={labelClass}>Country</label><input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Country" className={fieldClass} /></div>
+            <div><label className={labelClass}>Registered Address / Factory Location</label><input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Enter registered / factory address" className={fieldClass} /></div>
+            <div><label className={labelClass}>Serviceable Regions</label><input value={serviceableRegions} onChange={(e) => setServiceableRegions(e.target.value)} placeholder="e.g. Delhi NCR, UP, Haryana" className={fieldClass} /></div>
+          </div>
+          <div className="my-5 border-t border-[#E5E5E5]" />
+          <h2 className="mb-4 text-[16px] font-extrabold text-[#17181C]">Manufacturing Capabilities</h2>
+          <div className="space-y-5">
+            <div><label className={labelClass}>Years in Business</label><input type="number" min={0} max={150} value={years} onChange={(e) => setYears(e.target.value)} placeholder="e.g. 3" className={fieldClass} /></div>
+            <div><label className={labelClass}>Monthly Production Capacity (pcs)</label><input type="number" min={0} value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="e.g. 10000" className={fieldClass} /></div>
+            <div><label className={labelClass}>Factory Bio / Equipment & Specializations</label><textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe machinery, facilities and specialization" className="mt-1 min-h-[72px] w-full rounded-[13px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[14px] text-[#252525] outline-none focus:border-[#D68B0E] focus:ring-1 focus:ring-[#D68B0E]/20" /></div>
+            <div><label className={labelClass}>Garment Categories & Capabilities (Comma Separated)</label><input value={categories} onChange={(e) => setCategories(e.target.value)} placeholder="e.g. Buttons, Elastic Bands, Labels & Tags" className={fieldClass} /></div>
+          </div>
+          <div className="mt-5 flex justify-end border-t border-[#E5E5E5] pt-4">
+            <button type="submit" disabled={saving} className="flex min-h-[54px] min-w-[190px] items-center justify-center gap-3 rounded-[13px] bg-[#D68B0E] px-6 text-[14px] font-bold text-white shadow-sm disabled:opacity-60">
+              <span className="material-symbols-outlined text-[22px]">save</span>{saving ? "Saving Changes..." : "Save Changes"}
+            </button>
           </div>
         </div>
-
-        <button
-          type="submit"
-          disabled={saving}
-          className="flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#D68B0E] text-[14px] font-semibold text-white disabled:opacity-60"
-        >
-          {saving ? "Saving..." : "Save Factory Settings"}
-        </button>
       </form>
     </div>
   );
@@ -1483,9 +1495,9 @@ export function CertificationsPanel({
   };
 
   return (
-    <div className="fixed inset-0 z-[65] flex flex-col bg-[#FDFCF8] md:hidden">
+    <div className="fixed inset-0 z-[65] flex flex-col bg-[#F4F6FB] md:hidden">
       <PanelTopBar title="Certifications" onBack={onBack} />
-      <div className="flex-1 overflow-y-auto px-4 py-4 pb-24 space-y-3">
+      <div className="flex-1 overflow-y-auto px-4 pt-7 pb-24 space-y-4">
         <button
           type="button"
           onClick={() => {
@@ -1497,19 +1509,24 @@ export function CertificationsPanel({
             setDocData(null);
             setModalOpen(true);
           }}
-          className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#D68B0E] text-[13.5px] font-semibold text-white"
+          className="mx-auto flex min-h-[54px] min-w-[266px] items-center justify-center gap-2 rounded-[14px] bg-[#D68B0E] px-6 text-[14px] font-bold text-white shadow-sm active:bg-[#B87409]"
         >
-          <span className="material-symbols-outlined text-[18px]">add</span>
+          <span className="material-symbols-outlined text-[21px]">add</span>
           Add Certificate
         </button>
+
+        <p className="mx-auto max-w-[620px] text-center text-[13px] leading-[1.55] text-[#858B95]">
+          Upload your business, ethical sourcing and quality certificates. Buyers can see them on your public profile.
+        </p>
 
         {error && <div className="rounded-xl border border-[#FECACA] bg-[#FEE2E2] p-3 text-[12px] text-[#B91C1C]">{error}</div>}
 
         {loading ? (
-          <div className="py-10 text-center text-[13px] text-[#6E685F]">Loading certifications...</div>
+          <div className="py-16 text-center text-[13px] text-[#6E685F]">Loading certifications...</div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-[#E9DCCB] bg-white p-6 text-center text-[13px] text-[#6E685F]">
-            No certificates added yet. Upload ISO, OEKO-TEX, GOTS or Sedex credentials.
+          <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 pt-6 text-center">
+            <span className="material-symbols-outlined text-[43px] text-[#A3A0AA]">workspace_premium</span>
+            <p className="text-[14px] text-[#858B95]">No certificates added yet.</p>
           </div>
         ) : (
           items.map((cert) => (
@@ -1611,8 +1628,8 @@ type SupplierReelItem = {
   impressionCount: number;
   viewCount: number;
   createdAt: string;
-  organization?: { name: string; city?: string | null };
-  products?: { catalogItem: { id: string; name: string } }[];
+  organization?: { name: string; city?: string | null; country?: string | null };
+  products?: { catalogItem: { id: string; name: string; imageUrl?: string | null } }[];
 };
 
 export function ReelsPanel({ onBack }: { onBack: () => void }) {
@@ -1620,13 +1637,18 @@ export function ReelsPanel({ onBack }: { onBack: () => void }) {
   const [catalog, setCatalog] = useState<PublicCatalogItem[]>([]);
   const [title, setTitle] = useState("");
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const [editingReel, setEditingReel] = useState<SupplierReelItem | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editProducts, setEditProducts] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError("");
     try {
       const [r, c] = await Promise.all([
         api.get<SupplierReelItem[]>("/supplier/reels"),
@@ -1635,20 +1657,29 @@ export function ReelsPanel({ onBack }: { onBack: () => void }) {
       setReels(Array.isArray(r) ? r : []);
       setCatalog(Array.isArray(c) ? c.filter((x) => x.isActive !== false) : []);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to load Reels.");
+      setError(e instanceof Error ? e.message : "Unable to load your Reels.");
     } finally {
       setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { void load(); }, [load]);
+
+  const toggleProduct = (id: string, editing = false) => {
+    const setter = editing ? setEditProducts : setSelectedProducts;
+    setter((current) => current.includes(id)
+      ? current.filter((value) => value !== id)
+      : current.length < 20 ? [...current, id] : current);
+  };
 
   const handleUploadVideo = async (file?: File | null) => {
     if (!file) return;
     if (!title.trim()) {
       setError("Enter a collection name before uploading a video.");
+      return;
+    }
+    if (!file.type.startsWith("video/")) {
+      setError("Please select an MP4, MOV or WEBM video.");
       return;
     }
     if (file.size > 30 * 1024 * 1024) {
@@ -1660,7 +1691,7 @@ export function ReelsPanel({ onBack }: { onBack: () => void }) {
     setSuccess("");
     try {
       const durationSeconds = await getVideoDurationSeconds(file);
-      if (durationSeconds && (durationSeconds < 15 || durationSeconds > 60)) {
+      if (durationSeconds < 15 || durationSeconds > 60) {
         throw new Error("Video duration must be between 15 and 60 seconds.");
       }
       const dataUrl = await fileToDataUrl(file);
@@ -1669,15 +1700,19 @@ export function ReelsPanel({ onBack }: { onBack: () => void }) {
         data: dataUrl,
         label: "SUPPLIER_REEL",
       });
+      const verifiedDuration = uploaded.durationSeconds ?? durationSeconds;
+      if (verifiedDuration < 15 || verifiedDuration > 60) {
+        throw new Error("The uploaded video must be between 15 and 60 seconds.");
+      }
       await api.post("/supplier/reels", {
         title: title.trim(),
         videoUrl: uploaded.url.startsWith("/") ? resolveMediaUrl(uploaded.url) : uploaded.url,
-        durationSeconds: uploaded.durationSeconds ?? (durationSeconds || 20),
+        durationSeconds: verifiedDuration,
         productIds: selectedProducts,
       });
       setTitle("");
       setSelectedProducts([]);
-      setSuccess("Reel submitted and queued for admin review.");
+      setSuccess("Reel submitted. It is now pending admin approval.");
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to upload Reel.");
@@ -1686,90 +1721,160 @@ export function ReelsPanel({ onBack }: { onBack: () => void }) {
     }
   };
 
+  const openEdit = (reel: SupplierReelItem) => {
+    setEditingReel(reel);
+    setEditTitle(reel.title);
+    setEditProducts((reel.products || []).map((item) => item.catalogItem.id));
+    setError("");
+  };
+
+  const saveEdit = async () => {
+    if (!editingReel || !editTitle.trim()) {
+      setError("Collection name is required.");
+      return;
+    }
+    setSavingEdit(true);
+    setError("");
+    try {
+      await api.patch(`/supplier/reels/${encodeURIComponent(editingReel.id)}`, {
+        title: editTitle.trim(),
+        productIds: editProducts,
+      });
+      setEditingReel(null);
+      setSuccess("Reel details updated and sent for admin review again.");
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to update Reel.");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const deleteReel = async (id: string) => {
     if (!window.confirm("Delete this Reel from your profile?")) return;
+    setError("");
     try {
       await api.delete(`/supplier/reels/${encodeURIComponent(id)}`);
-      setReels((prev) => prev.filter((r) => r.id !== id));
+      setReels((prev) => prev.filter((reel) => reel.id !== id));
+      setSuccess("Reel deleted.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to delete Reel.");
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-[65] flex flex-col bg-[#FDFCF8] md:hidden">
-      <PanelTopBar title="Factory Reels" onBack={onBack} />
-      <div className="flex-1 overflow-y-auto px-4 py-4 pb-24 space-y-3">
-        {error && <div className="rounded-xl border border-[#FECACA] bg-[#FEE2E2] p-3 text-[12px] text-[#B91C1C]">{error}</div>}
-        {success && <div className="rounded-xl border border-[#A7F3D0] bg-[#E6F4EE] p-3 text-[12px] text-[#008F55]">{success}</div>}
-
-        <div className="rounded-2xl border border-[#F8E0C8] bg-white p-4 space-y-3">
-          <h3 className="text-[14px] font-bold text-[#17181C]">Upload Collection Reel</h3>
-          <p className="text-[11.5px] text-[#5C5852]">15–60 seconds • MP4, MOV or WEBM • Max 30 MB</p>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Collection Name (e.g. Summer Linen Drops)"
-            className="h-11 w-full rounded-xl border border-[#E9DCCB] px-3 text-[13px] outline-none focus:border-[#D68B0E]"
-          />
-          {catalog.length > 0 && (
-            <div className="max-h-28 overflow-y-auto rounded-xl border border-[#E9DCCB] p-2 space-y-1">
-              <p className="text-[10.5px] font-semibold uppercase text-[#6E685F]">Link Products (Optional)</p>
-              {catalog.slice(0, 15).map((item) => {
-                const checked = selectedProducts.includes(item.id);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() =>
-                      setSelectedProducts((prev) =>
-                        prev.includes(item.id) ? prev.filter((id) => id !== item.id) : [...prev, item.id].slice(0, 20)
-                      )
-                    }
-                    className="flex w-full items-center gap-2 py-1 text-left text-[12px]"
-                  >
-                    <span className={`material-symbols-outlined text-[18px] ${checked ? "text-[#D68B0E]" : "text-[#8F877D]"}`}>
-                      {checked ? "check_box" : "check_box_outline_blank"}
-                    </span>
-                    <span className="truncate text-[#17181C]">{item.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          <label className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D68B0E] text-[13.5px] font-semibold text-white">
-            <span className="material-symbols-outlined text-[18px]">video_call</span>
-            {uploading ? "Uploading Reel..." : "Choose Video & Upload"}
-            <input type="file" accept="video/*" className="hidden" disabled={uploading} onChange={(e) => void handleUploadVideo(e.target.files?.[0])} />
-          </label>
-        </div>
-
-        <h3 className="text-[14px] font-bold text-[#17181C]">My Reels ({reels.length})</h3>
-        {loading ? (
-          <div className="py-8 text-center text-[13px] text-[#6E685F]">Loading Reels...</div>
-        ) : reels.length === 0 ? (
-          <div className="rounded-2xl border border-[#E9DCCB] bg-white p-6 text-center text-[13px] text-[#6E685F]">
-            No Reels uploaded yet.
-          </div>
-        ) : (
-          reels.map((reel) => (
-            <div key={reel.id} className="flex items-center gap-3 rounded-2xl border border-[#E9DCCB] bg-white p-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FDF6EA] text-[#D68B0E]">
-                <span className="material-symbols-outlined text-[24px]">smart_display</span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="truncate text-[13.5px] font-semibold text-[#17181C]">{reel.title}</p>
-                <p className="text-[11px] text-[#6E685F]">
-                  {reel.durationSeconds}s • {reel.viewCount} views • {reel.status}
-                </p>
-              </div>
-              <button type="button" onClick={() => void deleteReel(reel.id)} className="text-[#B91C1C] p-1">
-                <span className="material-symbols-outlined text-[19px]">delete</span>
-              </button>
-            </div>
-          ))
-        )}
+  const productPicker = (values: string[], editing = false) => (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#5C5852]">Link Products (Optional)</p>
+        <span className="text-[11px] font-bold text-[#8A8175]">{values.length}/20</span>
       </div>
+      {catalog.length ? (
+        <div className="max-h-36 overflow-y-auto rounded-xl border border-[#E9DCCB] bg-white p-2">
+          {catalog.slice(0, 30).map((item) => {
+            const checked = values.includes(item.id);
+            return (
+              <button key={item.id} type="button" onClick={() => toggleProduct(item.id, editing)} className="flex min-h-10 w-full items-center gap-2 border-b border-[#F3EDE5] py-1.5 text-left last:border-0">
+                <span className={`material-symbols-outlined text-[19px] ${checked ? "text-[#D68B0E]" : "text-[#9A948C]"}`}>{checked ? "check_box" : "check_box_outline_blank"}</span>
+                <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-[#17181C]">{item.name}</span>
+                <span className="text-[10px] text-[#8A8175]">{item.itemType}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="text-[12px] leading-5 text-[#77716A]">Add products to your catalog first, or upload a collection Reel without product links.</p>
+      )}
+      {catalog.length > 30 && <p className="text-[10px] text-[#8A8175]">Showing first 30 catalog products.</p>}
+    </div>
+  );
+
+  return (
+    <div className="fixed inset-0 z-[65] flex flex-col bg-[#F4F6FB] md:hidden">
+      <PanelTopBar title="Factory Reels" onBack={onBack} />
+      <div className="flex-1 overflow-y-auto px-4 py-5 pb-28 space-y-4">
+        {error && <div className="rounded-xl border border-[#FECACA] bg-[#FFF1F0] p-3 text-[12px] text-[#B42318]">{error}</div>}
+        {success && <div className="rounded-xl border border-[#B7E4CD] bg-[#EAF7F0] p-3 text-[12px] font-medium text-[#087443]">{success}</div>}
+
+        <section className="space-y-2">
+          <h1 className="text-[22px] font-extrabold leading-tight text-[#17181C]">Showcase Your Collections</h1>
+          <p className="text-[14px] leading-[1.5] text-[#6E7682]">Upload a short collection video to feature your company on the buyer homepage.</p>
+        </section>
+
+        <section className="space-y-3 rounded-[22px] border border-[#E8DDEE] bg-[#FBF5FF] p-4">
+          <div className="flex h-[54px] w-[54px] items-center justify-center rounded-2xl bg-[#F1E7FF] text-[#D68B0E]">
+            <span className="material-symbols-outlined text-[29px]">video_call</span>
+          </div>
+          <h2 className="text-[19px] font-extrabold text-[#17181C]">Upload Reel</h2>
+          <p className="text-[12.5px] leading-5 text-[#6E7682]">Direct video upload · 15–60 seconds · MP4, MOV or WEBM · Max 30 MB</p>
+          <label className="block space-y-1.5">
+            <span className="text-[11px] font-extrabold tracking-wide text-[#5C5852]">COLLECTION NAME</span>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="e.g. Banarasi Silk Collection" className="h-[50px] w-full rounded-2xl border border-[#DAD7DE] bg-white px-3 text-[14px] text-[#17181C] outline-none focus:border-[#D68B0E]" />
+          </label>
+          {productPicker(selectedProducts)}
+          <label className={`flex min-h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#D68B0E] px-3 text-center text-[14px] font-extrabold text-white shadow-sm ${uploading ? "pointer-events-none opacity-60" : ""}`}>
+            <span className="material-symbols-outlined text-[21px]">{uploading ? "hourglass_top" : "cloud_upload"}</span>
+            {uploading ? "Uploading Reel..." : "Choose Video & Upload"}
+            <input type="file" accept="video/mp4,video/quicktime,video/webm" className="hidden" disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; void handleUploadVideo(file); e.currentTarget.value = ""; }} />
+          </label>
+        </section>
+
+        <div className="flex items-center justify-between pt-1">
+          <h2 className="text-[19px] font-extrabold text-[#17181C]">My Reels</h2>
+          <span className="text-[12px] font-semibold text-[#737B86]">{reels.length} uploaded</span>
+        </div>
+        {loading ? (
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white py-10 text-center text-[13px] text-[#737B86]">Loading Reels...</div>
+        ) : reels.length === 0 ? (
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white px-5 py-8 text-center">
+            <span className="material-symbols-outlined text-[34px] text-[#A1A1AA]">movie</span>
+            <p className="mt-2 text-[15px] font-extrabold text-[#17181C]">No Reels uploaded yet</p>
+            <p className="mt-2 text-[12px] leading-5 text-[#777F89]">Your approved Reels will appear in Viral Trends on the buyer homepage.</p>
+          </div>
+        ) : reels.map((reel) => {
+          const status = reel.status === "APPROVED"
+            ? "bg-[#E8F6EF] text-[#008F55]"
+            : reel.status === "REJECTED"
+              ? "bg-[#FEE2E2] text-[#B42318]"
+              : reel.status === "HIDDEN"
+                ? "bg-[#F1F2F4] text-[#5C626B]"
+                : "bg-[#FFF4DF] text-[#9A6108]";
+          const label = reel.status === "APPROVED" ? "Approved" : reel.status === "REJECTED" ? "Rejected" : reel.status === "HIDDEN" ? "Hidden" : "Pending review";
+          return (
+            <article key={reel.id} className="flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FFF4DF] text-[#D68B0E]"><span className="material-symbols-outlined text-[25px]">movie</span></div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-bold text-[#17181C]">{reel.title}</p>
+                <p className="mt-1 text-[10.5px] text-[#777F89]">{reel.durationSeconds}s · {reel.impressionCount} impressions · {reel.viewCount} views</p>
+                <span className={`mt-1 inline-flex rounded-full px-2 py-1 text-[9.5px] font-bold ${status}`}>{label}</span>
+                {reel.moderationNote && <p className="mt-1 text-[10.5px] text-[#B42318]">{reel.moderationNote}</p>}
+              </div>
+              <button type="button" onClick={() => openEdit(reel)} aria-label="Edit reel" className="p-1 text-[#D68B0E]"><span className="material-symbols-outlined text-[20px]">edit</span></button>
+              <button type="button" onClick={() => void deleteReel(reel.id)} aria-label="Delete reel" className="p-1 text-[#B42318]"><span className="material-symbols-outlined text-[20px]">delete</span></button>
+            </article>
+          );
+        })}
+      </div>
+
+      {editingReel && (
+        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/45 p-0" role="dialog" aria-modal="true" aria-label="Edit Reel details">
+          <div className="max-h-[88vh] w-full overflow-y-auto rounded-t-[24px] bg-white p-5 pb-8 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-[17px] font-extrabold text-[#17181C]">Edit Reel Details</h2>
+              <button type="button" onClick={() => setEditingReel(null)} className="p-1 text-[#6E685F]" aria-label="Close edit dialog"><span className="material-symbols-outlined">close</span></button>
+            </div>
+            <label className="mb-4 block space-y-1.5">
+              <span className="text-[11px] font-extrabold text-[#5C5852]">COLLECTION NAME</span>
+              <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} maxLength={120} className="h-12 w-full rounded-xl border border-[#E9DCCB] px-3 text-[14px] outline-none focus:border-[#D68B0E]" />
+            </label>
+            {productPicker(editProducts, true)}
+            <p className="my-3 text-[11px] text-[#77716A]">Saving changes sends the Reel back to admin review.</p>
+            <button type="button" disabled={savingEdit} onClick={() => void saveEdit()} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#D68B0E] text-[14px] font-bold text-white disabled:opacity-60">
+              <span className="material-symbols-outlined">{savingEdit ? "hourglass_top" : "save"}</span>
+              {savingEdit ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1778,80 +1883,139 @@ export function ViralTrendsPanel({ onBack, onOpenReels }: { onBack: () => void; 
   const [myReels, setMyReels] = useState<SupplierReelItem[]>([]);
   const [trending, setTrending] = useState<SupplierReelItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    Promise.all([
-      api.get<SupplierReelItem[]>("/supplier/reels").catch(() => []),
-      api.get<{ items?: SupplierReelItem[] } | SupplierReelItem[]>("/reels/feed?limit=12").catch(() => ({ items: [] })),
-    ])
-      .then(([mine, feed]) => {
-        setMyReels(Array.isArray(mine) ? mine : []);
-        const list = Array.isArray(feed) ? feed : Array.isArray(feed?.items) ? feed.items : [];
-        setTrending(list);
-      })
-      .finally(() => setLoading(false));
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const [mine, feed] = await Promise.all([
+        api.get<SupplierReelItem[]>("/supplier/reels"),
+        api.get<{ items?: SupplierReelItem[] } | SupplierReelItem[]>("/reels/feed?limit=12").catch(() => ({ items: [] })),
+      ]);
+      setMyReels(Array.isArray(mine) ? mine : []);
+      setTrending(Array.isArray(feed) ? feed : Array.isArray(feed?.items) ? feed.items : []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to load Viral Trends data.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
+  useEffect(() => { void load(); }, [load]);
+
+  const approvedCount = myReels.filter((reel) => reel.status === "APPROVED").length;
+  const totalViews = myReels.reduce((sum, reel) => sum + Number(reel.viewCount || 0), 0);
+  const totalImpressions = myReels.reduce((sum, reel) => sum + Number(reel.impressionCount || 0), 0);
+
   return (
-    <div className="fixed inset-0 z-[65] flex flex-col bg-[#FDFCF8] md:hidden">
+    <div className="fixed inset-0 z-[65] flex flex-col bg-[#F4F6FB] md:hidden">
       <PanelTopBar title="Viral Trends" onBack={onBack} />
-      <div className="flex-1 overflow-y-auto px-4 py-4 pb-24 space-y-3">
-        <div className="rounded-2xl border border-[#F8E0C8] bg-[#FDF6EA] p-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[14px] font-bold text-[#17181C]">Trending Buyer Showcase</p>
-            <p className="text-[12px] text-[#5C5852]">Your approved Reels compete in Viral Trends discovery.</p>
+      <div className="flex-1 overflow-y-auto px-4 py-4 pb-24 space-y-4">
+        <div className="flex items-center gap-3 rounded-[22px] border border-[#E5E7EB] bg-white p-4">
+          <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl bg-[#FFF4DF] text-[#D68B0E]">
+            <span className="material-symbols-outlined text-[36px]">trending_up</span>
           </div>
-          <button
-            type="button"
-            onClick={onOpenReels}
-            className="shrink-0 rounded-xl bg-[#D68B0E] px-3 py-2 text-[12px] font-semibold text-white"
-          >
-            Upload Reel
-          </button>
-        </div>
-
-        <div className="rounded-2xl border border-[#E9DCCB] bg-white p-3.5 flex justify-between text-center">
-          <div>
-            <p className="text-[16px] font-bold text-[#17181C]">{myReels.length}</p>
-            <p className="text-[11px] text-[#6E685F]">Your Reels</p>
-          </div>
-          <div>
-            <p className="text-[16px] font-bold text-[#008F55]">
-              {myReels.filter((r) => r.status === "APPROVED").length}
-            </p>
-            <p className="text-[11px] text-[#6E685F]">Live in Feed</p>
-          </div>
-          <div>
-            <p className="text-[16px] font-bold text-[#D68B0E]">
-              {myReels.reduce((s, r) => s + (r.viewCount || 0), 0)}
-            </p>
-            <p className="text-[11px] text-[#6E685F]">Total Views</p>
+          <div className="min-w-0">
+            <h2 className="text-[17px] font-extrabold leading-tight text-[#17181C]">Viral Trends Performance</h2>
+            <p className="mt-1 text-[12.5px] leading-[1.5] text-[#6E685F]">Approved Supplier Reels appear in Viral Trends on the Buyer Marketplace.</p>
           </div>
         </div>
 
-        <h3 className="text-[14px] font-bold text-[#17181C]">Trending Feed ({trending.length})</h3>
-        {loading ? (
-          <div className="py-8 text-center text-[13px] text-[#6E685F]">Loading trending showcase...</div>
-        ) : trending.length === 0 ? (
-          <div className="rounded-2xl border border-[#E9DCCB] bg-white p-6 text-center text-[13px] text-[#6E685F]">
-            No trending Reels live right now.
+        {error && (
+          <div className="rounded-xl border border-[#FECACA] bg-white p-3 text-[12px] text-[#B42318]">
+            <p>{error}</p>
+            <button type="button" onClick={() => void load()} className="mt-2 font-bold text-[#D68B0E]">Try Again</button>
           </div>
-        ) : (
-          trending.map((reel) => (
-            <div key={reel.id} className="rounded-2xl border border-[#E9DCCB] bg-white p-3.5 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[13.5px] font-semibold text-[#17181C] truncate">{reel.title}</p>
-                <span className="shrink-0 text-[11px] font-semibold text-[#D68B0E]">{reel.viewCount} views</span>
-              </div>
-              <p className="text-[11.5px] text-[#5C5852]">
-                {reel.organization?.name || "Verified Supplier"} • {reel.durationSeconds}s
-              </p>
-              {reel.videoUrl && (
-                <video src={resolveMediaUrl(reel.videoUrl)} controls playsInline className="w-full max-h-56 rounded-xl bg-black" />
-              )}
-            </div>
-          ))
         )}
+
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white px-2 py-4 text-center">
+            <p className="text-[20px] font-extrabold text-[#D68B0E] tabular-nums">{loading ? "—" : `${approvedCount}/${myReels.length}`}</p>
+            <p className="mt-1 text-[11.5px] font-semibold text-[#6E685F]">Live Reels</p>
+          </div>
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white px-2 py-4 text-center">
+            <p className="text-[20px] font-extrabold text-[#D68B0E] tabular-nums">{loading ? "—" : totalViews.toLocaleString("en-IN")}</p>
+            <p className="mt-1 text-[11.5px] font-semibold text-[#6E685F]">Total Views</p>
+          </div>
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white px-2 py-4 text-center">
+            <p className="text-[20px] font-extrabold text-[#D68B0E] tabular-nums">{loading ? "—" : totalImpressions.toLocaleString("en-IN")}</p>
+            <p className="mt-1 text-[11.5px] font-semibold text-[#6E685F]">Impressions</p>
+          </div>
+        </div>
+
+        <button type="button" onClick={onOpenReels} className="flex min-h-[58px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D68B0E] px-4 text-[15px] font-bold text-white shadow-sm active:opacity-90">
+          <span className="material-symbols-outlined text-[21px]">video_call</span>
+          Upload &amp; Manage Your Reels
+        </button>
+
+        <section className="space-y-3">
+          <h3 className="text-[16px] font-extrabold text-[#17181C]">Your Reels in Viral Trends</h3>
+          {loading ? (
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white py-10 text-center text-[13px] text-[#858B95]">Loading your Reels...</div>
+          ) : myReels.length === 0 ? (
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white px-4 py-8 text-center">
+              <span className="material-symbols-outlined text-[34px] text-[#A1A1AA]">movie</span>
+              <p className="mt-2 text-[14px] font-bold text-[#17181C]">No Reels submitted yet</p>
+              <p className="mt-2 text-[12.5px] leading-[1.5] text-[#858B95]">Upload a 15–60s video showcasing your garment or fabric collections to feature in Viral Trends.</p>
+            </div>
+          ) : (
+            myReels.map((reel) => {
+              const status = reel.status === "APPROVED"
+                ? { label: "Live in Viral Trends", classes: "bg-[#E8F6EF] text-[#008F55]" }
+                : reel.status === "REJECTED"
+                  ? { label: "Rejected", classes: "bg-[#FEE2E2] text-[#B42318]" }
+                  : reel.status === "HIDDEN"
+                    ? { label: "Hidden", classes: "bg-[#F3F4F6] text-[#52525B]" }
+                    : { label: "Pending Review", classes: "bg-[#FFF4DF] text-[#9A6108]" };
+              return (
+                <div key={reel.id} className="rounded-2xl border border-[#E5E7EB] bg-white p-3.5">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF4DF] text-[#D68B0E]">
+                      <span className="material-symbols-outlined text-[23px]">play_circle</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13.5px] font-bold text-[#17181C]">{reel.title}</p>
+                      <p className="mt-1 text-[11px] text-[#858B95]">{reel.durationSeconds}s · {Number(reel.viewCount || 0).toLocaleString("en-IN")} views · {Number(reel.impressionCount || 0).toLocaleString("en-IN")} impressions</p>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2 py-1 text-[9.5px] font-bold ${status.classes}`}>{status.label}</span>
+                  </div>
+                  {reel.moderationNote && <p className="mt-2 rounded-lg bg-[#FFFAF2] p-2 text-[11px] text-[#6E685F]">{reel.moderationNote}</p>}
+                </div>
+              );
+            })
+          )}
+        </section>
+
+        <section className="space-y-3">
+          <h3 className="text-[16px] font-extrabold text-[#17181C]">Featured Marketplace Viral Trends</h3>
+          {loading ? (
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white py-8 text-center text-[13px] text-[#858B95]">Loading marketplace trends...</div>
+          ) : trending.length === 0 ? (
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center text-[12.5px] text-[#858B95]">No active public Viral Trends reels available yet.</div>
+          ) : (
+            trending.map((reel) => {
+              const preview = reel.products?.[0]?.catalogItem?.imageUrl;
+              return (
+                <button key={reel.id} type="button" onClick={() => {
+                  if (reel.videoUrl) window.open(resolveMediaUrl(reel.videoUrl), "_blank", "noopener,noreferrer");
+                }} className="flex w-full items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-3.5 text-left">
+                  {preview ? (
+                    <img src={resolveMediaUrl(preview)} alt="" className="h-[66px] w-[66px] shrink-0 rounded-xl bg-[#FFF4DF] object-cover" />
+                  ) : (
+                    <span className="material-symbols-outlined flex h-[66px] w-[66px] shrink-0 items-center justify-center rounded-xl bg-[#FFF4DF] text-[27px] text-[#D68B0E]">local_fire_department</span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] font-bold text-[#17181C]">{reel.title}</span>
+                    <span className="mt-1 block truncate text-[12px] text-[#858B95]">{reel.organization?.name || "Verified Supplier"}{reel.organization?.city ? ` · ${reel.organization.city}` : ""}</span>
+                    <span className="mt-1 block text-[11.5px] font-semibold text-[#9A6108]">{Number(reel.viewCount || 0).toLocaleString("en-IN")} views · {reel.products?.length || 0} linked products</span>
+                  </span>
+                  <span className="material-symbols-outlined shrink-0 text-[20px] text-[#D68B0E]">open_in_new</span>
+                </button>
+              );
+            })
+          )}
+        </section>
       </div>
     </div>
   );
@@ -1868,6 +2032,7 @@ type TrendyCol = {
   productLinks?: { imageUrl: string; productId: string }[] | null;
   isActive: boolean;
   status: string;
+  moderationNote?: string | null;
 };
 
 export function TrendyCollectionPanel({
@@ -1882,6 +2047,8 @@ export function TrendyCollectionPanel({
   const [photos, setPhotos] = useState<string[]>([]);
   const [imageNames, setImageNames] = useState<string[]>([]);
   const [links, setLinks] = useState<{ imageUrl: string; productId: string }[]>([]);
+  const [productPickerIndex, setProductPickerIndex] = useState<number | null>(null);
+  const [isActive, setIsActive] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -1898,6 +2065,7 @@ export function TrendyCollectionPanel({
       setPhotos(imgs);
       setImageNames(imgs.map((_, i) => String(col?.imageNames?.[i] || `Collection ${i + 1}`)));
       setLinks(Array.isArray(col?.productLinks) ? col.productLinks : []);
+      setIsActive(!!col?.isActive);
       setCatalog(Array.isArray(cat) ? cat.filter((p) => p.isActive !== false && p.moderationStatus === "APPROVED") : []);
     } finally {
       setLoading(false);
@@ -1909,10 +2077,79 @@ export function TrendyCollectionPanel({
   }, [load]);
 
   const addPhoto = async (file?: File | null) => {
-    if (!file || photos.length >= 3) return;
-    const dataUrl = await fileToDataUrl(file);
-    setPhotos((prev) => [...prev, dataUrl].slice(0, 3));
-    setImageNames((prev) => [...prev, `Look ${prev.length + 1}`].slice(0, 3));
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setMsg({ type: "err", text: "Please choose a JPG, PNG or WebP image." });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setMsg({ type: "err", text: "Image must be 5 MB or smaller." });
+      return;
+    }
+    if (photos.length >= 3) {
+      setMsg({ type: "err", text: "Maximum 3 images are allowed." });
+      return;
+    }
+    try {
+      const dataUrl = await fileToDataUrl(file);
+      setPhotos((prev) => [...prev, dataUrl].slice(0, 3));
+      setImageNames((prev) => [...prev, `Collection ${prev.length + 1}`].slice(0, 3));
+      setMsg(null);
+    } catch {
+      setMsg({ type: "err", text: "Unable to read this image. Please try another file." });
+    }
+  };
+
+  const replacePhoto = async (index: number, file?: File | null) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+      setMsg({ type: "err", text: "Choose a JPG, PNG or WebP image up to 5 MB." });
+      return;
+    }
+    try {
+      const dataUrl = await fileToDataUrl(file);
+      const oldPhoto = photos[index];
+      setPhotos((prev) => prev.map((photo, i) => i === index ? dataUrl : photo));
+      setLinks((prev) => prev.filter((link) => link.imageUrl !== oldPhoto));
+      setMsg(null);
+    } catch {
+      setMsg({ type: "err", text: "Unable to read this image. Please try another file." });
+    }
+  };
+
+  const togglePublish = async (value: boolean) => {
+    if (!collection || collection.status !== "APPROVED") {
+      setMsg({ type: "err", text: "Your collection can be published after admin approval." });
+      return;
+    }
+    const persistedImages = collection.images?.length ? collection.images.slice(0, 3) : [collection.imageUrl];
+    const persistedLinks = persistedImages.map((image, index) => ({
+      imageUrl: image,
+      productId: links.find((link) => link.imageUrl === photos[index])?.productId
+        || collection.productLinks?.find((link) => link.imageUrl === image)?.productId || "",
+    })).filter((link) => link.productId);
+    if (persistedLinks.length !== persistedImages.length) {
+      setMsg({ type: "err", text: "Link an approved product to every image before publishing." });
+      return;
+    }
+    setSaving(true);
+    setMsg(null);
+    try {
+      const saved = await api.put<TrendyCol>("/trendy-collections/mine", {
+        imageUrl: persistedImages[0],
+        images: persistedImages,
+        imageNames: persistedImages.map((_, index) => (collection.imageNames?.[index] || imageNames[index] || "").trim()),
+        productLinks: persistedLinks,
+        isActive: value,
+      });
+      setCollection(saved);
+      setIsActive(!!saved.isActive);
+      setMsg({ type: "ok", text: value ? "Collection published on buyer home." : "Collection hidden from buyer home." });
+    } catch (e) {
+      setMsg({ type: "err", text: e instanceof Error ? e.message : "Unable to update publish status." });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const save = async () => {
@@ -1936,6 +2173,10 @@ export function TrendyCollectionPanel({
     }
     if (photos.some((p) => !links.some((l) => l.imageUrl === p && l.productId))) {
       return setMsg({ type: "err", text: "Link an approved catalog product to every collection photo." });
+    }
+    const selectedProductIds = photos.map((photo) => links.find((link) => link.imageUrl === photo)?.productId || "");
+    if (new Set(selectedProductIds).size !== selectedProductIds.length) {
+      return setMsg({ type: "err", text: "Each collection image must be linked to a different product." });
     }
     setSaving(true);
     try {
@@ -1973,97 +2214,140 @@ export function TrendyCollectionPanel({
     }
   };
 
+  const statusLabel = collection?.status === "APPROVED" ? "Approved"
+    : collection?.status === "REJECTED" ? "Rejected"
+    : collection?.status === "HIDDEN" ? "Hidden by admin"
+    : collection ? "Pending admin review" : "Not submitted";
+  const statusTone = collection?.status === "APPROVED" ? "text-[#008F55]"
+    : collection?.status === "REJECTED" || collection?.status === "HIDDEN" ? "text-[#B42318]" : "text-[#9A6708]";
+
   return (
-    <div className="fixed inset-0 z-[65] flex flex-col bg-[#FDFCF8] md:hidden">
+    <div className="fixed inset-0 z-[65] flex flex-col bg-[#F4F6FB] md:hidden">
       <PanelTopBar title="Trendy Collection" onBack={onBack} />
       <div className="flex-1 overflow-y-auto px-4 py-4 pb-24 space-y-3">
         {msg && (
-          <div
-            className={`rounded-xl border p-3 text-[12px] font-medium ${
-              msg.type === "ok"
-                ? "border-[#A7F3D0] bg-[#E6F4EE] text-[#008F55]"
-                : "border-[#FECACA] bg-[#FEE2E2] text-[#B91C1C]"
-            }`}
-          >
-            {msg.text}
-          </div>
+          <div className={`rounded-xl border p-3 text-[12px] font-medium ${
+            msg.type === "ok" ? "border-[#A7F3D0] bg-[#E6F4EE] text-[#008F55]" : "border-[#FECACA] bg-[#FEE2E2] text-[#B91C1C]"
+          }`}>{msg.text}</div>
         )}
-        <div className="rounded-2xl border border-[#E9DCCB] bg-white p-4">
-          <p className="text-[13.5px] font-bold text-[#17181C]">Featured Creator Showcase (Up to 3 Photos)</p>
-          <p className="mt-1 text-[12px] text-[#5C5852]">
-            Status: <span className="font-semibold text-[#D68B0E]">{collection?.status || "Not submitted"}</span>
-          </p>
-        </div>
 
         {loading ? (
-          <div className="py-8 text-center text-[13px] text-[#6E685F]">Loading collection...</div>
+          <div className="py-12 text-center text-[13px] text-[#6E685F]">Loading collection...</div>
         ) : (
-          <>
-            {photos.map((photo, idx) => {
-              const linked = links.find((l) => l.imageUrl === photo)?.productId || "";
-              return (
-                <div key={`${photo.slice(0, 24)}-${idx}`} className="rounded-2xl border border-[#E9DCCB] bg-white p-3.5 space-y-2.5">
-                  <div className="relative h-36 overflow-hidden rounded-xl bg-[#FDFCF8]">
-                    <img src={resolveMediaUrl(photo)} alt={`Collection ${idx + 1}`} className="h-full w-full object-contain" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPhotos((prev) => prev.filter((_, i) => i !== idx));
-                        setImageNames((prev) => prev.filter((_, i) => i !== idx));
-                        setLinks((prev) => prev.filter((l) => l.imageUrl !== photo));
-                      }}
-                      className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#B91C1C] shadow"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">delete</span>
-                    </button>
-                  </div>
-                  <input
-                    value={imageNames[idx] || ""}
-                    onChange={(e) =>
-                      setImageNames((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))
-                    }
-                    placeholder="Photo label (3–25 chars)"
-                    className="h-10 w-full rounded-xl border border-[#E9DCCB] px-3 text-[12.5px] outline-none focus:border-[#D68B0E]"
-                  />
-                  <select
-                    value={linked}
-                    onChange={(e) => {
-                      const productId = e.target.value;
-                      setLinks((prev) => [
-                        ...prev.filter((l) => l.imageUrl !== photo),
-                        ...(productId ? [{ imageUrl: photo, productId }] : []),
-                      ]);
-                    }}
-                    className="h-10 w-full rounded-xl border border-[#E9DCCB] bg-white px-3 text-[12.5px] outline-none focus:border-[#D68B0E]"
-                  >
-                    <option value="">Link an approved catalog product...</option>
-                    {catalog.map((c) => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                  </select>
-                </div>
-              );
-            })}
+          <div className="rounded-[22px] border border-[#E3E5EA] bg-white p-3.5 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-[15px] font-bold text-[#17181C]">Collection Gallery</h3>
+              <span className="text-[11px] text-[#858B95]">{photos.length}/3 images</span>
+            </div>
+            <div className="rounded-xl border border-[#F8E0C8] bg-[#FFFAF2] px-3 py-2.5">
+              <p className="text-[11.5px] font-bold text-[#9A6108]">Image upload guide</p>
+              <p className="mt-1 text-[11px] leading-[1.5] text-[#6E685F]">Recommended: 1200 × 1500 px (4:5 portrait) • JPG, PNG or WebP • Maximum 5 MB per image.</p>
+            </div>
 
-            {photos.length < 3 && (
-              <label className="flex h-24 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#D68B0E] bg-white text-[#D68B0E]">
-                <span className="material-symbols-outlined text-[24px]">add_photo_alternate</span>
-                <span className="mt-1 text-[12.5px] font-semibold">Add Collection Photo ({photos.length}/3)</span>
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => void addPhoto(e.target.files?.[0])} />
-              </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              {photos.map((photo, idx) => {
+                const linked = links.find((link) => link.imageUrl === photo)?.productId || "";
+                return (
+                  <div key={`${photo.slice(0, 24)}-${idx}`} className={`relative aspect-[4/5] overflow-hidden rounded-2xl border-2 bg-[#F8F7FB] ${idx === 0 ? "border-[#D68B0E]" : "border-[#E9DCCB]"}`}>
+                    <img src={resolveMediaUrl(photo)} alt={imageNames[idx] || `Collection ${idx + 1}`} className="h-full w-full object-cover" />
+                    <span className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-[12px] font-bold text-white">{idx + 1}</span>
+                    {idx === 0 && <span className="absolute left-10 top-2 rounded-full bg-[#D68B0E] px-2 py-1 text-[9px] font-bold text-white">★ Front · Cover</span>}
+                    <button type="button" onClick={() => {
+                      setPhotos((prev) => prev.filter((_, i) => i !== idx));
+                      setImageNames((prev) => prev.filter((_, i) => i !== idx));
+                      setLinks((prev) => prev.filter((link) => link.imageUrl !== photo));
+                    }} disabled={saving} aria-label="Remove image" className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#B42358] text-white shadow">
+                      <span className="material-symbols-outlined text-[16px]">close</span>
+                    </button>
+                    <div className="absolute inset-x-2 bottom-2 space-y-1.5">
+                      <input value={imageNames[idx] || ""} onChange={(e) => setImageNames((prev) => prev.map((value, i) => i === idx ? e.target.value : value))} maxLength={25} placeholder="Image name (3–25 chars)" className="h-9 w-full rounded-lg border border-[#E9DCCB] bg-white px-2 text-[11px] font-semibold text-[#17181C] outline-none focus:border-[#D68B0E]" />
+                      <button type="button" onClick={() => setProductPickerIndex(idx)} disabled={saving} className="flex h-9 w-full items-center justify-center gap-1 rounded-lg bg-[#D68B0E] px-1.5 text-[11px] font-bold text-white">
+                        <span className="material-symbols-outlined text-[14px]">link</span>
+                        <span className="truncate">{catalog.find((product) => product.id === linked)?.name || "Link Product"}</span>
+                      </button>
+                      <label className="flex h-8 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#17181C]/90 text-[10.5px] font-semibold text-white">
+                        <span className="material-symbols-outlined text-[13px]">refresh</span> Replace
+                        <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={saving} onChange={(e) => { void replacePhoto(idx, e.target.files?.[0]); e.currentTarget.value = ""; }} />
+                      </label>
+                    </div>
+                  </div>
+                );
+              })}
+              {photos.length < 3 && (
+                <label className="flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D68B0E] bg-[#FFFCF7] text-center text-[#D68B0E]">
+                  <span className="material-symbols-outlined text-[34px]">add_circle</span>
+                  <span className="text-[13px] font-bold">Add Images</span>
+                  <span className="text-[11px] text-[#858B95]">Up to {3 - photos.length} more</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" disabled={saving} onChange={(e) => {
+                    const files = Array.from(e.target.files || []);
+                    files.slice(0, 3 - photos.length).forEach((file) => void addPhoto(file));
+                    e.currentTarget.value = "";
+                  }} />
+                </label>
+              )}
+            </div>
+
+            {collection && (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-3">
+                <div className="min-w-0">
+                  <p className="text-[13px] font-bold text-[#17181C]">Admin review status</p>
+                  <p className={`mt-1 text-[12px] font-bold ${statusTone}`}>{statusLabel}</p>
+                  {collection.moderationNote && <p className="mt-1 text-[11px] text-[#6E685F]">{collection.moderationNote}</p>}
+                </div>
+                <span className={`material-symbols-outlined text-[29px] ${collection.status === "APPROVED" ? "text-[#008F55]" : "text-[#9A6708]"}`}>
+                  {collection.status === "APPROVED" ? "verified" : "pending"}
+                </span>
+              </div>
             )}
 
-            <button
-              type="button"
-              onClick={save}
-              disabled={saving}
-              className="flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#D68B0E] text-[14px] font-semibold text-white disabled:opacity-60"
-            >
-              {saving ? "Saving..." : "Save Trendy Collection"}
+            <div className="flex items-center justify-between gap-3 border-t border-[#ECEEF1] pt-3">
+              <div className="min-w-0">
+                <p className="text-[13px] font-bold text-[#17181C]">Publish collection</p>
+                <p className="mt-1 text-[11px] leading-[1.45] text-[#858B95]">{collection?.status === "APPROVED" ? "Show or hide your approved collection on the buyer home page." : "Available after admin approval."}</p>
+              </div>
+              <button type="button" role="switch" aria-checked={isActive} onClick={() => void togglePublish(!isActive)} disabled={saving || collection?.status !== "APPROVED"} className={`relative h-7 w-12 shrink-0 rounded-full transition ${isActive ? "bg-[#D68B0E]" : "bg-[#D1D5DB]"} disabled:opacity-50`}>
+                <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${isActive ? "left-6" : "left-1"}`} />
+              </button>
+            </div>
+
+            <button type="button" onClick={() => void save()} disabled={saving} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#D68B0E] text-[14px] font-bold text-white shadow-sm disabled:opacity-60">
+              <span className="material-symbols-outlined text-[19px]">{saving ? "hourglass_top" : "cloud_upload"}</span>
+              {saving ? "Saving..." : !photos.length && collection ? "Remove Collection" : "Save Gallery"}
             </button>
-          </>
+          </div>
         )}
+
+        <p className="px-3 text-center text-[11px] leading-[1.55] text-[#858B95]">Maximum 3 images per supplier. New or edited galleries require admin approval before appearing publicly.</p>
       </div>
+
+      {productPickerIndex !== null && (
+        <div className="fixed inset-0 z-[90] flex items-end bg-black/45" onClick={() => setProductPickerIndex(null)}>
+          <div className="max-h-[75vh] w-full rounded-t-3xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-[15px] font-bold text-[#17181C]">Link an Existing Product</h3>
+              <button type="button" onClick={() => setProductPickerIndex(null)} aria-label="Close product picker"><span className="material-symbols-outlined text-[22px]">close</span></button>
+            </div>
+            <p className="py-2 text-[11.5px] text-[#6E685F]">Choose a different approved product for this collection image.</p>
+            <div className="overflow-y-auto">
+              {catalog.filter((product) => !links.some((link) => link.productId === product.id && link.imageUrl !== photos[productPickerIndex])).map((product) => (
+                <button key={product.id} type="button" onClick={() => {
+                  const photo = photos[productPickerIndex];
+                  setLinks((prev) => [...prev.filter((link) => link.imageUrl !== photo && link.productId !== product.id), { imageUrl: photo, productId: product.id }]);
+                  setProductPickerIndex(null);
+                }} className="flex min-h-[62px] w-full items-center gap-3 border-b border-[#F1F1F1] py-2 text-left">
+                  {product.imageUrl ? <img src={resolveMediaUrl(product.imageUrl)} alt="" className="h-11 w-11 rounded-lg object-cover" /> : <span className="material-symbols-outlined flex h-11 w-11 items-center justify-center rounded-lg bg-[#FFFAF2] text-[#D68B0E]">inventory_2</span>}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12.5px] font-bold text-[#17181C]">{product.name}</span>
+                    <span className="block text-[10.5px] text-[#6E685F]">{product.businessCategory || product.itemType || "Catalog product"}</span>
+                  </span>
+                  <span className="material-symbols-outlined text-[#9CA3AF]">chevron_right</span>
+                </button>
+              ))}
+              {!catalog.length && <p className="py-8 text-center text-[12px] text-[#6E685F]">No approved products found. Add and get a product approved in Product & Portfolio first.</p>}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

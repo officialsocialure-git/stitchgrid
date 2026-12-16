@@ -8,6 +8,7 @@ import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { paymentService } from "@/features/payments/payment.service";
 import { marketplaceService } from "@/services/marketplace.service";
 import { API_BASE_URL } from "@/constants";
+import SupplierMobilePaymentsView from "@/components/supplier/SupplierMobilePaymentsView";
 
 const PAYMENT_TOPICS = ["payment:created", "payment:updated", "payment:setup_updated", "order:updated"];
 
@@ -43,6 +44,8 @@ export default function PaymentsPage() {
   const [proofNotes, setProofNotes] = useState<Record<string, string>>({});
   const [rejectReasons, setRejectReasons] = useState<Record<string, string>>({});
   const [refundReasons, setRefundReasons] = useState<Record<string, string>>({});
+  const [supplierMobileTab, setSupplierMobileTab] = useState<"status" | "history">("status");
+  const [productionAmountDrafts, setProductionAmountDrafts] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     try {
@@ -180,7 +183,9 @@ export default function PaymentsPage() {
   const allOrders = dashboard?.orders || [];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <>
+    {isSupplier && <SupplierMobilePaymentsView />}
+    <div className={isSupplier ? "hidden md:block mx-auto max-w-7xl space-y-6" : "mx-auto max-w-7xl space-y-6"}>
       <header className="border-b border-slate-200 pb-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -270,5 +275,6 @@ export default function PaymentsPage() {
         </div>
       </section>
     </div>
+    </>
   );
 }

@@ -1,27 +1,35 @@
 "use client";
 
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { api } from "@/services/api";
 import { marketplaceService } from "@/services/marketplace.service";
+import { SOCKET_SERVER_URL } from "@/constants";
 
 export type SupplierSampleTab = "All" | "To Make" | "Sent" | "Waiting for Buyer" | "Approved";
 
 export interface SupplierSampleItem {
   id: string;
   productName: string;
+  supplierName: string;
   buyerName: string;
   orderId: string;
+  purchaseOrderId: string;
   sampleType: string;
   quantity: string;
   dueDate: string;
+  sentDate: string;
   rawDate: Date;
   status: "To Make" | "Sent" | "Waiting for Buyer" | "Approved";
+  backendStatus: string;
   fabric: string;
   color: string;
   sizes: string;
   finish: string;
   buyerNote: string;
+  rfqReferenceUrl: string;
   rawSample: any;
-  photos: { url: string; label: string }[];
+  photos: { url: string; label: string; filename?: string; size?: number }[];
 }
 
 interface SupplierSamplesViewProps {
@@ -30,1110 +38,1486 @@ interface SupplierSamplesViewProps {
   onRefresh: () => Promise<void> | void;
 }
 
+const SAMPLE_TYPE_FILTERS = ["Final Sample", "First Sample", "Color Sample", "Size Set", "Lab Dip"] as const;
+const SUPPLIER_STATUS_FILTERS: Exclude<SupplierSampleTab, "All">[] = [
+  "To Make",
+  "Sent",
+  "Waiting for Buyer",
+  "Approved",
+];
+
+function resolveSampleAssetUrl(url?: string | null): string {
+  if (!url) return "";
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  const origin = SOCKET_SERVER_URL.replace(/\/$/, "");
+  return `${origin}${url.startsWith("/") ? "" : "/"}${url}`;
+}
+
+function formatDayMonthYear(value?: string | Date | null): string {
+  if (!value) return "—";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = d.toLocaleString("en-US", { month: "short" });
+  const year = d.getFullYear();
+  return `${day}-${month}-${year}`;
+}
+
 export function SupplierSamplesView({
   samples,
   loading,
   onRefresh,
 }: SupplierSamplesViewProps) {
-  // Navigation: LIST view vs DETAILS view
+  const searchParams = useSearchParams();
+  const autoOpenedKeyRef = useRef("");
+
   const [selectedSampleId, setSelectedSampleId] = useState<string | null>(null);
-
-  // Tabs & Filters in LIST view
-  const [activeTab, setActiveTab] = useState<SupplierSampleTab>("All");
+  const [statusFilter, setStatusFilter] = useState<string[]>([]);
+  const [sampleTypeFilter, setSampleTypeFilter] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState<"newest" | "oldest">("newest");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sampleTypeFilter, setSampleTypeFilter] = useState("All");
-  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "dueDate">("newest");
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [draftActiveTab, setDraftActiveTab] = useState<SupplierSampleTab>("All");
-  const [draftSampleType, setDraftSampleType] = useState("All");
-  const [draftSortBy, setDraftSortBy] = useState<"newest" | "oldest" | "dueDate">("newest");
 
-  // State in DETAILS view
-  const [activeDetailsTab, setActiveDetailsTab] = useState<
-    "PHOTOS" | "DETAILS" | "BUYER_NOTE" | "FILES" | "HISTORY"
-  >("PHOTOS");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [draftStatusFilter, setDraftStatusFilter] = useState<string[]>([]);
+  const [draftTypeFilter, setDraftTypeFilter] = useState<string[]>([]);
+  const [draftSortBy, setDraftSortBy] = useState<"newest" | "oldest">("newest");
+
+  // Details tabs matching Mobile App: Sample Photos | Buyer Reference | Details | Buyer Note | Files | History
+  const [detailsTab, setDetailsTab] = useState<
+    "Sample Photos" | "Buyer Reference" | "Details" | "Buyer Note" | "Files" | "History"
+  >("Sample Photos");
+  const [localPhotos, setLocalPhotos] = useState<
+    { url: string; label: string; filename?: string; size?: number }[]
+  >([]);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
-  const [localPhotos, setLocalPhotos] = useState<{ url: string; label: string }[]>([]);
-  const [actionSuccessMsg, setActionSuccessMsg] = useState<string | null>(null);
-  const [submittingAction, setSubmittingAction] = useState(false);
+  const [imageViewerOpen, setImageViewerOpen] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState(0);
+
+  const [specsDraft, setSpecsDraft] = useState({
+    fabric: "",
+    color: "",
+    sizes: "",
+    finish: "",
+  });
+  const [samplePriceDraft, setSamplePriceDraft] = useState("");
+  const [supplierNoteDraft, setSupplierNoteDraft] = useState("");
+
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [feedbackBanner, setFeedbackBanner] = useState<{ type: "ok" | "err"; text: string } | null>(
+    null
+  );
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Tab Counts
-  const counts = useMemo(() => {
-    return {
-      All: samples.length,
-      "To Make": samples.filter((s) => s.status === "To Make").length,
-      Sent: samples.filter((s) => s.status === "Sent").length,
-      "Waiting for Buyer": samples.filter((s) => s.status === "Waiting for Buyer").length,
-      Approved: samples.filter((s) => s.status === "Approved").length,
+  const selectedSample = useMemo(
+    () => samples.find((s) => s.id === selectedSampleId) || null,
+    [samples, selectedSampleId]
+  );
+
+  // Sync URL deep-links (?sampleId=..., ?orderId=..., ?poNumber=...) cleanly once
+  const syncDetailsState = (sample: SupplierSampleItem) => {
+    setSelectedSampleId(sample.id);
+    setDetailsTab("Sample Photos");
+    setActivePhotoIndex(0);
+    setLocalPhotos(sample.photos?.length ? [...sample.photos] : []);
+    const spec = sample.rawSample?.parsedMeta?.specifications || {};
+    setSpecsDraft({
+      fabric: spec.fabric || (sample.fabric !== "Not provided" ? sample.fabric : ""),
+      color: spec.color || (sample.color !== "Not provided" ? sample.color : ""),
+      sizes: spec.sizes || (sample.sizes !== "Not provided" ? sample.sizes : ""),
+      finish: spec.finish || (sample.finish !== "Not provided" ? sample.finish : ""),
+    });
+    setSamplePriceDraft(String(sample.rawSample?.parsedMeta?.samplePrice ?? ""));
+    setSupplierNoteDraft(sample.rawSample?.supplierNote || "");
+    setFeedbackBanner(null);
+  };
+
+  useEffect(() => {
+    if (!samples.length) return;
+    const paramSampleId = searchParams.get("sampleId");
+    const paramOrderId = searchParams.get("orderId");
+    const paramPoNumber = searchParams.get("poNumber");
+    if (!paramSampleId && !paramOrderId && !paramPoNumber) return;
+
+    const match = samples.find(
+      (s) =>
+        (paramSampleId && s.id === paramSampleId) ||
+        (paramOrderId && s.purchaseOrderId === paramOrderId) ||
+        (paramPoNumber &&
+          s.orderId.toLowerCase() === paramPoNumber.replace(/^SG-/i, "").toLowerCase())
+    );
+    const key = match ? `${paramSampleId || paramOrderId || paramPoNumber}:${match.id}` : "";
+    if (match && autoOpenedKeyRef.current !== key) {
+      autoOpenedKeyRef.current = key;
+      syncDetailsState(match);
+    }
+  }, [samples, searchParams]);
+
+  // Keep selected Sample refreshed when samples update from backend
+  useEffect(() => {
+    if (!selectedSample) return;
+    const spec = selectedSample.rawSample?.parsedMeta?.specifications || {};
+    setSamplePriceDraft(String(selectedSample.rawSample?.parsedMeta?.samplePrice ?? ""));
+    if (!supplierNoteDraft && selectedSample.rawSample?.supplierNote) {
+      setSupplierNoteDraft(selectedSample.rawSample.supplierNote);
+    }
+    if (spec.fabric || spec.color || spec.sizes || spec.finish) {
+      setSpecsDraft((curr) => ({
+        fabric: curr.fabric || spec.fabric || "",
+        color: curr.color || spec.color || "",
+        sizes: curr.sizes || spec.sizes || "",
+        finish: curr.finish || spec.finish || "",
+      }));
+    }
+  }, [selectedSample]);
+
+  useEffect(() => {
+    if (!filterOpen && !imageViewerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setFilterOpen(false);
+        setImageViewerOpen(false);
+      }
     };
-  }, [samples]);
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [filterOpen, imageViewerOpen]);
 
-  // Filtered & Sorted Samples
-  const filteredSamples = useMemo(() => {
-    return samples
+  const visibleSamples = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return [...samples]
       .filter((s) => {
-        // Tab filter
-        if (activeTab !== "All" && s.status !== activeTab) return false;
-
-        // Sample Type dropdown filter
+        if (q) {
+          const hit = [s.productName, s.buyerName, s.orderId, s.sampleType, s.quantity, s.fabric]
+            .some((v) => String(v || "").toLowerCase().includes(q));
+          if (!hit) return false;
+        }
         if (
-          sampleTypeFilter !== "All" &&
-          !s.sampleType.toLowerCase().includes(sampleTypeFilter.toLowerCase())
+          sampleTypeFilter.length > 0 &&
+          !sampleTypeFilter.some((t) => s.sampleType.toLowerCase().includes(t.toLowerCase()))
         ) {
           return false;
         }
-
-        // Search Query
-        if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase().trim();
-          const match =
-            s.productName.toLowerCase().includes(q) ||
-            s.buyerName.toLowerCase().includes(q) ||
-            s.orderId.toLowerCase().includes(q) ||
-            s.sampleType.toLowerCase().includes(q) ||
-            s.fabric.toLowerCase().includes(q);
-          if (!match) return false;
+        if (statusFilter.length > 0 && !statusFilter.includes(s.status)) {
+          return false;
         }
-
         return true;
       })
-      .sort((a, b) => {
-        if (sortBy === "oldest") {
-          return a.rawDate.getTime() - b.rawDate.getTime();
-        }
-        if (sortBy === "dueDate") {
-          return a.dueDate.localeCompare(b.dueDate);
-        }
-        return b.rawDate.getTime() - a.rawDate.getTime();
-      });
-  }, [samples, activeTab, sampleTypeFilter, searchQuery, sortBy]);
+      .sort((a, b) =>
+        sortBy === "newest"
+          ? b.rawDate.getTime() - a.rawDate.getTime()
+          : a.rawDate.getTime() - b.rawDate.getTime()
+      );
+  }, [samples, searchQuery, sampleTypeFilter, statusFilter, sortBy]);
 
-  // Selected Sample object for Details view
-  const selectedSample = useMemo(() => {
-    return samples.find((s) => s.id === selectedSampleId) || null;
-  }, [samples, selectedSampleId]);
-  const selectedMeta = selectedSample?.rawSample?.parsedMeta || {};
-  const selectedSpecs = selectedMeta.specifications || {};
-  const selectedFiles = Array.isArray(selectedSample?.rawSample?.files)
-    ? selectedSample.rawSample.files
-    : Array.isArray(selectedMeta.files) ? selectedMeta.files : [];
-  const selectedHistory = Array.isArray(selectedSample?.rawSample?.history)
-    ? selectedSample.rawSample.history
-    : Array.isArray(selectedMeta.history) ? selectedMeta.history : [];
+  const activeFilterCount = statusFilter.length + sampleTypeFilter.length + (sortBy !== "newest" ? 1 : 0);
 
-  const [uploadingPhotos, setUploadingPhotos] = useState(false);
-
-  useEffect(() => {
-    if (!isFilterOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsFilterOpen(false);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isFilterOpen]);
-
-  const openFilters = () => {
-    setDraftActiveTab(activeTab);
-    setDraftSampleType(sampleTypeFilter);
+  const handleOpenFilter = () => {
+    setDraftStatusFilter(statusFilter);
+    setDraftTypeFilter(sampleTypeFilter);
     setDraftSortBy(sortBy);
-    setIsFilterOpen(true);
+    setFilterOpen(true);
   };
 
-  const applyFilters = () => {
-    setActiveTab(draftActiveTab);
-    setSampleTypeFilter(draftSampleType);
-    setSortBy(draftSortBy);
-    setIsFilterOpen(false);
-  };
-
-  const clearFilters = () => {
-    setDraftActiveTab("All");
-    setDraftSampleType("All");
-    setDraftSortBy("newest");
-  };
-
-  // Synchronize local photos when entering Details view
-  const handleOpenDetails = (sample: SupplierSampleItem) => {
-    setSelectedSampleId(sample.id);
-    setActiveDetailsTab("PHOTOS");
-    setActivePhotoIndex(0);
-    setLocalPhotos(
-      sample.photos && sample.photos.length > 0
-        ? [...sample.photos]
-        : []
-    );
-  };
-
-  // Quick Action: Mark Ready on List row
-  const handleMarkReady = async (sampleId: string) => {
-    const sampleToSubmit = samples.find((sample) => sample.id === sampleId);
-    if (!sampleToSubmit?.photos?.length) {
-      alert("Upload at least one sample photo before submitting to the buyer.");
-      return;
-    }
-    try {
-      setSubmittingAction(true);
-      await marketplaceService.updateSample(sampleId, "DISPATCHED", {
-        supplierNote: "Sample marked as ready and dispatched to buyer."
-      });
-      setActionSuccessMsg("Sample marked as ready and dispatched to buyer!");
-      setTimeout(() => setActionSuccessMsg(null), 4000);
-      await onRefresh();
-    } catch (err: any) {
-      console.error("Failed to mark sample as ready:", err);
-      alert(err?.message || "Failed to update sample.");
-    } finally {
-      setSubmittingAction(false);
-    }
-  };
-
-  // Action: Save as Draft
-  const handleSaveDraft = async () => {
-    if (!selectedSample) return;
-    try {
-      setSubmittingAction(true);
-      await marketplaceService.updateSample(selectedSample.id, undefined, {
-        photos: localPhotos,
-        supplierNote: `Sample draft photos (${localPhotos.length} views) saved.`,
-      });
-      setActionSuccessMsg("Draft saved successfully with updated sample photos!");
-      setTimeout(() => setActionSuccessMsg(null), 4000);
-      await onRefresh();
-    } catch (err: any) {
-      console.error("Failed to save draft:", err);
-      alert(err?.message || "Failed to save draft.");
-    } finally {
-      setSubmittingAction(false);
-    }
-  };
-
-  // Action: Submit to Buyer in Details view
-  const handleSubmitToBuyer = async () => {
-    if (!selectedSample) return;
-    try {
-      setSubmittingAction(true);
-      if (localPhotos.length === 0) {
-        alert("Upload at least one sample photo before submitting to the buyer.");
-        return;
-      }
-      await marketplaceService.updateSample(selectedSample.id, "DISPATCHED", {
-        photos: localPhotos,
-        supplierNote: `Sample prototype (${localPhotos.length} photos) submitted to buyer for approval.`,
-      });
-      setActionSuccessMsg("Sample prototype and photos submitted to buyer for approval!");
-      setTimeout(() => setActionSuccessMsg(null), 4000);
-      await onRefresh();
-    } catch (err: any) {
-      console.error("Failed to submit sample:", err);
-      alert(err?.message || "Failed to submit sample.");
-    } finally {
-      setSubmittingAction(false);
-    }
-  };
-
-  // Delete a photo from the local list
-  const handleDeletePhoto = (idxToDelete: number) => {
-    setLocalPhotos((prev) => {
-      const next = prev.filter((_, i) => i !== idxToDelete);
-      if (activePhotoIndex >= next.length) {
-        setActivePhotoIndex(Math.max(0, next.length - 1));
-      }
-      return next;
-    });
-    setActionSuccessMsg("Photo removed. Click 'Save as Draft' or 'Submit to Buyer' to persist changes.");
-    setTimeout(() => setActionSuccessMsg(null), 3000);
-  };
-
-  // Upload handler for photos (real persistent upload to backend)
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (!files || files.length === 0) return;
+    if (!files || !files.length || !selectedSample) return;
+    const room = Math.max(0, 10 - localPhotos.length);
+    if (room === 0) {
+      setFeedbackBanner({ type: "err", text: "You can upload up to 10 sample photos." });
+      return;
+    }
 
-    const labels = ["Front View", "Back View", "Fabric Texture", "Close-up", "Stitching Detail", "Neckline", "Label / Wash Care"];
+    const labels = ["Front View", "Back View", "Fabric Texture", "Stitching Detail", "Close-up", "Label"];
     setUploadingPhotos(true);
+    setFeedbackBanner(null);
 
     try {
-      const fileArr = Array.from(files);
-      const uploaded: { url: string; label: string }[] = [];
-
-      for (let idx = 0; idx < fileArr.length; idx++) {
-        const file = fileArr[idx];
-        const label = labels[(localPhotos.length + idx) % labels.length];
-
+      const slice = Array.from(files).slice(0, room);
+      const uploaded: { url: string; label: string; filename?: string }[] = [];
+      for (let i = 0; i < slice.length; i += 1) {
+        const file = slice[i];
         const dataUrl = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = reject;
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => reject(new Error(`Unable to read ${file.name}`));
           reader.readAsDataURL(file);
         });
-
+        const label = labels[(localPhotos.length + i) % labels.length];
         const res = await marketplaceService.uploadFile(file.name, dataUrl, label);
         if (res?.url) {
-          uploaded.push({ url: res.url, label: res.label || label });
+          uploaded.push({
+            url: resolveSampleAssetUrl(res.url),
+            label: res.label || label,
+            filename: res.filename || file.name,
+          });
         }
       }
-
-      setLocalPhotos((prev) => [...prev, ...uploaded]);
-      setActionSuccessMsg(`${fileArr.length} photo(s) uploaded! Click 'Save as Draft' or 'Submit to Buyer' to save.`);
-      setTimeout(() => setActionSuccessMsg(null), 4000);
-    } catch (err: any) {
-      console.error("Photo upload error:", err);
-      alert(err?.message || "Failed to upload photo(s).");
+      setLocalPhotos((curr) => {
+        const next = [...curr, ...uploaded].slice(0, 10);
+        if (uploaded.length) setActivePhotoIndex(Math.min(9, next.length - 1));
+        return next;
+      });
+      setFeedbackBanner({
+        type: "ok",
+        text: `${uploaded.length} photo(s) added. Tap Save as Draft or Submit to Buyer to save.`,
+      });
+    } catch (err) {
+      setFeedbackBanner({
+        type: "err",
+        text: err instanceof Error ? err.message : "Unable to upload sample photos.",
+      });
     } finally {
       setUploadingPhotos(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
-  // Status Badge Component
-  const renderStatusBadge = (status: SupplierSampleItem["status"]) => {
-    switch (status) {
-      case "To Make":
-        return (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100/90 text-amber-800 border border-amber-200 shadow-2xs">
-            To Make
-          </span>
-        );
-      case "Sent":
-        return (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200 shadow-2xs">
-            Sent
-          </span>
-        );
-      case "Waiting for Buyer":
-        return (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#F8E0C8] text-[#D68B0E] border border-[#E9DCCB] shadow-2xs">
-            Waiting for Buyer
-          </span>
-        );
-      case "Approved":
-        return (
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-2xs">
-            <span className="material-symbols-outlined text-[13px]">check</span>
-            <span>Approved</span>
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200">
-            {status}
-          </span>
-        );
+  const handleSaveDraft = async () => {
+    if (!selectedSample) return;
+    setSubmitting(true);
+    setFeedbackBanner(null);
+    try {
+      await api.patch(`/samples/${encodeURIComponent(selectedSample.id)}`, {
+        photos: localPhotos.map((p) => ({ url: p.url, label: p.label || "Sample Photo" })),
+        specifications: specsDraft,
+      });
+      await onRefresh();
+      setFeedbackBanner({
+        type: "ok",
+        text: "Draft saved. Sample photos and specifications have been saved.",
+      });
+    } catch (err) {
+      setFeedbackBanner({
+        type: "err",
+        text: err instanceof Error ? err.message : "Unable to save draft.",
+      });
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  // =========================================================================
-  // VIEW MODE 2: SAMPLE DETAILS PAGE (Opened on "View Details")
-  // =========================================================================
+  const handleSubmitToBuyer = async () => {
+    if (!selectedSample) return;
+    if (!localPhotos.length) {
+      setFeedbackBanner({
+        type: "err",
+        text: "Upload at least one sample photo before submitting to the buyer.",
+      });
+      return;
+    }
+    setSubmitting(true);
+    setFeedbackBanner(null);
+    try {
+      await api.patch(`/samples/${encodeURIComponent(selectedSample.id)}`, {
+        status: "DISPATCHED",
+        photos: localPhotos.map((p) => ({ url: p.url, label: p.label || "Sample Photo" })),
+        specifications: specsDraft,
+        supplierNote: "Sample photos submitted to buyer for review.",
+      });
+      await onRefresh();
+      setSelectedSampleId(null);
+    } catch (err) {
+      setFeedbackBanner({
+        type: "err",
+        text: err instanceof Error ? err.message : "Unable to submit sample to buyer.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSetSamplePrice = async () => {
+    if (!selectedSample) return;
+    const price = Number(samplePriceDraft);
+    if (!Number.isFinite(price) || price <= 0) {
+      setFeedbackBanner({ type: "err", text: "Enter a sample price greater than zero." });
+      return;
+    }
+    setSubmitting(true);
+    setFeedbackBanner(null);
+    try {
+      await api.patch(`/samples/${encodeURIComponent(selectedSample.id)}`, { samplePrice: price });
+      await onRefresh();
+      setFeedbackBanner({
+        type: "ok",
+        text: "Sample price saved. Buyer has been notified that sample payment is due.",
+      });
+    } catch (err) {
+      setFeedbackBanner({
+        type: "err",
+        text: err instanceof Error ? err.message : "Unable to set sample price.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSaveSupplierNote = async () => {
+    if (!selectedSample) return;
+    setSubmitting(true);
+    setFeedbackBanner(null);
+    try {
+      await api.patch(`/samples/${encodeURIComponent(selectedSample.id)}`, {
+        supplierNote: supplierNoteDraft.trim(),
+      });
+      await onRefresh();
+      setFeedbackBanner({ type: "ok", text: "Your supplier note has been saved for the buyer." });
+    } catch (err) {
+      setFeedbackBanner({
+        type: "err",
+        text: err instanceof Error ? err.message : "Unable to save note.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const renderStatusPill = (status: SupplierSampleItem["status"]) => {
+    if (status === "Approved") {
+      return (
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#B6E0CB] bg-[#E8F6EF] px-2.5 py-[3px] text-[11px] font-bold text-[#008F55]">
+          <svg viewBox="0 0 24 24" className="h-[13px] w-[13px]" fill="none" aria-hidden="true">
+            <path
+              d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z"
+              fill="#008F55"
+            />
+          </svg>
+          <span>Approved</span>
+        </span>
+      );
+    }
+    if (status === "Sent") {
+      return (
+        <span className="inline-flex shrink-0 items-center rounded-full border border-[#C9D9F0] bg-[#EAF2FF] px-2.5 py-[3px] text-[11px] font-bold text-[#2457A6]">
+          Sent
+        </span>
+      );
+    }
+    if (status === "Waiting for Buyer") {
+      return (
+        <span className="inline-flex shrink-0 items-center rounded-full border border-[#F8E0C8] bg-[#FDF6EA] px-2.5 py-[3px] text-[11px] font-bold text-[#D68B0E]">
+          Waiting for Buyer
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex shrink-0 items-center rounded-full border border-[#F1E1A5] bg-[#FFF8E7] px-2.5 py-[3px] text-[11px] font-bold text-[#A85A00]">
+        To Make
+      </span>
+    );
+  };
+
+  const frameClass =
+    "-mx-4 -mt-4 sm:-mx-6 lg:mx-auto lg:mt-2 lg:w-full lg:max-w-[516px] lg:rounded-2xl lg:border lg:border-[#E9DCCB] lg:shadow-sm bg-[#FDFCF8] min-h-[calc(100dvh-118px)] lg:min-h-[760px] pb-24 lg:pb-8 text-[#17181C]";
+
+  /* ------------------------------------------------------------------------ */
+  /* Screen 2: Sample Details View                                            */
+  /* ------------------------------------------------------------------------ */
   if (selectedSample) {
-    const activePhoto = localPhotos[activePhotoIndex] || localPhotos[0] || {
-      url: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80",
-      label: "Sample View",
-    };
+    const heroPhoto =
+      localPhotos[activePhotoIndex] ||
+      localPhotos[0] ||
+      (selectedSample.rfqReferenceUrl
+        ? { url: selectedSample.rfqReferenceUrl, label: "Buyer Reference" }
+        : null);
+    const meta = selectedSample.rawSample?.parsedMeta || {};
+    const specs = meta.specifications || {};
+    const rawFiles: any[] = [
+      ...(Array.isArray(selectedSample.rawSample?.files) ? selectedSample.rawSample.files : []),
+      ...(Array.isArray(selectedSample.photos) ? selectedSample.photos : []),
+    ];
+    const historyEntries: any[] = Array.isArray(selectedSample.rawSample?.history)
+      ? [...selectedSample.rawSample.history].reverse()
+      : [];
+    const agreedSamplePrice = Number(meta.samplePrice || 0);
+    const samplePaymentStatus = meta.samplePaymentStatus
+      ? String(meta.samplePaymentStatus).replaceAll("_", " ")
+      : "";
+    const buyerFeedbackText = selectedSample.rawSample?.buyerFeedback;
 
     return (
-      <div className="space-y-6 max-w-7xl mx-auto pb-12 animate-fade-in">
-        {/* Success Alert */}
-        {actionSuccessMsg && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center justify-between shadow-xs animate-fade-in">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-emerald-600">check_circle</span>
-              <span>{actionSuccessMsg}</span>
-            </div>
-            <button onClick={() => setActionSuccessMsg(null)} className="text-emerald-600 hover:text-emerald-800 p-1">
-              <span className="material-symbols-outlined text-[18px]">close</span>
-            </button>
-          </div>
-        )}
-
-        {/* Top Header: ← Sample Details and Status Badge */}
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+      <section className={frameClass}>
+        {/* Subheader: <- Sample Details + Status Badge */}
+        <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
           <button
             type="button"
-            onClick={() => setSelectedSampleId(null)}
-            className="inline-flex items-center gap-2 font-sans font-extrabold text-xl sm:text-2xl text-slate-900 hover:text-[#D68B0E] transition-colors group"
+            onClick={() => {
+              setSelectedSampleId(null);
+              setFeedbackBanner(null);
+            }}
+            className="flex items-center gap-2 text-[#17181C] active:opacity-75"
           >
-            <span className="material-symbols-outlined text-[24px] text-slate-600 group-hover:text-[#D68B0E] transition-transform group-hover:-translate-x-1">
-              arrow_back
-            </span>
-            <span>Sample Details</span>
+            <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" aria-hidden="true">
+              <path
+                d="M20 11H7.83L13.42 5.41L12 4L4 12L12 20L13.41 18.59L7.83 13H20V11Z"
+                fill="#17181C"
+              />
+            </svg>
+            <span className="text-[18px] font-black tracking-tight">Sample Details</span>
           </button>
 
-          <div>{renderStatusBadge(selectedSample.status)}</div>
+          {renderStatusPill(selectedSample.status)}
         </div>
 
-        {/* Split Columns Layout (Matches Reference Image Bottom Half) */}
-        <div className="flex flex-col lg:flex-row items-start gap-6">
-          {/* ------------------------------------------------------------- */}
-          {/* Main / Left Column (Hero Card + Tabs + Upload Zone + Actions)  */}
-          {/* ------------------------------------------------------------- */}
-          <div className="flex-1 min-w-0 w-full space-y-5">
-            {/* Top Card: Image Carousel & Product Summary */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col sm:flex-row items-center sm:items-start gap-6">
-              {/* Image Carousel / Viewer */}
-              <div className="relative w-48 h-48 sm:w-56 sm:h-56 bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 group">
-                <img
-                  src={activePhoto.url}
-                  alt={selectedSample.productName}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        <div className="px-3.5 space-y-3">
+          {feedbackBanner && (
+            <div
+              className={`rounded-xl border p-3 text-[12px] font-semibold flex items-center justify-between gap-2 ${
+                feedbackBanner.type === "ok"
+                  ? "border-[#B6E0CB] bg-[#E8F6EF] text-[#008F55]"
+                  : "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
+              }`}
+            >
+              <span>{feedbackBanner.text}</span>
+              <button
+                type="button"
+                onClick={() => setFeedbackBanner(null)}
+                aria-label="Dismiss message"
+                className="text-current opacity-70"
+              >
+                ×
+              </button>
+            </div>
+          )}
+
+          {/* Top Product Summary & Hero Photo Carousel Card */}
+          <div className="rounded-[18px] border border-[#E9DCCB] bg-white p-3 space-y-2.5 shadow-[0_2px_8px_rgba(23,24,28,0.04)]">
+            <div className="relative flex h-[178px] w-full items-center justify-center overflow-hidden rounded-[12px] bg-[#17181C]">
+              {heroPhoto ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (localPhotos.length) {
+                      setViewerIndex(activePhotoIndex);
+                      setImageViewerOpen(true);
+                    }
+                  }}
+                  aria-label="Open full screen sample photo"
+                  className="h-full w-full flex items-center justify-center"
+                >
+                  <img
+                    src={heroPhoto.url}
+                    alt={selectedSample.productName}
+                    className="h-full w-full object-contain"
+                  />
+                </button>
+              ) : (
+                <div className="flex flex-col items-center justify-center gap-1 text-center text-[#8F877D]">
+                  <span className="material-symbols-outlined text-[34px]">checkroom</span>
+                  <span className="text-[14px] font-bold text-[#FDFCF8]">Sample View (0/0)</span>
+                  <span className="text-[11.5px]">Photos pending from supplier</span>
+                </div>
+              )}
+
+              {localPhotos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous sample photo"
+                    onClick={() =>
+                      setActivePhotoIndex((i) => (i - 1 + localPhotos.length) % localPhotos.length)
+                    }
+                    className="absolute left-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white"
+                  >
+                    <span className="material-symbols-outlined text-[22px]">chevron_left</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next sample photo"
+                    onClick={() => setActivePhotoIndex((i) => (i + 1) % localPhotos.length)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white"
+                  >
+                    <span className="material-symbols-outlined text-[22px]">chevron_right</span>
+                  </button>
+                </>
+              )}
+
+              {heroPhoto && (
+                <div className="pointer-events-none absolute inset-x-2.5 bottom-2 rounded-[9px] bg-black/65 py-1 text-center text-[11.5px] font-bold text-white">
+                  {heroPhoto.label || "Supplier Sample"} (
+                  {localPhotos.length ? `${activePhotoIndex + 1}/${localPhotos.length}` : "1/1"})
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-start justify-between gap-2 pt-0.5">
+              <h2 className="text-[16px] font-extrabold leading-snug text-[#17181C]">
+                {selectedSample.productName}
+              </h2>
+              {renderStatusPill(selectedSample.status)}
+            </div>
+
+            <div className="space-y-1.5 text-[12px] text-[#3F3D39]">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[16px] text-[#5C5852]">factory</span>
+                <span>
+                  Supplier: <strong className="font-bold text-[#17181C]">{selectedSample.supplierName}</strong>
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[16px] text-[#5C5852]">person</span>
+                <span>
+                  Buyer: <strong className="font-bold text-[#17181C]">{selectedSample.buyerName}</strong>
+                </span>
+                <svg viewBox="0 0 24 24" className="h-[14px] w-[14px] shrink-0" fill="none" aria-hidden="true">
+                  <path
+                    d="M23 12L20.56 9.21L20.9 5.52L17.29 4.7L15.4 1.5L12 2.96L8.6 1.5L6.71 4.69L3.1 5.5L3.44 9.2L1 12L3.44 14.79L3.1 18.49L6.71 19.31L8.6 22.5L12 21.03L15.4 22.49L17.29 19.3L20.9 18.48L20.56 14.79L23 12ZM10.09 16.72L6.29 12.91L7.77 11.43L10.09 13.76L15.94 7.89L17.42 9.37L10.09 16.72Z"
+                    fill="#D68B0E"
+                  />
+                </svg>
+              </div>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-0.5">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[15px] text-[#5C5852]">receipt_long</span>
+                  <strong className="font-bold text-[#17181C]">{selectedSample.orderId}</strong>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[15px] text-[#5C5852]">inventory_2</span>
+                  <span>
+                    Qty: <strong className="font-bold text-[#17181C]">{selectedSample.quantity}</strong>
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[15px] text-[#5C5852]">sell</span>
+                  <strong className="font-bold text-[#17181C]">{selectedSample.sampleType}</strong>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[15px] text-[#5C5852]">calendar_month</span>
+                  <strong className="font-bold text-[#17181C]">{selectedSample.dueDate}</strong>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 pt-0.5">
+                <span className="material-symbols-outlined text-[15px] text-[#5C5852]">send</span>
+                <span>
+                  Sent on: <strong className="font-bold text-[#17181C]">{selectedSample.sentDate}</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* 6-Tab Selector Grid matching reference screenshot */}
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                { key: "Sample Photos", icon: "photo_library" },
+                { key: "Buyer Reference", icon: "layers" },
+                { key: "Details", icon: "info" },
+                { key: "Buyer Note", icon: "chat_bubble" },
+                { key: "Files", icon: "attach_file" },
+                { key: "History", icon: "history" },
+              ] as const
+            ).map((t) => {
+              const active = detailsTab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setDetailsTab(t.key)}
+                  className={`flex min-h-[36px] items-center justify-center gap-1 rounded-[9px] border px-2 py-1.5 text-[11px] font-bold transition ${
+                    active
+                      ? "border-[#D68B0E] bg-[#D68B0E] text-white shadow-xs"
+                      : "border-[#E9DCCB] bg-white text-[#17181C]"
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[14px]">{t.icon}</span>
+                  <span className="truncate">{t.key}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tab 1: Sample Photos */}
+          {detailsTab === "Sample Photos" && (
+            <div className="space-y-3">
+              <div className="rounded-[18px] border border-[#E9DCCB] bg-white p-3.5 space-y-2.5 shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[19px] text-[#D68B0E]">upload</span>
+                  <h3 className="text-[14.5px] font-extrabold text-[#17181C]">Upload Sample Photos</h3>
+                </div>
+                <p className="text-[11.5px] leading-relaxed text-[#5C5852]">
+                  Add clear photos of the sample (front, back, fabric, close-up, etc.). JPG or PNG, up to 10 photos.
+                </p>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={handlePhotoUpload}
                 />
 
-                {/* Prev Arrow */}
-                {localPhotos.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActivePhotoIndex((prev) => (prev > 0 ? prev - 1 : localPhotos.length - 1));
-                    }}
-                    className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 text-slate-700 shadow-md flex items-center justify-center hover:bg-white transition-all"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">chevron_left</span>
-                  </button>
-                )}
-
-                {/* Next Arrow */}
-                {localPhotos.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActivePhotoIndex((prev) => (prev < localPhotos.length - 1 ? prev + 1 : 0));
-                    }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 text-slate-700 shadow-md flex items-center justify-center hover:bg-white transition-all"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">chevron_right</span>
-                  </button>
-                )}
-
-                {/* Photo Angle Tag */}
-                <div className="absolute bottom-2 left-2 right-2 px-2 py-0.5 rounded-lg bg-black/60 backdrop-blur-xs text-white text-[10px] font-semibold text-center truncate">
-                  {activePhoto.label} ({activePhotoIndex + 1}/{localPhotos.length})
-                </div>
-              </div>
-
-              {/* Product Info & Specs */}
-              <div className="flex-1 min-w-0 space-y-3">
-                <h2 className="font-sans font-extrabold text-xl sm:text-2xl text-slate-900 leading-tight">
-                  {selectedSample.productName}
-                </h2>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-xs text-slate-600">
-                  <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[16px] text-slate-400">business</span>
-                    <span>
-                      Buyer: <strong className="font-semibold text-slate-800">{selectedSample.buyerName}</strong>
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[16px] text-slate-400">inventory_2</span>
-                    <span>
-                      Quantity: <strong className="font-semibold text-slate-800">{selectedSample.quantity}</strong>
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 font-mono">
-                    <span className="material-symbols-outlined text-[16px] text-slate-400">receipt_long</span>
-                    <span>
-                      Order ID: <strong className="font-bold text-slate-800">{selectedSample.orderId}</strong>
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[16px] text-slate-400">calendar_today</span>
-                    <span>
-                      Due Date: <strong className="font-semibold text-slate-800">{selectedSample.dueDate}</strong>
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[16px] text-slate-400">label</span>
-                    <span>
-                      Sample Type: <strong className="font-semibold text-slate-800">{selectedSample.sampleType}</strong>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Tabs Row under Hero Card */}
-            <div className="border-b border-slate-200">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm">
                 <button
                   type="button"
-                  onClick={() => setActiveDetailsTab("PHOTOS")}
-                  className={`pb-2.5 font-bold transition-all border-b-2 whitespace-nowrap ${
-                    activeDetailsTab === "PHOTOS"
-                      ? "text-[#D68B0E] border-[#D68B0E]"
-                      : "text-slate-500 hover:text-slate-800 border-transparent"
-                  }`}
-                >
-                  Sample Photos
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveDetailsTab("DETAILS")}
-                  className={`pb-2.5 font-semibold transition-all border-b-2 whitespace-nowrap ${
-                    activeDetailsTab === "DETAILS"
-                      ? "text-[#D68B0E] border-[#D68B0E]"
-                      : "text-slate-500 hover:text-slate-800 border-transparent"
-                  }`}
-                >
-                  Details
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveDetailsTab("BUYER_NOTE")}
-                  className={`pb-2.5 font-semibold transition-all border-b-2 whitespace-nowrap ${
-                    activeDetailsTab === "BUYER_NOTE"
-                      ? "text-[#D68B0E] border-[#D68B0E]"
-                      : "text-slate-500 hover:text-slate-800 border-transparent"
-                  }`}
-                >
-                  Buyer Note
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveDetailsTab("FILES")}
-                  className={`pb-2.5 font-semibold transition-all border-b-2 whitespace-nowrap ${
-                    activeDetailsTab === "FILES"
-                      ? "text-[#D68B0E] border-[#D68B0E]"
-                      : "text-slate-500 hover:text-slate-800 border-transparent"
-                  }`}
-                >
-                  Files ({selectedFiles.length})
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveDetailsTab("HISTORY")}
-                  className={`pb-2.5 font-semibold transition-all border-b-2 whitespace-nowrap ${
-                    activeDetailsTab === "HISTORY"
-                      ? "text-[#D68B0E] border-[#D68B0E]"
-                      : "text-slate-500 hover:text-slate-800 border-transparent"
-                  }`}
-                >
-                  History
-                </button>
-              </div>
-            </div>
-
-            {/* TAB CONTENT 1: Sample Photos & Upload Box */}
-            {activeDetailsTab === "PHOTOS" && (
-              <div className="space-y-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
-                <div>
-                  <h3 className="font-sans font-extrabold text-base text-slate-900">Upload Sample Photos</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Add clear photos of the sample (front, back, fabric, close-up, etc.).
-                  </p>
-                </div>
-
-                {/* Drag & Drop Upload Zone (Matches Reference Image) */}
-                <div
+                  disabled={uploadingPhotos || localPhotos.length >= 10}
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-[#E9DCCB] hover:border-[#D68B0E] rounded-2xl p-6 sm:p-8 text-center bg-[#F8E0C8]/20 hover:bg-[#F8E0C8]/40 transition-all cursor-pointer flex flex-col items-center justify-center space-y-2"
+                  className="flex min-h-[112px] w-full flex-col items-center justify-center gap-1.5 rounded-[12px] border-[1.5px] border-dashed border-[#E9DCCB] bg-[#FDFCF8] p-4 text-center active:border-[#D68B0E] disabled:opacity-60"
                 >
-                  <div className="w-12 h-12 rounded-full bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center shadow-xs">
-                    <span className="material-symbols-outlined text-[26px]">cloud_upload</span>
-                  </div>
+                  <span className="material-symbols-outlined text-[30px] text-[#D68B0E]">
+                    {uploadingPhotos ? "hourglass_top" : "cloud_upload"}
+                  </span>
+                  <span className="text-[13.5px] font-extrabold text-[#17181C]">
+                    {uploadingPhotos ? "Uploading photos..." : "Choose Photos"}
+                  </span>
+                  <span className="text-[11.5px] text-[#5C5852]">Select images from your device</span>
+                </button>
 
-                  <p className="font-bold text-xs sm:text-sm text-slate-800">
-                    Drag &amp; drop photos here or click to upload
-                  </p>
-                  <p className="text-[11px] text-slate-500 font-medium">
-                    JPG, PNG • Max 10 MB per photo • Up to 10 photos
-                  </p>
-
-                  <button
-                    type="button"
-                    disabled={uploadingPhotos}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      fileInputRef.current?.click();
-                    }}
-                    className="mt-2 px-5 py-2 rounded-xl border border-[#E9DCCB] bg-white text-[#D68B0E] hover:bg-[#F8E0C8] text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 disabled:opacity-50"
-                  >
-                    {uploadingPhotos ? (
-                      <span className="w-4 h-4 border-2 border-[#D68B0E]/30 border-t-[#D68B0E] rounded-full animate-spin" />
-                    ) : (
-                      <span className="material-symbols-outlined text-[16px]">file_upload</span>
-                    )}
-                    <span>{uploadingPhotos ? "Uploading to Server..." : "Choose Photos"}</span>
-                  </button>
-
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={handlePhotoUpload}
-                  />
-                </div>
-
-                {/* Uploaded Photos Thumbnails Grid */}
-                {localPhotos.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/60 text-center text-xs text-slate-500">
-                    No photos uploaded yet. Select files above to preview front, back, fabric and close-up angles.
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {localPhotos.map((photo, idx) => (
-                      <div
-                        key={idx}
-                        onClick={() => setActivePhotoIndex(idx)}
-                        className={`group relative rounded-xl overflow-hidden border cursor-pointer p-1 transition-all ${
-                          activePhotoIndex === idx
-                            ? "border-[#D68B0E] ring-2 ring-[#D68B0E]/20 bg-[#F8E0C8]/40"
-                            : "border-slate-200 hover:border-slate-300"
-                        }`}
-                      >
-                        <img src={photo.url} alt={photo.label} className="w-full h-24 object-cover rounded-lg" />
-                        <span className="block text-[10px] font-bold text-slate-700 mt-1 truncate text-center">
-                          {photo.label}
-                        </span>
-
-                        {/* Delete Button */}
+                {localPhotos.length > 0 ? (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {localPhotos.map((photo, index) => (
+                      <div key={`${photo.url}-${index}`} className="relative">
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeletePhoto(idx);
-                          }}
-                          className="absolute top-2 right-2 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
-                          title="Delete photo"
+                          onClick={() => setActivePhotoIndex(index)}
+                          aria-label={`Select sample photo ${index + 1}`}
+                          className={`block h-[66px] w-[66px] overflow-hidden rounded-[9px] bg-[#FDFCF8] ${
+                            activePhotoIndex === index
+                              ? "border-[2.5px] border-[#D68B0E]"
+                              : "border border-[#E9DCCB]"
+                          }`}
+                        >
+                          <img
+                            src={photo.url}
+                            alt={photo.label || `Sample ${index + 1}`}
+                            className="h-full w-full object-contain"
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setLocalPhotos((curr) => {
+                              const next = curr.filter((_, i) => i !== index);
+                              if (activePhotoIndex >= next.length) {
+                                setActivePhotoIndex(Math.max(0, next.length - 1));
+                              }
+                              return next;
+                            })
+                          }
+                          aria-label={`Remove sample photo ${index + 1}`}
+                          className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-[#E9DCCB] bg-white text-[11px] font-bold text-[#B42318] shadow"
                         >
                           ×
                         </button>
                       </div>
                     ))}
                   </div>
-                )}
-
-                {/* Action Buttons: Save as Draft & Submit to Buyer (Matches Reference Image) */}
-                <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-end gap-3">
-                  <button
-                    type="button"
-                    onClick={handleSaveDraft}
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm transition-all"
-                  >
-                    Save as Draft
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={submittingAction}
-                    onClick={handleSubmitToBuyer}
-                    className="w-full sm:w-auto px-7 py-2.5 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">send</span>
-                    <span>{submittingAction ? "Submitting..." : "Submit to Buyer"}</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* TAB CONTENT 2: Details */}
-            {activeDetailsTab === "DETAILS" && (
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4 text-xs">
-                <h3 className="font-sans font-extrabold text-base text-slate-900">Technical Specifications</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="text-slate-400 font-medium">Fabric / Yarn Composition</span>
-                    <p className="font-bold text-slate-800">{selectedSpecs.fabric || "Not provided"}</p>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="text-slate-400 font-medium">Fabric Weight (GSM)</span>
-                    <p className="font-bold text-slate-800">{selectedSpecs.gsm || "Not provided"}</p>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="text-slate-400 font-medium">Dyeing &amp; Fastness</span>
-                    <p className="font-bold text-slate-800">{selectedSpecs.dyeing || "Not provided"}</p>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="text-slate-400 font-medium">Stitching Specs</span>
-                    <p className="font-bold text-slate-800">{selectedSpecs.stitching || "Not provided"}</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* TAB CONTENT 3: Buyer Note */}
-            {activeDetailsTab === "BUYER_NOTE" && (
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
-                <h3 className="font-sans font-extrabold text-base text-slate-900">Buyer Instructions &amp; Notes</h3>
-                <div className="p-4 rounded-xl bg-[#F8E0C8]/50 border border-[#E9DCCB] text-xs sm:text-sm text-slate-800 space-y-2">
-                  <p className="leading-relaxed font-medium">
-                    &ldquo;{selectedSample.buyerNote}&rdquo;
+                ) : (
+                  <p className="rounded-[9px] bg-[#FDFCF8] p-3 text-[12px] text-[#6E685F]">
+                    No photos uploaded yet. Select files above to preview front, back, fabric and close-up angles.
                   </p>
-                  <span className="text-[11px] text-slate-500 block">Received: {selectedSample.rawSample?.createdAt ? new Date(selectedSample.rawSample.createdAt).toLocaleDateString("en-IN") : "—"}</span>
+                )}
+              </div>
+
+              {/* Sample Specifications (Optional) */}
+              <div className="rounded-[18px] border border-[#E9DCCB] bg-white p-3.5 space-y-2.5 shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[19px] text-[#D68B0E]">deployed_code</span>
+                  <h3 className="text-[14.5px] font-extrabold text-[#17181C]">
+                    Sample Specifications (Optional)
+                  </h3>
+                </div>
+                <p className="text-[11.5px] text-[#5C5852]">
+                  Add the actual sample details so the buyer can review them.
+                </p>
+
+                <div className="space-y-2">
+                  <input
+                    type="text"
+                    value={specsDraft.fabric}
+                    onChange={(e) => setSpecsDraft((s) => ({ ...s, fabric: e.target.value }))}
+                    placeholder="Fabric (e.g. 100% cotton)"
+                    className="h-10 w-full rounded-[10px] border border-[#E9DCCB] bg-white px-3 text-[13px] text-[#17181C] outline-none placeholder:text-[#8F877D] focus:border-[#D68B0E]"
+                  />
+                  <input
+                    type="text"
+                    value={specsDraft.color}
+                    onChange={(e) => setSpecsDraft((s) => ({ ...s, color: e.target.value }))}
+                    placeholder="Color (e.g. Navy Blue)"
+                    className="h-10 w-full rounded-[10px] border border-[#E9DCCB] bg-white px-3 text-[13px] text-[#17181C] outline-none placeholder:text-[#8F877D] focus:border-[#D68B0E]"
+                  />
+                  <input
+                    type="text"
+                    value={specsDraft.sizes}
+                    onChange={(e) => setSpecsDraft((s) => ({ ...s, sizes: e.target.value }))}
+                    placeholder="Sizes (e.g. S, M, L, XL)"
+                    className="h-10 w-full rounded-[10px] border border-[#E9DCCB] bg-white px-3 text-[13px] text-[#17181C] outline-none placeholder:text-[#8F877D] focus:border-[#D68B0E]"
+                  />
+                  <input
+                    type="text"
+                    value={specsDraft.finish}
+                    onChange={(e) => setSpecsDraft((s) => ({ ...s, finish: e.target.value }))}
+                    placeholder="Finish (e.g. Bio-washed)"
+                    className="h-10 w-full rounded-[10px] border border-[#E9DCCB] bg-white px-3 text-[13px] text-[#17181C] outline-none placeholder:text-[#8F877D] focus:border-[#D68B0E]"
+                  />
                 </div>
               </div>
-            )}
 
-            {/* TAB CONTENT 4: Files */}
-            {activeDetailsTab === "FILES" && (
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
-                <h3 className="font-sans font-extrabold text-base text-slate-900">Attached Tech Pack &amp; Files</h3>
-                {selectedFiles.length > 0 ? selectedFiles.map((file: any, index: number) => (
-                  <a key={file.url || index} href={file.url} target="_blank" rel="noreferrer" className="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-lg bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center font-bold text-xs">
-                        {(file.mimeType || "").includes("pdf") ? "PDF" : "FILE"}
-                      </div>
-                      <div className="min-w-0">
-                        <span className="font-bold text-xs sm:text-sm text-slate-900 block truncate">{file.filename || file.label || "Sample attachment"}</span>
-                        <span className="text-[11px] text-slate-500">{file.size ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : "Uploaded attachment"}</span>
-                      </div>
-                    </div>
-                    <span className="material-symbols-outlined text-[20px] text-slate-500">download</span>
-                  </a>
-                )) : <p className="text-xs text-slate-500 rounded-xl border border-dashed border-slate-200 p-4 text-center">No files have been uploaded for this sample yet.</p>}
-              </div>
-            )}
-
-            {/* TAB CONTENT 5: History */}
-            {activeDetailsTab === "HISTORY" && (
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
-                <h3 className="font-sans font-extrabold text-base text-slate-900">Sample Activity History</h3>
-                {selectedHistory.length > 0 ? (
-                  <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 text-xs">
-                    {[...selectedHistory].reverse().map((event: any, index: number) => (
-                      <div key={event.createdAt || index} className="relative">
-                        <div className="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-[#D68B0E] ring-4 ring-[#F8E0C8]"></div>
-                        <span className="font-bold text-slate-900 block">{event.action || event.status || "Sample updated"}</span>
-                        {event.note && <span className="text-slate-600 block mt-1">{event.note}</span>}
-                        <span className="text-slate-500 text-[11px]">{event.createdAt ? new Date(event.createdAt).toLocaleString("en-IN") : "—"}{event.actorRole ? ` • ${event.actorRole}` : ""}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : <p className="text-xs text-slate-500 rounded-xl border border-dashed border-slate-200 p-4 text-center">No sample activity has been recorded yet.</p>}
-              </div>
-            )}
-          </div>
-
-          {/* ------------------------------------------------------------- */}
-          {/* Right Column: Sample Information Card (Matches Reference Image) */}
-          {/* ------------------------------------------------------------- */}
-          <div className="w-full lg:w-80 xl:w-96 shrink-0 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
-            <h3 className="font-sans font-extrabold text-base text-slate-900 pb-3 border-b border-slate-100">
-              Sample Information
-            </h3>
-
-            <div className="divide-y divide-slate-100 text-xs">
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Product</span>
-                <strong className="font-semibold text-slate-800 text-right truncate max-w-[180px]">
-                  {selectedSample.productName}
-                </strong>
-              </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Fabric</span>
-                <strong className="font-semibold text-slate-800 text-right truncate max-w-[180px]">
-                  {selectedSample.fabric}
-                </strong>
-              </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Color</span>
-                <strong className="font-semibold text-slate-800">{selectedSample.color}</strong>
-              </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Sizes</span>
-                <strong className="font-semibold text-slate-800">{selectedSample.sizes}</strong>
-              </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Finish</span>
-                <strong className="font-semibold text-slate-800">{selectedSample.finish}</strong>
-              </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Quantity</span>
-                <strong className="font-semibold text-slate-800">{selectedSample.quantity}</strong>
-              </div>
-
-              <div className="py-2.5 flex items-center justify-between font-mono">
-                <span className="text-slate-500 font-medium">Order ID</span>
-                <strong className="font-bold text-slate-800">{selectedSample.orderId}</strong>
-              </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Sample Type</span>
-                <strong className="font-semibold text-slate-800">{selectedSample.sampleType}</strong>
-              </div>
-
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Due Date</span>
-                <strong className="font-semibold text-slate-800">{selectedSample.dueDate}</strong>
+              {/* Save as Draft & Submit to Buyer Buttons */}
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={submitting || uploadingPhotos}
+                  onClick={() => void handleSaveDraft()}
+                  className="flex min-h-[46px] items-center justify-center rounded-[12px] border border-[#E9DCCB] bg-white text-[13.5px] font-extrabold text-[#D68B0E] active:bg-[#FDF6EA] disabled:opacity-60"
+                >
+                  {submitting ? "Saving..." : "Save as Draft"}
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting || uploadingPhotos}
+                  onClick={() => void handleSubmitToBuyer()}
+                  className="flex min-h-[46px] items-center justify-center rounded-[12px] bg-[#D68B0E] text-[13.5px] font-extrabold text-white shadow-xs active:opacity-85 disabled:opacity-60"
+                >
+                  {submitting ? "Submitting..." : "Submit to Buyer"}
+                </button>
               </div>
             </div>
-          </div>
+          )}
+
+          {/* Tab 2: Buyer Reference */}
+          {detailsTab === "Buyer Reference" && (
+            <div className="rounded-[18px] border border-[#E9DCCB] bg-white p-4 space-y-3 shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E685F]">
+                Buyer&apos;s Original RFQ Reference
+              </p>
+              {selectedSample.rfqReferenceUrl ? (
+                <img
+                  src={selectedSample.rfqReferenceUrl}
+                  alt="Buyer RFQ reference"
+                  className="h-60 w-full rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] object-contain"
+                />
+              ) : (
+                <p className="py-6 text-center text-[13px] text-[#5C5852]">
+                  Buyer did not upload a reference image with this RFQ.
+                </p>
+              )}
+              <p className="text-[12px] leading-relaxed text-[#5C5852]">
+                This is the design reference shared by the buyer. Supplier&apos;s actual sample photos are shown separately under Sample Photos.
+              </p>
+            </div>
+          )}
+
+          {/* Tab 3: Details */}
+          {detailsTab === "Details" && (
+            <div className="rounded-[18px] border border-[#E9DCCB] bg-white p-4 space-y-3 shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E685F]">
+                Sample Information
+              </p>
+              <div className="divide-y divide-[#F3EADB] text-[13px]">
+                <div className="flex justify-between gap-3 py-2">
+                  <span className="text-[#5C5852]">Product</span>
+                  <strong className="text-right text-[#17181C]">{selectedSample.productName}</strong>
+                </div>
+                {!!specs.fabric && (
+                  <div className="flex justify-between gap-3 py-2">
+                    <span className="text-[#5C5852]">Fabric</span>
+                    <strong className="text-right text-[#17181C]">{specs.fabric}</strong>
+                  </div>
+                )}
+                {!!specs.color && (
+                  <div className="flex justify-between gap-3 py-2">
+                    <span className="text-[#5C5852]">Color</span>
+                    <strong className="text-right text-[#17181C]">{specs.color}</strong>
+                  </div>
+                )}
+                {!!specs.sizes && (
+                  <div className="flex justify-between gap-3 py-2">
+                    <span className="text-[#5C5852]">Sizes</span>
+                    <strong className="text-right text-[#17181C]">{specs.sizes}</strong>
+                  </div>
+                )}
+                {!!specs.finish && (
+                  <div className="flex justify-between gap-3 py-2">
+                    <span className="text-[#5C5852]">Finish</span>
+                    <strong className="text-right text-[#17181C]">{specs.finish}</strong>
+                  </div>
+                )}
+                <div className="flex justify-between gap-3 py-2">
+                  <span className="text-[#5C5852]">Quantity</span>
+                  <strong className="text-[#17181C]">{selectedSample.quantity}</strong>
+                </div>
+                <div className="flex justify-between gap-3 py-2">
+                  <span className="text-[#5C5852]">Order ID</span>
+                  <strong className="text-[#17181C]">
+                    {selectedSample.rawSample?.purchaseOrder?.poNumber || selectedSample.orderId}
+                  </strong>
+                </div>
+                <div className="flex justify-between gap-3 py-2">
+                  <span className="text-[#5C5852]">Sample Type</span>
+                  <strong className="text-[#17181C]">{selectedSample.sampleType}</strong>
+                </div>
+                <div className="flex justify-between gap-3 py-2">
+                  <span className="text-[#5C5852]">Due Date</span>
+                  <strong className="text-[#17181C]">{selectedSample.dueDate}</strong>
+                </div>
+                {agreedSamplePrice > 0 && (
+                  <div className="flex justify-between gap-3 py-2">
+                    <span className="text-[#5C5852]">Sample Price</span>
+                    <strong className="text-[#17181C]">
+                      ₹{agreedSamplePrice.toLocaleString("en-IN")}
+                    </strong>
+                  </div>
+                )}
+                {!!samplePaymentStatus && (
+                  <div className="flex justify-between gap-3 py-2">
+                    <span className="text-[#5C5852]">Sample Payment</span>
+                    <span className="rounded bg-[#E8F6EF] px-2 py-0.5 text-[11px] font-extrabold text-[#008F55]">
+                      {samplePaymentStatus}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {selectedSample.backendStatus !== "APPROVED" && agreedSamplePrice > 0 ? (
+                <div className="rounded-xl border border-[#F8E0C8] bg-[#FDF6EA] p-3 space-y-1">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#A85A00]">
+                    Sample Price From Accepted Quotation
+                  </p>
+                  <p className="text-[13px] font-bold text-[#17181C]">
+                    Agreed sample price: ₹{agreedSamplePrice.toLocaleString("en-IN")}
+                  </p>
+                  <p className="text-[11.5px] text-[#5C5852]">
+                    This price was submitted with your quotation and shared with the buyer.
+                  </p>
+                </div>
+              ) : selectedSample.backendStatus !== "APPROVED" ? (
+                <div className="space-y-2 border-t border-[#F3EADB] pt-3">
+                  <label className="block text-[11px] font-extrabold uppercase tracking-wide text-[#5C5852]">
+                    Sample Price (INR)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="1"
+                    value={samplePriceDraft}
+                    onChange={(e) => setSamplePriceDraft(e.target.value)}
+                    placeholder="Enter sample amount"
+                    className="h-11 w-full rounded-xl border border-[#E9DCCB] bg-white px-3 text-[13.5px] text-[#17181C] outline-none focus:border-[#D68B0E]"
+                  />
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => void handleSetSamplePrice()}
+                    className="flex h-11 w-full items-center justify-center rounded-xl bg-[#D68B0E] text-[13.5px] font-extrabold text-white disabled:opacity-60"
+                  >
+                    {submitting ? "Saving..." : "Set Sample Price"}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          )}
+
+          {/* Tab 4: Buyer Note */}
+          {detailsTab === "Buyer Note" && (
+            <div className="rounded-[18px] border border-[#E9DCCB] bg-white p-4 space-y-3 shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E685F]">
+                Buyer Request Notes
+              </p>
+              <div className="rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] p-3 text-[13px] leading-relaxed text-[#3F3D39]">
+                {selectedSample.buyerNote || "No buyer specifications were provided."}
+              </div>
+
+              {!!buyerFeedbackText && (
+                <div className="rounded-xl border border-[#F2C6C2] bg-[#FDECEC] p-3 space-y-1">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#B42318]">
+                    Buyer Changes Requested
+                  </p>
+                  <p className="text-[13px] text-[#7A271A]">{buyerFeedbackText}</p>
+                </div>
+              )}
+
+              <div className="space-y-2 pt-1">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#5C5852]">
+                  Your Note to the Buyer
+                </label>
+                <textarea
+                  rows={3}
+                  value={supplierNoteDraft}
+                  onChange={(e) => setSupplierNoteDraft(e.target.value)}
+                  placeholder="Add production progress, fabric observations or sample details..."
+                  className="w-full rounded-xl border border-[#E9DCCB] bg-white p-3 text-[13px] text-[#17181C] outline-none focus:border-[#D68B0E]"
+                />
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void handleSaveSupplierNote()}
+                  className="flex h-11 w-full items-center justify-center rounded-xl bg-[#D68B0E] text-[13.5px] font-extrabold text-white disabled:opacity-60"
+                >
+                  {submitting ? "Saving..." : "Save Supplier Note"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Tab 5: Files */}
+          {detailsTab === "Files" && (
+            <div className="rounded-[18px] border border-[#E9DCCB] bg-white p-4 space-y-2.5 shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
+              {rawFiles.length === 0 ? (
+                <p className="py-5 text-center text-[13px] text-[#5C5852]">
+                  No sample files or photos have been uploaded yet.
+                </p>
+              ) : (
+                rawFiles.map((file, idx) => {
+                  const href = resolveSampleAssetUrl(file.url);
+                  return (
+                    <a
+                      key={`${file.url}-${idx}`}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      download={file.filename || undefined}
+                      className="flex items-center gap-3 rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] p-3 active:bg-[#FDF6EA]"
+                    >
+                      <span className="material-symbols-outlined text-[24px] text-[#D68B0E]">
+                        description
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[13px] font-bold text-[#17181C]">
+                          {file.filename || file.label || "Sample attachment"}
+                        </p>
+                        <p className="text-[11px] text-[#5C5852]">
+                          {file.size ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : "Attachment"}
+                        </p>
+                      </div>
+                      <span className="material-symbols-outlined text-[20px] text-[#5C5852]">
+                        download
+                      </span>
+                    </a>
+                  );
+                })
+              )}
+            </div>
+          )}
+
+          {/* Tab 6: History */}
+          {detailsTab === "History" && (
+            <div className="rounded-[18px] border border-[#E9DCCB] bg-white p-4 space-y-3 shadow-[0_2px_6px_rgba(23,24,28,0.03)]">
+              {historyEntries.length === 0 ? (
+                <p className="py-5 text-center text-[13px] text-[#5C5852]">
+                  No sample history has been recorded yet.
+                </p>
+              ) : (
+                historyEntries.map((entry, idx) => (
+                  <div key={`${entry.createdAt || ""}-${idx}`} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D68B0E] text-white">
+                      <span className="material-symbols-outlined text-[14px]">check</span>
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] font-bold text-[#17181C]">
+                        {entry.action || entry.status || "Sample updated"}
+                      </p>
+                      {!!entry.note && (
+                        <p className="mt-0.5 text-[12px] text-[#5C5852]">{entry.note}</p>
+                      )}
+                      <p className="mt-0.5 text-[11px] text-[#8F877D]">
+                        {formatDayMonthYear(entry.createdAt)}
+                        {entry.actorRole ? ` • ${entry.actorRole}` : ""}
+                      </p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
         </div>
-      </div>
+
+        {/* Fullscreen Photo Viewer Modal */}
+        {imageViewerOpen && localPhotos.length > 0 && (
+          <div className="fixed inset-0 z-[95] flex flex-col bg-[#17181C] text-white">
+            <div className="flex items-center justify-between px-4 py-3 bg-black/40">
+              <button
+                type="button"
+                onClick={() => setImageViewerOpen(false)}
+                aria-label="Close photo viewer"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15"
+              >
+                <span className="material-symbols-outlined text-[22px]">close</span>
+              </button>
+              <span className="text-[14px] font-bold">
+                {viewerIndex + 1} / {localPhotos.length}
+              </span>
+              <a
+                href={localPhotos[viewerIndex]?.url}
+                download={localPhotos[viewerIndex]?.filename || `sample-photo-${viewerIndex + 1}.jpg`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Download current sample photo"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15"
+              >
+                <span className="material-symbols-outlined text-[21px]">download</span>
+              </a>
+            </div>
+            <div className="relative flex flex-1 items-center justify-center p-4">
+              <img
+                src={localPhotos[viewerIndex]?.url}
+                alt={localPhotos[viewerIndex]?.label || "Sample photo"}
+                className="max-h-full max-w-full object-contain"
+              />
+              {localPhotos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setViewerIndex((i) => (i - 1 + localPhotos.length) % localPhotos.length)
+                    }
+                    className="absolute left-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/20"
+                  >
+                    <span className="material-symbols-outlined">chevron_left</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewerIndex((i) => (i + 1) % localPhotos.length)}
+                    className="absolute right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/20"
+                  >
+                    <span className="material-symbols-outlined">chevron_right</span>
+                  </button>
+                </>
+              )}
+            </div>
+            <p className="pb-6 text-center text-[13px] font-semibold text-white/90">
+              {localPhotos[viewerIndex]?.label || "Sample Photo"}
+            </p>
+          </div>
+        )}
+      </section>
     );
   }
 
-  // =========================================================================
-  // VIEW MODE 1: SAMPLES LIST VIEW (Matches Reference Image Top Half)
-  // =========================================================================
-  const tabsList: SupplierSampleTab[] = ["All", "To Make", "Sent", "Waiting for Buyer", "Approved"];
-
+  /* ------------------------------------------------------------------------ */
+  /* Screen 1: Samples Listing View                                           */
+  /* ------------------------------------------------------------------------ */
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Success Notification Banner */}
-      {actionSuccessMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center justify-between shadow-xs animate-fade-in">
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-emerald-600">check_circle</span>
-            <span>{actionSuccessMsg}</span>
-          </div>
-          <button onClick={() => setActionSuccessMsg(null)} className="text-emerald-600 hover:text-emerald-800 p-1">
-            <span className="material-symbols-outlined text-[18px]">close</span>
-          </button>
+    <section className={frameClass}>
+      {/* Golden Hero Banner matching reference image */}
+      <div className="relative overflow-hidden border-b border-[#F8E0C8] bg-gradient-to-r from-[#FFFDF9] via-[#FFF7E6] to-[#F8E0C8] px-4 py-4">
+        <img
+          src="/images/supplier-samples-hero.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 top-0 h-full w-[55%] object-cover object-right opacity-95"
+          style={{
+            WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 34%)",
+            maskImage: "linear-gradient(to right, transparent 0%, black 34%)",
+          }}
+        />
+        <div className="relative z-10 max-w-[58%] space-y-1.5">
+          <h1 className="text-[18px] font-semibold tracking-tight text-[#17181C] leading-tight">
+            Samples
+          </h1>
+          <p className="text-[12.5px] leading-[17.5px] text-[#3F3D39]">
+            Review prototype specifications, inspect buyer feedback, and dispatch physical samples.
+          </p>
         </div>
-      )}
-
-      {/* Header */}
-      <div>
-        <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">
-          Samples
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Manage all sample requests from buyers.
-        </p>
       </div>
 
-      {/* Desktop keeps its existing quick filters; mobile uses the consolidated filter sheet */}
-      <div className="hidden sm:flex flex-wrap items-center gap-2 pb-1">
-        {tabsList.map((tab) => (
+      <div className="px-4 pt-3 space-y-3">
+        {/* Search & Filter Row */}
+        <div className="flex items-center gap-2.5">
+          <div className="flex min-h-[44px] flex-1 items-center gap-2 rounded-[12px] border border-[#E9DCCB] bg-white px-3 shadow-[0_1px_4px_rgba(23,24,28,0.03)]">
+            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0 text-[#D68B0E]" fill="none" aria-hidden="true">
+              <path
+                d="M15.5 14H14.71L14.43 13.73C15.41 12.59 16 11.11 16 9.5C16 5.91 13.09 3 9.5 3C5.91 3 3 5.91 3 9.5C3 13.09 5.91 16 9.5 16C11.11 16 12.59 15.41 13.73 14.43L14 14.71V15.5L19 20.49L20.49 19L15.5 14ZM9.5 14C7.01 14 5 11.99 5 9.5C5 7.01 7.01 5 9.5 5C11.99 5 14 7.01 14 9.5C14 11.99 11.99 14 9.5 14Z"
+                fill="currentColor"
+              />
+            </svg>
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by sample, buyer or order..."
+              aria-label="Search by sample, buyer or order"
+              className="h-9 w-full min-w-0 bg-transparent text-[13px] text-[#17181C] outline-none placeholder:text-[#6E685F]"
+            />
+            {searchQuery.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="text-[#8F877D]"
+              >
+                <span className="material-symbols-outlined text-[18px]">cancel</span>
+              </button>
+            )}
+          </div>
+
           <button
-            key={tab}
             type="button"
-            onClick={() => setActiveTab(tab)}
-            className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
-              activeTab === tab
-                ? "bg-[#D68B0E] text-white shadow-xs"
-                : "bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+            onClick={handleOpenFilter}
+            aria-label="Filter samples"
+            className={`relative flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[12px] border transition ${
+              activeFilterCount > 0
+                ? "border-[#D68B0E] bg-[#FDF6EA] text-[#D68B0E]"
+                : "border-[#E9DCCB] bg-white text-[#3F3D39]"
             }`}
           >
-            {tab} ({counts[tab]})
+            <span className="material-symbols-outlined text-[20px]">tune</span>
+            {activeFilterCount > 0 && (
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#D68B0E]" />
+            )}
           </button>
-        ))}
-      </div>
-
-      {/* Search with one filter entry point on mobile */}
-      <div className="flex items-center gap-2.5">
-        <div className="relative min-w-0 flex-1">
-          <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[20px]">
-            search
-          </span>
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by product name, buyer or order ID..."
-            aria-label="Search samples"
-            className="w-full h-12 pl-10 pr-10 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D68B0E]/20 focus:border-[#D68B0E] transition-all shadow-2xs"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-            >
-              <span className="material-symbols-outlined text-[18px]">close</span>
-            </button>
-          )}
         </div>
-        <button
-          type="button"
-          onClick={openFilters}
-          aria-label="Open sample filters"
-          aria-haspopup="dialog"
-          aria-expanded={isFilterOpen}
-          className={`sm:hidden relative h-12 shrink-0 rounded-2xl border px-3.5 flex items-center justify-center gap-2 transition-colors ${
-            activeTab !== "All" || sampleTypeFilter !== "All" || sortBy !== "newest"
-              ? "border-[#E9DCCB] bg-[#F8E0C8] text-[#D68B0E]"
-              : "border-slate-200 bg-white text-[#D68B0E] hover:bg-[#F8E0C8]"
-          }`}
-        >
-          <span className="material-symbols-outlined text-[22px]">tune</span>
-          <span className="text-sm font-semibold text-slate-800">Filter</span>
-          <span className="material-symbols-outlined text-[18px] text-slate-500">expand_more</span>
-          {(activeTab !== "All" || sampleTypeFilter !== "All" || sortBy !== "newest") && (
-            <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#D68B0E] border-2 border-white" />
-          )}
-        </button>
-        <div className="hidden sm:flex items-center gap-2.5">
-          <select
-            value={sampleTypeFilter}
-            onChange={(e) => setSampleTypeFilter(e.target.value)}
-            aria-label="Filter by sample type"
-            className="h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700"
-          >
-            <option value="All">Sample Type (All)</option>
-            <option value="Final Sample">Final Sample</option>
-            <option value="First Sample">First Sample</option>
-            <option value="Color Sample">Color Sample</option>
-            <option value="Lab Dip">Lab Dip</option>
-            <option value="Size Set">Size Set</option>
-          </select>
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as "newest" | "oldest" | "dueDate")}
-            aria-label="Sort samples"
-            className="h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700"
-          >
-            <option value="newest">Sort: Newest First</option>
-            <option value="oldest">Sort: Oldest First</option>
-            <option value="dueDate">Sort: Due Date</option>
-          </select>
-        </div>
-      </div>
 
-      {/* Filter sheet: mobile bottom sheet */}
-      {isFilterOpen && (
-        <div
-          className="sm:hidden fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/40 backdrop-blur-[2px] p-0"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsFilterOpen(false);
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="supplier-samples-filter-title"
-            className="w-full sm:max-w-md max-h-[88vh] overflow-y-auto rounded-t-[28px] sm:rounded-3xl bg-white shadow-2xl border border-slate-200/80 p-5 sm:p-6 animate-fade-in"
-          >
-            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-300 sm:hidden" />
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <h2 id="supplier-samples-filter-title" className="text-lg font-extrabold text-slate-900">Filter Samples</h2>
-              <button
-                type="button"
-                onClick={() => setIsFilterOpen(false)}
-                aria-label="Close filters"
-                className="h-9 w-9 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100"
-              >
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
-
-            <div className="py-4 space-y-5">
-              <fieldset>
-                <legend className="mb-2.5 text-sm font-bold text-slate-800">Sample Status</legend>
-                <div className="space-y-1">
-                  {tabsList.map((tab) => (
-                    <label
-                      key={tab}
-                      className={`flex min-h-11 items-center gap-3 rounded-xl px-3 cursor-pointer transition-colors ${
-                        draftActiveTab === tab ? "bg-[#F8E0C8] text-[#D68B0E]" : "text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="supplier-sample-status"
-                        value={tab}
-                        checked={draftActiveTab === tab}
-                        onChange={() => setDraftActiveTab(tab)}
-                        className="h-4 w-4 accent-[#D68B0E]"
-                      />
-                      <span className="flex-1 text-sm font-semibold">{tab}</span>
-                      <span className="text-xs text-slate-500">({counts[tab]})</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div>
-                <label htmlFor="supplier-sample-type" className="mb-2 block text-sm font-bold text-slate-800">Sample Type</label>
-                <select
-                  id="supplier-sample-type"
-                  value={draftSampleType}
-                  onChange={(e) => setDraftSampleType(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-800 outline-none focus:border-[#D68B0E] focus:ring-2 focus:ring-[#D68B0E]/15"
-                >
-                  <option value="All">All Sample Types</option>
-                  <option value="Final Sample">Final Sample</option>
-                  <option value="First Sample">First Sample</option>
-                  <option value="Color Sample">Color Sample</option>
-                  <option value="Lab Dip">Lab Dip</option>
-                  <option value="Size Set">Size Set</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="supplier-sample-sort" className="mb-2 block text-sm font-bold text-slate-800">Sort By</label>
-                <select
-                  id="supplier-sample-sort"
-                  value={draftSortBy}
-                  onChange={(e) => setDraftSortBy(e.target.value as "newest" | "oldest" | "dueDate")}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-800 outline-none focus:border-[#D68B0E] focus:ring-2 focus:ring-[#D68B0E]/15"
-                >
-                  <option value="newest">Newest First</option>
-                  <option value="oldest">Oldest First</option>
-                  <option value="dueDate">Due Date</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="h-11 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50"
-              >
-                Clear
-              </button>
-              <button
-                type="button"
-                onClick={applyFilters}
-                className="h-11 rounded-xl bg-[#D68B0E] text-sm font-bold text-white shadow-sm hover:bg-[#B87409]"
-              >
-                Apply Filters
-              </button>
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* Samples Cards List */}
-      {loading ? (
-        <div className="space-y-3 py-4">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="bg-white rounded-2xl border border-slate-200 p-5 animate-pulse space-y-3">
-              <div className="h-4 w-32 bg-slate-200 rounded"></div>
-              <div className="h-5 w-64 bg-slate-200 rounded"></div>
-              <div className="h-3 w-48 bg-slate-100 rounded"></div>
-            </div>
-          ))}
-        </div>
-      ) : filteredSamples.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-12 text-center flex flex-col items-center justify-center">
-          <div className="w-14 h-14 rounded-2xl bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center mb-3">
-            <span className="material-symbols-outlined text-[28px]">checkroom</span>
+        {/* Samples List */}
+        {loading ? (
+          <div className="space-y-3">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-32 animate-pulse rounded-[16px] border border-[#E9DCCB] bg-white"
+              />
+            ))}
           </div>
-          <h3 className="font-bold text-sm text-slate-900">No samples found</h3>
-          <p className="text-xs text-slate-500 max-w-sm mt-1 mb-4">
-            No sample requests match your search or selected status.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("All");
-              setSearchQuery("");
-              setSampleTypeFilter("All");
-            }}
-            className="px-4 py-2 rounded-xl bg-[#F8E0C8] text-[#D68B0E] font-bold text-xs hover:bg-[#F8E0C8] transition-all"
+        ) : visibleSamples.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-[16px] border border-[#E9DCCB] bg-white px-5 py-8 text-center space-y-2">
+            <span className="material-symbols-outlined text-[32px] text-[#8F877D]">checkroom</span>
+            <p className="text-[14.5px] font-semibold text-[#17181C]">No samples found</p>
+            <p className="text-[12.5px] text-[#5C5852]">
+              {searchQuery || statusFilter.length > 0 || sampleTypeFilter.length > 0
+                ? "Try changing your search or filters."
+                : "Sample requests from buyers will appear here."}
+            </p>
+            {(searchQuery || statusFilter.length > 0 || sampleTypeFilter.length > 0) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setStatusFilter([]);
+                  setSampleTypeFilter([]);
+                }}
+                className="mt-1 rounded-xl bg-[#FDF6EA] px-4 py-2 text-[12.5px] font-extrabold text-[#D68B0E]"
+              >
+                Clear Filters
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {visibleSamples.map((sample) => {
+              const hasActualSample = sample.photos.length > 0;
+              const thumbUrl = hasActualSample
+                ? sample.photos[0].url
+                : sample.rfqReferenceUrl;
+
+              return (
+                <article
+                  key={sample.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => syncDetailsState(sample)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") syncDetailsState(sample);
+                  }}
+                  className="flex cursor-pointer items-center gap-2.5 rounded-[18px] border border-[#E9DCCB] bg-white p-3 shadow-[0_2px_8px_rgba(23,24,28,0.04)] active:opacity-90"
+                >
+                  {/* Thumbnail with Actual Sample / Buyer Reference pill */}
+                  <div className="relative flex h-[106px] w-[92px] shrink-0 items-center justify-center overflow-hidden rounded-[13px] border border-[#E9DCCB]/70 bg-[#FDFCF8]">
+                    {thumbUrl ? (
+                      <img
+                        src={thumbUrl}
+                        alt={sample.productName}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <span className="material-symbols-outlined text-[36px] text-[#D68B0E]">
+                        checkroom
+                      </span>
+                    )}
+                    {thumbUrl && (
+                      <span className="absolute inset-x-1 bottom-1 truncate rounded-full bg-[#17181C]/75 px-1.5 py-[2px] text-center text-[9.5px] font-extrabold text-white">
+                        {hasActualSample ? "Actual Sample" : "Buyer Reference"}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Card Details */}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="line-clamp-2 text-[15px] font-extrabold leading-[1.2] text-[#17181C]">
+                        {sample.productName}
+                      </h2>
+                      {renderStatusPill(sample.status)}
+                    </div>
+
+                    <div className="flex items-center gap-1 text-[11.5px] text-[#5C5852]">
+                      <span className="material-symbols-outlined text-[14px] text-[#5C5852]">
+                        apartment
+                      </span>
+                      <span className="truncate">
+                        Buyer:{" "}
+                        <strong className="font-bold text-[#17181C]">{sample.buyerName}</strong>
+                      </span>
+                      <svg viewBox="0 0 24 24" className="h-[13.5px] w-[13.5px] shrink-0" fill="none" aria-hidden="true">
+                        <path
+                          d="M23 12L20.56 9.21L20.9 5.52L17.29 4.7L15.4 1.5L12 2.96L8.6 1.5L6.71 4.69L3.1 5.5L3.44 9.2L1 12L3.44 14.79L3.1 18.49L6.71 19.31L8.6 22.5L12 21.03L15.4 22.49L17.29 19.3L20.9 18.48L20.56 14.79L23 12ZM10.09 16.72L6.29 12.91L7.77 11.43L10.09 13.76L15.94 7.89L17.42 9.37L10.09 16.72Z"
+                          fill="#D68B0E"
+                        />
+                      </svg>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-0.5 text-[11px] text-[#3F3D39]">
+                      <div className="flex min-w-0 items-center gap-1">
+                        <span className="material-symbols-outlined text-[13.5px] text-[#5C5852]">
+                          receipt_long
+                        </span>
+                        <strong className="truncate font-bold text-[#17181C]">{sample.orderId}</strong>
+                      </div>
+                      <div className="flex min-w-0 items-center gap-1">
+                        <span className="material-symbols-outlined text-[13.5px] text-[#5C5852]">
+                          inventory_2
+                        </span>
+                        <span className="truncate">
+                          Qty: <strong className="font-bold text-[#17181C]">{sample.quantity}</strong>
+                        </span>
+                      </div>
+                      <div className="flex min-w-0 items-center gap-1">
+                        <span className="material-symbols-outlined text-[13.5px] text-[#5C5852]">
+                          sell
+                        </span>
+                        <strong className="truncate font-bold text-[#17181C]">
+                          {sample.sampleType}
+                        </strong>
+                      </div>
+                      <div className="flex min-w-0 items-center gap-1">
+                        <span className="material-symbols-outlined text-[13.5px] text-[#5C5852]">
+                          calendar_month
+                        </span>
+                        <strong className="truncate font-bold text-[#17181C]">
+                          {sample.dueDate}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Golden Right Arrow Indicator */}
+                  <div className="flex shrink-0 items-center justify-center text-[#D68B0E]">
+                    <svg viewBox="0 0 24 24" className="h-[21px] w-[21px]" fill="none" aria-hidden="true">
+                      <path
+                        d="M10 6L8.59 7.41L13.17 12L8.59 16.59L10 18L16 12L10 6Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Filter Popup / Modal matching Mobile App Filter Sheet */}
+      {filterOpen && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#17181C]/45 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setFilterOpen(false)}
+        >
+          <div
+            className="w-full max-w-[340px] max-h-[82vh] flex flex-col rounded-[16px] border border-[#F8E0C8] bg-white p-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
           >
-            Clear Filters
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-3.5">
-          {filteredSamples.map((sample) => (
-            <div
-              key={sample.id}
-              className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:border-[#E9DCCB] hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-5"
-            >
-              {/* Left Column: Garment Icon, Product Name, Buyer */}
-              <div className="flex items-center gap-4 min-w-0 flex-1">
-                <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-[#F8E0C8] text-[#D68B0E] flex items-center justify-center shrink-0 border border-[#E9DCCB]">
-                  <span className="material-symbols-outlined text-[26px]">checkroom</span>
-                </div>
+            <div className="flex items-center justify-between pb-2 border-b border-[#F3EADB]">
+              <h3 className="text-[17px] font-extrabold text-[#17181C]">Filter Samples</h3>
+              <button
+                type="button"
+                onClick={() => setFilterOpen(false)}
+                aria-label="Close filter popup"
+                className="text-[#5C5852]"
+              >
+                <span className="material-symbols-outlined text-[21px]">close</span>
+              </button>
+            </div>
 
-                <div className="min-w-0 flex-1">
-                  <h3
-                    onClick={() => handleOpenDetails(sample)}
-                    className="font-sans font-extrabold text-base sm:text-lg text-slate-900 truncate hover:text-[#D68B0E] cursor-pointer transition-colors"
+            <div className="flex-1 overflow-y-auto py-2 space-y-3">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E685F] mb-1.5">
+                  Filter by Status
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setDraftStatusFilter([])}
+                  className="flex w-full items-center gap-2.5 py-1.5 text-left"
+                >
+                  <span
+                    className={`material-symbols-outlined text-[20px] ${
+                      draftStatusFilter.length === 0 ? "text-[#D68B0E]" : "text-[#6E685F]"
+                    }`}
                   >
-                    {sample.productName}
-                  </h3>
-                  <p className="text-xs text-slate-600 flex items-center gap-1.5 mt-1">
-                    <span className="material-symbols-outlined text-[15px] text-slate-400">business</span>
-                    <span>
-                      Buyer: <strong className="font-semibold text-slate-800">{sample.buyerName}</strong>
-                    </span>
-                  </p>
-                </div>
-              </div>
-
-              {/* Middle Column: Order ID, Sample Type, Quantity, Due Date */}
-              <div className="grid w-full min-w-0 grid-cols-2 gap-x-3 sm:gap-x-6 gap-y-1.5 text-xs text-slate-600 md:w-auto md:min-w-[260px] md:shrink-0 md:border-x md:border-slate-100 md:px-6">
-                <div className="flex items-center gap-1.5 font-mono">
-                  <span className="material-symbols-outlined text-[15px] text-slate-400">receipt_long</span>
-                  <span>
-                    Order ID: <strong className="font-bold text-slate-800">{sample.orderId}</strong>
+                    {draftStatusFilter.length === 0 ? "check_box" : "check_box_outline_blank"}
                   </span>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[15px] text-slate-400">inventory_2</span>
-                  <span>
-                    Quantity: <strong className="font-semibold text-slate-800">{sample.quantity}</strong>
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[15px] text-slate-400">label</span>
-                  <span>
-                    Sample Type: <strong className="font-semibold text-slate-800">{sample.sampleType}</strong>
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[15px] text-slate-400">calendar_today</span>
-                  <span>
-                    Due Date: <strong className="font-semibold text-slate-800">{sample.dueDate}</strong>
-                  </span>
-                </div>
-              </div>
-
-              {/* Right Column: Status Badge & Action Buttons */}
-              <div className="flex flex-col sm:flex-row md:flex-col items-start md:items-end justify-between gap-3 shrink-0">
-                <div>{renderStatusBadge(sample.status)}</div>
-
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenDetails(sample)}
-                    className="flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-slate-300 text-slate-800 hover:border-[#D68B0E] hover:text-[#D68B0E] font-bold text-xs transition-all shadow-2xs text-center"
+                  <span
+                    className={`text-[13px] ${
+                      draftStatusFilter.length === 0
+                        ? "font-bold text-[#D68B0E]"
+                        : "text-[#3F3D39]"
+                    }`}
                   >
-                    View Details
-                  </button>
-
-                  {sample.status !== "Approved" && (
+                    All
+                  </span>
+                </button>
+                {SUPPLIER_STATUS_FILTERS.map((st) => {
+                  const checked = draftStatusFilter.includes(st);
+                  return (
                     <button
+                      key={st}
                       type="button"
-                      disabled={submittingAction}
-                      onClick={() => handleMarkReady(sample.id)}
-                      className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-[#D68B0E] hover:bg-[#B87409] text-white font-bold text-xs shadow-xs transition-all active:scale-98 text-center disabled:opacity-50"
+                      onClick={() =>
+                        setDraftStatusFilter((curr) =>
+                          curr.includes(st) ? curr.filter((x) => x !== st) : [...curr, st]
+                        )
+                      }
+                      className="flex w-full items-center gap-2.5 py-1.5 text-left"
                     >
-                      Mark Ready
+                      <span
+                        className={`material-symbols-outlined text-[20px] ${
+                          checked ? "text-[#D68B0E]" : "text-[#6E685F]"
+                        }`}
+                      >
+                        {checked ? "check_box" : "check_box_outline_blank"}
+                      </span>
+                      <span
+                        className={`text-[13px] ${
+                          checked ? "font-bold text-[#D68B0E]" : "text-[#3F3D39]"
+                        }`}
+                      >
+                        {st}
+                      </span>
                     </button>
-                  )}
-                </div>
+                  );
+                })}
+              </div>
+
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E685F] mb-1.5">
+                  Sample Type
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setDraftTypeFilter([])}
+                  className="flex w-full items-center gap-2.5 py-1.5 text-left"
+                >
+                  <span
+                    className={`material-symbols-outlined text-[20px] ${
+                      draftTypeFilter.length === 0 ? "text-[#D68B0E]" : "text-[#6E685F]"
+                    }`}
+                  >
+                    {draftTypeFilter.length === 0 ? "check_box" : "check_box_outline_blank"}
+                  </span>
+                  <span
+                    className={`text-[13px] ${
+                      draftTypeFilter.length === 0
+                        ? "font-bold text-[#D68B0E]"
+                        : "text-[#3F3D39]"
+                    }`}
+                  >
+                    All
+                  </span>
+                </button>
+                {SAMPLE_TYPE_FILTERS.map((type) => {
+                  const checked = draftTypeFilter.includes(type);
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() =>
+                        setDraftTypeFilter((curr) =>
+                          curr.includes(type) ? curr.filter((x) => x !== type) : [...curr, type]
+                        )
+                      }
+                      className="flex w-full items-center gap-2.5 py-1.5 text-left"
+                    >
+                      <span
+                        className={`material-symbols-outlined text-[20px] ${
+                          checked ? "text-[#D68B0E]" : "text-[#6E685F]"
+                        }`}
+                      >
+                        {checked ? "check_box" : "check_box_outline_blank"}
+                      </span>
+                      <span
+                        className={`text-[13px] ${
+                          checked ? "font-bold text-[#D68B0E]" : "text-[#3F3D39]"
+                        }`}
+                      >
+                        {type}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E685F] mb-1.5">
+                  Sort By
+                </p>
+                {(
+                  [
+                    { label: "Newest First", value: "newest" },
+                    { label: "Oldest First", value: "oldest" },
+                  ] as const
+                ).map((item) => {
+                  const active = draftSortBy === item.value;
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => setDraftSortBy(item.value)}
+                      className="flex w-full items-center gap-2.5 py-1.5 text-left"
+                    >
+                      <span
+                        className={`material-symbols-outlined text-[20px] ${
+                          active ? "text-[#D68B0E]" : "text-[#6E685F]"
+                        }`}
+                      >
+                        {active ? "radio_button_checked" : "radio_button_unchecked"}
+                      </span>
+                      <span
+                        className={`text-[13px] ${
+                          active ? "font-bold text-[#D68B0E]" : "text-[#3F3D39]"
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          ))}
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#F3EADB]">
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftStatusFilter([]);
+                  setDraftTypeFilter([]);
+                  setDraftSortBy("newest");
+                }}
+                className="h-10 rounded-lg border border-[#E9DCCB] bg-white px-4 text-[13px] font-bold text-[#3F3D39]"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter(draftStatusFilter);
+                  setSampleTypeFilter(draftTypeFilter);
+                  setSortBy(draftSortBy);
+                  setFilterOpen(false);
+                }}
+                className="h-10 rounded-lg bg-[#D68B0E] px-5 text-[13px] font-bold text-white"
+              >
+                Apply
+              </button>
+            </div>
+          </div>
         </div>
       )}
-
-    </div>
+    </section>
   );
 }
-

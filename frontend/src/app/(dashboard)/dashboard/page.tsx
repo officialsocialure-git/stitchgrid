@@ -429,8 +429,14 @@ export default function DashboardPage() {
       const deliv = r.targetDate
         ? new Date(r.targetDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
         : "25 Nov 2026";
-      const hasQuoted = r.quotations && r.quotations.length > 0;
-      const isAwarded = r.status === "AWARDED";
+      const supplierOrgId = membership?.organizationId;
+      const ownQuote = supplierOrgId
+        ? (r.quotations || []).find((q: any) => q.supplierOrgId === supplierOrgId)
+        : undefined;
+      const hasQuoted = Boolean(ownQuote);
+      const rfqStatus = String(r.status || "").toUpperCase();
+      const isAwarded = rfqStatus === "AWARDED";
+      const isOpen = rfqStatus === "OPEN";
 
       let status = "New RFQ";
       let statusStyle = "bg-[#F8E0C8] text-[#B87409] border-[#E9DCCB]";
@@ -441,13 +447,15 @@ export default function DashboardPage() {
         statusStyle = "bg-emerald-50 text-emerald-700 border-emerald-200";
         actionType = "view_details";
       } else if (hasQuoted) {
-        status = "In Review";
+        status = ["ACCEPTED", "AWARDED"].includes(String(ownQuote?.status || "").toUpperCase())
+          ? "Quote Accepted"
+          : "Quote Sent";
         statusStyle = "bg-blue-50 text-blue-700 border-blue-200";
         actionType = "view_details";
-      } else if (idx % 2 === 1) {
-        status = "Quote Due";
-        statusStyle = "bg-amber-50 text-amber-700 border-amber-200";
-        actionType = "send_quote";
+      } else if (!isOpen) {
+        status = r.status === "CLOSED" ? "Closed" : "Completed";
+        statusStyle = "bg-slate-100 text-slate-600 border-slate-200";
+        actionType = "view_details";
       }
 
       return {
@@ -543,46 +551,46 @@ export default function DashboardPage() {
         {/* 3. SECTION: Business Overview */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-sans font-extrabold text-base sm:text-lg text-slate-900">
+            <h2 className="font-sans font-semibold max-md:text-[14.5px] md:text-lg md:font-extrabold text-[#17181C]">
               Business Overview
-            </h3>
+            </h2>
             <div className="relative">
               <select
                 value={timeRange}
                 onChange={(e) => setTimeRange(e.target.value)}
-                className="h-9 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 appearance-none focus:outline-none focus:border-[#D68B0E] cursor-pointer"
+                className="h-9 max-md:min-h-[38px] pl-3 pr-8 rounded-xl border border-[#E9DCCB] bg-white text-xs font-semibold text-[#17181C] appearance-none focus:outline-none focus:border-[#D68B0E] cursor-pointer"
               >
                 <option value="This Month">This Month</option>
                 <option value="This Week">This Week</option>
                 <option value="All Time">All Time</option>
               </select>
-              <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] pointer-events-none">
+              <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-[#8F877D] text-[18px] pointer-events-none">
                 expand_more
               </span>
             </div>
           </div>
 
           {/* Mobile reference cards; desktop metrics remain in their original layout. */}
-          <div className="grid grid-cols-2 md:hidden gap-2.5 sm:gap-4">
-            <Link href="/rfqs" className="min-h-[92px] p-3 sm:p-4 rounded-[22px] bg-[#F7F2FF] border border-[#E9DDF7] flex items-center gap-2.5 shadow-sm min-w-0 active:scale-[.98] transition-transform">
-              <div className="w-12 h-12 rounded-[16px] bg-[#EFE3FF] text-[#6B21A8] flex items-center justify-center shrink-0"><span className="material-symbols-outlined text-[25px]">description</span></div>
-              <div className="min-w-0 flex-1"><span className="font-extrabold text-[25px] text-[#17181C] block leading-tight">{newRfqsCount}</span><span className="text-[13px] text-[#4B4650] font-medium">New RFQs</span></div>
-              <span className="material-symbols-outlined text-[#6B21A8]">chevron_right</span>
+          <div className="grid grid-cols-2 md:hidden gap-3">
+            <Link href="/rfqs" className="min-h-[84px] p-3 rounded-[16px] bg-[#FDF6EA] border border-[#F8E0C8] flex items-center gap-2.5 shadow-sm min-w-0 active:scale-[.98] transition-transform">
+              <div className="w-10 h-10 rounded-[12px] bg-[#F8E0C8]/75 text-[#D68B0E] flex items-center justify-center shrink-0"><span className="material-symbols-outlined text-[20px]">description</span></div>
+              <div className="min-w-0 flex-1"><span className="font-bold text-[19px] text-[#17181C] block leading-tight">{newRfqsCount}</span><span className="text-[12px] text-[#5C5852] font-medium">New RFQs</span></div>
+              <span className="material-symbols-outlined text-[18px] text-[#D68B0E]">chevron_right</span>
             </Link>
-            <Link href="/quotations" className="min-h-[92px] p-3 sm:p-4 rounded-[22px] bg-[#FFFBEE] border border-[#F2E8C7] flex items-center gap-2.5 shadow-sm min-w-0 active:scale-[.98] transition-transform">
-              <div className="w-12 h-12 rounded-[16px] bg-[#FFF1C9] text-[#B77909] flex items-center justify-center shrink-0"><span className="material-symbols-outlined text-[25px]">sell</span></div>
-              <div className="min-w-0 flex-1"><span className="font-extrabold text-[25px] text-[#17181C] block leading-tight">{quotesPendingCount}</span><span className="text-[13px] text-[#4B4650] font-medium">Quotes Pending</span></div>
-              <span className="material-symbols-outlined text-[#B77909]">chevron_right</span>
+            <Link href="/quotations" className="min-h-[84px] p-3 rounded-[16px] bg-[#FFFBEE] border border-[#F2E8C7] flex items-center gap-2.5 shadow-sm min-w-0 active:scale-[.98] transition-transform">
+              <div className="w-10 h-10 rounded-[12px] bg-[#FFF1C9] text-[#B77909] flex items-center justify-center shrink-0"><span className="material-symbols-outlined text-[20px]">sell</span></div>
+              <div className="min-w-0 flex-1"><span className="font-bold text-[19px] text-[#17181C] block leading-tight">{quotesPendingCount}</span><span className="text-[12px] text-[#5C5852] font-medium">Quotes Pending</span></div>
+              <span className="material-symbols-outlined text-[18px] text-[#B77909]">chevron_right</span>
             </Link>
-            <Link href="/orders" className="min-h-[92px] p-3 sm:p-4 rounded-[22px] bg-[#F0FBF5] border border-[#D8F0E2] flex items-center gap-2.5 shadow-sm min-w-0 active:scale-[.98] transition-transform">
-              <div className="w-12 h-12 rounded-[16px] bg-[#DDF5E7] text-[#16834B] flex items-center justify-center shrink-0"><span className="material-symbols-outlined text-[25px]">inventory_2</span></div>
-              <div className="min-w-0 flex-1"><span className="font-extrabold text-[25px] text-[#17181C] block leading-tight">{activeOrdersCount}</span><span className="text-[13px] text-[#4B4650] font-medium">Active Orders</span></div>
-              <span className="material-symbols-outlined text-[#16834B]">chevron_right</span>
+            <Link href="/orders" className="min-h-[84px] p-3 rounded-[16px] bg-[#F0FBF5] border border-[#D8F0E2] flex items-center gap-2.5 shadow-sm min-w-0 active:scale-[.98] transition-transform">
+              <div className="w-10 h-10 rounded-[12px] bg-[#DDF5E7] text-[#008F55] flex items-center justify-center shrink-0"><span className="material-symbols-outlined text-[20px]">inventory_2</span></div>
+              <div className="min-w-0 flex-1"><span className="font-bold text-[19px] text-[#17181C] block leading-tight">{activeOrdersCount}</span><span className="text-[12px] text-[#5C5852] font-medium">Active Orders</span></div>
+              <span className="material-symbols-outlined text-[18px] text-[#008F55]">chevron_right</span>
             </Link>
-            <Link href="/samples" className="min-h-[92px] p-3 sm:p-4 rounded-[22px] bg-[#F1F6FF] border border-[#DDE8FA] flex items-center gap-2.5 shadow-sm min-w-0 active:scale-[.98] transition-transform">
-              <div className="w-12 h-12 rounded-[16px] bg-[#E1EDFF] text-[#3267A9] flex items-center justify-center shrink-0"><span className="material-symbols-outlined text-[25px]">layers</span></div>
-              <div className="min-w-0 flex-1"><span className="font-extrabold text-[25px] text-[#17181C] block leading-tight">{samplesPendingCount}</span><span className="text-[13px] text-[#4B4650] font-medium">Samples Pending</span></div>
-              <span className="material-symbols-outlined text-[#3267A9]">chevron_right</span>
+            <Link href="/samples" className="min-h-[84px] p-3 rounded-[16px] bg-[#F1F6FF] border border-[#DDE8FA] flex items-center gap-2.5 shadow-sm min-w-0 active:scale-[.98] transition-transform">
+              <div className="w-10 h-10 rounded-[12px] bg-[#E1EDFF] text-[#3267A9] flex items-center justify-center shrink-0"><span className="material-symbols-outlined text-[20px]">layers</span></div>
+              <div className="min-w-0 flex-1"><span className="font-bold text-[19px] text-[#17181C] block leading-tight">{samplesPendingCount}</span><span className="text-[12px] text-[#5C5852] font-medium">Samples Pending</span></div>
+              <span className="material-symbols-outlined text-[18px] text-[#3267A9]">chevron_right</span>
             </Link>
           </div>
           {/* Desktop supplier metric cards retain their previous desktop presentation. */}
@@ -721,37 +729,34 @@ export default function DashboardPage() {
           {/* Previous stacked mobile RFQ cards replaced by the approved compact reference cards. */}
           <div className="md:hidden space-y-3">
             {displayRecentRfqs.length === 0 ? (
-              <div className="p-8 text-center rounded-[22px] bg-white border border-[#E9DCCB] shadow-sm flex flex-col items-center gap-2">
-                <span className="material-symbols-outlined text-[32px] text-[#D8C7A8]">inbox</span>
-                <p className="font-semibold text-[13px] text-slate-700">No buyer requests found</p>
-                <p className="text-[11px] text-slate-400">New RFQs from buyers will appear here in real time.</p>
+              <div className="p-6 text-center rounded-[16px] bg-white border border-[#E9DCCB] shadow-sm flex flex-col items-center gap-2">
+                <span className="material-symbols-outlined text-[28px] text-[#D8C7A8]">inbox</span>
+                <p className="font-semibold text-[13.5px] text-[#17181C]">No buyer requests found</p>
+                <p className="text-[12px] text-[#5C5852]">New RFQs from buyers will appear here in real time.</p>
               </div>
             ) : displayRecentRfqs.map((rfq) => (
-              <article key={rfq.id} className="rounded-[22px] bg-white border border-[#E9DCCB] p-3 shadow-sm">
-                <button type="button" onClick={() => setSelectedRfqForDetails(rfq.raw)} className="w-full flex items-center gap-3 text-left">
+              <article key={rfq.id} className="rounded-[16px] bg-white border border-[#E9DCCB] p-3 shadow-sm">
+                <button type="button" onClick={() => setSelectedRfqForDetails(rfq.raw)} className="w-full flex items-center gap-3 text-left min-h-[44px]">
                   {rfq.raw?.sampleImageUrl ? (
-                    <img src={/^https?:\/\//i.test(rfq.raw.sampleImageUrl) ? rfq.raw.sampleImageUrl : API_BASE_URL.replace(/\/api\/?$/, "").concat(rfq.raw.sampleImageUrl.startsWith("/") ? "" : "/", rfq.raw.sampleImageUrl)} alt={rfq.productName} className="w-[94px] h-[94px] shrink-0 rounded-[15px] object-cover bg-[#F5F3EF]" />
+                    <img src={/^https?:\/\//i.test(rfq.raw.sampleImageUrl) ? rfq.raw.sampleImageUrl : API_BASE_URL.replace(/\/api\/?$/, "").concat(rfq.raw.sampleImageUrl.startsWith("/") ? "" : "/", rfq.raw.sampleImageUrl)} alt={rfq.productName} className="w-16 h-16 shrink-0 rounded-[10px] object-cover bg-[#F5F3EF]" />
                   ) : (
-                    <div className="w-[94px] h-[94px] shrink-0 rounded-[15px] bg-[#F5F3EF] flex items-center justify-center text-[#D68B0E]"><span className="material-symbols-outlined text-[38px]">checkroom</span></div>
+                    <div className="w-16 h-16 shrink-0 rounded-[10px] bg-[#FDF6EA] flex items-center justify-center text-[#D68B0E]"><span className="material-symbols-outlined text-[24px]">checkroom</span></div>
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-extrabold text-[13px] text-[#B87409]">{rfq.rfqIdDisplay}</span>
-                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${rfq.statusStyle}`}>{rfq.status}</span>
+                      <span className="font-semibold text-[12.5px] text-[#D68B0E]">{rfq.rfqIdDisplay}</span>
+                      <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${rfq.statusStyle}`}>{rfq.status}</span>
                     </div>
-                    <h4 className="mt-1 font-extrabold text-[14px] leading-[1.25] text-[#17181C] line-clamp-2">{rfq.title || rfq.productName}</h4>
-                    <p className="mt-1 text-[12px] text-[#5C5852]">Buyer: <strong className="text-[#17181C]">{rfq.buyerName}</strong></p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#5C5852]">
-                      <span className="inline-flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">inventory_2</span>Qty: <strong className="text-[#17181C]">{rfq.quantity}</strong></span>
+                    <h4 className="mt-1 font-semibold text-[13.5px] leading-[1.3] text-[#17181C] line-clamp-2">{rfq.title || rfq.productName}</h4>
+                    <p className="mt-1 text-[12px] text-[#5C5852]">Buyer: <strong className="font-medium text-[#17181C]">{rfq.buyerName}</strong></p>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#5C5852]">
+                      <span className="inline-flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">inventory_2</span>Qty: <strong className="font-medium text-[#17181C]">{rfq.quantity}</strong></span>
                       <span className="text-[#D8C7A8]">|</span>
-                      <span className="inline-flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">calendar_month</span>Delivery: <strong className="text-[#17181C]">{rfq.deliveryDate}</strong></span>
+                      <span className="inline-flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">calendar_month</span>Delivery: <strong className="font-medium text-[#17181C]">{rfq.deliveryDate}</strong></span>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-[23px] text-[#D68B0E]">chevron_right</span>
+                  <span className="material-symbols-outlined text-[18px] text-[#D68B0E]">chevron_right</span>
                 </button>
-                {rfq.actionType === "send_quote" && (
-                  <button type="button" onClick={() => setSelectedRfqForQuote(rfq.raw)} className="mt-2 ml-[106px] rounded-full bg-[#D68B0E] px-4 py-2 text-[12px] font-bold text-white shadow-sm">Send Quote</button>
-                )}
               </article>
             ))}
           </div>
@@ -779,6 +784,14 @@ export default function DashboardPage() {
             isOpen={Boolean(selectedRfqForDetails)}
             onClose={() => setSelectedRfqForDetails(null)}
             rfq={selectedRfqForDetails}
+            supplierMobileView={isSupplier}
+            canSendQuote={
+              selectedRfqForDetails.status === "OPEN" &&
+              !(selectedRfqForDetails.quotations || []).some(
+                (q: any) => q.supplierOrgId === membership?.organizationId
+              )
+            }
+            onSendQuote={() => setSelectedRfqForQuote(selectedRfqForDetails)}
           />
         )}
 

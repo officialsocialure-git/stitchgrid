@@ -10,6 +10,9 @@ interface RfqDetailsModalProps {
   rfq: any;
   onOpenInvite?: () => void;
   onDelete?: (rfqId: string) => void;
+  supplierMobileView?: boolean;
+  canSendQuote?: boolean;
+  onSendQuote?: () => void;
 }
 
 export function RfqDetailsModal({
@@ -18,6 +21,9 @@ export function RfqDetailsModal({
   rfq,
   onOpenInvite,
   onDelete,
+  supplierMobileView = false,
+  canSendQuote = false,
+  onSendQuote,
 }: RfqDetailsModalProps) {
   if (!rfq) return null;
 
@@ -169,7 +175,7 @@ export function RfqDetailsModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-colors"
+              className={`px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-colors ${supplierMobileView ? "hidden sm:inline-flex" : ""}`}
             >
               Close
             </button>
@@ -188,7 +194,19 @@ export function RfqDetailsModal({
             )}
           </div>
 
-          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-stretch gap-2">
+          {supplierMobileView && canSendQuote && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onSendQuote?.();
+              }}
+              className="sm:hidden w-full rounded-full bg-[#D68B0E] px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#B87409]"
+            >
+              Send Quote
+            </button>
+          )}
+          <div className={`w-full sm:w-auto grid grid-cols-2 sm:flex items-stretch gap-2 ${supplierMobileView ? "hidden sm:grid" : ""}`}>
             <button
               type="button"
               onClick={() => {

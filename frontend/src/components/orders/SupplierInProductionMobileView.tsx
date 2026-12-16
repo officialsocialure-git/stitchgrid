@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
-import { HeaderBellIcon } from "@/components/supplier/SupplierProfileIcons";
+import { SupplierConstantMobileHeader } from "@/components/supplier/SupplierConstantMobileHeader";
 import { NotificationsModal } from "@/components/supplier/SupplierProfileSubpanels";
 import {
   fetchSupplierOrdersDataset,
@@ -319,34 +319,19 @@ export function SupplierInProductionMobileView() {
     <section className="md:hidden -mx-4 -mt-4 min-h-[calc(100dvh-64px)] bg-[#FDFCF8] pb-8 text-[#17181C]">
       {/* Mobile-app matched Header + Subheader */}
       <header className="sticky top-0 z-30 bg-white border-b border-[#E9DCCB]/70">
-        <div className="flex h-[52px] items-center justify-between px-4">
-          <Link href="/dashboard" className="text-[21px] font-black tracking-[0.02em] leading-none select-none">
-            <span className="text-[#17181C]">STITCH</span>
-            <span className="text-[#D68B0E]">GRID</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setNotificationsOpen(true)}
-            aria-label="Notifications"
-            className="relative flex h-[38px] w-[38px] items-center justify-center rounded-full active:opacity-65"
-          >
-            <HeaderBellIcon className="h-[25px] w-[25px]" />
-            {unreadBadgeCount > 0 && (
-              <span className="absolute right-0 top-[1px] flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-[1.5px] border-white bg-[#D68B0E] px-1 text-[10px] font-extrabold text-white">
-                {unreadBadgeCount > 99 ? "99+" : unreadBadgeCount}
-              </span>
-            )}
-          </button>
-        </div>
+        <SupplierConstantMobileHeader
+          unreadCount={unreadBadgeCount}
+          onOpenNotifications={() => setNotificationsOpen(true)}
+        />
 
-        <div className="flex items-start gap-3 px-3.5 pt-1 pb-3">
+        <div className="flex items-start gap-2.5 px-4 pt-1 pb-3">
           <button
             type="button"
             onClick={() => router.back()}
             aria-label="Back from In Production"
-            className="mt-0.5 flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] text-[#17181C] active:bg-[#FDF6EA]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] text-[#17181C] active:bg-[#FDF6EA]"
           >
-            <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
               <path
                 d="M20 11H7.83L13.42 5.41L12 4L4 12L12 20L13.41 18.59L7.83 13H20V11Z"
                 fill="#17181C"
@@ -354,10 +339,10 @@ export function SupplierInProductionMobileView() {
             </svg>
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="text-[21px] font-extrabold leading-[1.2] tracking-[-0.015em] text-[#17181C] truncate">
+            <h1 className="text-[18px] font-semibold leading-[1.25] tracking-[-0.015em] text-[#17181C] truncate">
               In Production
             </h1>
-            <p className="mt-0.5 text-[13px] leading-[18px] text-[#5C5852]">
+            <p className="mt-0.5 text-[12.5px] leading-[18px] text-[#5C5852]">
               Orders that are in sampling, production or QC stage.
             </p>
           </div>
@@ -365,31 +350,31 @@ export function SupplierInProductionMobileView() {
       </header>
 
       {loading && !orders.length ? (
-        <div className="space-y-3 px-3.5 pt-3.5">
+        <div className="space-y-3 px-4 pt-3">
           {[1, 2].map((i) => (
-            <div key={i} className="h-64 animate-pulse rounded-[16px] border border-[#E9DCCB] bg-white p-3.5" />
+            <div key={i} className="h-60 animate-pulse rounded-[16px] border border-[#E9DCCB] bg-white p-3" />
           ))}
         </div>
       ) : error && !orders.length ? (
-        <div className="flex flex-col items-center justify-center px-7 py-16 text-center">
-          <svg viewBox="0 0 24 24" className="h-[38px] w-[38px]" fill="none" aria-hidden="true">
+        <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
+          <svg viewBox="0 0 24 24" className="h-9 w-9" fill="none" aria-hidden="true">
             <path
               d="M19.35 10.04C18.67 6.59 15.64 4 12 4C9.11 4 6.6 5.64 5.35 8.04C2.34 8.36 0 10.91 0 14C0 17.31 2.69 20 6 20H19C21.76 20 24 17.76 24 15C24 12.36 21.95 10.22 19.35 10.04ZM19 18H6C3.79 18 2 16.21 2 14C2 11.95 3.53 10.24 5.56 10.03L6.63 9.92L7.13 8.97C8.08 7.14 9.94 6 12 6C14.62 6 16.88 7.86 17.39 10.43L17.69 11.93L19.22 12.04C20.78 12.14 22 13.45 22 15C22 16.65 20.65 18 19 18ZM11 10H13V14H11V10ZM11 15H13V17H11V15Z"
               fill="#8F877D"
             />
           </svg>
-          <p className="mt-2.5 text-[16px] font-extrabold text-[#17181C]">Unable to load In Production orders</p>
-          <p className="mt-1 text-[13px] leading-[19px] text-[#5C5852]">{error}</p>
+          <p className="mt-2.5 text-[14.5px] font-semibold text-[#17181C]">Unable to load In Production orders</p>
+          <p className="mt-1 text-[12.5px] leading-[18px] text-[#5C5852]">{error}</p>
           <button
             type="button"
             onClick={() => void load(false)}
-            className="mt-4 rounded-[10px] bg-[#D68B0E] px-5 py-2.5 text-[13px] font-bold text-white"
+            className="mt-4 min-h-[42px] rounded-[12px] bg-[#D68B0E] px-5 text-[13.5px] font-semibold text-white"
           >
             Try Again
           </button>
         </div>
       ) : (
-        <div className="px-3.5 pt-5 space-y-4">
+        <div className="px-4 pt-3 space-y-3">
           {/* Horizontal Filter Pills: All / Sampling / Production / QC */}
           <div className="flex items-center gap-2.5 overflow-x-auto py-1 no-scrollbar" role="tablist">
             {(

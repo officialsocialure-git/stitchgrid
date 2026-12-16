@@ -99,17 +99,17 @@ function ProductionContent() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-surface-container-high">
+    <div className={isSupplier ? "space-y-6 max-md:space-y-3 max-w-5xl mx-auto" : "space-y-6 max-w-5xl mx-auto"}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-md:gap-3 pb-4 max-md:pb-3 border-b border-surface-container-high max-md:border-[#E9DCCB]">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="font-mono text-xs font-bold text-primary">{poNumber}</span>
             <Badge variant="primary" size="sm">LIVE PRODUCTION LINE</Badge>
           </div>
-          <h1 className="font-extrabold text-3xl text-on-surface leading-[1.2]">
+          <h1 className={isSupplier ? "font-extrabold text-3xl max-md:text-[18px] max-md:font-semibold text-on-surface leading-[1.2]" : "font-extrabold text-3xl text-on-surface leading-[1.2]"}>
             {isSupplier ? "Factory Floor Milestone Tracker" : "Order Tracking"}
           </h1>
-          <p className="text-sm text-secondary mt-1 leading-[1.5]">
+          <p className={isSupplier ? "text-sm max-md:text-[12.5px] text-secondary mt-1 leading-[1.5]" : "text-sm text-secondary mt-1 leading-[1.5]"}>
             {supplierName} • {productDesc}
           </p>
         </div>
@@ -127,7 +127,7 @@ function ProductionContent() {
           <span className="text-xs font-mono text-secondary">Loading factory milestones...</span>
         </div>
       ) : milestones.length === 0 ? (
-        <div className="p-12 text-center bg-surface-container-lowest rounded-2xl border border-outline-variant/30 flex flex-col items-center justify-center">
+        <div className={isSupplier ? "p-12 max-md:p-6 text-center bg-surface-container-lowest rounded-2xl max-md:rounded-[16px] border border-outline-variant/30 max-md:border-[#E9DCCB] flex flex-col items-center justify-center" : "p-12 text-center bg-surface-container-lowest rounded-2xl border border-outline-variant/30 flex flex-col items-center justify-center"}>
           <div className="w-14 h-14 rounded-2xl bg-surface-container-low flex items-center justify-center text-secondary mb-3">
             <span className="material-symbols-outlined text-[28px]">precision_manufacturing</span>
           </div>
@@ -138,7 +138,7 @@ function ProductionContent() {
         </div>
       ) : (
         /* Stepper Timeline */
-        <div className="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant/30 shadow-sm">
+        <div className={isSupplier ? "bg-surface-container-lowest rounded-2xl max-md:rounded-[16px] p-6 max-md:p-3 border border-outline-variant/30 max-md:border-[#E9DCCB] shadow-sm" : "bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant/30 shadow-sm"}>
           <div className="relative pl-6 space-y-8 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container-highest">
             {milestones.map((m, idx) => {
               const isCompleted = m.status === "COMPLETED";

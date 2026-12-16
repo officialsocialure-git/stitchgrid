@@ -333,7 +333,7 @@ export function SupplierBottomTabIcon({
           />
         </svg>
       ) : (
-        <svg viewBox="0 0 24 24" className="w-[22px] h-[22px]" fill="none" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-hidden="true">
           <path
             d="M21.41 11.58L12.41 2.58C12.05 2.22 11.55 2 11 2H4C2.9 2 2 2.9 2 4V11C2 11.55 2.22 12.05 2.59 12.42L11.59 21.42C11.95 21.78 12.45 22 13 22C13.55 22 14.05 21.78 14.41 21.41L21.41 14.41C21.78 14.05 22 13.55 22 13C22 12.45 21.77 11.94 21.41 11.58ZM13 20.01L4 11V4H11V4L20 13L13 20.01ZM6.5 5.5C5.67 5.5 5 6.17 5 7C5 7.83 5.67 8.5 6.5 8.5C7.33 8.5 8 7.83 8 7C8 6.17 7.33 5.5 6.5 5.5Z"
             fill={color}
@@ -343,7 +343,7 @@ export function SupplierBottomTabIcon({
     case "orders":
       // 3D cube package-variant-closed
       return (
-        <svg viewBox="0 0 24 24" className="w-[22px] h-[22px]" fill="none" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-hidden="true">
           <path
             d="M12 2L20.5 6.9V17.1L12 22L3.5 17.1V6.9L12 2ZM12 4.3L5.6 8L12 11.7L18.4 8L12 4.3ZM5.5 10.2V15.9L11 19.1V13.4L5.5 10.2ZM13 19.1L18.5 15.9V10.2L13 13.4V19.1Z"
             fill={color}
@@ -353,14 +353,14 @@ export function SupplierBottomTabIcon({
     case "chats":
       // message-text-outline / message-text
       return active ? (
-        <svg viewBox="0 0 24 24" className="w-[22px] h-[22px]" fill="none" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-hidden="true">
           <path
             d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2ZM18 14H6V12H18V14ZM18 11H6V9H18V11ZM18 8H6V6H18V8Z"
             fill={color}
           />
         </svg>
       ) : (
-        <svg viewBox="0 0 24 24" className="w-[22px] h-[22px]" fill="none" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-hidden="true">
           <path
             d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2ZM20 16H5.17L4 17.17V4H20V16ZM6 10H18V12H6V10ZM6 7H18V9H6V7ZM6 13H14V15H6V13Z"
             fill={color}
@@ -369,14 +369,14 @@ export function SupplierBottomTabIcon({
       );
     case "profile":
       return active ? (
-        <svg viewBox="0 0 24 24" className="w-[22px] h-[22px]" fill="none" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-hidden="true">
           <path
             d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"
             fill={color}
           />
         </svg>
       ) : (
-        <svg viewBox="0 0 24 24" className="w-[22px] h-[22px]" fill="none" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-hidden="true">
           <path
             d="M12 5.9C13.16 5.9 14.1 6.84 14.1 8C14.1 9.16 13.16 10.1 12 10.1C10.84 10.1 9.9 9.16 9.9 8C9.9 6.84 10.84 5.9 12 5.9ZM12 14.9C14.97 14.9 18.1 16.36 18.1 17V18.1H5.9V17C5.9 16.36 9.03 14.9 12 14.9ZM12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4ZM12 13C9.33 13 4 14.34 4 17V20H20V17C20 14.34 14.67 13 12 13Z"
             fill={color}

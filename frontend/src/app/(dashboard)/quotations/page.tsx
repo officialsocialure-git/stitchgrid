@@ -10,6 +10,7 @@ import { Modal } from "@/components/common/Modal";
 import { marketplaceService } from "@/services/marketplace.service";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { BuyerMobileOffersView } from "@/components/rfq/BuyerMobileOffersView";
+import { SupplierMobileOffersView } from "@/components/supplier/SupplierMobileOffersView";
 
 interface QuoteItem {
   id: string;
@@ -59,6 +60,7 @@ function QuotationsContent() {
   const [submittingQuote, setSubmittingQuote] = useState(false);
 
   const isBuyer = membership?.role !== "SUPPLIER";
+  const isSupplier = membership?.role === "SUPPLIER";
   const isRfqAwarded = rfqStatus === "AWARDED" || quotes.some((q) => q.status === "ACCEPTED");
   const selectedQuote = quotes.find((q) => q.id === selectedQuoteId) || quotes[0];
 
@@ -216,7 +218,8 @@ function QuotationsContent() {
   return (
     <>
       {isBuyer && <BuyerMobileOffersView organizationId={membership?.organizationId} />}
-      <div className={isBuyer ? "hidden md:block space-y-6 max-w-7xl mx-auto" : "space-y-6 max-w-7xl mx-auto"}>
+      {isSupplier && <SupplierMobileOffersView organizationId={membership?.organizationId} />}
+      <div className={isBuyer || isSupplier ? "hidden md:block space-y-6 max-w-7xl mx-auto" : "space-y-6 max-w-7xl mx-auto"}>
       {/* RFQ Context Header */}
       <div className="p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>

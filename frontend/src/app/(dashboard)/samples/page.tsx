@@ -320,13 +320,16 @@ export default function SamplesPage() {
       else status = "To Make";
 
       const rawDate = new Date(s.createdAt || Date.now());
-      const dueDate = po.expectedDate
-        ? new Date(po.expectedDate).toLocaleDateString("en-IN", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          })
-        : "—";
+      const fmtDate = (val?: string | Date | null) => {
+        if (!val) return "—";
+        const d = new Date(val);
+        if (Number.isNaN(d.getTime())) return "—";
+        const day = String(d.getDate()).padStart(2, "0");
+        const mon = d.toLocaleString("en-US", { month: "short" });
+        return `${day}-${mon}-${d.getFullYear()}`;
+      };
+      const dueDate = fmtDate(s.parsedMeta?.dueDate || po.expectedDate);
+      const sentDate = fmtDate(s.createdAt);
 
       const specifications = s.parsedMeta?.specifications || {};
       const fabric = specifications.fabric || "Not provided";
@@ -344,36 +347,49 @@ export default function SamplesPage() {
           ? `${SOCKET_SERVER_URL.replace(/\/$/, "")}${photo.url.startsWith("/") ? "" : "/"}${photo.url}`
           : photo.url,
       }));
+      const rawRfqImg = po.quotation?.rfq?.sampleImageUrl || "";
+      const rfqReferenceUrl = rawRfqImg
+        ? (!/^https?:\/\//i.test(rawRfqImg)
+            ? `${SOCKET_SERVER_URL.replace(/\/$/, "")}${rawRfqImg.startsWith("/") ? "" : "/"}${rawRfqImg}`
+            : rawRfqImg)
+        : "";
 
       return {
         id: s.id,
         productName: name,
+        supplierName: po.supplier?.name || membership?.organization?.name || "—",
         buyerName: buyer.name || "Buyer",
         orderId: orderNum,
+        purchaseOrderId: s.purchaseOrderId || po.id || "",
         sampleType: s.sampleType || s.parsedMeta?.sampleType || sampleType,
         quantity: s.quantity || s.parsedMeta?.quantity || "5 pcs",
         dueDate,
+        sentDate,
         rawDate,
         status,
+        backendStatus: s.status || "REQUESTED",
         fabric,
         color,
         sizes: specifications.sizes || "Not provided",
         finish: specifications.finish || "Not provided",
-        buyerNote: s.description || s.notes || "No buyer notes provided.",
+        buyerNote: s.description || s.parsedMeta?.notes || (typeof s.notes === "string" && !s.notes.trim().startsWith("{") ? s.notes : "") || "No buyer specifications were provided.",
+        rfqReferenceUrl,
         rawSample: s,
         photos,
       };
     });
-  }, [rawSamples]);
+  }, [rawSamples, membership?.organization?.name]);
 
   // If logged in as Supplier, render dedicated Supplier Samples View (Matches Reference Image)
   if (isSupplier) {
     return (
-      <SupplierSamplesView
-        samples={supplierSamples}
-        loading={loading}
-        onRefresh={loadSamples}
-      />
+      <Suspense fallback={<div className="p-4 text-xs text-[#5C5852]">Loading samples...</div>}>
+        <SupplierSamplesView
+          samples={supplierSamples}
+          loading={loading}
+          onRefresh={loadSamples}
+        />
+      </Suspense>
     );
   }
 

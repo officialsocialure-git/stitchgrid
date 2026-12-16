@@ -140,7 +140,29 @@ export type SupplierOrderRecord = {
     milestones: SupplierPaymentMilestone[];
   } | null;
   paymentTransactions?: SupplierTransactionItem[];
+  deliveryAddressStatus?: string;
+  deliveryRecipientName?: string | null;
+  deliveryPhone?: string | null;
+  deliveryAddressLine?: string | null;
+  deliveryCity?: string | null;
+  deliveryState?: string | null;
+  deliveryPostalCode?: string | null;
+  deliveryCountry?: string | null;
+  deliveryLatitude?: number | null;
+  deliveryLongitude?: number | null;
 };
+
+export type SupplierReturnEntry = {
+  order: SupplierOrderRecord;
+  category: "RETURN_REQUESTED" | "REFUNDED" | "CANCELLED";
+  refund?: SupplierRefundItem;
+  amount: number;
+  currency: string;
+  reason: string;
+  eventDate: string;
+};
+
+export const SUPPLIER_NEW_STATUSES = new Set(["PO_CREATED", "PENDING_ACCEPTANCE"]);
 
 export const SUPPLIER_IN_PRODUCTION_STATUSES = new Set([
   "ACCEPTED",
@@ -164,6 +186,8 @@ export const SUPPLIER_ACTIVE_PROD_STATUSES = new Set([
 ]);
 
 export const SUPPLIER_QC_STATUSES = new Set(["QC_PENDING", "QC"]);
+export const SUPPLIER_TO_SHIP_STATUSES = new Set(["READY_TO_DISPATCH"]);
+export const SUPPLIER_SHIPPED_STATUSES = new Set(["DISPATCHED", "DELIVERED", "COMPLETED"]);
 
 export function resolveSupplierOrderImage(url?: string | null): string {
   if (!url) return "";
@@ -172,15 +196,103 @@ export function resolveSupplierOrderImage(url?: string | null): string {
   return `${host}${url.startsWith("/") ? "" : "/"}${url}`;
 }
 
-export function formatSupplierDate(value?: string | null): string {
+export function formatSupplierMoney(
+  value: number | string | null | undefined,
+  currency = "INR"
+): string {
+  const amount = Number(value || 0);
+  try {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(amount);
+  } catch {
+    return `₹${amount.toLocaleString("en-IN")}`;
+  }
+}
+
+export function formatSupplierDate(value?: string | null, withTime = false): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  return withTime
+    ? date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+}
+
+export function formatDaysRemaining(expectedDate?: string | null): string | null {
+  if (!expectedDate) return null;
+  const target = new Date(expectedDate);
+  if (Number.isNaN(target.getTime())) return null;
+  const diffDays = Math.ceil((target.getTime() - Date.now()) / 86400000);
+  if (diffDays === 0) return "(today)";
+  if (diffDays < 0) return `(${Math.abs(diffDays)}d overdue)`;
+  return `(in ${diffDays} ${diffDays === 1 ? "day" : "days"})`;
+}
+
+export function isUrgentDispatch(expectedDate?: string | null): boolean {
+  if (!expectedDate) return false;
+  const target = new Date(expectedDate);
+  if (Number.isNaN(target.getTime())) return false;
+  const diffDays = Math.ceil((target.getTime() - Date.now()) / 86400000);
+  return diffDays <= 5;
+}
+
+export function extractShippingCarrier(order: SupplierOrderRecord): string {
+  const dispatchEvt = (order.events || []).find((e) => e.eventType === "DISPATCHED" && e.note);
+  const note = dispatchEvt?.note || "";
+  const match = note.match(/Courier:\s*([^|•\n]+)/i);
+  if (match && match[1]?.trim()) return match[1].trim();
+  return "Standard Logistics";
+}
+
+export function buildReturnEntries(orders: SupplierOrderRecord[]): SupplierReturnEntry[] {
+  const entries: SupplierReturnEntry[] = [];
+  for (const order of orders) {
+    const refunds = (order.paymentTransactions || []).flatMap((tx) =>
+      (tx.refunds || []).map((rf) => ({ rf, currency: tx.currency || order.currency || "INR" }))
+    );
+    if (refunds.length > 0) {
+      for (const { rf, currency } of refunds) {
+        const raw = String(rf.status || "").toUpperCase();
+        const category: SupplierReturnEntry["category"] = ["PROCESSED", "COMPLETED"].includes(raw)
+          ? "REFUNDED"
+          : "RETURN_REQUESTED";
+        entries.push({
+          order,
+          category,
+          refund: rf,
+          amount: Number(rf.amount || order.totalAmount || 0),
+          currency,
+          reason: rf.reason || "Buyer requested refund / return review",
+          eventDate: rf.createdAt || order.updatedAt || order.createdAt,
+        });
+      }
+    } else if (order.status === "CANCELLED") {
+      const cancelEvt = (order.events || []).find((e) => e.eventType === "CANCELLED");
+      entries.push({
+        order,
+        category: "CANCELLED",
+        amount: Number(order.totalAmount || 0),
+        currency: order.currency || "INR",
+        reason: cancelEvt?.note || "Purchase order cancelled",
+        eventDate: cancelEvt?.createdAt || order.updatedAt || order.createdAt,
+      });
+    }
+  }
+  entries.sort((a, b) => new Date(b.eventDate).getTime() - new Date(a.eventDate).getTime());
+  return entries;
 }
 
 export function getOrderPrimarySummary(order: SupplierOrderRecord) {
@@ -212,7 +324,9 @@ export function getOrderPrimarySummary(order: SupplierOrderRecord) {
     [...rfqImages, ...quotationImages].find(Boolean) || order.quotation?.rfq?.sampleImageUrl
   );
 
-  return { title, totalQty, imageUri };
+  const subtitleCode = order.quotation?.rfq?.title ? order.quotation.rfq.title : order.poNumber;
+
+  return { title, totalQty, imageUri, subtitleCode };
 }
 
 export function parseSampleMeta(sample: SupplierOrderSample): {
@@ -269,7 +383,15 @@ export function getProductionProgress(status: string): number {
 export async function fetchSupplierOrdersDataset(orgIdFromAuth?: string): Promise<{
   orgId: string;
   orders: SupplierOrderRecord[];
+  returnEntries: SupplierReturnEntry[];
   unreadNotifications: number;
+  stageCounts: {
+    newCount: number;
+    inProductionCount: number;
+    toShipCount: number;
+    shippedCount: number;
+    returnsCount: number;
+  };
 }> {
   let orgId = orgIdFromAuth || "";
   if (!orgId && typeof window !== "undefined") {
@@ -320,11 +442,24 @@ export async function fetchSupplierOrdersDataset(orgIdFromAuth?: string): Promis
       };
     });
 
+  const returnEntries = buildReturnEntries(orders);
   const unreadNotifications = Array.isArray(notificationsData)
     ? notificationsData.filter((n) => !n.readAt).length
     : 0;
 
-  return { orgId, orders, unreadNotifications };
+  return {
+    orgId,
+    orders,
+    returnEntries,
+    unreadNotifications,
+    stageCounts: {
+      newCount: orders.filter((o) => SUPPLIER_NEW_STATUSES.has(o.status)).length,
+      inProductionCount: orders.filter((o) => SUPPLIER_IN_PRODUCTION_STATUSES.has(o.status)).length,
+      toShipCount: orders.filter((o) => SUPPLIER_TO_SHIP_STATUSES.has(o.status)).length,
+      shippedCount: orders.filter((o) => SUPPLIER_SHIPPED_STATUSES.has(o.status)).length,
+      returnsCount: returnEntries.length,
+    },
+  };
 }
 
 export async function updateSupplierOrderStatus(
@@ -337,4 +472,8 @@ export async function updateSupplierOrderStatus(
   }
 ) {
   return api.patch(`/purchase-orders/${encodeURIComponent(orderId)}/status`, payload);
+}
+
+export async function requestBuyerDeliveryAddress(orderId: string) {
+  return api.post(`/purchase-orders/${encodeURIComponent(orderId)}/delivery-address/request`, {});
 }

@@ -158,6 +158,7 @@ function MessagesContent() {
   const [messages, setMessages] = useState<MessageItem[]>([]);
   const [messageText, setMessageText] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const [loadingConv, setLoadingConv] = useState(true);
   const [loadingThread, setLoadingThread] = useState(false);
   const [sending, setSending] = useState(false);
@@ -407,15 +408,12 @@ function MessagesContent() {
 
   const filteredConversations = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return conversations;
-    return conversations.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        (c.city && c.city.toLowerCase().includes(q)) ||
-        c.lastMsg.toLowerCase().includes(q) ||
-        (c.linkedOrder?.poNumber && c.linkedOrder.poNumber.toLowerCase().includes(q))
-    );
-  }, [conversations, searchQuery]);
+    return conversations.filter((c) => {
+      const matchesUnread = !unreadOnly || c.unread > 0;
+      const matchesSearch = !q || [c.name, c.city || "", c.lastMsg, c.linkedOrder?.poNumber || "", c.linkedOrder?.item || ""].join(" ").toLowerCase().includes(q);
+      return matchesUnread && matchesSearch;
+    });
+  }, [conversations, searchQuery, unreadOnly]);
 
   const activeChat = conversations.find((c) => c.id === activeChatId);
   const matchedRfq = activeChat?.otherOrgId ? linkedRfqsByOrg[activeChat.otherOrgId] : undefined;
@@ -964,53 +962,82 @@ function MessagesContent() {
             isMobileChatOpen ? "hidden md:flex" : "flex"
           }`}
         >
-          <div className="p-4 max-md:py-3 border-b border-surface-container-high max-md:border-[#E9DCCB] max-md:bg-white">
-            <h2 className="font-bold text-lg sm:text-xl max-md:text-[18px] max-md:font-semibold text-on-surface max-md:text-[#17181C] leading-[1.25]">
-              {isSupplier ? "Factory Communications" : "Chat"}
-            </h2>
-            <p className="text-sm max-md:text-[12.5px] text-secondary max-md:text-[#5C5852] mt-0.5 leading-[1.4]">Live Direct Messages</p>
+          <div className="shrink-0 px-4 pt-3.5 pb-3 max-md:border-0">
+            <h1 className={membership?.role === "SUPPLIER" ? "mb-3 text-[18px] font-semibold tracking-tight text-[#17181C]" : "mb-5 text-[25px] font-extrabold tracking-tight text-[#17181C]"}>Chats</h1>
+            <div className="flex items-center gap-2.5">
+              <div className={`flex ${membership?.role === "SUPPLIER" ? "h-[44px]" : "h-[54px]"} min-w-0 flex-1 items-center gap-2.5 rounded-full border border-[#E9DCCB] bg-white px-4 shadow-sm`}>
+                <span className={`material-symbols-outlined ${membership?.role === "SUPPLIER" ? "text-[18px]" : "text-[24px]"} text-[#6B7280]`}>search</span>
+                <input
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Search chats, suppliers, orders..."
+                  aria-label="Search chats, suppliers, orders"
+                  className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-[#17181C] outline-none placeholder:text-[#8A8F98]"
+                />
+                {!!searchQuery && <button type="button" aria-label="Clear search" onClick={() => setSearchQuery("")} className="text-[#6B7280]"><span className="material-symbols-outlined text-[18px]">close</span></button>}
+              </div>
+              <button
+                type="button"
+                aria-label="Toggle unread chats filter"
+                aria-pressed={unreadOnly}
+                onClick={() => setUnreadOnly(value => !value)}
+                className={`flex ${membership?.role === "SUPPLIER" ? "h-[44px] w-[44px]" : "h-[54px] w-[54px]"} shrink-0 items-center justify-center rounded-full border border-[#E9DCCB] shadow-sm transition ${unreadOnly ? "bg-[#D68B0E] text-white" : "bg-white text-[#D68B0E]"}`}
+              >
+                <span className={`material-symbols-outlined ${membership?.role === "SUPPLIER" ? "text-[20px]" : "text-[25px]"}`}>tune</span>
+              </button>
+            </div>
+            {unreadOnly && <p className="mt-2 pl-2 text-xs font-medium text-[#A96800]">Showing unread conversations only</p>}
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-surface-container-high max-md:divide-[#EFE7DA]">
+          <div className="flex-1 overflow-y-auto px-4 pb-5">
             {loadingConv ? (
-              <div className="p-6 text-center text-xs font-mono text-secondary">
-                Loading channels...
-              </div>
-            ) : conversations.length === 0 ? (
-              <div className="p-6 text-center text-xs text-secondary">
-                <span className="material-symbols-outlined text-[28px] text-secondary mb-1">
-                  chat
-                </span>
-                <p>No active chats</p>
+              <div className="space-y-3 pt-1">{[1,2,3].map(n => <div key={n} className="h-[88px] animate-pulse rounded-[16px] bg-white" />)}</div>
+            ) : filteredConversations.length === 0 ? (
+              <div className="rounded-[16px] border border-dashed border-[#E9DCCB] bg-white px-5 py-10 text-center text-[12.5px] text-[#5C5852]">
+                <span className="material-symbols-outlined mb-2 block text-[32px] text-[#D68B0E]">chat_bubble_outline</span>
+                <p className="font-semibold text-[13.5px] text-[#17181C]">{conversations.length ? "No matching conversations" : "No active chats"}</p>
+                <p className="mt-1 text-[12px]">{conversations.length ? "Try another search or turn off the unread filter." : "Your buyer conversations will appear here."}</p>
+                {unreadOnly && <button type="button" onClick={() => setUnreadOnly(false)} className="mt-3 text-xs font-semibold text-[#D68B0E]">Show all chats</button>}
               </div>
             ) : (
-              conversations.map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => {
-                    setActiveChatId(c.id);
-                    setIsMobileChatOpen(true);
-                  }}
-                  className={`w-full p-4 max-md:p-3 text-left flex items-start gap-3 transition-colors ${
-                    activeChatId === c.id
-                      ? "bg-surface-container-low max-md:bg-[#FFF4DF]"
-                      : "hover:bg-surface-container-lowest max-md:bg-white"
-                  }`}
-                >
-                  <div className="w-10 h-10 rounded-xl max-md:rounded-[10px] bg-primary-fixed max-md:bg-[#F8E0C8] text-primary max-md:text-[#B87409] font-bold flex items-center justify-center shrink-0">
-                    {c.name[0]}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-sans font-bold max-md:text-[13.5px] max-md:font-semibold text-xs text-on-surface max-md:text-[#17181C] truncate">
-                        {c.name}
-                      </span>
-                      <span className="text-[11px] text-secondary max-md:text-[#6E685F] font-mono">{c.time}</span>
-                    </div>
-                    <p className="text-xs max-md:text-[12.5px] text-secondary max-md:text-[#5C5852] truncate mt-1">{c.lastMsg}</p>
-                  </div>
-                </button>
-              ))
+              <div className="space-y-3">
+                {filteredConversations.map((c) => {
+                  const category = c.linkedSamplesCount > 0 ? "Sample" : c.linkedOrder ? "Order" : "Inquiry";
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => { setActiveChatId(c.id); setIsMobileChatOpen(true); }}
+                      className={
+                        membership?.role === "SUPPLIER"
+                          ? "flex min-h-[88px] w-full items-center gap-3 rounded-[16px] border border-[#E9DCCB] bg-white p-3 text-left shadow-[0_1px_3px_rgba(23,24,28,0.04)] transition active:scale-[0.99]"
+                          : "flex min-h-[112px] w-full items-center gap-3 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 text-left shadow-[0_1px_3px_rgba(23,24,28,0.04)] transition active:scale-[0.99]"
+                      }
+                    >
+                      <div className={membership?.role === "SUPPLIER" ? "h-16 w-16 shrink-0 overflow-hidden rounded-[10px] bg-[#F8E0C8]" : "h-[88px] w-[88px] shrink-0 overflow-hidden rounded-[18px] bg-[#F8E0C8]"}>
+                        {c.logoUrl ? <img src={resolveMediaUrl(c.logoUrl)} alt="" className="h-full w-full object-cover" /> : <div className={membership?.role === "SUPPLIER" ? "flex h-full w-full items-center justify-center text-[20px] font-bold text-[#A96800]" : "flex h-full w-full items-center justify-center text-[26px] font-extrabold text-[#A96800]"}>{c.name.slice(0,1).toUpperCase()}</div>}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <span className={membership?.role === "SUPPLIER" ? "truncate text-[13.5px] font-semibold text-[#17181C]" : "truncate text-[16px] font-extrabold text-[#17181C]"}>{c.name}</span>
+                            {c.verified && <span className="material-symbols-outlined shrink-0 text-[15px] text-[#D68B0E]">verified</span>}
+                          </div>
+                          <span className="shrink-0 rounded-full bg-[#FDF6EA] border border-[#F8E0C8] px-2.5 py-0.5 text-[11px] font-medium text-[#D68B0E]">{category}</span>
+                        </div>
+                        <div className="mt-2 flex items-center justify-between gap-2">
+                          <p className="min-w-0 truncate text-[12.5px] text-[#5C5852]">{c.lastMsg || (c.linkedOrder ? `Purchase Order ${c.linkedOrder.poNumber}` : "Start your conversation")}</p>
+                          <span className="shrink-0 text-[11px] text-[#8F877D]">{c.time}</span>
+                        </div>
+                        <div className="mt-1 flex items-center justify-between gap-2">
+                          <span className="truncate text-[11px] text-[#8A8F98]">{c.city || (c.linkedOrder?.poNumber ? `PO: ${c.linkedOrder.poNumber}` : "")}</span>
+                          {c.unread > 0 && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#008F55] px-2 text-[11px] font-semibold text-white">{c.unread > 99 ? "99+" : c.unread}</span>}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>
@@ -1019,7 +1046,7 @@ function MessagesContent() {
         <div
           className={`min-w-0 flex-1 flex-col bg-surface-container-lowest max-md:bg-[#FDFCF8] ${
             isMobileChatOpen
-              ? "fixed inset-x-0 top-[64px] bottom-[calc(70px+env(safe-area-inset-bottom))] z-[60] flex min-h-0 w-full md:relative md:inset-auto md:z-auto md:h-auto md:w-auto"
+              ? `fixed inset-x-0 ${membership?.role === "SUPPLIER" ? "max-md:top-[54px]" : ""} top-[64px] bottom-[calc(70px+env(safe-area-inset-bottom))] z-[60] flex min-h-0 w-full md:relative md:inset-auto md:z-auto md:h-auto md:w-auto`
               : "hidden md:flex"
           }`}
         >
