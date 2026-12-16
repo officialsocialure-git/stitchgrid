@@ -641,7 +641,7 @@ export function SupplierInProductionMobileView() {
       )}
 
       {/* First Payment Required Modal */}
-      {firstPaymentOrder && !showFirstPaymentForm && (
+      {firstPaymentOrder && (
         <div
           className="fixed inset-0 z-[90] flex items-center justify-center bg-[#111827]/60 p-[22px]"
           role="dialog"
