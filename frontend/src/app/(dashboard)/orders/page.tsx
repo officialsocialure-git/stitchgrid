@@ -23,6 +23,10 @@ const SupplierInProductionMobileView = dynamic(
     ),
   { ssr: false }
 );
+const SupplierMyOrdersMobileView = dynamic(
+  () => import("@/components/orders/SupplierMyOrdersMobileView"),
+  { ssr: false }
+);
 const SupplierToShipMobileView = dynamic(
   () => import("@/components/orders/SupplierToShipMobileView").then((m) => m.SupplierToShipMobileView),
   { ssr: false }
@@ -178,6 +182,8 @@ function OrdersPageContent() {
         </Suspense>
       )}
 
+      {isSupplier && !activeStage && <SupplierMyOrdersMobileView />}
+
       {isInProductionMobileView && (
         <Suspense fallback={<div className="md:hidden p-4 text-xs text-[#5C5852]">Loading In Production orders...</div>}>
           <SupplierInProductionMobileView />
@@ -248,7 +254,7 @@ function OrdersPageContent() {
         className={
           !isSupplier
             ? "hidden md:block space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-24 sm:pb-0"
-            : isDedicatedStageMobileView
+            : (isDedicatedStageMobileView || (isSupplier && !activeStage))
               ? "hidden md:block space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-24 sm:pb-0"
               : "space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-24 sm:pb-0"
         }

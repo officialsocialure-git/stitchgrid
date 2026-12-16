@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { SupplierConstantMobileHeader } from "@/components/supplier/SupplierConstantMobileHeader";
+
 import {
   fetchSupplierOrdersDataset,
   formatSupplierDate,
@@ -640,7 +641,7 @@ export function SupplierInProductionMobileView() {
       )}
 
       {/* First Payment Required Modal */}
-      {firstPaymentOrder && (
+      {firstPaymentOrder && !showFirstPaymentForm && (
         <div
           className="fixed inset-0 z-[90] flex items-center justify-center bg-[#111827]/60 p-[22px]"
           role="dialog"

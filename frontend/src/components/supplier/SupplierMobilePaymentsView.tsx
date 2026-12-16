@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { paymentService } from "@/features/payments/payment.service";
 import { marketplaceService } from "@/services/marketplace.service";
 import { api } from "@/services/api";
@@ -16,6 +16,8 @@ const money = (value: number | string | undefined, currency = "INR") =>
 
 export default function SupplierMobilePaymentsView() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedOrderId = searchParams.get("orderId") || "";
   const { unreadCount } = useNotifications();
   const [dashboard, setDashboard] = useState<AnyRecord | null>(null);
   const [orders, setOrders] = useState<AnyRecord[]>([]);
@@ -83,7 +85,8 @@ export default function SupplierMobilePaymentsView() {
 
   const requestProduction = async (order: AnyRecord) => {
     const value = Number(productionAmounts[order.id]);
-    if (!Number.isFinite(value) || value <= 0 || value >= Number(order.totalAmount)) {
+    const orderTotal = Number(order.paymentPlan?.totalAmount ?? order.totalAmount ?? 0);
+    if (!Number.isFinite(value) || value <= 0 || value >= orderTotal) {
       setError("Enter an amount greater than ₹0 and less than the total order value.");
       return;
     }
@@ -139,14 +142,92 @@ export default function SupplierMobilePaymentsView() {
 
   const profile = dashboard?.supplierSetup || {};
   const setupComplete = profile.status === "VERIFIED";
+  const focusedOrder = requestedOrderId ? orders.find(order => order.id === requestedOrderId) : null;
 
   return (
     <div className="md:hidden -mx-4 -mt-4 min-h-[calc(100dvh-56px)] bg-[#FDFCF8] pb-24 text-[#17181C]">
       <SupplierConstantMobileHeader unreadCount={unreadCount} />
       <main className="space-y-3 px-4 py-3">
-        <h1 className="text-[18px] font-semibold tracking-tight text-[#17181C]">Payments &amp; Earnings</h1>
+        {!requestedOrderId && <h1 className="text-[18px] font-semibold tracking-tight text-[#17181C]">Payments &amp; Earnings</h1>}
         {error && <div role="alert" className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] p-3 text-[12.5px] text-[#DC2626]">{error}</div>}
         {loading ? <div className="space-y-3"><div className="h-24 animate-pulse rounded-[16px] bg-white border border-[#E9DCCB]"/><div className="h-48 animate-pulse rounded-[16px] bg-white border border-[#E9DCCB]"/></div> : (
+          requestedOrderId ? (
+            focusedOrder ? (() => {
+              const order = focusedOrder;
+              const total = Number(order.paymentPlan?.totalAmount ?? order.totalAmount ?? 0);
+              const production = (order.paymentPlan?.milestones || []).find((milestone: AnyRecord) => milestone.title === "Production Payment");
+              const existingAmount = Number(production?.amount || 0);
+              const draft = Number(productionAmounts[order.id] || 0);
+              const validDraft = Number.isFinite(draft) && draft > 0 && draft < total;
+              const remaining = existingAmount > 0 ? Math.max(0, total - existingAmount) : validDraft ? Math.max(0, total - draft) : 0;
+              const product = (order.items || []).map((item: AnyRecord) => `${Number(item.quantity || 0).toLocaleString("en-IN")} pcs ${item.name}`).join(", ") || "Garment Production Order";
+              const canSet = ["SAMPLE_APPROVED", "PRODUCTION_STARTED", "IN_PRODUCTION"].includes(order.status) && existingAmount <= 0;
+              return (
+                <>
+                  <div className="space-y-1 pb-1">
+                    <h1 className="text-[22px] font-bold tracking-tight text-[#17181C]">Set First Payment</h1>
+                    <p className="text-[14px] leading-[22px] text-[#5C5852]">Set the first production payment for this purchase order. The remaining amount becomes the final payment.</p>
+                  </div>
+                  <article className="space-y-4 rounded-[20px] border border-[#E9DCCB] bg-white p-4 shadow-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 space-y-2">
+                        <p className="text-[16px] font-bold text-[#D68B0E]">{order.poNumber}</p>
+                        <h2 className="text-[16px] font-bold leading-6 text-[#17181C]">{product}</h2>
+                        <p className="text-[13px] text-[#5C5852]">Buyer: {order.buyer?.name || "Buyer"}</p>
+                        <p className="text-[13px] text-[#5C5852]">Order value: {money(total, order.currency)}</p>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-[#FDF6EA] px-3 py-1.5 text-[10px] font-bold text-[#8A5700]">{String(order.status || "").replaceAll("_", " ")}</span>
+                    </div>
+                    {existingAmount > 0 ? (
+                      <div className="flex gap-3 rounded-[16px] border border-[#B7E4CC] bg-[#F0FBF5] p-4">
+                        <span className="material-symbols-outlined text-[23px] text-[#008F55]">check_circle</span>
+                        <div className="space-y-1">
+                          <h3 className="text-[15px] font-bold text-[#17181C]">First payment request sent</h3>
+                          <p className="text-[13px] text-[#5C5852]">First Production Payment: {money(existingAmount, order.currency)}</p>
+                          <p className="text-[13px] text-[#5C5852]">Final Payment remaining: {money(remaining, order.currency)}</p>
+                          <p className="text-[13px] text-[#5C5852]">The buyer has been notified. You can track the payment status in Payments &amp; Earnings.</p>
+                        </div>
+                      </div>
+                    ) : canSet ? (
+                      <>
+                        <div className="flex gap-3 rounded-[16px] border border-[#E9DCCB] bg-[#F8E0C8]/45 p-4">
+                          <span className="material-symbols-outlined mt-0.5 text-[23px] text-[#D68B0E]">info</span>
+                          <div className="space-y-1">
+                            <h3 className="text-[15px] font-bold text-[#17181C]">First Payment (Production Advance)</h3>
+                            <p className="text-[13px] leading-[22px] text-[#5C5852]">Decide how much advance you need to start bulk production. The buyer will see this amount in their payment screen and receive a notification.</p>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 rounded-[16px] border border-[#E9DCCB] p-3">
+                          <div><p className="text-[11px] text-[#6E685F]">Order Value</p><p className="mt-1 text-[13px] font-bold text-[#17181C]">{money(total, order.currency)}</p></div>
+                          <div><p className="text-[11px] text-[#6E685F]">First Payment</p><p className="mt-1 text-[13px] font-bold text-[#17181C]">{validDraft ? money(draft, order.currency) : "—"}</p></div>
+                          <div><p className="text-[11px] text-[#6E685F]">Remaining (Final)</p><p className="mt-1 text-[13px] font-bold text-[#17181C]">{validDraft ? money(remaining, order.currency) : "—"}</p></div>
+                        </div>
+                        <section className="space-y-4 rounded-[16px] border border-[#E9DCCB] p-3.5">
+                          <h3 className="text-[16px] font-bold text-[#17181C]">Enter First Payment Amount</h3>
+                          <input inputMode="decimal" value={productionAmounts[order.id] || ""} onChange={event => setProductionAmounts(current => ({ ...current, [order.id]: event.target.value.replace(/[^0-9.]/g, "") }))} placeholder="Enter amount (₹)" className="min-h-[54px] w-full rounded-[14px] border border-[#E9DCCB] bg-white px-4 text-[16px] outline-none focus:border-[#D68B0E]" />
+                          <div className="flex flex-wrap gap-2.5">
+                            {[10, 20, 30, 50].map(percent => {
+                              const suggested = Math.round(total * percent) / 100;
+                              return <button key={percent} type="button" onClick={() => setProductionAmounts(current => ({ ...current, [order.id]: String(suggested) }))} className="min-h-[42px] rounded-full bg-[#F8E0C8] px-4 text-[13px] font-bold text-[#8A5700]">{percent}% ({money(suggested, order.currency)})</button>;
+                            })}
+                          </div>
+                          <p className="text-[13px] leading-[22px] text-[#6E685F]">Choose any amount greater than ₹0 and less than the total order value. The remaining balance will be the Final Payment.</p>
+                          <button type="button" disabled={busy === order.id || !validDraft} onClick={() => void requestProduction(order)} className="flex min-h-[58px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#D68B0E] px-4 text-[15px] font-bold text-white disabled:opacity-50">
+                            <span className="material-symbols-outlined text-[20px]">send</span>{busy === order.id ? "Sending..." : "Request First Payment"}
+                          </button>
+                        </section>
+                      </>
+                    ) : (
+                      <div className="flex gap-3 rounded-[16px] border border-[#E9DCCB] bg-[#FDFCF8] p-4">
+                        <span className="material-symbols-outlined text-[23px] text-[#8A5700]">lock_clock</span>
+                        <div className="space-y-1"><h3 className="text-[15px] font-bold text-[#17181C]">First payment is not available yet</h3><p className="text-[13px] leading-[21px] text-[#5C5852]">The buyer must approve the sample first. Once the order status changes to Sample Approved, you can decide the Production Advance amount here.</p><p className="text-[12px] text-[#5C5852]">Current order status: {String(order.status || "").replaceAll("_", " ")}</p></div>
+                      </div>
+                    )}
+                  </article>
+                </>
+              );
+            })() : <div className="rounded-[16px] border border-dashed border-[#E9DCCB] bg-white p-6 text-center text-[13px] text-[#5C5852]">This purchase order could not be found in your supplier account.</div>
+          ) : (
           <>
             <section className="flex items-center rounded-[16px] border border-[#E9DCCB] bg-[#F8E0C8]/75 p-3">
               <div className="min-w-0 flex-1 pr-3"><p className="text-[12px] font-semibold leading-4 text-[#8A5700]">Buyer Payments Marked Successful</p><p className="mt-1.5 text-[20px] font-bold text-[#17181C]">{money(totals.received)}</p></div>
@@ -189,6 +270,7 @@ export default function SupplierMobilePaymentsView() {
               }) : <div className="rounded-[16px] border border-dashed border-[#E9DCCB] bg-white p-6 text-center text-[13px] text-[#5C5852]">No supplier payments yet. Payment schedules for your purchase orders will appear here.</div>
             ) : transactions.length ? transactions.map(({order,transaction}) => <article key={transaction.id} className="space-y-2.5 rounded-[16px] border border-[#E9DCCB] bg-white p-3"><div className="flex items-start justify-between gap-2"><div><p className="text-[16px] font-semibold text-[#D68B0E]">{money(transaction.amount,transaction.currency)}</p><p className="mt-0.5 text-[12px] text-[#5C5852]">{order.poNumber} · {transaction.paymentMethod === "SAMPLE_PAYMENT" ? "Sample Payment" : order.paymentPlan?.milestones?.find((m: AnyRecord) => m.id === transaction.paymentMilestoneId)?.title || "Order payment"}</p></div><span className="rounded-full bg-[#FDF6EA] border border-[#F8E0C8] px-2.5 py-0.5 text-[11px] font-medium text-[#8A5700]">{String(transaction.status || "").replaceAll("_"," ")}</span></div><div className="flex justify-between gap-3 text-[12px]"><span className="text-[#5C5852]">Buyer</span><strong className="font-medium text-[#17181C]">{order.buyer?.name || "Buyer"}</strong></div><div className="flex justify-between gap-3 text-[12px]"><span className="text-[#5C5852]">Date</span><strong className="font-medium text-[#17181C]">{new Date(transaction.capturedAt || transaction.createdAt).toLocaleDateString("en-IN")}</strong></div><div className="flex justify-between gap-3 text-[12px]"><span className="text-[#5C5852]">Payment type</span><strong className="text-right font-medium text-[#17181C]">{transaction.provider === "MOCK_TEST" ? "TEST SIMULATOR" : [transaction.provider,transaction.paymentMethod].filter(Boolean).join(" · ") || "—"}</strong></div><div className="flex justify-between gap-3 text-[12px]"><span className="text-[#5C5852]">Transaction ID</span><strong className="break-all text-right font-medium text-[#17181C]">{transaction.razorpayPaymentId || transaction.id}</strong></div></article>) : <div className="rounded-[16px] border border-dashed border-[#E9DCCB] bg-white p-6 text-center text-[13px] text-[#5C5852]">No transactions yet. Verified and attempted transactions will appear here.</div>}
           </>
+          )
         )}
       </main>
     </div>
