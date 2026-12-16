@@ -734,14 +734,6 @@ export default function DashboardPage() {
                           >
                             View RFQ
                           </button>
-                        ) : rfq.actionType === "send_quote" ? (
-                          <button
-                            type="button"
-                            onClick={() => setSelectedRfqForQuote(rfq.raw)}
-                            className="px-4 py-1.5 rounded-xl border border-[#E9DCCB] text-[#D68B0E] hover:bg-[#F8E0C8] text-xs font-bold transition-all shadow-2xs"
-                          >
-                            Send Quote
-                          </button>
                         ) : (
                           <button
                             type="button"
