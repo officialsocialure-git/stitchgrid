@@ -9,6 +9,7 @@ import { paymentService } from "@/features/payments/payment.service";
 import { marketplaceService } from "@/services/marketplace.service";
 import { API_BASE_URL } from "@/constants";
 import SupplierMobilePaymentsView from "@/components/supplier/SupplierMobilePaymentsView";
+import BuyerMobilePaymentsView from "@/components/marketplace/BuyerMobilePaymentsView";
 
 const PAYMENT_TOPICS = ["payment:created", "payment:updated", "payment:setup_updated", "order:updated"];
 
@@ -185,7 +186,8 @@ export default function PaymentsPage() {
   return (
     <>
     {isSupplier && <SupplierMobilePaymentsView />}
-    <div className={isSupplier ? "hidden md:block mx-auto max-w-7xl space-y-6" : "mx-auto max-w-7xl space-y-6"}>
+    {isBuyer && <BuyerMobilePaymentsView />}
+    <div className="hidden md:block mx-auto max-w-7xl space-y-6">
       <header className="border-b border-slate-200 pb-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

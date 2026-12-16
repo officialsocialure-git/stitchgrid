@@ -17,6 +17,7 @@ export const paymentService = {
   ensurePlan: (orderId: string) => api.post<any>(`/payments/orders/${orderId}/plan`, {}),
   setProductionAmount: (orderId: string, amount: number) => api.post<any>(`/payments/orders/${orderId}/production-amount`, { amount }),
   createCheckout: (milestoneId: string) => api.post<any>(`/payments/milestones/${milestoneId}/checkout`, {}),
+  testPayment: (milestoneId: string, outcome: "SUCCESS" | "FAILED" | "PENDING") => api.post<any>(`/payments/milestones/${milestoneId}/test-payment`, { outcome }),
   verify: (payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => api.post<any>("/payments/verify", payload),
   submitProof: (milestoneId: string, proofUrl: string, note?: string) => api.post<any>(`/payments/milestones/${milestoneId}/proof`, { proofUrl, note }),
   reviewProof: (milestoneId: string, decision: "APPROVE" | "REJECT", reason?: string) => api.post<any>(`/payments/milestones/${milestoneId}/review`, { decision, reason }),
