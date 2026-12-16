@@ -334,3 +334,59 @@
     line-height: 1.35;
   }
 }
+
+/* Supplier workspace: keep the native-app mobile experience centered on desktop too. */
+@media (min-width: 768px) {
+  .supplier-mobile-shell {
+    min-height: 100dvh;
+    justify-content: center;
+    background: #FDFCF8;
+  }
+
+  .supplier-mobile-shell > aside {
+    display: none !important;
+  }
+
+  .supplier-mobile-shell > .flex-1 {
+    width: 100%;
+    max-width: 516px;
+    min-height: 100dvh;
+    margin-inline: auto;
+    background: #FDFCF8;
+    box-shadow: 0 0 0 1px rgba(233, 220, 203, 0.45);
+  }
+
+  .supplier-mobile-shell > .flex-1 > header {
+    width: 100%;
+    max-width: 516px;
+    height: 54px;
+    padding-inline: 16px;
+    margin-inline: auto;
+  }
+
+  .supplier-mobile-shell main {
+    width: 100%;
+    max-width: 516px;
+    margin-inline: auto;
+    padding: 0 0 80px !important;
+    background: #FDFCF8;
+  }
+
+  /* Restore mobile-only supplier screens and suppress their legacy desktop twins. */
+  .supplier-mobile-shell .md\:hidden { display: block !important; }
+  .supplier-mobile-shell .flex.md\:hidden { display: flex !important; }
+  .supplier-mobile-shell .inline-flex.md\:hidden { display: inline-flex !important; }
+  .supplier-mobile-shell .grid.md\:hidden { display: grid !important; }
+  .supplier-mobile-shell .hidden.md\:block,
+  .supplier-mobile-shell .hidden.md\:flex,
+  .supplier-mobile-shell .hidden.md\:grid,
+  .supplier-mobile-shell .hidden.md\:inline-flex { display: none !important; }
+
+  .supplier-mobile-shell nav.md\:hidden {
+    position: fixed;
+    left: 50%;
+    right: auto;
+    width: min(100%, 516px);
+    transform: translateX(-50%);
+  }
+}
