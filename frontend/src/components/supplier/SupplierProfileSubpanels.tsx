@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { api } from "@/services/api";
 import { AppNotification } from "@/hooks/useNotifications";
 import {
@@ -15,7 +16,7 @@ import {
   SupplierTestimonial,
   formatVerificationBadge,
 } from "./supplierProfileUtils";
-import { SupplierConstantMobileHeader } from "./SupplierConstantMobileHeader";
+import { SupplierConstantMobileHeader, resolveSupplierNotificationRoute } from "./SupplierConstantMobileHeader";
 
 export type SupplierPanelKey =
   | "company-information"
@@ -93,6 +94,7 @@ export function NotificationsModal({
   onMarkRead: (id: string) => Promise<void>;
   onClearAll: () => Promise<void>;
 }) {
+  const router = useRouter();
   const [clearing, setClearing] = useState(false);
 
   if (!visible) return null;
@@ -140,8 +142,12 @@ export function NotificationsModal({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => unread && void onMarkRead(item.id)}
-                className={`w-full rounded-2xl border p-3.5 text-left transition ${
+                onClick={() => {
+                  if (unread) void onMarkRead(item.id);
+                  onClose();
+                  router.push(resolveSupplierNotificationRoute(item));
+                }}
+                className={`w-full rounded-[16px] border p-3 text-left transition ${
                   unread ? "border-[#D68B0E]/45 bg-[#FDF6EA]" : "border-[#E9DCCB] bg-white"
                 }`}
               >

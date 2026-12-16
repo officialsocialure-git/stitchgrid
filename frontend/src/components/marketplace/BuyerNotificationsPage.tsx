@@ -6,6 +6,7 @@ import { api } from "@/services/api";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
 import { isMobileWebViewport, readBuyerAuthScope } from "@/services/buyerCheckout.service";
 import { BuyerMobileHeader } from "@/components/marketplace/BuyerMobileHeader";
+import { BuyerMobileBottomNav } from "@/components/marketplace/BuyerMobileBottomNav";
 
 function formatNotificationDate(value: string) {
   const date = new Date(value);
@@ -166,6 +167,7 @@ export default function BuyerNotificationsPage() {
             </div>
           )}
         </section>
+        <BuyerMobileBottomNav activeTab="profile" guestMode={guestMode} />
       </main>
     </div>
   );

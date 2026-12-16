@@ -53,7 +53,13 @@ export default function GoogleOnboardingPage() {
       });
       if (isMobileWebViewport() && accountType === "BUYER") {
         await mergeGuestDataOnLogin().catch(() => {});
-        window.location.href = "/buyer/products";
+        const rawRedirect =
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search).get("redirect") || ""
+            : "";
+        const safeRedirect =
+          rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "";
+        window.location.href = safeRedirect || "/buyer/products";
         return;
       }
       window.location.href = "/dashboard";

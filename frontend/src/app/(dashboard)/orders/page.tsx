@@ -15,6 +15,7 @@ import { SupplierInProductionMobileView } from "@/components/orders/SupplierInPr
 import { SupplierToShipMobileView } from "@/components/orders/SupplierToShipMobileView";
 import { SupplierShippedMobileView } from "@/components/orders/SupplierShippedMobileView";
 import { SupplierReturnsMobileView } from "@/components/orders/SupplierReturnsMobileView";
+import { SupplierQcSubmitModal } from "@/components/orders/SupplierQcSubmitModal";
 
 interface LiveOrder {
   id: string;
@@ -42,6 +43,7 @@ function OrdersPageContent() {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const activeStage = searchParams.get("stage");
   const [newOrdersFilterOpen, setNewOrdersFilterOpen] = useState(false);
+  const [qcModalOrder, setQcModalOrder] = useState<{ id: string; poNumber: string } | null>(null);
 
   const isSupplier = membership?.role === "SUPPLIER";
   const isNewOrdersMobileView = isSupplier && activeStage === "new";
@@ -272,7 +274,30 @@ function OrdersPageContent() {
       )}
 
       {isSupplier && (
-        <div className="sm:hidden grid grid-cols-[minmax(0,1fr)_auto] gap-2.5">
+        <>
+          <div className="sm:hidden flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+            {[
+              { label: "All", href: "/orders", active: !activeStage },
+              ...SUPPLIER_ORDER_STAGES.map((st) => ({
+                label: st.label,
+                href: `/orders?stage=${encodeURIComponent(st.key)}`,
+                active: activeStage === st.key,
+              })),
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold leading-none transition ${
+                  item.active
+                    ? "border-[#D68B0E] bg-[#D68B0E] text-white"
+                    : "border-[#E9DCCB] bg-white text-[#3F3D39]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+          <div className="sm:hidden grid grid-cols-[minmax(0,1fr)_auto] gap-2.5">
           <label className="relative block min-w-0">
             <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[21px] text-secondary">search</span>
             <input
@@ -309,6 +334,7 @@ function OrdersPageContent() {
             <span className="material-symbols-outlined pointer-events-none absolute right-2 text-[18px] text-secondary">expand_more</span>
           </label>
         </div>
+        </>
       )}
 
       {loading ? (
@@ -423,7 +449,7 @@ function OrdersPageContent() {
                           size="sm"
                           icon="fact_check"
                           loading={updatingId === po.id}
-                          onClick={() => handleStatusChange(po.id, "QC_PENDING")}
+                          onClick={() => setQcModalOrder({ id: po.id, poNumber: po.poNumber })}
                         >
                           Submit for Quality Inspection
                         </Button>
@@ -517,7 +543,7 @@ function OrdersPageContent() {
                         Track Milestones
                       </Button>
                     </Link>
-                    <Link href="/samples">
+                    <Link href={`/samples?orderId=${encodeURIComponent(po.id)}`}>
                       <Button variant="ghost" size="sm" icon="checkroom" className="w-full h-[68px] sm:h-9 flex-col sm:flex-row justify-center gap-1 sm:gap-1.5 px-1 text-[10px] sm:text-xs leading-tight whitespace-normal">
                         View Samples
                       </Button>
@@ -535,6 +561,19 @@ function OrdersPageContent() {
         </div>
       )}
       </div>
+
+      {qcModalOrder && (
+        <SupplierQcSubmitModal
+          visible={Boolean(qcModalOrder)}
+          orderId={qcModalOrder.id}
+          poNumber={qcModalOrder.poNumber}
+          onClose={() => setQcModalOrder(null)}
+          onSubmitted={() => {
+            setQcModalOrder(null);
+            void loadOrders();
+          }}
+        />
+      )}
     </>
   );
 }

@@ -306,10 +306,16 @@ function RegisterContent() {
       }
       realtime.refreshAuthToken();
       window.dispatchEvent(new CustomEvent("sg_workspace_changed", { detail: chosenMembership }));
+      const rawRedirect =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("redirect") || ""
+          : "";
+      const safeRedirect =
+        rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "";
       window.location.href = adminMembership
         ? "/admin"
         : chosenMembership?.role === "BUYER"
-          ? "/buyer/products"
+          ? safeRedirect || "/buyer/products"
           : "/dashboard";
     } catch (err: unknown) {
       if (err instanceof Error) {

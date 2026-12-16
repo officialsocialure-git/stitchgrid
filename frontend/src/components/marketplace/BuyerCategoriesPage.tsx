@@ -1146,7 +1146,13 @@ export default function BuyerCategoriesPage() {
         onRemoveItem={(entry) => void removeCartItem(entry)}
         onClearCart={() => void clearCart()}
         onSubmitRfq={submitCartRfq}
-        onSignIn={() => router.push("/login")}
+        onSignIn={() => {
+          const dest =
+            typeof window !== "undefined"
+              ? `${window.location.pathname}${window.location.search}`
+              : "/buyer/categories";
+          router.push(`/login?redirect=${encodeURIComponent(dest)}`);
+        }}
         onClose={() => setCartOpen(false)}
       />
     </div>

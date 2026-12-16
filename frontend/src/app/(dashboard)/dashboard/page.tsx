@@ -4,7 +4,12 @@ import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { Modal } from "@/components/common/Modal";
+import { api } from "@/services/api";
 import { marketplaceService } from "@/services/marketplace.service";
+import {
+  getSupplierProfileCompletion,
+  type OrgProfileData,
+} from "@/components/supplier/supplierProfileUtils";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { API_BASE_URL } from "@/constants";
 import dynamic from "next/dynamic";
@@ -192,6 +197,7 @@ export default function DashboardPage() {
   const [quotesPendingCount, setQuotesPendingCount] = useState(0);
   const [activeOrdersCount, setActiveOrdersCount] = useState(0);
   const [samplesPendingCount, setSamplesPendingCount] = useState(0);
+  const [supplierProfileCompletion, setSupplierProfileCompletion] = useState<number | null>(null);
   const [timeRange, setTimeRange] = useState("This Month");
   const [isUpdateCatalogModalOpen, setIsUpdateCatalogOpen] = useState(false);
   const [isCompleteProfileModalOpen, setIsCompleteProfileOpen] = useState(false);
@@ -341,11 +347,26 @@ export default function DashboardPage() {
   const loadDashboardData = useCallback(async () => {
     if (!isSupplier) return;
     try {
-      const [rfqs, orders, samples] = await Promise.all([
+      const orgId = membership?.organizationId || "";
+      const [rfqs, orders, samples, orgProfile, myCatalog] = await Promise.all([
         marketplaceService.listMyRfqs(membership?.organizationId).catch(() => []),
         marketplaceService.listOrders().catch(() => []),
         marketplaceService.listSamples().catch(() => []),
+        orgId
+          ? api
+              .get<OrgProfileData>(
+                `/organization-profile?organizationId=${encodeURIComponent(orgId)}`
+              )
+              .catch(() => null)
+          : Promise.resolve(null),
+        orgId ? api.get<unknown[]>("/catalog/my").catch(() => []) : Promise.resolve([]),
       ]);
+
+      const completion = getSupplierProfileCompletion(
+        orgProfile,
+        Array.isArray(myCatalog) ? myCatalog.length : 0
+      );
+      setSupplierProfileCompletion(completion.percentage);
 
       const rfqList = Array.isArray(rfqs) ? rfqs : [];
       const orderList = Array.isArray(orders) ? orders : [];
@@ -516,15 +537,27 @@ export default function DashboardPage() {
         </div>
 
         {/* Previous mobile profile card retained in source comments; new reference-style completion card. */}
-        <button type="button" onClick={() => setIsCompleteProfileOpen(true)} className="md:hidden w-full rounded-[22px] border border-[#E9DCCB] bg-white p-4 shadow-sm text-left flex items-center gap-4">
-          <div className="h-[78px] w-[78px] shrink-0 rounded-full p-[7px]" style={{ background: "conic-gradient(#D68B0E 0deg 284deg, #F8E0C8 284deg 360deg)" }} aria-label="Profile completion 79 percent">
-            <div className="h-full w-full rounded-full bg-white flex items-center justify-center"><span className="text-[20px] font-extrabold text-[#17181C]">79%</span></div>
-          </div>
+        <button type="button" onClick={() => setIsCompleteProfileOpen(true)} className="md:hidden w-full rounded-[16px] border border-[#E9DCCB] bg-white p-3 shadow-sm text-left flex items-center gap-3">
+          {(() => {
+            const pct = supplierProfileCompletion ?? 79;
+            const deg = Math.round((Math.max(0, Math.min(100, pct)) / 100) * 360);
+            return (
+              <div
+                className="h-16 w-16 shrink-0 rounded-full p-[6px]"
+                style={{ background: `conic-gradient(#D68B0E 0deg ${deg}deg, #F8E0C8 ${deg}deg 360deg)` }}
+                aria-label={`Profile completion ${pct} percent`}
+              >
+                <div className="h-full w-full rounded-full bg-white flex items-center justify-center">
+                  <span className="text-[16px] font-bold text-[#17181C]">{pct}%</span>
+                </div>
+              </div>
+            );
+          })()}
           <div className="min-w-0 flex-1">
-            <h3 className="font-extrabold text-[17px] text-[#17181C]">Complete Your Profile</h3>
-            <p className="mt-1 text-[13px] leading-[1.4] text-[#5C5852]">Get more RFQs and orders from verified buyers.</p>
+            <h3 className="font-semibold text-[14.5px] text-[#17181C]">Complete Your Profile</h3>
+            <p className="mt-1 text-[12.5px] leading-[1.4] text-[#5C5852]">Get more RFQs and orders from verified buyers.</p>
           </div>
-          <span className="material-symbols-outlined text-[24px] text-[#D68B0E]">chevron_right</span>
+          <span className="material-symbols-outlined text-[20px] text-[#D68B0E]">chevron_right</span>
         </button>
 
         {/* Desktop profile completion retained exactly as before. */}

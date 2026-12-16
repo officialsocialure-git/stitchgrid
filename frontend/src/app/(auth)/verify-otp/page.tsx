@@ -21,9 +21,27 @@ function VerifyOtpContent() {
   const [toast, setToast] = useState<ToastState>(null);
 
   useEffect(() => {
-    // OTP verification is deprecated; redirect to dashboard or login
+    // OTP verification is deprecated; redirect to workspace or login
     const token = typeof window !== "undefined" ? localStorage.getItem("sg_token") : null;
-    window.location.href = token ? "/dashboard" : "/login";
+    if (!token) {
+      window.location.href = "/login";
+      return;
+    }
+    try {
+      const raw = localStorage.getItem("sg_membership");
+      const m = raw ? JSON.parse(raw) : null;
+      if (m?.role === "ADMIN") {
+        window.location.href = "/admin";
+        return;
+      }
+      if (m?.role === "BUYER") {
+        window.location.href = "/buyer/products";
+        return;
+      }
+    } catch {
+      // fall through
+    }
+    window.location.href = "/dashboard";
   }, []);
 
   useEffect(() => {

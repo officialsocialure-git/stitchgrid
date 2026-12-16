@@ -611,11 +611,13 @@ export default function BuyerProductDetailsPage({ productId }: { productId: stri
       return;
     }
     try {
-      await api.post("/conversations", {
+      const conv = await api.post<{ id?: string }>("/conversations", {
         buyerOrgId: auth.buyerOrgId,
         supplierOrgId,
       });
-      router.push("/messages");
+      router.push(
+        conv?.id ? `/messages?conversationId=${encodeURIComponent(conv.id)}` : "/messages"
+      );
     } catch (err: any) {
       showToast(err?.message || "Unable to open supplier conversation", "err");
     }

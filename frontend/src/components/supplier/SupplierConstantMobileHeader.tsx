@@ -2,8 +2,25 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { HeaderBellIcon } from "./SupplierProfileIcons";
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
+
+export function resolveSupplierNotificationRoute(item: AppNotification): string {
+  const hay = `${item.title || ""} ${item.body || ""}`.toLowerCase();
+  const rfqId = String(item.body || "").match(/rfq id:\s*([^\s.,]+)/i)?.[1];
+  if (/message|chat/.test(hay)) return "/messages";
+  if (/sample approved|ready to dispatch|dispatch|shipment|delivery address/.test(hay)) {
+    return /sample approved/.test(hay) ? "/samples" : "/orders?stage=to-ship";
+  }
+  if (/quality inspection|qc/.test(hay)) return "/orders?stage=in-production";
+  if (/sample/.test(hay)) return "/samples";
+  if (/payment|payout|refund/.test(hay)) return "/payments";
+  if (/quotation|quote|offer/.test(hay)) return "/quotations";
+  if (/rfq|request/.test(hay)) return rfqId ? `/rfqs?rfqId=${encodeURIComponent(rfqId)}` : "/rfqs";
+  if (/order|po\s*#?/.test(hay)) return "/orders";
+  return "/dashboard";
+}
 
 export function SupplierConstantMobileHeader({
   unreadCount,
@@ -12,6 +29,7 @@ export function SupplierConstantMobileHeader({
   unreadCount?: number;
   onOpenNotifications?: () => void;
 }) {
+  const router = useRouter();
   const {
     notifications,
     unreadCount: liveUnreadCount,
@@ -130,7 +148,11 @@ export function SupplierConstantMobileHeader({
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => unread && void markRead(item.id)}
+                    onClick={() => {
+                      if (unread) void markRead(item.id);
+                      setDrawerOpen(false);
+                      router.push(resolveSupplierNotificationRoute(item));
+                    }}
                     className={`w-full rounded-2xl border p-3.5 text-left transition ${
                       unread
                         ? "border-[#D68B0E]/45 bg-[#FDF6EA]"

@@ -110,6 +110,10 @@ export default function BuyerAccountPage() {
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifBusy, setNotifBusy] = useState(false);
+  const [editOrgOpen, setEditOrgOpen] = useState(false);
+  const [orgForm, setOrgForm] = useState({ name: "", legalName: "", taxId: "", city: "", country: "", address: "" });
+  const [orgSaving, setOrgSaving] = useState(false);
+  const [orgError, setOrgError] = useState("");
 
   const loadData = useCallback(async (quiet = false) => {
     if (typeof window === "undefined") return;
@@ -389,6 +393,48 @@ export default function BuyerAccountPage() {
     }
   };
 
+  const handleOpenEditOrg = () => {
+    setOrgError("");
+    setOrgForm({
+      name: profile?.name || "",
+      legalName: profile?.legalName || "",
+      taxId: profile?.taxId || "",
+      city: profile?.city || "",
+      country: profile?.country || "India",
+      address: profile?.address || "",
+    });
+    setEditOrgOpen(true);
+  };
+
+  const handleSaveOrgProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedName = orgForm.name.trim();
+    if (trimmedName.length < 2) {
+      setOrgError("Company name must contain at least 2 characters.");
+      return;
+    }
+    if (!buyerOrgId) return;
+    setOrgSaving(true);
+    setOrgError("");
+    try {
+      const updated = await api.put<OrgProfile>("/organization-profile", {
+        organizationId: buyerOrgId,
+        name: trimmedName,
+        legalName: orgForm.legalName.trim() || undefined,
+        taxId: orgForm.taxId.trim() || undefined,
+        city: orgForm.city.trim() || undefined,
+        country: orgForm.country.trim() || undefined,
+        address: orgForm.address.trim() || undefined,
+      });
+      setProfile((prev) => ({ ...(prev || {}), ...updated }));
+      setEditOrgOpen(false);
+    } catch (err: unknown) {
+      setOrgError(err instanceof Error ? err.message : "Unable to update organization details.");
+    } finally {
+      setOrgSaving(false);
+    }
+  };
+
   const displayName = profile?.name || userName || "Buyer Account";
 
   const orderShortcuts = [
@@ -522,7 +568,13 @@ export default function BuyerAccountPage() {
                 {/* Company Profile Card */}
                 <section
                   aria-label="Buyer Profile"
-                  className="rounded-[16px] border border-[#E9DCCB] p-3 flex items-center justify-between gap-3"
+                  role="button"
+                  tabIndex={0}
+                  onClick={handleOpenEditOrg}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") handleOpenEditOrg();
+                  }}
+                  className="rounded-[16px] border border-[#E9DCCB] p-3 flex items-center justify-between gap-3 cursor-pointer active:opacity-90"
                   style={{
                     background:
                       "linear-gradient(115deg, #FFFFFF 42%, #FFF5E4 80%, #F8E0C8 100%)",
@@ -557,6 +609,17 @@ export default function BuyerAccountPage() {
                       </span>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    aria-label="Organization settings"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      router.push("/settings");
+                    }}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-[#E9DCCB] bg-white text-[#D68B0E] active:bg-[#FDF6EA]"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">settings</span>
+                  </button>
                 </section>
 
                 {/* My Orders */}
@@ -564,9 +627,18 @@ export default function BuyerAccountPage() {
                   aria-label="My Orders"
                   className="rounded-[16px] border border-[#E9DCCB] bg-white p-3 space-y-3"
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="h-3.5 w-1 rounded-full bg-[#D68B0E]" />
-                    <h2 className="text-[14.5px] font-semibold text-[#17181C]">My Orders</h2>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="h-3.5 w-1 rounded-full bg-[#D68B0E]" />
+                      <h2 className="text-[14.5px] font-semibold text-[#17181C]">My Orders</h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => router.push("/orders")}
+                      className="text-[12.5px] font-semibold text-[#D68B0E]"
+                    >
+                      View All
+                    </button>
                   </div>
                   <div className="grid grid-cols-5 gap-1.5">
                     {orderShortcuts.map((item) => (
@@ -1185,6 +1257,110 @@ export default function BuyerAccountPage() {
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Mobile Edit Organization Modal matching mobile-app BuyerProfileScreen */}
+      {editOrgOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="buyer-edit-org-title"
+          className="fixed inset-0 z-[120] lg:hidden bg-black/50 flex items-end sm:items-center justify-center p-4"
+          onClick={() => !orgSaving && setEditOrgOpen(false)}
+        >
+          <form
+            onSubmit={handleSaveOrgProfile}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[440px] rounded-[16px] border border-[#E9DCCB] bg-white p-4 space-y-3 shadow-xl max-h-[88dvh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3 id="buyer-edit-org-title" className="text-[16px] font-semibold text-[#17181C]">
+                Edit Organization Profile
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditOrgOpen(false)}
+                aria-label="Close"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#5C5852]"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+            {orgError && (
+              <p className="rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">
+                {orgError}
+              </p>
+            )}
+            <label className="block space-y-1">
+              <span className="text-[12px] font-semibold text-[#5C5852]">Company Name *</span>
+              <input
+                required
+                value={orgForm.name}
+                onChange={(e) => setOrgForm((s) => ({ ...s, name: e.target.value }))}
+                className="min-h-[42px] w-full rounded-[12px] border border-[#E9DCCB] px-3 text-[13px] text-[#17181C]"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-[12px] font-semibold text-[#5C5852]">Legal Name</span>
+              <input
+                value={orgForm.legalName}
+                onChange={(e) => setOrgForm((s) => ({ ...s, legalName: e.target.value }))}
+                className="min-h-[42px] w-full rounded-[12px] border border-[#E9DCCB] px-3 text-[13px] text-[#17181C]"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-[12px] font-semibold text-[#5C5852]">GSTIN / Tax ID</span>
+              <input
+                value={orgForm.taxId}
+                onChange={(e) => setOrgForm((s) => ({ ...s, taxId: e.target.value.toUpperCase() }))}
+                className="min-h-[42px] w-full rounded-[12px] border border-[#E9DCCB] px-3 text-[13px] text-[#17181C]"
+              />
+            </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="block space-y-1">
+                <span className="text-[12px] font-semibold text-[#5C5852]">City</span>
+                <input
+                  value={orgForm.city}
+                  onChange={(e) => setOrgForm((s) => ({ ...s, city: e.target.value }))}
+                  className="min-h-[42px] w-full rounded-[12px] border border-[#E9DCCB] px-3 text-[13px] text-[#17181C]"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[12px] font-semibold text-[#5C5852]">Country</span>
+                <input
+                  value={orgForm.country}
+                  onChange={(e) => setOrgForm((s) => ({ ...s, country: e.target.value }))}
+                  className="min-h-[42px] w-full rounded-[12px] border border-[#E9DCCB] px-3 text-[13px] text-[#17181C]"
+                />
+              </label>
+            </div>
+            <label className="block space-y-1">
+              <span className="text-[12px] font-semibold text-[#5C5852]">Address</span>
+              <input
+                value={orgForm.address}
+                onChange={(e) => setOrgForm((s) => ({ ...s, address: e.target.value }))}
+                className="min-h-[42px] w-full rounded-[12px] border border-[#E9DCCB] px-3 text-[13px] text-[#17181C]"
+              />
+            </label>
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={orgSaving}
+                onClick={() => setEditOrgOpen(false)}
+                className="min-h-[42px] flex-1 rounded-[12px] border border-[#E9DCCB] text-[13px] font-semibold text-[#17181C]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={orgSaving}
+                className="min-h-[42px] flex-1 rounded-[12px] bg-[#D68B0E] text-[13px] font-semibold text-white disabled:opacity-60"
+              >
+                {orgSaving ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

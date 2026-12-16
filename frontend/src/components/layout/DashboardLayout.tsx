@@ -33,6 +33,10 @@ function SupplierMobileBottomNav({ pathname }: { pathname: string }) {
         const isActive =
           pathname === item.href ||
           (item.href !== "/dashboard" && pathname.startsWith(item.href)) ||
+          (item.key === "orders" &&
+            ["/samples", "/production", "/payments", "/disputes"].some((p) =>
+              pathname.startsWith(p)
+            )) ||
           (item.key === "profile" && pathname === "/reviews");
         const showBadge = item.key === "profile" && unreadCount > 0;
         return (

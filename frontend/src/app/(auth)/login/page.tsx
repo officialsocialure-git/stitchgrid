@@ -83,6 +83,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [postLoginRedirect, setPostLoginRedirect] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
   const googleClickLock = useRef(false);
   const [error, setError] = useState<string | null>(null);
@@ -115,6 +116,7 @@ export default function LoginPage() {
       ) {
         setError("Your session has expired. Please sign in again.");
       }
+      setPostLoginRedirect(getSafePostLoginRedirect());
     }
   }, []);
 
@@ -451,7 +453,14 @@ export default function LoginPage() {
 
         <div className="sg-login-footer">
           <span>New to STITCHGRID?</span>
-          <Link href="/register" className="sg-inline-gold-link">
+          <Link
+            href={
+              postLoginRedirect
+                ? `/register?redirect=${encodeURIComponent(postLoginRedirect)}`
+                : "/register"
+            }
+            className="sg-inline-gold-link"
+          >
             <span>Register Organization</span>
             <ArrowRightIcon />
           </Link>

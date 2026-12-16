@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Rfq } from "@/types";
 import { marketplaceService } from "@/services/marketplace.service";
 import { api } from "@/services/api";
@@ -22,6 +23,9 @@ const formatDate = (value?: string | Date) => {
 const rfqCode = (id: string) => `RFQ #RFQ-${String(id || "").slice(-4).toUpperCase()}`;
 
 export function SupplierBuyerRequestsView({ rfqs, loading, onRefresh, membership }: SupplierBuyerRequestsViewProps) {
+  const router = useRouter();
+  const autoOpenedRfqRef = useRef<string>("");
+  const [chatStarting, setChatStarting] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<string[]>([]);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
@@ -94,6 +98,48 @@ export function SupplierBuyerRequestsView({ rfqs, loading, onRefresh, membership
     setDeliveryTime(String(existing?.leadTimeDays || 21));
     setSampleCost(String(existing?.sampleCost ?? 0));
     setNote("");
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !rfqs.length) return;
+    const params = new URLSearchParams(window.location.search);
+    const quoteRfqId = params.get("quoteRfqId") || "";
+    const rfqId = params.get("rfqId") || "";
+    const targetId = quoteRfqId || rfqId;
+    if (!targetId) return;
+    const key = `${quoteRfqId ? "quote" : "view"}:${targetId}`;
+    if (autoOpenedRfqRef.current === key) return;
+    const targetRfq = rfqs.find((r) => r.id === targetId);
+    if (!targetRfq) return;
+    autoOpenedRfqRef.current = key;
+    if (quoteRfqId) {
+      openQuote(targetRfq);
+    } else {
+      openDetails(targetRfq);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rfqs]);
+
+  const handleChatBuyer = async (rfq: Rfq) => {
+    const buyerOrgId = (rfq as any).buyerOrgId || rfq.buyer?.id;
+    if (!buyerOrgId || !supplierOrgId || chatStarting) {
+      router.push("/messages");
+      return;
+    }
+    setChatStarting(true);
+    try {
+      const conv = await api.post<{ id?: string }>("/conversations", {
+        buyerOrgId,
+        supplierOrgId,
+      });
+      router.push(
+        conv?.id ? `/messages?conversationId=${encodeURIComponent(conv.id)}` : "/messages"
+      );
+    } catch {
+      router.push("/messages");
+    } finally {
+      setChatStarting(false);
+    }
   };
 
   const quoteLines = selectedRfq?.items?.length
@@ -368,7 +414,22 @@ export function SupplierBuyerRequestsView({ rfqs, loading, onRefresh, membership
                     ["Sample Required", "As per RFQ"],
                   ].map(([label, value]) => <div key={label} className="flex justify-between gap-3 border-b border-[#F0ECE6] py-2.5 text-xs last:border-0"><span className="text-[#5C5852]">{label}</span><strong className="text-right text-[#17181C]">{value}</strong></div>)}
                 </div>
-                {selectedRfq.status === "OPEN" && <button type="button" onClick={() => openQuote(selectedRfq)} className="h-12 w-full rounded-full border border-[#D68B0E] bg-[#D68B0E] text-sm font-bold text-white shadow-sm hover:bg-[#BF7908]">{getOwnQuote(selectedRfq) ? "Revise Quote" : "Send Quote"}</button>}
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  {selectedRfq.status === "OPEN" && (
+                    <button type="button" onClick={() => openQuote(selectedRfq)} className="h-12 flex-1 rounded-full max-md:rounded-[12px] border border-[#D68B0E] bg-[#D68B0E] text-sm font-bold text-white shadow-sm hover:bg-[#BF7908]">
+                      {getOwnQuote(selectedRfq) ? "Revise Quote" : "Send Quote"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={chatStarting}
+                    onClick={() => void handleChatBuyer(selectedRfq)}
+                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full max-md:rounded-[12px] border border-[#D68B0E] bg-white px-4 text-sm font-bold text-[#D68B0E] hover:bg-[#FDF6EA] disabled:opacity-60"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">chat</span>
+                    <span>{chatStarting ? "Opening..." : "Chat with Buyer"}</span>
+                  </button>
+                </div>
                 {quoteSuccess && <p className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-700">{quoteSuccess}</p>}
               </>
             )}

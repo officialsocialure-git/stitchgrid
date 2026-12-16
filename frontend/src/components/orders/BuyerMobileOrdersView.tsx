@@ -869,7 +869,9 @@ export function BuyerMobileOrdersView() {
 
           <button
             type="button"
-            onClick={() => router.push("/samples")}
+            onClick={() =>
+              router.push(`/samples?orderId=${encodeURIComponent(activeOrder.id)}`)
+            }
             className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left active:bg-[#FDFCF8]"
           >
             <div className="flex items-center gap-3">

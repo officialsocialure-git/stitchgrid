@@ -202,6 +202,9 @@ function MessagesContent() {
         setConversations(mapped);
         setActiveChatId((current) => {
           if (requestedConvId && mapped.some((conv) => conv.id === requestedConvId)) {
+            if (typeof window !== "undefined" && window.innerWidth < 768) {
+              setIsMobileChatOpen(true);
+            }
             return requestedConvId;
           }
           if (current && mapped.some((conv) => conv.id === current)) {
