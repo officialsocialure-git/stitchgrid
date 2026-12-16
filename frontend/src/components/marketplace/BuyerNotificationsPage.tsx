@@ -19,13 +19,15 @@ function getNotificationTarget(item: AppNotification) {
   const title = String(item.title || "").toLowerCase();
   const body = String(item.body || "");
   const poNumber = body.match(/PO\s*#?\s*([A-Za-z0-9-]+)/i)?.[1];
+  const orderId = body.match(/Order ID:\s*([^\s.]+)/i)?.[1];
   const rfqId = body.match(/RFQ ID:\s*([^\s.]+)/i)?.[1];
   const quotationId = body.match(/Quotation ID:\s*([^\s.]+)/i)?.[1];
   const params = new URLSearchParams();
   if (poNumber) params.set("poNumber", poNumber);
+  if (orderId) params.set("orderId", orderId);
 
   if (/sample/i.test(title)) return "/samples" + (params.size ? `?${params.toString()}` : "");
-  if (/payment|refund/i.test(title)) return "/buyer/payment-history" + (params.size ? `?${params.toString()}` : "");
+  if (/payment|refund/i.test(title)) return "/payments" + (params.size ? `?${params.toString()}` : "");
   if (/qc report|quality inspection|dispatch|shipment|delivery address/i.test(title)) return "/orders" + (params.size ? `?${params.toString()}` : "");
   if (/new supplier quotation received/i.test(title) && rfqId) {
     params.set("rfqId", rfqId);

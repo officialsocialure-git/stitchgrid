@@ -252,6 +252,7 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
   const [toast, setToast] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 
   const autoOpenedOrderKey = useRef("");
+  const promptedSamplePaymentIds = useRef(new Set<string>());
 
   const showToast = useCallback((tone: "success" | "error", text: string) => {
     setToast({ tone, text });
@@ -296,6 +297,20 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
     onSync: () => void loadData(true),
     pollIntervalMs: 25000,
   });
+
+  // Match the native app: prompt once when a supplier-set sample price becomes due.
+  useEffect(() => {
+    if (!mockPaymentsEnabled || !samples.length || payModalOpen) return;
+    const dueSample = samples.find((sample) => {
+      const price = Number(sample.parsedMeta?.samplePrice || 0);
+      const status = String(sample.parsedMeta?.samplePaymentStatus || "").toUpperCase();
+      return price > 0 && status !== "PAID" && !promptedSamplePaymentIds.current.has(sample.id);
+    });
+    if (!dueSample) return;
+    promptedSamplePaymentIds.current.add(dueSample.id);
+    setSelectedId(dueSample.id);
+    setPayModalOpen(true);
+  }, [samples, mockPaymentsEnabled, payModalOpen]);
 
   // Acknowledge sample-received alerts on visit
   useEffect(() => {
@@ -1042,15 +1057,13 @@ export function BuyerMobileSamplesView({ onOpenRequestModal }: Props) {
                       <button
                         type="button"
                         disabled={submitting}
-                        onClick={() =>
-                          mockPaymentsEnabled
-                            ? setPayModalOpen(true)
-                            : router.push(
-                                `/buyer/to-pay?orderId=${encodeURIComponent(
-                                  selectedSample.purchaseOrderId
-                                )}&paymentType=SAMPLE`
-                              )
-                        }
+                        onClick={() => {
+                          if (!mockPaymentsEnabled) {
+                            showToast("error", "Sandbox sample payment is not enabled on the backend yet. Please enable MOCK_PAYMENTS_ENABLED for the test environment.");
+                            return;
+                          }
+                          setPayModalOpen(true);
+                        }}
                         className="w-full h-10 rounded-xl bg-[#D68B0E] text-white text-[13px] font-bold"
                       >
                         Pay Sample Amount (₹{samplePrice.toLocaleString("en-IN")})
