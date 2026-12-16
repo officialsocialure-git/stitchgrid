@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams, useRouter } from "next/navigation";
 import { api } from "@/services/api";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { SupplierConstantMobileHeader } from "./SupplierConstantMobileHeader";
-import { NotificationsModal } from "./SupplierProfileSubpanels";
 import {
   formatOfferDate,
   formatOfferMoney,
@@ -18,11 +18,23 @@ import {
   SupplierOfferRow,
   SupplierRfq,
 } from "./supplierOffersTypes";
-import {
-  SupplierRevisedQuoteView,
-  SupplierReviseQuoteFormView,
-  SupplierRfqDetailsView,
-} from "./SupplierOfferSubViews";
+
+const NotificationsModal = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.NotificationsModal),
+  { ssr: false }
+);
+const SupplierRevisedQuoteView = dynamic(
+  () => import("./SupplierOfferSubViews").then((m) => m.SupplierRevisedQuoteView),
+  { ssr: false }
+);
+const SupplierReviseQuoteFormView = dynamic(
+  () => import("./SupplierOfferSubViews").then((m) => m.SupplierReviseQuoteFormView),
+  { ssr: false }
+);
+const SupplierRfqDetailsView = dynamic(
+  () => import("./SupplierOfferSubViews").then((m) => m.SupplierRfqDetailsView),
+  { ssr: false }
+);
 
 type FilterTab = "All" | "Pending" | "Accepted" | "Rejected" | "Expired";
 type SortMode = "NEWEST" | "AMOUNT_DESC" | "DELIVERY_ASC";

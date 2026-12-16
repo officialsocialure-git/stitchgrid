@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/services/api";
 import { isMobileWebViewport } from "@/services/buyerCheckout.service";
@@ -16,14 +17,8 @@ import {
   type MarketplaceProduct,
   type ProductOffer,
 } from "./homeConfig";
-import { CartDrawerModal } from "./HomeModals";
 import { BuyerMobileHeader } from "./BuyerMobileHeader";
 import {
-  DirectOrderRfqModal,
-  FactoryGalleryModal,
-  KeyAttributesModal,
-  SupplierAndReviewsModal,
-  VariantCartModal,
   formatMoney,
   pluralizeUnit,
   type PdpMedia,
@@ -31,6 +26,31 @@ import {
 } from "./ProductDetailModals";
 import "@/app/guest-marketplace.css";
 import "@/app/product-detail.css";
+
+const CartDrawerModal = dynamic(
+  () => import("./HomeModals").then((m) => m.CartDrawerModal),
+  { ssr: false }
+);
+const DirectOrderRfqModal = dynamic(
+  () => import("./ProductDetailModals").then((m) => m.DirectOrderRfqModal),
+  { ssr: false }
+);
+const FactoryGalleryModal = dynamic(
+  () => import("./ProductDetailModals").then((m) => m.FactoryGalleryModal),
+  { ssr: false }
+);
+const KeyAttributesModal = dynamic(
+  () => import("./ProductDetailModals").then((m) => m.KeyAttributesModal),
+  { ssr: false }
+);
+const SupplierAndReviewsModal = dynamic(
+  () => import("./ProductDetailModals").then((m) => m.SupplierAndReviewsModal),
+  { ssr: false }
+);
+const VariantCartModal = dynamic(
+  () => import("./ProductDetailModals").then((m) => m.VariantCartModal),
+  { ssr: false }
+);
 
 type ProductDetailPayload = MarketplaceProduct & {
   supplierBusinessMedia?: PdpMedia[];

@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { SupplierConstantMobileHeader } from "@/components/supplier/SupplierConstantMobileHeader";
-import { NotificationsModal } from "@/components/supplier/SupplierProfileSubpanels";
 import {
   fetchSupplierOrdersDataset,
   formatSupplierDate,
@@ -21,7 +21,15 @@ import {
   SupplierOrderRecord,
   updateSupplierOrderStatus,
 } from "./supplierOrderService";
-import { SupplierQcSubmitModal } from "./SupplierQcSubmitModal";
+
+const NotificationsModal = dynamic(
+  () => import("@/components/supplier/SupplierProfileSubpanels").then((m) => m.NotificationsModal),
+  { ssr: false }
+);
+const SupplierQcSubmitModal = dynamic(
+  () => import("./SupplierQcSubmitModal").then((m) => m.SupplierQcSubmitModal),
+  { ssr: false }
+);
 
 type InProdTab = "ALL" | "SAMPLING" | "PRODUCTION" | "QC";
 

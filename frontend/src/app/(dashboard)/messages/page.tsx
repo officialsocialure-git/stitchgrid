@@ -7,6 +7,7 @@ import { Button } from "@/components/common/Button";
 import { marketplaceService } from "@/services/marketplace.service";
 import { resolveMediaUrl } from "@/components/marketplace/homeConfig";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
+import { realtime } from "@/services/realtime.service";
 
 interface LinkedOrderMeta {
   id: string;
@@ -310,15 +311,71 @@ function MessagesContent() {
   }, [loadConversations, loadLinkedRfqs]);
 
   useRealtimeSync({
-    topics: ["message:new"],
+    topics: ["order:updated", "sample:created", "sample:updated"],
     onSync: () => {
       loadConversations();
-      if (activeChatId) {
-        loadMessages(activeChatId);
-      }
     },
-    pollIntervalMs: 15000,
+    pollIntervalMs: 45000,
   });
+
+  useEffect(() => {
+    const unsubscribe = realtime.subscribe("message:new", (payload: any) => {
+      const msg = payload?.data ?? payload;
+      if (!msg?.id || !msg?.conversationId) {
+        void loadConversations();
+        return;
+      }
+      const isActive = msg.conversationId === activeChatId;
+      const isMe = msg.senderUserId === user?.id;
+      const formattedTime = new Date(msg.createdAt || Date.now()).toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+
+      if (isActive) {
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === msg.id)) return prev;
+          const withoutOptimistic = isMe
+            ? prev.filter((m) => !(m.id.startsWith("temp_") && m.body === msg.body))
+            : prev;
+          return [
+            ...withoutOptimistic,
+            {
+              id: msg.id,
+              senderUserId: msg.senderUserId,
+              senderName: isMe ? "You" : msg.sender?.fullName || "Partner",
+              body: msg.body,
+              createdAt: msg.createdAt || new Date().toISOString(),
+              time: formattedTime,
+              isMe,
+            },
+          ];
+        });
+      }
+
+      setConversations((prev) => {
+        const exists = prev.some((c) => c.id === msg.conversationId);
+        if (!exists) {
+          void loadConversations();
+          return prev;
+        }
+        return prev.map((c) =>
+          c.id === msg.conversationId
+            ? {
+                ...c,
+                lastMsg: formatPreviewSnippet(msg.body),
+                rawDate: msg.createdAt || c.rawDate,
+                time: "Just now",
+                unread: isActive || isMe ? 0 : c.unread + 1,
+              }
+            : c
+        );
+      });
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [activeChatId, user?.id, loadConversations]);
 
   useEffect(() => {
     if (activeChatId) {
@@ -358,9 +415,35 @@ function MessagesContent() {
     setMessages((prev) => [...prev, optimistic]);
     try {
       setSending(true);
-      await marketplaceService.sendMessage(activeChatId, rawBody);
-      await loadMessages(activeChatId);
-      await loadConversations();
+      const saved = await marketplaceService.sendMessage(activeChatId, rawBody) as any;
+      if (saved?.id) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === tempId
+              ? {
+                  ...m,
+                  id: saved.id,
+                  createdAt: saved.createdAt || m.createdAt,
+                }
+              : m
+          )
+        );
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === activeChatId
+              ? {
+                  ...c,
+                  lastMsg: formatPreviewSnippet(rawBody),
+                  rawDate: saved.createdAt || nowIso,
+                  time: "Just now",
+                  unread: 0,
+                }
+              : c
+          )
+        );
+      } else {
+        await loadMessages(activeChatId);
+      }
     } catch (err) {
       console.error("Message send error:", err);
     } finally {

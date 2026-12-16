@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/services/api";
@@ -28,24 +29,63 @@ import {
   WorkspaceShortcutIcon,
 } from "./SupplierProfileIcons";
 import { SupplierConstantMobileHeader } from "./SupplierConstantMobileHeader";
-import {
-  BusinessGalleryPanel,
-  CertificationsPanel,
-  CompanyInformationPanel,
-  FactorySettingsPanel,
-  NotificationsModal,
-  PublicProfilePreviewModal,
-  ReelsPanel,
-  ReviewsManagementPanel,
-  SupplierPanelKey,
-  SupportLegalModal,
-  TrendyCollectionPanel,
-  ViralTrendsPanel,
-} from "./SupplierProfileSubpanels";
-import {
-  SupplierBusinessCategoriesView,
-  SupplierCategoryManagementHubView,
-} from "./SupplierBusinessCategoriesFlow";
+import type { SupplierPanelKey } from "./SupplierProfileSubpanels";
+
+const BusinessGalleryPanel = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.BusinessGalleryPanel),
+  { ssr: false }
+);
+const CertificationsPanel = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.CertificationsPanel),
+  { ssr: false }
+);
+const CompanyInformationPanel = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.CompanyInformationPanel),
+  { ssr: false }
+);
+const FactorySettingsPanel = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.FactorySettingsPanel),
+  { ssr: false }
+);
+const NotificationsModal = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.NotificationsModal),
+  { ssr: false }
+);
+const PublicProfilePreviewModal = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.PublicProfilePreviewModal),
+  { ssr: false }
+);
+const ReelsPanel = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.ReelsPanel),
+  { ssr: false }
+);
+const ReviewsManagementPanel = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.ReviewsManagementPanel),
+  { ssr: false }
+);
+const SupportLegalModal = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.SupportLegalModal),
+  { ssr: false }
+);
+const TrendyCollectionPanel = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.TrendyCollectionPanel),
+  { ssr: false }
+);
+const ViralTrendsPanel = dynamic(
+  () => import("./SupplierProfileSubpanels").then((m) => m.ViralTrendsPanel),
+  { ssr: false }
+);
+const SupplierBusinessCategoriesView = dynamic(
+  () => import("./SupplierBusinessCategoriesFlow").then((m) => m.SupplierBusinessCategoriesView),
+  { ssr: false }
+);
+const SupplierCategoryManagementHubView = dynamic(
+  () =>
+    import("./SupplierBusinessCategoriesFlow").then(
+      (m) => m.SupplierCategoryManagementHubView
+    ),
+  { ssr: false }
+);
 
 type SummaryOrder = {
   id: string;

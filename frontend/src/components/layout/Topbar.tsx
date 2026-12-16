@@ -9,8 +9,9 @@ import { authService } from "@/services/auth.service";
 import { NAVIGATION_LINKS } from "@/constants";
 import { Role } from "@/types";
 import { cn } from "@/utils";
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
 import { HeaderBellIcon } from "@/components/supplier/SupplierProfileIcons";
+import { resolveSupplierNotificationRoute } from "@/components/supplier/SupplierConstantMobileHeader";
 
 export function Topbar() {
   const { user, membership } = useAuth();
@@ -21,16 +22,26 @@ export function Topbar() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const { notifications, unreadCount, markRead } = useNotifications();
 
-  const openNotification = async (notification: { id: string; title: string }) => {
+  const openNotification = async (notification: AppNotification) => {
     try {
-      if (!notifications.find((item) => item.id === notification.id)?.readAt) {
+      if (!notification.readAt) {
         await markRead(notification.id);
       }
     } catch (error) {
       console.error("Failed to mark notification as read:", error);
     }
     setNotificationsOpen(false);
-    router.push(notification.title === "Sample received" ? "/samples" : "/messages");
+    if (membership?.role === "SUPPLIER") {
+      router.push(resolveSupplierNotificationRoute(notification));
+      return;
+    }
+    const hay = `${notification.title || ""} ${notification.body || ""}`.toLowerCase();
+    if (/sample/.test(hay)) router.push("/samples");
+    else if (/payment|refund/.test(hay)) router.push("/payments");
+    else if (/quotation|quote|offer/.test(hay)) router.push("/quotations");
+    else if (/rfq|request/.test(hay)) router.push("/rfqs");
+    else if (/order|shipment|dispatch|qc/.test(hay)) router.push("/orders");
+    else router.push("/messages");
   };
 
   const activeRole: Role = (membership?.role as Role) || "BUYER";

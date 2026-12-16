@@ -929,6 +929,18 @@ export async function sendMessage(req: Request, res: Response, next: NextFunctio
     if (!member) throw new AppError(403, "Conversation access denied");
     const message = await prisma.message.create({ data: { conversationId: conversation.id, senderUserId: req.auth!.userId, body: input.body } });
     emitToOrgs([conversation.buyerOrgId, conversation.supplierOrgId], "message:new", message);
+    const recipientOrgId =
+      member.organizationId === conversation.buyerOrgId
+        ? conversation.supplierOrgId
+        : conversation.buyerOrgId;
+    if (recipientOrgId) {
+      emitToOrg(recipientOrgId, "notification:new", {
+        conversationId: conversation.id,
+        messageId: message.id,
+        senderUserId: req.auth!.userId,
+        title: "New message received",
+      });
+    }
     return sendOk(res, message, 201);
   } catch (e) { next(e); }
 }

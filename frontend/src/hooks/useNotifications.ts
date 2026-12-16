@@ -12,70 +12,181 @@ export interface AppNotification {
   createdAt: string;
 }
 
-export function useNotifications() {
-  const [notifications, setNotifications] = useState<AppNotification[]>([]);
-  const [loading, setLoading] = useState(true);
+type StoreState = {
+  notifications: AppNotification[];
+  loading: boolean;
+};
 
-  const refresh = useCallback(async () => {
-    if (typeof window !== "undefined" && !localStorage.getItem("sg_token")) {
-      setNotifications([]);
-      setLoading(false);
-      return;
+let storeState: StoreState = {
+  notifications: [],
+  loading: true,
+};
+
+const subscribers = new Set<(state: StoreState) => void>();
+let inflightRefresh: Promise<void> | null = null;
+let sharedUnsubRealtime: (() => void) | null = null;
+let sharedInterval: ReturnType<typeof setInterval> | null = null;
+let sharedListenersBound = false;
+
+function emitStore() {
+  subscribers.forEach((listener) => {
+    try {
+      listener(storeState);
+    } catch {
+      // ignore subscriber error
     }
+  });
+}
+
+async function fetchSharedNotifications(): Promise<void> {
+  if (typeof window !== "undefined" && !localStorage.getItem("sg_token")) {
+    storeState = { notifications: [], loading: false };
+    emitStore();
+    return;
+  }
+  if (inflightRefresh) return inflightRefresh;
+
+  inflightRefresh = (async () => {
     try {
       const data = await api.get<AppNotification[]>("/notifications");
-      setNotifications(Array.isArray(data) ? data : []);
+      storeState = {
+        notifications: Array.isArray(data) ? data : [],
+        loading: false,
+      };
+      emitStore();
     } catch (error) {
-      // Expired sessions are handled centrally by ApiClient (clear session + redirect).
-      // Avoid noisy console errors while the browser navigates to sign-in.
-      if (error instanceof Error && /invalid.*token|expired.*token|authentication required/i.test(error.message)) {
+      if (
+        error instanceof Error &&
+        /invalid.*token|expired.*token|authentication required/i.test(error.message)
+      ) {
         return;
       }
       console.error("Failed to load notifications:", error);
+      if (storeState.loading) {
+        storeState = { ...storeState, loading: false };
+        emitStore();
+      }
     } finally {
-      setLoading(false);
+      inflightRefresh = null;
     }
-  }, []);
+  })();
+
+  return inflightRefresh;
+}
+
+const handleSharedVisibility = () => {
+  if (document.visibilityState === "visible") {
+    void fetchSharedNotifications();
+  }
+};
+
+const handleSharedAuthReset = () => {
+  storeState = { notifications: [], loading: true };
+  emitStore();
+  void fetchSharedNotifications();
+};
+
+function retainSharedNotifications() {
+  if (typeof window === "undefined") return;
+  if (!sharedListenersBound) {
+    sharedListenersBound = true;
+    sharedUnsubRealtime = realtime.subscribe(
+      [
+        "notification:new",
+        "order:updated",
+        "sample:created",
+        "sample:updated",
+        "quotation:created",
+        "quotation:updated",
+      ],
+      () => {
+        void fetchSharedNotifications();
+      }
+    );
+    sharedInterval = setInterval(() => {
+      if (document.visibilityState === "visible" && !realtime.isConnected()) {
+        void fetchSharedNotifications();
+      }
+    }, 30000);
+    document.addEventListener("visibilitychange", handleSharedVisibility);
+    window.addEventListener("stitchgrid:reconnected", handleSharedAuthReset);
+    window.addEventListener("sg_session_expired", handleSharedAuthReset);
+    window.addEventListener("sg_workspace_changed", handleSharedAuthReset);
+    void fetchSharedNotifications();
+  }
+}
+
+function releaseSharedNotifications() {
+  if (subscribers.size > 0 || !sharedListenersBound) return;
+  sharedListenersBound = false;
+  sharedUnsubRealtime?.();
+  sharedUnsubRealtime = null;
+  if (sharedInterval) {
+    clearInterval(sharedInterval);
+    sharedInterval = null;
+  }
+  if (typeof window !== "undefined") {
+    document.removeEventListener("visibilitychange", handleSharedVisibility);
+    window.removeEventListener("stitchgrid:reconnected", handleSharedAuthReset);
+    window.removeEventListener("sg_session_expired", handleSharedAuthReset);
+    window.removeEventListener("sg_workspace_changed", handleSharedAuthReset);
+  }
+}
+
+export function useNotifications() {
+  const [state, setState] = useState<StoreState>(() => storeState);
 
   useEffect(() => {
-    refresh();
-    const unsubscribe = realtime.subscribe(
-      ["notification:new", "order:updated", "sample:created", "sample:updated", "quotation:created"],
-      refresh
-    );
-    const interval = window.setInterval(refresh, 25000);
-    window.addEventListener("focus", refresh);
+    subscribers.add(setState);
+    setState(storeState);
+    retainSharedNotifications();
     return () => {
-      unsubscribe();
-      window.clearInterval(interval);
-      window.removeEventListener("focus", refresh);
+      subscribers.delete(setState);
+      releaseSharedNotifications();
     };
-  }, [refresh]);
+  }, []);
+
+  const refresh = useCallback(() => fetchSharedNotifications(), []);
 
   const unreadCount = useMemo(
-    () => notifications.filter((notification) => !notification.readAt).length,
-    [notifications]
+    () => state.notifications.filter((notification) => !notification.readAt).length,
+    [state.notifications]
   );
   const unreadSampleCount = useMemo(
-    () => notifications.filter((notification) => !notification.readAt && notification.title === "Sample received").length,
-    [notifications]
+    () =>
+      state.notifications.filter(
+        (notification) => !notification.readAt && notification.title === "Sample received"
+      ).length,
+    [state.notifications]
   );
 
   const markRead = useCallback(async (id: string) => {
     await api.patch(`/notifications/${id}/read`, {});
-    setNotifications((current) =>
-      current.map((notification) =>
+    const nowIso = new Date().toISOString();
+    storeState = {
+      ...storeState,
+      notifications: storeState.notifications.map((notification) =>
         notification.id === id
-          ? { ...notification, readAt: new Date().toISOString() }
+          ? { ...notification, readAt: notification.readAt || nowIso }
           : notification
-      )
-    );
+      ),
+    };
+    emitStore();
   }, []);
 
   const clearAll = useCallback(async () => {
     await api.delete<{ deleted: number }>("/notifications");
-    setNotifications([]);
+    storeState = { ...storeState, notifications: [] };
+    emitStore();
   }, []);
 
-  return { notifications, unreadCount, unreadSampleCount, loading, refresh, markRead, clearAll };
+  return {
+    notifications: state.notifications,
+    unreadCount,
+    unreadSampleCount,
+    loading: state.loading,
+    refresh,
+    markRead,
+    clearAll,
+  };
 }

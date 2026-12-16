@@ -17,6 +17,8 @@ function extractErrorMessage(json: any, res: Response): string {
 }
 
 class ApiClient {
+  private inflightGets = new Map<string, Promise<any>>();
+
   private getHeaders(): HeadersInit {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -71,13 +73,28 @@ class ApiClient {
   }
 
   async get<T>(path: string): Promise<T> {
-    const res = await this.request(`${API_BASE_URL}${path}`, {
-      method: "GET",
-      headers: this.getHeaders(),
+    const tokenKey =
+      typeof window !== "undefined" ? localStorage.getItem("sg_token") || "guest" : "ssr";
+    const dedupeKey = `${tokenKey}:${path}`;
+    const existing = this.inflightGets.get(dedupeKey);
+    if (existing) {
+      return existing as Promise<T>;
+    }
+
+    const promise = (async () => {
+      const res = await this.request(`${API_BASE_URL}${path}`, {
+        method: "GET",
+        headers: this.getHeaders(),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(extractErrorMessage(json, res));
+      return json.data !== undefined ? json.data : json;
+    })().finally(() => {
+      this.inflightGets.delete(dedupeKey);
     });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(extractErrorMessage(json, res));
-    return json.data !== undefined ? json.data : json;
+
+    this.inflightGets.set(dedupeKey, promise);
+    return promise as Promise<T>;
   }
 
   async post<T>(path: string, body: unknown): Promise<T> {

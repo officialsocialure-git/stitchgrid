@@ -19,7 +19,8 @@ export function useRealtimeSync({
   const onSyncRef = useRef(onSync);
   onSyncRef.current = onSync;
 
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const topicsKey = topics.join("|");
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const triggerSync = useCallback(() => {
     if (debounceTimerRef.current) {
@@ -27,60 +28,51 @@ export function useRealtimeSync({
     }
     debounceTimerRef.current = setTimeout(() => {
       onSyncRef.current();
-    }, 250);
+    }, 220);
   }, []);
 
   useEffect(() => {
     if (!enabled) return;
 
-    // 1. Subscribe to Socket.IO realtime topics
-    const unsubscribe = realtime.subscribe(topics, () => {
+    const stableTopics = topicsKey ? topicsKey.split("|").filter(Boolean) : [];
+    const unsubscribe = realtime.subscribe(stableTopics, () => {
       triggerSync();
     });
 
-    // 2. Window focus & tab visibility change listener
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
         triggerSync();
       }
     };
 
-    const handleOnline = () => {
+    const handleOnlineOrReconnect = () => {
       triggerSync();
     };
 
-    const handleCustomSync = (e: Event) => {
-      const customEvent = e as CustomEvent;
-      if (
-        !topics.length ||
-        (customEvent.detail?.topic && topics.includes(customEvent.detail.topic))
-      ) {
-        triggerSync();
-      }
-    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("online", handleOnlineOrReconnect);
+    window.addEventListener("stitchgrid:reconnected", handleOnlineOrReconnect);
 
-    window.addEventListener("visibilitychange", handleVisibilityChange);
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("stitchgrid:sync", handleCustomSync);
-
-    // 3. Fallback polling (automatically paused when tab is hidden to save battery & data)
-    let pollInterval: NodeJS.Timeout | null = null;
+    let pollInterval: ReturnType<typeof setInterval> | null = null;
     if (pollIntervalMs > 0) {
+      const effectivePollMs = realtime.isConnected()
+        ? Math.max(pollIntervalMs, 60000)
+        : pollIntervalMs;
       pollInterval = setInterval(() => {
-        if (!document.hidden) {
+        if (document.visibilityState === "visible") {
           triggerSync();
         }
-      }, pollIntervalMs);
+      }, effectivePollMs);
     }
 
     return () => {
       unsubscribe();
-      window.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("stitchgrid:sync", handleCustomSync);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("online", handleOnlineOrReconnect);
+      window.removeEventListener("stitchgrid:reconnected", handleOnlineOrReconnect);
       if (pollInterval) clearInterval(pollInterval);
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     };
-  }, [enabled, topics, pollIntervalMs, triggerSync]);
+  }, [enabled, topicsKey, pollIntervalMs, triggerSync]);
 }
 

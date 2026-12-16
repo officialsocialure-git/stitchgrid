@@ -1141,6 +1141,21 @@ export async function reviseSupplierQuotation(req: Request, res: Response, next:
       include: { items: true }
     });
 
+    const buyerMembers = await prisma.organizationMember.findMany({
+      where: { organizationId: quotation.buyerOrgId, role: "BUYER", isActive: true },
+      select: { userId: true }
+    });
+    const revTitle = "Supplier quotation revised";
+    const revBody = `A supplier revised their offer for "${rfq.title}". RFQ ID: ${rfq.id}. Quotation ID: ${quotationId}.`;
+    if (buyerMembers.length) {
+      await prisma.notification.createMany({
+        data: buyerMembers.map(buyer => ({ userId: buyer.userId, title: revTitle, body: revBody }))
+      });
+      buyerMembers.forEach(buyer =>
+        emitToUser(buyer.userId, "notification:new", { rfqId: quotation.rfqId, quotationId, title: revTitle })
+      );
+    }
+
     emitToOrgs([quotation.buyerOrgId, quotation.supplierOrgId], "quotation:updated", { rfqId: quotation.rfqId, quotationId, status: "REVISED" });
     emitToRole("ADMIN", "quotation:updated", { rfqId: quotation.rfqId, quotationId, status: "REVISED" });
     return sendOk(res, updated);
@@ -1190,6 +1205,28 @@ export async function updateQuotationStatus(req: Request, res: Response, next: N
         supplier: { select: { id: true, name: true, city: true } }
       }
     });
+
+    if (input.status === "REJECTED" || input.status === "WITHDRAWN") {
+      const targetOrgId = input.status === "REJECTED" ? quote.supplierOrgId : quote.buyerOrgId;
+      const targetRole = input.status === "REJECTED" ? "SUPPLIER" : "BUYER";
+      const targetMembers = await prisma.organizationMember.findMany({
+        where: { organizationId: targetOrgId, role: targetRole, isActive: true },
+        select: { userId: true }
+      });
+      const notifTitle = input.status === "REJECTED" ? "Quotation not selected" : "Supplier withdrew quotation";
+      const notifBody =
+        input.status === "REJECTED"
+          ? `Your quotation for "${quote.rfq?.title || "RFQ"}" was marked as not selected.${input.reason ? ` Reason: ${input.reason}` : ""}`
+          : `${quote.supplier?.name || "Supplier"} withdrew their quotation for "${quote.rfq?.title || "RFQ"}".`;
+      if (targetMembers.length) {
+        await prisma.notification.createMany({
+          data: targetMembers.map(m => ({ userId: m.userId, title: notifTitle, body: notifBody }))
+        });
+        targetMembers.forEach(m =>
+          emitToUser(m.userId, "notification:new", { rfqId: quote.rfqId, quotationId: quote.id, status: input.status, title: notifTitle })
+        );
+      }
+    }
 
     emitToOrg(quote.buyerOrgId, "quotation:updated", { quotationId: quote.id, status: input.status });
     emitToOrg(quote.supplierOrgId, "quotation:updated", { quotationId: quote.id, status: input.status });

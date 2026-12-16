@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/services/api";
 import { isMobileWebViewport } from "@/services/buyerCheckout.service";
@@ -27,21 +28,35 @@ import {
   PromotionalCarousel,
   TrendingCreatorsSection,
 } from "./HomeCarousels";
-import {
-  CartDrawerModal,
-  INITIAL_FILTER_STATE,
-  PickerSheetModal,
-  SortModal,
-  TrendingAllModal,
-  type FilterState,
-  type FilterTab,
-} from "./HomeModals";
-import { AdvancedFiltersModal } from "./AdvancedFiltersModal";
-import { DesktopBuyerHome } from "./DesktopBuyerHome";
+import { INITIAL_FILTER_STATE, type FilterState, type FilterTab } from "./HomeModals";
 import { BuyerMobileHeader } from "./BuyerMobileHeader";
 import { BuyerMobileBottomNav } from "./BuyerMobileBottomNav";
 import "@/app/guest-marketplace.css";
 import "@/app/desktop-home.css";
+
+const CartDrawerModal = dynamic(
+  () => import("./HomeModals").then((m) => m.CartDrawerModal),
+  { ssr: false }
+);
+const PickerSheetModal = dynamic(
+  () => import("./HomeModals").then((m) => m.PickerSheetModal),
+  { ssr: false }
+);
+const SortModal = dynamic(
+  () => import("./HomeModals").then((m) => m.SortModal),
+  { ssr: false }
+);
+const TrendingAllModal = dynamic(
+  () => import("./HomeModals").then((m) => m.TrendingAllModal),
+  { ssr: false }
+);
+const AdvancedFiltersModal = dynamic(
+  () => import("./AdvancedFiltersModal").then((m) => m.AdvancedFiltersModal),
+  { ssr: false }
+);
+const DesktopBuyerHome = dynamic(
+  () => import("./DesktopBuyerHome").then((m) => m.DesktopBuyerHome)
+);
 
 const PAGE_LIMIT = 20;
 

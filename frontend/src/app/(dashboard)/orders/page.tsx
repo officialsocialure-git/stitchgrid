@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Suspense, useState, useEffect, useCallback } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,13 +10,35 @@ import { Button } from "@/components/common/Button";
 import { marketplaceService } from "@/services/marketplace.service";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 import { PaymentSetupReminder } from "@/features/payments/PaymentSetupReminder";
-import { BuyerMobileOrdersView } from "@/components/orders/BuyerMobileOrdersView";
 import { matchesOrderStage, SUPPLIER_ORDER_STAGES } from "@/components/supplier/supplierProfileUtils";
-import { SupplierInProductionMobileView } from "@/components/orders/SupplierInProductionMobileView";
-import { SupplierToShipMobileView } from "@/components/orders/SupplierToShipMobileView";
-import { SupplierShippedMobileView } from "@/components/orders/SupplierShippedMobileView";
-import { SupplierReturnsMobileView } from "@/components/orders/SupplierReturnsMobileView";
-import { SupplierQcSubmitModal } from "@/components/orders/SupplierQcSubmitModal";
+
+const BuyerMobileOrdersView = dynamic(
+  () => import("@/components/orders/BuyerMobileOrdersView").then((m) => m.BuyerMobileOrdersView),
+  { ssr: false }
+);
+const SupplierInProductionMobileView = dynamic(
+  () =>
+    import("@/components/orders/SupplierInProductionMobileView").then(
+      (m) => m.SupplierInProductionMobileView
+    ),
+  { ssr: false }
+);
+const SupplierToShipMobileView = dynamic(
+  () => import("@/components/orders/SupplierToShipMobileView").then((m) => m.SupplierToShipMobileView),
+  { ssr: false }
+);
+const SupplierShippedMobileView = dynamic(
+  () => import("@/components/orders/SupplierShippedMobileView").then((m) => m.SupplierShippedMobileView),
+  { ssr: false }
+);
+const SupplierReturnsMobileView = dynamic(
+  () => import("@/components/orders/SupplierReturnsMobileView").then((m) => m.SupplierReturnsMobileView),
+  { ssr: false }
+);
+const SupplierQcSubmitModal = dynamic(
+  () => import("@/components/orders/SupplierQcSubmitModal").then((m) => m.SupplierQcSubmitModal),
+  { ssr: false }
+);
 
 interface LiveOrder {
   id: string;

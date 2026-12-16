@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/services/api";
 import { isMobileWebViewport } from "@/services/buyerCheckout.service";
@@ -14,8 +15,12 @@ import {
   type CartEntry,
   type MarketplaceProduct,
 } from "./homeConfig";
-import { CartDrawerModal } from "./HomeModals";
 import { BuyerMobileHeader } from "./BuyerMobileHeader";
+
+const CartDrawerModal = dynamic(
+  () => import("./HomeModals").then((m) => m.CartDrawerModal),
+  { ssr: false }
+);
 import { BuyerMobileBottomNav } from "./BuyerMobileBottomNav";
 import {
   CATEGORY_MODULE_SCREENS,
