@@ -100,6 +100,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const isSupplier = membership?.role === "SUPPLIER";
   const isMobileRfqCreatePage =
     !isSupplier && pathname === "/rfqs" && createRfqParam;
+  const isBuyerRfqDetailsPage =
+    !isSupplier && pathname.startsWith("/rfqs/") && pathname !== "/rfqs";
   const hideSupplierMobileTopbar =
     isSupplier &&
     (pathname === "/quotations" ||
@@ -160,7 +162,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             <div className="hidden md:block">
               <Topbar />
             </div>
-            {!isMobileRfqCreatePage && pathname !== "/payments" && <BuyerMobileHeader fullWidth className="md:hidden" />}
+            {!isMobileRfqCreatePage && !isBuyerRfqDetailsPage && pathname !== "/payments" && pathname !== "/orders" && <BuyerMobileHeader fullWidth className="md:hidden" />}
           </>
         )}
 
@@ -179,7 +181,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           {children}
         </main>
 
-        {isMobileRfqCreatePage ? null : isSupplier ? (
+        {isMobileRfqCreatePage || isBuyerRfqDetailsPage ? null : isSupplier ? (
           <SupplierMobileBottomNav pathname={pathname} />
         ) : (
           <BuyerMobileBottomNav fullWidth className="md:hidden" />

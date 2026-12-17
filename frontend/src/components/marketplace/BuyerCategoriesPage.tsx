@@ -793,7 +793,7 @@ export default function BuyerCategoriesPage() {
         <div className="sg-cat-split">
           <aside className="sg-cat-sidebar" role="tablist" aria-label="Category sections">
             {CATEGORY_MODULE_SCREENS
-              .filter((tab) => !(isMobileWebViewport() && tab.key === "manufacturing"))
+              .filter((tab) => tab.key !== "kids-wear" && !(isMobileWebViewport() && tab.key === "manufacturing"))
               .map((tab) => {
               const isActive = tab.key === activeKey;
               const isForYou = tab.key === "all-categories";
@@ -862,29 +862,7 @@ export default function BuyerCategoriesPage() {
                 {activeConfig.key !== "garments" && (
                 <div className="sg-cat-sec-head">
                   <h2>{section.title}</h2>
-                  {idx === 0 && (
-                    <div className="sg-cat-head-actions">
-                      {activeCountMeta ? (
-                        <span className="sg-cat-meta-count">{activeCountMeta}</span>
-                      ) : null}
-                      {activeConfig.key !== "all-categories" && (
-                        <button
-                          type="button"
-                          className="sg-cat-view-all-pill"
-                          onClick={() =>
-                            router.push(
-                              buildCategoryPlpUrl(
-                                activeConfig.defaultProductParams,
-                                activeConfig.headerTitle
-                              )
-                            )
-                          }
-                        >
-                          View All →
-                        </button>
-                      )}
-                    </div>
-                  )}
+
                 </div>
                 )}
 

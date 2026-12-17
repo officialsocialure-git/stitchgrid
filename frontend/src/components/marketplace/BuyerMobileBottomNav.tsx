@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { readBuyerAuthScope } from "@/services/buyerCheckout.service";
+import { useNotifications } from "@/hooks/useNotifications";
 
 export type BuyerBottomNavTab = "home" | "categories" | "orders" | "chats" | "profile" | "none";
 
@@ -38,6 +39,7 @@ export function BuyerMobileBottomNav({
 }: BuyerMobileBottomNavProps) {
   const router = useRouter();
   const pathname = usePathname() || "";
+  const { unreadCount } = useNotifications();
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [resolvedGuest, setResolvedGuest] = useState(false);
@@ -269,23 +271,30 @@ export function BuyerMobileBottomNav({
         aria-current={effectiveTab === "profile" ? "page" : undefined}
         onClick={() => handleNav("profile")}
       >
-        <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
-          <circle
-            cx="12"
-            cy="8"
-            r="3.6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-          />
-          <path
-            d="M5 20a7 7 0 0 1 14 0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-          />
-        </svg>
+        <span className="relative inline-flex items-center justify-center">
+          <svg viewBox="0 0 24 24" className="sg-nav-svg" aria-hidden="true">
+            <circle
+              cx="12"
+              cy="8"
+              r="3.6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+            />
+            <path
+              d="M5 20a7 7 0 0 1 14 0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+            />
+          </svg>
+          {unreadCount > 0 && (
+            <span className="absolute -top-1.5 -right-2.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-[1.5px] border-white bg-[#D68B0E] px-1 text-[9.5px] font-extrabold leading-none text-white" aria-label={`${unreadCount} unread notifications`}>
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          )}
+        </span>
         <span>Profile</span>
       </button>
     </nav>

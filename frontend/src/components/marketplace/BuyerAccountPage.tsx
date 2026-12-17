@@ -609,17 +609,6 @@ export default function BuyerAccountPage() {
                       </span>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    aria-label="Organization settings"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      router.push("/settings");
-                    }}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-[#E9DCCB] bg-white text-[#D68B0E] active:bg-[#FDF6EA]"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">settings</span>
-                  </button>
                 </section>
 
                 {/* My Orders */}

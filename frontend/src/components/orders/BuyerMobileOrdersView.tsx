@@ -420,6 +420,7 @@ export function BuyerMobileOrdersView() {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [draftFilterKey, setDraftFilterKey] = useState<OrderFilterKey>(filterKey);
 
   const [infoSheetOpen, setInfoSheetOpen] = useState(false);
   const [supplierSheetOpen, setSupplierSheetOpen] = useState(false);
@@ -1364,7 +1365,10 @@ export function BuyerMobileOrdersView() {
         <h1 className="text-[18px] font-semibold tracking-tight text-[#17181C]">My Orders</h1>
         <button
           type="button"
-          onClick={() => setFilterSheetOpen(true)}
+          onClick={() => {
+            setDraftFilterKey(filterKey);
+            setFilterSheetOpen(true);
+          }}
           aria-label="Filter and search orders"
           className="relative w-10 h-10 -mr-2 flex items-center justify-center text-[#B87409]"
         >
@@ -1385,6 +1389,7 @@ export function BuyerMobileOrdersView() {
           )}
         </button>
       </div>
+      <div className="-mx-4 border-b border-[#E9DCCB]" aria-hidden="true" />
 
       {/* Active Filter Pill Bar (Only shown when filtered) */}
       {(filterKey !== "ALL" || searchQuery.trim().length > 0) && (
@@ -1607,84 +1612,104 @@ export function BuyerMobileOrdersView() {
         </div>
       )}
 
-      {/* Search & Filter Sheet */}
+      {/* Golden Order Filter Bottom Sheet */}
       {filterSheetOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Filter My Orders"
-          className="fixed inset-0 z-[70] bg-[#17181C]/50 flex items-end justify-center"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-[#17181C]/45"
           onClick={() => setFilterSheetOpen(false)}
         >
           <div
-            className="w-full max-w-[516px] bg-white rounded-t-[24px] px-4 pt-3 pb-6 space-y-4"
+            className="flex max-h-[86dvh] w-full max-w-[516px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-[0_-8px_32px_rgba(23,24,28,0.12)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-10 h-1 rounded-full bg-[#E9DCCB] mx-auto" />
-            <div className="flex items-center justify-between">
-              <h3 className="text-[16.5px] font-extrabold text-[#17181C]">
-                Filter &amp; Search Orders
-              </h3>
+            <div className="flex items-center justify-between border-b border-[#E9DCCB] px-5 py-4">
+              <h3 className="text-[16px] font-semibold tracking-wide text-[#17181C]">FILTER BY</h3>
               <button
                 type="button"
                 onClick={() => setFilterSheetOpen(false)}
-                className="w-8 h-8 flex items-center justify-center text-[#5C5852]"
+                aria-label="Close filters"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[#17181C] active:bg-[#FDF6EA]"
               >
-                <span className="material-symbols-outlined text-[21px]">close</span>
+                <span className="material-symbols-outlined text-[24px]">close</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-2 rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] px-3 h-11">
-              <span className="material-symbols-outlined text-[19px] text-[#8F877D]">search</span>
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by Order ID, Product, or Supplier..."
-                className="flex-1 bg-transparent text-[13px] outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="text-[#8F877D]"
-                >
-                  <span className="material-symbols-outlined text-[18px]">close</span>
-                </button>
-              )}
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+              <div className="mb-4 flex items-center gap-2 rounded-xl border border-[#E9DCCB] bg-[#FDFCF8] px-3 h-11">
+                <span className="material-symbols-outlined text-[19px] text-[#A17A3B]">search</span>
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search orders"
+                  className="flex-1 bg-transparent text-[13px] text-[#17181C] outline-none placeholder:text-[#8F877D]"
+                />
+                {searchQuery && (
+                  <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="text-[#8F877D]">
+                    <span className="material-symbols-outlined text-[18px]">close</span>
+                  </button>
+                )}
+              </div>
+
+              <p className="mb-3 text-[15px] font-semibold text-[#17181C]">Status</p>
+              <div className="space-y-1">
+                {(
+                  [
+                    { key: "ALL", label: "All Orders" },
+                    { key: "IN_PROGRESS", label: "In Progress" },
+                    { key: "TO_PAY", label: "To Pay" },
+                    { key: "SAMPLE", label: "Sample" },
+                    { key: "IN_PRODUCTION", label: "In Production" },
+                    { key: "TO_SHIP", label: "To Ship" },
+                    { key: "TO_RECEIVE", label: "To Receive" },
+                    { key: "TO_REVIEW", label: "To Review" },
+                    { key: "COMPLETED", label: "Completed" },
+                    { key: "REFUND", label: "Refund" },
+                  ] as { key: OrderFilterKey; label: string }[]
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={draftFilterKey === opt.key}
+                    onClick={() => setDraftFilterKey(opt.key)}
+                    className="flex min-h-[48px] w-full items-center gap-3 text-left"
+                  >
+                    <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 ${draftFilterKey === opt.key ? "border-[#D68B0E]" : "border-[#8F918F]"}`}>
+                      {draftFilterKey === opt.key && <span className="h-[10px] w-[10px] rounded-full bg-[#D68B0E]" />}
+                    </span>
+                    <span className={`text-[14px] ${draftFilterKey === opt.key ? "font-semibold text-[#17181C]" : "font-normal text-[#5C5852]"}`}>{opt.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  { key: "ALL", label: "All Orders" },
-                  { key: "IN_PROGRESS", label: "In Progress" },
-                  { key: "TO_PAY", label: "To Pay" },
-                  { key: "SAMPLE", label: "Sample" },
-                  { key: "IN_PRODUCTION", label: "In Production" },
-                  { key: "TO_SHIP", label: "To Ship" },
-                  { key: "TO_RECEIVE", label: "To Receive" },
-                  { key: "TO_REVIEW", label: "To Review" },
-                  { key: "COMPLETED", label: "Completed" },
-                  { key: "REFUND", label: "Refund" },
-                ] as { key: OrderFilterKey; label: string }[]
-              ).map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => {
-                    setFilterKey(opt.key);
-                    setFilterSheetOpen(false);
-                  }}
-                  className={`rounded-full px-3.5 py-1.5 text-[12px] font-bold border transition ${
-                    filterKey === opt.key
-                      ? "bg-[#D68B0E] border-[#D68B0E] text-white"
-                      : "bg-[#FDFCF8] border-[#E9DCCB] text-[#17181C]"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+            <div className="flex gap-3 border-t border-[#E9DCCB] bg-white px-5 py-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] shadow-[0_-2px_8px_rgba(23,24,28,0.04)]">
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftFilterKey("ALL");
+                  setFilterKey("ALL");
+                  setSearchQuery("");
+                  setFilterSheetOpen(false);
+                }}
+                className="min-h-[48px] flex-1 rounded-[10px] border border-[#D68B0E] bg-white text-[14px] font-semibold text-[#A96C08] active:bg-[#FDF6EA]"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterKey(draftFilterKey);
+                  setFilterSheetOpen(false);
+                }}
+                className="min-h-[48px] flex-1 rounded-[10px] bg-[#D68B0E] text-[14px] font-semibold text-white shadow-[0_2px_5px_rgba(214,139,14,0.24)] active:bg-[#B87409]"
+              >
+                Apply
+              </button>
             </div>
           </div>
         </div>

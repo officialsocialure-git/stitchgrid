@@ -95,7 +95,13 @@ export default function RfqsPage() {
         loading={loading}
         organizationId={membership?.organizationId}
         onPostRequest={() => setIsPostModalOpen(true)}
-        onOpenDetails={setSelectedRfqForDetails}
+        onOpenDetails={(rfq) => {
+          if (isMobileWebViewport()) {
+            router.push(`/rfqs/${encodeURIComponent(rfq.id)}`);
+            return;
+          }
+          setSelectedRfqForDetails(rfq);
+        }}
         onInviteSuppliers={(rfq) => setSelectedRfqForInvite({ id: rfq.id, title: rfq.title })}
         onDelete={(rfq) => handleDeleteRfq(rfq.id, rfq.title)}
       />

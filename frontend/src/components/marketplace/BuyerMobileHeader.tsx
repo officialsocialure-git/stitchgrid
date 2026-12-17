@@ -158,9 +158,9 @@ export function BuyerMobileHeader({
               strokeWidth="1.9"
             />
           </svg>
-          {effectiveWishlistCount > 0 && !isWishlistHighlighted && (
-            <span className="sg-wishlist-dot" aria-hidden="true" />
-          )}
+          <span className="sg-cart-badge" aria-hidden="true">
+            {effectiveWishlistCount > 99 ? "99+" : effectiveWishlistCount}
+          </span>
         </button>
 
         <button

@@ -155,26 +155,6 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
               params: { categorySlug: "womens-wear", businessCategory: "Garments", gender: "Women" },
             },
           },
-          {
-            id: "seg-kids",
-            label: "Kids Wear",
-            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486885/stitchgrid/static/frontend/frontend/categories/more/segment-kids.jpg",
-            action: {
-              type: "products",
-              label: "Kids Wear",
-              params: { categorySlug: "kids-wear", businessCategory: "Garments", category: "Kidswear" },
-            },
-          },
-          {
-            id: "seg-unisex",
-            label: "Unisex",
-            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486887/stitchgrid/static/frontend/frontend/categories/more/segment-unisex.jpg",
-            action: {
-              type: "products",
-              label: "Unisex",
-              params: { businessCategory: "Garments", gender: "Unisex" },
-            },
-          },
         ],
       },
     ],
@@ -291,7 +271,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
             action: {
               type: "products",
               label: "Dresses & Kurtis",
-              params: { categorySlug: "dresses-and-kurtis", businessCategory: "Garments", category: "Dresses" },
+              params: { categorySlug: "dresses-and-kurtis", businessCategory: "Garments", category: "Dresses & Kurtis" },
             },
           },
           {
@@ -302,6 +282,226 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
               type: "products",
               label: "Uniforms",
               params: { categorySlug: "uniforms-and-workwear", businessCategory: "Garments", category: "Uniforms" },
+            },
+          },
+          {
+            id: "g-tops",
+            label: "Tops",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Tops",
+              params: { businessCategory: "Garments", category: "Tops" },
+            },
+          },
+          {
+            id: "g-shorts",
+            label: "Shorts",
+            icon: "apparel",
+            action: {
+              type: "products",
+              label: "Shorts",
+              params: { businessCategory: "Garments", category: "Shorts" },
+            },
+          },
+          {
+            id: "g-skirts",
+            label: "Skirts",
+            icon: "woman",
+            action: {
+              type: "products",
+              label: "Skirts",
+              params: { businessCategory: "Garments", category: "Skirts" },
+            },
+          },
+          {
+            id: "g-leggings",
+            label: "Leggings",
+            icon: "fitness_center",
+            action: {
+              type: "products",
+              label: "Leggings",
+              params: { businessCategory: "Garments", category: "Leggings" },
+            },
+          },
+          {
+            id: "g-joggers",
+            label: "Joggers",
+            icon: "directions_run",
+            action: {
+              type: "products",
+              label: "Joggers",
+              params: { businessCategory: "Garments", category: "Joggers" },
+            },
+          },
+          {
+            id: "g-cargo-pants",
+            label: "Cargo Pants",
+            icon: "work",
+            action: {
+              type: "products",
+              label: "Cargo Pants",
+              params: { businessCategory: "Garments", category: "Cargo Pants" },
+            },
+          },
+          {
+            id: "g-track-pants",
+            label: "Track Pants",
+            icon: "sports",
+            action: {
+              type: "products",
+              label: "Track Pants",
+              params: { businessCategory: "Garments", category: "Track Pants" },
+            },
+          },
+          {
+            id: "g-sweaters",
+            label: "Sweaters",
+            icon: "ac_unit",
+            action: {
+              type: "products",
+              label: "Sweaters",
+              params: { businessCategory: "Garments", category: "Sweaters" },
+            },
+          },
+          {
+            id: "g-cardigans",
+            label: "Cardigans",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Cardigans",
+              params: { businessCategory: "Garments", category: "Cardigans" },
+            },
+          },
+          {
+            id: "g-coats",
+            label: "Coats",
+            icon: "ac_unit",
+            action: {
+              type: "products",
+              label: "Coats",
+              params: { businessCategory: "Garments", category: "Coats" },
+            },
+          },
+          {
+            id: "g-suits",
+            label: "Suits",
+            icon: "business_center",
+            action: {
+              type: "products",
+              label: "Suits",
+              params: { businessCategory: "Garments", category: "Suits" },
+            },
+          },
+          {
+            id: "g-ethnic",
+            label: "Ethnic Wear",
+            icon: "festival",
+            action: {
+              type: "products",
+              label: "Ethnic Wear",
+              params: { businessCategory: "Garments", category: "Ethnic Wear" },
+            },
+          },
+          {
+            id: "g-activewear",
+            label: "Activewear",
+            icon: "fitness_center",
+            action: {
+              type: "products",
+              label: "Activewear",
+              params: { businessCategory: "Garments", category: "Activewear" },
+            },
+          },
+          {
+            id: "g-sportswear",
+            label: "Sportswear",
+            icon: "sports",
+            action: {
+              type: "products",
+              label: "Sportswear",
+              params: { businessCategory: "Garments", category: "Sportswear" },
+            },
+          },
+          {
+            id: "g-innerwear",
+            label: "Innerwear",
+            icon: "apparel",
+            action: {
+              type: "products",
+              label: "Innerwear",
+              params: { businessCategory: "Garments", category: "Innerwear" },
+            },
+          },
+          {
+            id: "g-nightwear",
+            label: "Nightwear",
+            icon: "bedtime",
+            action: {
+              type: "products",
+              label: "Nightwear",
+              params: { businessCategory: "Garments", category: "Nightwear" },
+            },
+          },
+          {
+            id: "g-coords",
+            label: "Co-ord Sets",
+            icon: "styler",
+            action: {
+              type: "products",
+              label: "Co-ord Sets",
+              params: { businessCategory: "Garments", category: "Co-ord Sets" },
+            },
+          },
+          {
+            id: "g-tank-tops",
+            label: "Tank Tops",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Tank Tops",
+              params: { businessCategory: "Garments", category: "Tank Tops" },
+            },
+          },
+          {
+            id: "g-jumpsuits",
+            label: "Jumpsuits",
+            icon: "apparel",
+            action: {
+              type: "products",
+              label: "Jumpsuits",
+              params: { businessCategory: "Garments", category: "Jumpsuits" },
+            },
+          },
+          {
+            id: "g-overalls",
+            label: "Overalls",
+            icon: "apparel",
+            action: {
+              type: "products",
+              label: "Overalls",
+              params: { businessCategory: "Garments", category: "Overalls" },
+            },
+          },
+          {
+            id: "g-swimwear",
+            label: "Swimwear",
+            icon: "pool",
+            action: {
+              type: "products",
+              label: "Swimwear",
+              params: { businessCategory: "Garments", category: "Swimwear" },
+            },
+          },
+          {
+            id: "g-maternity",
+            label: "Maternity Wear",
+            icon: "pregnant_woman",
+            action: {
+              type: "products",
+              label: "Maternity Wear",
+              params: { businessCategory: "Garments", category: "Maternity Wear" },
             },
           },
         ],
@@ -489,6 +689,176 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
               params: { categorySlug: "woven-fabrics", businessCategory: "Fabrics", category: "Woven" },
             },
           },
+          {
+            id: "f-blended",
+            label: "Blended Fabrics",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Blended Fabrics",
+              params: { businessCategory: "Fabrics", category: "Blended Fabrics" },
+            },
+          },
+          {
+            id: "f-spandex",
+            label: "Spandex / Elastane",
+            icon: "expand",
+            action: {
+              type: "products",
+              label: "Spandex / Elastane Fabric",
+              params: { businessCategory: "Fabrics", category: "Spandex / Elastane" },
+            },
+          },
+          {
+            id: "f-satin",
+            label: "Satin",
+            icon: "texture",
+            action: {
+              type: "products",
+              label: "Satin Fabric",
+              params: { businessCategory: "Fabrics", category: "Satin" },
+            },
+          },
+          {
+            id: "f-chiffon",
+            label: "Chiffon",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Chiffon Fabric",
+              params: { businessCategory: "Fabrics", category: "Chiffon" },
+            },
+          },
+          {
+            id: "f-georgette",
+            label: "Georgette",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Georgette Fabric",
+              params: { businessCategory: "Fabrics", category: "Georgette" },
+            },
+          },
+          {
+            id: "f-organza",
+            label: "Organza",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Organza Fabric",
+              params: { businessCategory: "Fabrics", category: "Organza" },
+            },
+          },
+          {
+            id: "f-crepe",
+            label: "Crepe",
+            icon: "texture",
+            action: {
+              type: "products",
+              label: "Crepe Fabric",
+              params: { businessCategory: "Fabrics", category: "Crepe" },
+            },
+          },
+          {
+            id: "f-twill",
+            label: "Twill",
+            icon: "texture",
+            action: {
+              type: "products",
+              label: "Twill Fabric",
+              params: { businessCategory: "Fabrics", category: "Twill" },
+            },
+          },
+          {
+            id: "f-poplin",
+            label: "Poplin",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Poplin Fabric",
+              params: { businessCategory: "Fabrics", category: "Poplin" },
+            },
+          },
+          {
+            id: "f-canvas",
+            label: "Canvas",
+            icon: "grid",
+            action: {
+              type: "products",
+              label: "Canvas Fabric",
+              params: { businessCategory: "Fabrics", category: "Canvas" },
+            },
+          },
+          {
+            id: "f-muslin",
+            label: "Muslin",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Muslin Fabric",
+              params: { businessCategory: "Fabrics", category: "Muslin" },
+            },
+          },
+          {
+            id: "f-jersey",
+            label: "Jersey",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Jersey Fabric",
+              params: { businessCategory: "Fabrics", category: "Jersey" },
+            },
+          },
+          {
+            id: "f-rib-knit",
+            label: "Rib Knit",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Rib Knit Fabric",
+              params: { businessCategory: "Fabrics", category: "Rib Knit" },
+            },
+          },
+          {
+            id: "f-terry",
+            label: "Terry Fabric",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Terry Fabric Fabric",
+              params: { businessCategory: "Fabrics", category: "Terry Fabric" },
+            },
+          },
+          {
+            id: "f-nonwoven",
+            label: "Non-Woven",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Non-Woven Fabric",
+              params: { businessCategory: "Fabrics", category: "Non-Woven" },
+            },
+          },
+          {
+            id: "f-modal",
+            label: "Modal",
+            icon: "eco",
+            action: {
+              type: "products",
+              label: "Modal Fabric",
+              params: { businessCategory: "Fabrics", category: "Modal" },
+            },
+          },
+          {
+            id: "f-tencel",
+            label: "Tencel / Lyocell",
+            icon: "eco",
+            action: {
+              type: "products",
+              label: "Tencel / Lyocell Fabric",
+              params: { businessCategory: "Fabrics", category: "Tencel / Lyocell" },
+            },
+          },
         ],
       },
       {
@@ -637,7 +1007,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
         ],
       },
       {
-        title: "Other Accessories",
+        title: "",
         layout: "grid4",
         items: [
           {
@@ -678,6 +1048,96 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
               type: "products",
               label: "Other Trims",
               params: { categorySlug: "textile-accessories", businessCategory: "Trims", category: "Other Trims" },
+            },
+          },
+          {
+            id: "t-threads",
+            label: "Threads",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Threads",
+              params: { businessCategory: "Trims", category: "Threads" },
+            },
+          },
+          {
+            id: "t-interlining",
+            label: "Interlining & Fusing",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Interlining & Fusing",
+              params: { businessCategory: "Trims", category: "Interlining & Fusing" },
+            },
+          },
+          {
+            id: "t-velcro",
+            label: "Velcro / Hook & Loop",
+            icon: "link",
+            action: {
+              type: "products",
+              label: "Velcro / Hook & Loop",
+              params: { businessCategory: "Trims", category: "Velcro / Hook & Loop" },
+            },
+          },
+          {
+            id: "t-patches",
+            label: "Patches & Badges",
+            icon: "verified",
+            action: {
+              type: "products",
+              label: "Patches & Badges",
+              params: { businessCategory: "Trims", category: "Patches & Badges" },
+            },
+          },
+          {
+            id: "t-buckles",
+            label: "Buckles & Fasteners",
+            icon: "settings",
+            action: {
+              type: "products",
+              label: "Buckles & Fasteners",
+              params: { businessCategory: "Trims", category: "Buckles & Fasteners" },
+            },
+          },
+          {
+            id: "t-drawstrings",
+            label: "Drawstrings & Cords",
+            icon: "cable",
+            action: {
+              type: "products",
+              label: "Drawstrings & Cords",
+              params: { businessCategory: "Trims", category: "Drawstrings & Cords" },
+            },
+          },
+          {
+            id: "t-piping",
+            label: "Piping",
+            icon: "minus",
+            action: {
+              type: "products",
+              label: "Piping",
+              params: { businessCategory: "Trims", category: "Piping" },
+            },
+          },
+          {
+            id: "t-braids",
+            label: "Braids",
+            icon: "layers",
+            action: {
+              type: "products",
+              label: "Braids",
+              params: { businessCategory: "Trims", category: "Braids" },
+            },
+          },
+          {
+            id: "t-appliques",
+            label: "Appliques",
+            icon: "shapes",
+            action: {
+              type: "products",
+              label: "Appliques",
+              params: { businessCategory: "Trims", category: "Appliques" },
             },
           },
         ],
@@ -736,7 +1196,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
             action: {
               type: "products",
               label: "Tops Samples",
-              params: { businessCategory: "Garments", category: "Tops", q: "T-Shirt" },
+              params: { businessCategory: "Sampling", category: "Tops" },
             },
           },
           {
@@ -746,7 +1206,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
             action: {
               type: "products",
               label: "Bottoms Samples",
-              params: { businessCategory: "Garments", category: "Bottoms" },
+              params: { businessCategory: "Sampling", category: "Bottoms" },
             },
           },
           {
@@ -756,7 +1216,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
             action: {
               type: "products",
               label: "Dresses Samples",
-              params: { categorySlug: "dresses-and-kurtis", businessCategory: "Garments", category: "Dresses" },
+              params: { businessCategory: "Sampling", category: "Dresses" },
             },
           },
           {
@@ -766,7 +1226,87 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
             action: {
               type: "products",
               label: "Outerwear Samples",
-              params: { categorySlug: "jackets-and-coats", businessCategory: "Garments", category: "Outerwear" },
+              params: { businessCategory: "Sampling", category: "Outerwear" },
+            },
+          },
+          {
+            id: "sc-shirts",
+            label: "Shirts",
+            icon: "category",
+            action: {
+              type: "products",
+              label: "Shirts Samples",
+              params: { businessCategory: "Sampling", category: "Shirts" },
+            },
+          },
+          {
+            id: "sc-knitwear",
+            label: "Knitwear",
+            icon: "category",
+            action: {
+              type: "products",
+              label: "Knitwear Samples",
+              params: { businessCategory: "Sampling", category: "Knitwear" },
+            },
+          },
+          {
+            id: "sc-denim",
+            label: "Denim",
+            icon: "category",
+            action: {
+              type: "products",
+              label: "Denim Samples",
+              params: { businessCategory: "Sampling", category: "Denim" },
+            },
+          },
+          {
+            id: "sc-activewear",
+            label: "Activewear",
+            icon: "category",
+            action: {
+              type: "products",
+              label: "Activewear Samples",
+              params: { businessCategory: "Sampling", category: "Activewear" },
+            },
+          },
+          {
+            id: "sc-uniforms",
+            label: "Uniforms",
+            icon: "category",
+            action: {
+              type: "products",
+              label: "Uniforms Samples",
+              params: { businessCategory: "Sampling", category: "Uniforms" },
+            },
+          },
+          {
+            id: "sc-fabrics",
+            label: "Fabric Samples",
+            icon: "category",
+            action: {
+              type: "products",
+              label: "Fabric Samples Samples",
+              params: { businessCategory: "Sampling", category: "Fabric Samples" },
+            },
+          },
+          {
+            id: "sc-trims",
+            label: "Trim Samples",
+            icon: "category",
+            action: {
+              type: "products",
+              label: "Trim Samples Samples",
+              params: { businessCategory: "Sampling", category: "Trim Samples" },
+            },
+          },
+          {
+            id: "sc-accessories",
+            label: "Accessories",
+            icon: "category",
+            action: {
+              type: "products",
+              label: "Accessories Samples",
+              params: { businessCategory: "Sampling", category: "Accessories" },
             },
           },
         ],
@@ -1143,50 +1683,84 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
               params: { categorySlug: "uniforms-and-workwear", businessCategory: "Garments", category: "Uniforms", gender: "Men" },
             },
           },
-        ],
-      },
-      {
-        title: "Shop by Collection",
-        layout: "grid4",
-        items: [
           {
-            id: "mwc-casual",
-            label: "Casual Wear",
-            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486879/stitchgrid/static/frontend/frontend/categories/mens-wear/casual-wear.jpg",
+            id: "mw-joggers",
+            label: "Joggers",
+            icon: "checkroom",
             action: {
               type: "products",
-              label: "Men's Casual Wear",
-              params: { businessCategory: "Garments", category: "Casual Wear", gender: "Men" },
+              label: "Men's Joggers",
+              params: { businessCategory: "Garments", category: "Joggers", gender: "Men" },
             },
           },
           {
-            id: "mwc-work",
+            id: "mw-cargo",
+            label: "Cargo Pants",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Men's Cargo Pants",
+              params: { businessCategory: "Garments", category: "Cargo Pants", gender: "Men" },
+            },
+          },
+          {
+            id: "mw-tracksuits",
+            label: "Tracksuits",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Men's Tracksuits",
+              params: { businessCategory: "Garments", category: "Tracksuits", gender: "Men" },
+            },
+          },
+          {
+            id: "mw-cardigans",
+            label: "Cardigans",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Men's Cardigans",
+              params: { businessCategory: "Garments", category: "Cardigans", gender: "Men" },
+            },
+          },
+          {
+            id: "mw-coats",
+            label: "Coats",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Men's Coats",
+              params: { businessCategory: "Garments", category: "Coats", gender: "Men" },
+            },
+          },
+          {
+            id: "mw-nightwear",
+            label: "Nightwear",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Men's Nightwear",
+              params: { businessCategory: "Garments", category: "Nightwear", gender: "Men" },
+            },
+          },
+          {
+            id: "mw-vests",
+            label: "Vests",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Men's Vests",
+              params: { businessCategory: "Garments", category: "Vests", gender: "Men" },
+            },
+          },
+          {
+            id: "mw-workwear",
             label: "Workwear",
-            icon: "work_outline",
+            icon: "checkroom",
             action: {
               type: "products",
               label: "Men's Workwear",
               params: { businessCategory: "Garments", category: "Workwear", gender: "Men" },
-            },
-          },
-          {
-            id: "mwc-sport",
-            label: "Sportswear",
-            icon: "sports",
-            action: {
-              type: "products",
-              label: "Men's Sportswear",
-              params: { businessCategory: "Garments", category: "Sportswear", gender: "Men" },
-            },
-          },
-          {
-            id: "mwc-ethnic",
-            label: "Ethnic Wear",
-            icon: "celebration",
-            action: {
-              type: "products",
-              label: "Men's Ethnic Wear",
-              params: { businessCategory: "Garments", category: "Ethnic Wear", gender: "Men" },
             },
           },
         ],
@@ -1327,50 +1901,154 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
               params: { businessCategory: "Garments", category: "Ethnic Wear", gender: "Women" },
             },
           },
-        ],
-      },
-      {
-        title: "Shop by Collection",
-        layout: "grid4",
-        items: [
           {
-            id: "wwc-casual",
-            label: "Casual",
-            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486901/stitchgrid/static/frontend/frontend/categories/womens-wear/casual.jpg",
+            id: "ww-leggings",
+            label: "Leggings",
+            icon: "checkroom",
             action: {
               type: "products",
-              label: "Women's Casual",
-              params: { businessCategory: "Garments", category: "Casual", gender: "Women" },
+              label: "Women's Leggings",
+              params: { businessCategory: "Garments", category: "Leggings", gender: "Women" },
             },
           },
           {
-            id: "wwc-office",
-            label: "Office Wear",
-            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486905/stitchgrid/static/frontend/frontend/categories/womens-wear/office-wear.jpg",
+            id: "ww-palazzos",
+            label: "Palazzos",
+            icon: "checkroom",
             action: {
               type: "products",
-              label: "Office Wear",
-              params: { businessCategory: "Garments", category: "Office Wear", gender: "Women" },
+              label: "Women's Palazzos",
+              params: { businessCategory: "Garments", category: "Palazzos", gender: "Women" },
             },
           },
           {
-            id: "wwc-party",
-            label: "Party Wear",
-            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486906/stitchgrid/static/frontend/frontend/categories/womens-wear/party-wear.jpg",
+            id: "ww-shorts",
+            label: "Shorts",
+            icon: "checkroom",
             action: {
               type: "products",
-              label: "Party Wear",
-              params: { businessCategory: "Garments", category: "Party Wear", gender: "Women" },
+              label: "Women's Shorts",
+              params: { businessCategory: "Garments", category: "Shorts", gender: "Women" },
             },
           },
           {
-            id: "wwc-fusion",
-            label: "Fusion Wear",
-            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486904/stitchgrid/static/frontend/frontend/categories/womens-wear/fusion-wear.jpg",
+            id: "ww-jumpsuits",
+            label: "Jumpsuits",
+            icon: "checkroom",
             action: {
               type: "products",
-              label: "Fusion Wear",
-              params: { businessCategory: "Garments", category: "Fusion Wear", gender: "Women" },
+              label: "Women's Jumpsuits",
+              params: { businessCategory: "Garments", category: "Jumpsuits", gender: "Women" },
+            },
+          },
+          {
+            id: "ww-gowns",
+            label: "Gowns",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Women's Gowns",
+              params: { businessCategory: "Garments", category: "Gowns", gender: "Women" },
+            },
+          },
+          {
+            id: "ww-sarees",
+            label: "Sarees",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Women's Sarees",
+              params: { businessCategory: "Garments", category: "Sarees", gender: "Women" },
+            },
+          },
+          {
+            id: "ww-lehengas",
+            label: "Lehengas",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Women's Lehengas",
+              params: { businessCategory: "Garments", category: "Lehengas", gender: "Women" },
+            },
+          },
+          {
+            id: "ww-blouses",
+            label: "Blouses",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Women's Blouses",
+              params: { businessCategory: "Garments", category: "Blouses", gender: "Women" },
+            },
+          },
+          {
+            id: "ww-tunics",
+            label: "Tunics",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Women's Tunics",
+              params: { businessCategory: "Garments", category: "Tunics", gender: "Women" },
+            },
+          },
+          {
+            id: "ww-activewear",
+            label: "Activewear",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Women's Activewear",
+              params: { businessCategory: "Garments", category: "Activewear", gender: "Women" },
+            },
+          },
+          {
+            id: "ww-nightwear",
+            label: "Nightwear",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Women's Nightwear",
+              params: { businessCategory: "Garments", category: "Nightwear", gender: "Women" },
+            },
+          },
+          {
+            id: "ww-innerwear",
+            label: "Innerwear",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Women's Innerwear",
+              params: { businessCategory: "Garments", category: "Innerwear", gender: "Women" },
+            },
+          },
+          {
+            id: "ww-sweaters",
+            label: "Sweaters",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Women's Sweaters",
+              params: { businessCategory: "Garments", category: "Sweaters", gender: "Women" },
+            },
+          },
+          {
+            id: "ww-coats",
+            label: "Coats",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Women's Coats",
+              params: { businessCategory: "Garments", category: "Coats", gender: "Women" },
+            },
+          },
+          {
+            id: "ww-uniforms",
+            label: "Uniforms",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Women's Uniforms",
+              params: { businessCategory: "Garments", category: "Uniforms", gender: "Women" },
             },
           },
         ],
@@ -1655,50 +2333,144 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
               params: { categorySlug: "uniforms-and-workwear", businessCategory: "Garments", category: "Uniforms", gender: "Unisex" },
             },
           },
-        ],
-      },
-      {
-        title: "Shop by Collection",
-        layout: "grid4",
-        items: [
           {
-            id: "uxc-casual",
-            label: "Streetwear",
-            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486879/stitchgrid/static/frontend/frontend/categories/mens-wear/casual-wear.jpg",
+            id: "ux-shirts",
+            label: "Shirts",
+            icon: "checkroom",
             action: {
               type: "products",
-              label: "Unisex Streetwear",
-              params: { businessCategory: "Garments", category: "Hoodies", gender: "Unisex" },
+              label: "Unisex Shirts",
+              params: { businessCategory: "Garments", category: "Shirts", gender: "Unisex" },
             },
           },
           {
-            id: "uxc-active",
-            label: "Athleisure",
-            icon: "sports",
+            id: "ux-jeans",
+            label: "Jeans",
+            icon: "checkroom",
             action: {
               type: "products",
-              label: "Unisex Athleisure",
-              params: { categorySlug: "sportswear-and-activewear", businessCategory: "Garments", gender: "Unisex" },
+              label: "Unisex Jeans",
+              params: { businessCategory: "Garments", category: "Jeans", gender: "Unisex" },
             },
           },
           {
-            id: "uxc-work",
-            label: "Corporate Wear",
-            icon: "work_outline",
+            id: "ux-trousers",
+            label: "Trousers",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Unisex Trousers",
+              params: { businessCategory: "Garments", category: "Trousers", gender: "Unisex" },
+            },
+          },
+          {
+            id: "ux-joggers",
+            label: "Joggers",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Unisex Joggers",
+              params: { businessCategory: "Garments", category: "Joggers", gender: "Unisex" },
+            },
+          },
+          {
+            id: "ux-cargo",
+            label: "Cargo Pants",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Unisex Cargo Pants",
+              params: { businessCategory: "Garments", category: "Cargo Pants", gender: "Unisex" },
+            },
+          },
+          {
+            id: "ux-tracksuits",
+            label: "Tracksuits",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Unisex Tracksuits",
+              params: { businessCategory: "Garments", category: "Tracksuits", gender: "Unisex" },
+            },
+          },
+          {
+            id: "ux-activewear",
+            label: "Activewear",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Unisex Activewear",
+              params: { businessCategory: "Garments", category: "Activewear", gender: "Unisex" },
+            },
+          },
+          {
+            id: "ux-sweaters",
+            label: "Sweaters",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Unisex Sweaters",
+              params: { businessCategory: "Garments", category: "Sweaters", gender: "Unisex" },
+            },
+          },
+          {
+            id: "ux-cardigans",
+            label: "Cardigans",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Unisex Cardigans",
+              params: { businessCategory: "Garments", category: "Cardigans", gender: "Unisex" },
+            },
+          },
+          {
+            id: "ux-coats",
+            label: "Coats",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Unisex Coats",
+              params: { businessCategory: "Garments", category: "Coats", gender: "Unisex" },
+            },
+          },
+          {
+            id: "ux-nightwear",
+            label: "Nightwear",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Unisex Nightwear",
+              params: { businessCategory: "Garments", category: "Nightwear", gender: "Unisex" },
+            },
+          },
+          {
+            id: "ux-innerwear",
+            label: "Innerwear",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Unisex Innerwear",
+              params: { businessCategory: "Garments", category: "Innerwear", gender: "Unisex" },
+            },
+          },
+          {
+            id: "ux-vests",
+            label: "Vests",
+            icon: "checkroom",
+            action: {
+              type: "products",
+              label: "Unisex Vests",
+              params: { businessCategory: "Garments", category: "Vests", gender: "Unisex" },
+            },
+          },
+          {
+            id: "ux-workwear",
+            label: "Workwear",
+            icon: "checkroom",
             action: {
               type: "products",
               label: "Unisex Workwear",
-              params: { categorySlug: "uniforms-and-workwear", businessCategory: "Garments", gender: "Unisex" },
-            },
-          },
-          {
-            id: "uxc-winter",
-            label: "Winter Fleece",
-            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486883/stitchgrid/static/frontend/frontend/categories/mens-wear/winter-wear.jpg",
-            action: {
-              type: "products",
-              label: "Unisex Winter Wear",
-              params: { categorySlug: "winter-wear", businessCategory: "Garments", gender: "Unisex" },
+              params: { businessCategory: "Garments", category: "Workwear", gender: "Unisex" },
             },
           },
         ],

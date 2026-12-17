@@ -618,6 +618,12 @@ export default function GuestMarketplace() {
     (cat: MarketplaceCategory) => {
       const qs = new URLSearchParams();
       const isAll = cat.slug === "all-categories" || cat.filterType === "NONE";
+      if (isAll) {
+        const guestSuffix =
+          !auth.isAuthenticated || searchParams.get("guest") === "1" ? "?guest=1" : "";
+        router.push(`/buyer/categories${guestSuffix}`);
+        return;
+      }
       const businessCategory =
         String(cat.businessCategory || "") ||
         (cat.filterType === "BUSINESS_CATEGORY"

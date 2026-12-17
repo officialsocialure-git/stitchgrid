@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Roboto } from "next/font/google";
 import "./globals.css";
+import "./skeleton.css";
 import "./welcome.css";
 import "./guest-marketplace.css";
 import "./register-flow.css";
