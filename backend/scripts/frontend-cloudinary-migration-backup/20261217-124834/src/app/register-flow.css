@@ -1,0 +1,906 @@
+/* Shared auth & registration flow CSS — pixel-accurate match to STITCHGRID mobile app inside a 516px Zeepty shell */
+
+/* ================= LOGIN SCREEN ================= */
+.sg-login-stage {
+  width: 100%;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.sg-login-brand {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.sg-login-logo {
+  display: block;
+  width: min(82%, 250px);
+  height: 56px;
+  object-fit: contain;
+}
+
+.sg-login-tagline {
+  margin: 5px 0 0;
+  color: #5C5852;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.sg-login-card {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  padding: 22px 20px;
+  box-shadow: 0 4px 16px rgba(23, 24, 28, 0.03);
+}
+
+.sg-login-heading {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.sg-login-heading h1 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.sg-login-heading p {
+  margin: 4px 0 0;
+  color: #5C5852;
+  font-size: 13.5px;
+  line-height: 19px;
+}
+
+.sg-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sg-field-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.sg-field-label {
+  display: block;
+  color: var(--color-text-primary);
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.sg-input-shell {
+  width: 100%;
+  height: 50px;
+  min-height: 50px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: #ffffff;
+  padding: 0 12px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sg-input-shell:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(214, 139, 14, 0.11);
+}
+
+.sg-field-svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  color: var(--color-primary);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sg-input-shell input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 14.5px;
+}
+
+.sg-input-shell input::placeholder {
+  color: #7A7369;
+}
+
+.sg-eye-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  color: #6E685F;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.sg-eye-btn:hover {
+  color: var(--color-primary);
+}
+
+.sg-eye-svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sg-login-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.sg-remember-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  color: #5C5852;
+  font-size: 13.5px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sg-remember-native {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.sg-remember-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1.5px solid #A8A095;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.sg-remember-box.checked {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.sg-remember-box svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sg-forgot-btn {
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  color: var(--color-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sg-forgot-btn:hover {
+  text-decoration: underline;
+}
+
+.sg-submit-btn {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.sg-submit-btn:hover:not(:disabled) {
+  background: #B87409;
+}
+
+.sg-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.sg-arrow-svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sg-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+}
+
+.sg-or-line {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.sg-or-text {
+  color: #7A7369;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.sg-google-btn {
+  width: 100%;
+  height: 50px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: #ffffff;
+  color: var(--color-text-primary);
+  font-size: 14.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.sg-google-btn:hover:not(:disabled) {
+  background: var(--color-background);
+}
+
+.sg-login-footer {
+  margin-top: 16px;
+  padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #6E685F;
+  font-size: 13px;
+}
+
+.sg-inline-gold-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sg-inline-gold-link:hover {
+  text-decoration: underline;
+}
+
+.sg-inline-gold-link .sg-arrow-svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sg-auth-error {
+  margin-bottom: 14px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #9f1239;
+  font-size: 12.5px;
+  line-height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sg-auth-error .material-symbols-outlined {
+  font-size: 19px;
+  color: #be123c;
+  flex: 0 0 auto;
+}
+
+.sg-auth-error-signin {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #be123c;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  flex: 0 0 auto;
+}
+
+/* ================= REGISTER SELECTION & FORMS ================= */
+.register-flow {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.register-role-screen {
+  width: 100%;
+  min-height: 100svh;
+  padding: max(18px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #ffffff url("/images/auth/welcome-bg.jpg") center / cover no-repeat;
+}
+
+.register-role-inner {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.register-role-top {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 38px 1fr 38px;
+  align-items: center;
+  gap: 8px;
+}
+
+.register-back {
+  width: 38px;
+  height: 38px;
+  border-radius: 19px;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-primary);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 2px 7px rgba(23, 24, 28, 0.08);
+  text-decoration: none;
+}
+
+.register-back svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.register-role-logo {
+  display: block;
+  width: min(100%, 230px);
+  height: 54px;
+  object-fit: contain;
+  justify-self: center;
+}
+
+.register-back-spacer {
+  width: 38px;
+}
+
+.register-role-heading {
+  text-align: center;
+  margin: 18px auto 20px;
+}
+
+.register-role-heading h1 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.register-role-heading p {
+  margin: 5px 0 0;
+  color: #5C5852;
+  font-size: 13.5px;
+  line-height: 19px;
+}
+
+.register-role-cards {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.register-role-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 14px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(23, 24, 28, 0.08);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.register-role-card:hover {
+  border-color: var(--color-border);
+}
+
+.register-role-card:active {
+  transform: scale(0.99);
+}
+
+.register-role-card.selected {
+  border: 2px solid var(--color-primary);
+  background: var(--color-background);
+  box-shadow: 0 5px 15px rgba(214, 139, 14, 0.14);
+}
+
+.register-role-art-img {
+  width: 100px;
+  height: 100px;
+  flex: 0 0 100px;
+  border-radius: 14px;
+  object-fit: contain;
+  background: var(--color-background);
+}
+
+.register-role-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.register-role-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.register-role-title-row strong {
+  font-size: 19px;
+  line-height: 24px;
+  color: var(--color-text-primary);
+  font-weight: 800;
+}
+
+.register-radio {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.8px solid #7A7369;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.register-radio.checked {
+  border-color: var(--color-primary);
+}
+
+.register-radio-inner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.register-role-description {
+  color: #3F3D39;
+  font-size: 12.5px;
+  line-height: 17.5px;
+}
+
+.register-role-feature {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-size: 10.5px;
+  line-height: 14px;
+  font-weight: 600;
+}
+
+.register-role-feature svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  color: var(--color-primary);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.register-role-continue {
+  width: 100%;
+  height: 52px;
+  margin-top: 26px;
+  border: 0;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 16.5px;
+  font-weight: 700;
+  box-shadow: 0 5px 14px rgba(214, 139, 14, 0.28);
+  cursor: pointer;
+  transition: opacity 0.16s ease, background 0.16s ease;
+}
+
+.register-role-continue:hover:not(:disabled) {
+  background: #B87409;
+}
+
+.register-role-continue:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.register-role-continue .sg-arrow-svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Registration Form Card (Step 1: Buyer / Supplier) */
+.register-form-stage {
+  width: 100%;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.register-form-card {
+  width: 100%;
+  max-width: 468px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.register-form-heading {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.register-form-heading img {
+  display: block;
+  width: min(76%, 240px);
+  height: 48px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.register-form-heading h1 {
+  max-width: 300px;
+  margin: 8px auto 0;
+  color: var(--color-text-primary);
+  font-size: 21px;
+  line-height: 27px;
+  font-weight: 700;
+}
+
+.register-form-heading p {
+  max-width: 330px;
+  margin: 5px auto 0;
+  color: #6E685F;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.register-step1-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.register-form-label {
+  display: block;
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.75px;
+  color: #4D4A44;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.register-input-icon {
+  min-height: 50px;
+  height: 50px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  padding: 0 12px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.register-input-icon:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(214, 139, 14, 0.1);
+}
+
+.register-input-icon input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--color-text-primary);
+}
+
+.register-input-icon input::placeholder {
+  color: #7A7369;
+}
+
+.register-primary-btn {
+  width: 100%;
+  height: 52px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.register-primary-btn:hover:not(:disabled) {
+  background: #B87409;
+}
+
+.register-primary-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.register-footer {
+  border-top: 1px solid var(--color-background);
+  margin-top: 16px;
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #6E685F;
+}
+
+.register-signin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.register-signin-link:hover {
+  text-decoration: underline;
+}
+
+/* Manufacturer Step 2 within 516px frame */
+.register-manufacturer-heading {
+  border-bottom: 1px solid var(--color-background);
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.register-manufacturer-logo {
+  width: 145px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.register-manufacturer-heading h1 {
+  margin: 8px 0 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.register-manufacturer-heading p {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  line-height: 19.5px;
+  color: #6E685F;
+}
+
+.register-step-label {
+  font-size: 12.5px;
+  color: #6E685F;
+  margin-top: 10px;
+  letter-spacing: 0.8px;
+}
+
+.register-progress-track {
+  height: 7px;
+  width: 150px;
+  border-radius: 8px;
+  background: var(--color-border);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.register-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 8px;
+}
+
+/* Mobile responsiveness down to 320px */
+@media (max-width: 440px) {
+  .sg-login-stage,
+  .register-form-stage {
+    padding: 14px 12px 20px;
+  }
+
+  .sg-login-card,
+  .register-form-card {
+    padding: 18px 14px;
+  }
+
+  .register-role-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .register-role-art-img {
+    width: 88px;
+    height: 88px;
+    flex-basis: 88px;
+  }
+
+  .register-role-feature {
+    font-size: clamp(8.8px, 2.5vw, 10.2px);
+    padding: 4px 8px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 345px) {
+  .register-role-art-img {
+    width: 72px;
+    height: 72px;
+    flex-basis: 72px;
+  }
+
+  .register-role-title-row strong {
+    font-size: 17px;
+  }
+
+  .register-role-description {
+    font-size: 11.5px;
+    line-height: 16px;
+  }
+
+  .register-role-feature {
+    white-space: normal;
+  }
+}
+
+/* Global Mobile Standard Alignment (< 768px) */
+@media (max-width: 767px) {
+  .sg-login-stage,
+  .register-form-stage {
+    padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  }
+
+  .sg-login-card,
+  .register-form-card {
+    border-radius: 16px;
+    padding: 16px 12px;
+  }
+
+  .sg-login-heading h1,
+  .register-role-heading h1,
+  .register-form-heading h1,
+  .register-manufacturer-heading h1 {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+
+  .register-role-continue {
+    min-height: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+}

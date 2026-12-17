@@ -38,7 +38,7 @@
   padding: max(18px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
   color: var(--color-text-primary);
   background-color: #ffffff;
-  background-image: url("/images/auth/welcome-bg.jpg");
+  background-image: url("https://res.cloudinary.com/yvf288wf/image/upload/v1797486784/stitchgrid/static/frontend/frontend/auth/welcome-bg.jpg");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;

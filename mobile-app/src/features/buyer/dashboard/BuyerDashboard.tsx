@@ -22,10 +22,10 @@ import BuyerProductMarketplaceScreen from '@/features/buyer/discovery/BuyerProdu
 
 const PURPLE = ui.accent;
 const HERO_SLIDES = [
-  { image: require('../../../../assets/banners/banner-1.png'), tint: '#5C5852' },
-  { image: require('../../../../assets/banners/banner3.png'), tint: '#5C5852' },
-  { image: require('../../../../assets/banners/banner-2.png'), tint: '#5C5852' },
-  { image: require('../../../../assets/banners/banner4.png'), tint: '#5C5852' },
+  { image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486924/stitchgrid/static/mobile/mobile/banners/banner-1.png" }, tint: '#5C5852' },
+  { image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486926/stitchgrid/static/mobile/mobile/banners/banner3.png" }, tint: '#5C5852' },
+  { image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486925/stitchgrid/static/mobile/mobile/banners/banner-2.png" }, tint: '#5C5852' },
+  { image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486927/stitchgrid/static/mobile/mobile/banners/banner4.png" }, tint: '#5C5852' },
 ] as const;
 // Legacy sprite replaced by separate high-resolution category PNG assets.
 
@@ -798,10 +798,10 @@ export default function BuyerDashboard() {
 
         <View style={styles.categoryGrid}>
           {([
-            { category: 'Garments', image: require('../../../../assets/categories/garments.png') },
-            { category: 'Fabrics', image: require('../../../../assets/categories/fabrics.png') },
-            { category: 'Trims', image: require('../../../../assets/categories/trims.png') },
-            { category: 'Sampling', image: require('../../../../assets/categories/sampling.png') },
+            { category: 'Garments', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486931/stitchgrid/static/mobile/mobile/categories/garments.png" } },
+            { category: 'Fabrics', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486929/stitchgrid/static/mobile/mobile/categories/fabrics.png" } },
+            { category: 'Trims', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486933/stitchgrid/static/mobile/mobile/categories/trims.png" } },
+            { category: 'Sampling', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486932/stitchgrid/static/mobile/mobile/categories/sampling.png" } },
           ] as const).map(({ category, image }) => (
             <View key={category} style={styles.categoryButtonShadow}>
               <Pressable
@@ -975,9 +975,9 @@ export default function BuyerDashboard() {
             </View>
             <View style={styles.productCategoryGrid}>
               {([
-                { label: 'T-Shirts', image: require('../../../../assets/categories/clothing/tshirts.png') },
-                { label: 'Dresses', image: require('../../../../assets/categories/clothing/dress.png') },
-                { label: 'Shirts', image: require('../../../../assets/categories/clothing/shirt.png') },
+                { label: 'T-Shirts', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486864/stitchgrid/static/frontend/frontend/categories/garments/tshirts-icon.png" } },
+                { label: 'Dresses', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486935/stitchgrid/static/mobile/mobile/categories/clothing/dress.png" } },
+                { label: 'Shirts', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486858/stitchgrid/static/frontend/frontend/categories/garments/shirt-icon.png" } },
               ] as const).map(item => (
                 <Pressable
                   key={item.label}
@@ -1010,9 +1010,9 @@ export default function BuyerDashboard() {
             </View>
             <View style={styles.productCategoryGrid}>
               {([
-                { label: 'Denim', image: require('../../../../assets/categories/fabrics/denim.png'), tint: '#E6F0FC' },
-                { label: 'Woven', image: require('../../../../assets/categories/fabrics/woven.png'), tint: '#E8F6EF' },
-                { label: 'Knitted', image: require('../../../../assets/categories/fabrics/knitted.png'), tint: '#E9DCCB' },
+                { label: 'Denim', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486942/stitchgrid/static/mobile/mobile/categories/fabrics/denim.png" }, tint: '#E6F0FC' },
+                { label: 'Woven', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486850/stitchgrid/static/frontend/frontend/categories/fabrics/woven.png" }, tint: '#E8F6EF' },
+                { label: 'Knitted', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486944/stitchgrid/static/mobile/mobile/categories/fabrics/knitted.png" }, tint: '#E9DCCB' },
               ] as const).map(item => (
                 <Pressable
                   key={item.label}
@@ -1045,9 +1045,9 @@ export default function BuyerDashboard() {
             </View>
             <View style={styles.productCategoryGrid}>
               {([
-                { label: 'Zippers', image: require('../../../../assets/categories/trims/zippers.png'), tint: '#E9DCCB' },
-                { label: 'Buttons', image: require('../../../../assets/categories/trims/buttons.png'), tint: '#FFF2DD' },
-                { label: 'Threads', image: require('../../../../assets/categories/trims/threads.png'), tint: '#FBEAF0' },
+                { label: 'Zippers', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486959/stitchgrid/static/mobile/mobile/categories/trims/zippers.png" }, tint: '#E9DCCB' },
+                { label: 'Buttons', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486950/stitchgrid/static/mobile/mobile/categories/trims/buttons.png" }, tint: '#FFF2DD' },
+                { label: 'Threads', image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486957/stitchgrid/static/mobile/mobile/categories/trims/threads.png" }, tint: '#FBEAF0' },
               ] as const).map(item => (
                 <Pressable
                   key={item.label}

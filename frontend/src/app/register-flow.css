@@ -384,7 +384,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: #ffffff url("/images/auth/welcome-bg.jpg") center / cover no-repeat;
+  background: #ffffff url("https://res.cloudinary.com/yvf288wf/image/upload/v1797486784/stitchgrid/static/frontend/frontend/auth/welcome-bg.jpg") center / cover no-repeat;
 }
 
 .register-role-inner {

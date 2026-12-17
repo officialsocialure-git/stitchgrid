@@ -359,7 +359,7 @@ function RegisterContent() {
                 className={`register-role-card ${selectedAccountType === "BUYER" ? "selected" : ""}`}
               >
                 <img
-                  src="/images/auth/role-buyer.jpg"
+                  src="https://res.cloudinary.com/yvf288wf/image/upload/v1797486782/stitchgrid/static/frontend/frontend/auth/role-buyer.jpg"
                   alt="Buyer"
                   className="register-role-art-img"
                 />
@@ -388,7 +388,7 @@ function RegisterContent() {
                 className={`register-role-card ${selectedAccountType === "SUPPLIER" ? "selected" : ""}`}
               >
                 <img
-                  src="/images/auth/role-supplier.jpg"
+                  src="https://res.cloudinary.com/yvf288wf/image/upload/v1797486783/stitchgrid/static/frontend/frontend/auth/role-supplier.jpg"
                   alt="Supplier"
                   className="register-role-art-img"
                 />

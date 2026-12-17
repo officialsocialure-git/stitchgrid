@@ -1,0 +1,42 @@
+﻿[
+    {
+        "SourcePath":  "C:\\Users\\hp\\OneDrive\\Desktop\\Stitchguard\\mobile-app\\assets\\categories\\trims\\buckles \u0026 fasteners.png",
+        "OriginalName":  "buckles \u0026 fasteners.png",
+        "Hash":  "705AE6FFC3BAE1D6BE3C18DFF289310E1CC506BC2758A05530B847C8D6FC6BAA",
+        "SizeMB":  "0.714",
+        "CloudinaryFolder":  "stitchgrid/static/mobile",
+        "PublicId":  "mobile/categories/trims/buckles-and-fasteners"
+    },
+    {
+        "SourcePath":  "C:\\Users\\hp\\OneDrive\\Desktop\\Stitchguard\\mobile-app\\assets\\categories\\trims\\Hooks \u0026 eyelets.png",
+        "OriginalName":  "Hooks \u0026 eyelets.png",
+        "Hash":  "AB54F3D6D5721B25D1688F2D1B2824AD7763767077D7A1A727BFE3276E0A4E3C",
+        "SizeMB":  "0.695",
+        "CloudinaryFolder":  "stitchgrid/static/mobile",
+        "PublicId":  "mobile/categories/trims/hooks-and-eyelets"
+    },
+    {
+        "SourcePath":  "C:\\Users\\hp\\OneDrive\\Desktop\\Stitchguard\\mobile-app\\assets\\categories\\trims\\labels \u0026 Tags.png",
+        "OriginalName":  "labels \u0026 Tags.png",
+        "Hash":  "2B97DF42F16E34DCBFEFE978DE9C331C1849921A54DF6F043760A7916389A7D8",
+        "SizeMB":  "0.628",
+        "CloudinaryFolder":  "stitchgrid/static/mobile",
+        "PublicId":  "mobile/categories/trims/labels-and-tags"
+    },
+    {
+        "SourcePath":  "C:\\Users\\hp\\OneDrive\\Desktop\\Stitchguard\\mobile-app\\assets\\categories\\trims\\laces \u0026 ribbons.png",
+        "OriginalName":  "laces \u0026 ribbons.png",
+        "Hash":  "D8FB0470CD2910AC8A2A4FBB61596AB93D45F76D4DC46B72D90AD7CDF6400791",
+        "SizeMB":  "0.725",
+        "CloudinaryFolder":  "stitchgrid/static/mobile",
+        "PublicId":  "mobile/categories/trims/laces-and-ribbons"
+    },
+    {
+        "SourcePath":  "C:\\Users\\hp\\OneDrive\\Desktop\\Stitchguard\\mobile-app\\assets\\categories\\trims\\Patches \u0026 Badges.png",
+        "OriginalName":  "Patches \u0026 Badges.png",
+        "Hash":  "DFDDBA1927468B61FF5A7BC656759DB4E00982699F730AFF1C3B0596A650C46E",
+        "SizeMB":  "0.732",
+        "CloudinaryFolder":  "stitchgrid/static/mobile",
+        "PublicId":  "mobile/categories/trims/patches-and-badges"
+    }
+]

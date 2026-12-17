@@ -368,7 +368,7 @@ export default function BuyerMyOrdersScreen() {
         removeClippedSubviews={Platform.OS === 'android'}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadOrders(true); }} tintColor={PURPLE} />}
         ListHeaderComponent={<>
-        <ImageBackground source={require('../../../../assets/images/order-banner.png')} style={styles.ordersHero} imageStyle={styles.ordersHeroBackground} resizeMode="cover">
+        <ImageBackground source={{ uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486980/stitchgrid/static/mobile/mobile/images/order-banner.png" }} style={styles.ordersHero} imageStyle={styles.ordersHeroBackground} resizeMode="cover">
           <View style={styles.ordersHeroInner}>
             <View style={styles.ordersHeroCopy}>
               <Text style={styles.ordersHeroTitle}>Manage Your Purchase Orders</Text>

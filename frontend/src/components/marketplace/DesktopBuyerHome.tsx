@@ -75,16 +75,16 @@ function renderDesktopHeroHeadline(title: string, isPrimarySlide: boolean) {
 
 function resolveDesktopHeroImage(banner: PromotionalBanner | null, slideIndex: number): string {
   if (banner?.imageUrl) return resolveMediaUrl(banner.imageUrl);
-  if (slideIndex === 0) return "/images/auth/welcome-shirts.jpg";
+  if (slideIndex === 0) return "https://res.cloudinary.com/yvf288wf/image/upload/v1797486788/stitchgrid/static/frontend/frontend/auth/welcome-shirts.jpg";
   switch (banner?.animationType) {
     case "STITCHING_MANUFACTURING":
       return BANNER_ASSETS.manufacturing.poster;
     case "FLOATING_PRODUCTS":
-      return BANNER_ASSETS.floatingProducts[0]?.image || "/images/auth/welcome-shirts.jpg";
+      return BANNER_ASSETS.floatingProducts[0]?.image || "https://res.cloudinary.com/yvf288wf/image/upload/v1797486788/stitchgrid/static/frontend/frontend/auth/welcome-shirts.jpg";
     case "FABRIC_TO_FASHION":
       return BANNER_ASSETS.fabricToFashion.poster;
     default:
-      return "/images/auth/welcome-shirts.jpg";
+      return "https://res.cloudinary.com/yvf288wf/image/upload/v1797486788/stitchgrid/static/frontend/frontend/auth/welcome-shirts.jpg";
   }
 }
 
@@ -1459,7 +1459,7 @@ export function DesktopBuyerHome({
 
           <div className="sg-dk-easy-photo">
             <img
-              src="/images/home/banners/new-collection/model-olive-overshirt.png"
+              src="https://res.cloudinary.com/yvf288wf/image/upload/v1797486916/stitchgrid/static/frontend/frontend/home/banners/new-collection/model-olive-overshirt.png"
               alt="Apparel sourcing specialist"
               loading="lazy"
             />

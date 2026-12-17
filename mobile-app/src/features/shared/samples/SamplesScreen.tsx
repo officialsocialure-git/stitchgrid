@@ -18,7 +18,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 
 const PURPLE = ui.accent;
-const SUPPLIER_SAMPLES_HERO_IMG = require('../../../../assets/supplier-samples-hero.jpg');
+const SUPPLIER_SAMPLES_HERO_IMG = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797488617/stitchgrid/static/mobile/supplier-samples-hero-BD9927EA.jpg" };
 const SAMPLE_TYPES = ['Final Sample', 'First Sample', 'Color Sample', 'Size Set', 'Lab Dip'];
 const BUYER_TABS = ['All', 'New Samples', 'Checking', 'Approved', 'Changes Needed'];
 const SUPPLIER_TABS = ['All', 'To Make', 'Sent', 'Waiting for Buyer', 'Approved'];

@@ -78,25 +78,25 @@ const POPULAR_SEARCHES: SearchTile[] = [
 ];
 
 const MEN_TILES: SearchTile[] = [
-  { name: "Men's Wear", image: "/images/home/categories/mens-wear.png", params: { gender: "Men", label: "Men's Wear" } },
-  { name: "Shirt", image: "/images/home/categories/shirts.png", params: { gender: "Men", category: "Shirts", label: "Men's Shirts" } },
-  { name: "T-Shirt", image: "/images/home/categories/t-shirts.png", params: { gender: "Men", category: "T-Shirts", label: "Men's T-Shirts" } },
-  { name: "Denim", image: "/images/home/categories/denim.png", params: { gender: "Men", category: "Denim", label: "Men's Denim" } },
-  { name: "Jeans", image: "/images/home/categories/jeans-and-denim-wear.png", params: { gender: "Men", category: "Jeans", label: "Men's Jeans" } },
-  { name: "Hoodies", image: "/images/home/categories/hoodies-and-sweatshirts.png", params: { gender: "Men", category: "Hoodies", label: "Men's Hoodies" } },
-  { name: "Jackets", image: "/images/home/categories/jackets-and-coats.png", params: { gender: "Men", category: "Jackets", label: "Men's Jackets" } },
-  { name: "Activewear", image: "/images/home/categories/sportswear-and-activewear.png", params: { gender: "Men", category: "Activewear", label: "Men's Activewear" } },
+  { name: "Men's Wear", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486815/stitchgrid/static/frontend/frontend/categories/mens-wear.png", params: { gender: "Men", label: "Men's Wear" } },
+  { name: "Shirt", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486822/stitchgrid/static/frontend/frontend/categories/shirts.png", params: { gender: "Men", category: "Shirts", label: "Men's Shirts" } },
+  { name: "T-Shirt", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486827/stitchgrid/static/frontend/frontend/categories/t-shirts.png", params: { gender: "Men", category: "T-Shirts", label: "Men's T-Shirts" } },
+  { name: "Denim", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486797/stitchgrid/static/frontend/frontend/categories/denim.png", params: { gender: "Men", category: "Denim", label: "Men's Denim" } },
+  { name: "Jeans", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486808/stitchgrid/static/frontend/frontend/categories/jeans-and-denim-wear.png", params: { gender: "Men", category: "Jeans", label: "Men's Jeans" } },
+  { name: "Hoodies", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486805/stitchgrid/static/frontend/frontend/categories/hoodies-and-sweatshirts.png", params: { gender: "Men", category: "Hoodies", label: "Men's Hoodies" } },
+  { name: "Jackets", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486807/stitchgrid/static/frontend/frontend/categories/jackets-and-coats.png", params: { gender: "Men", category: "Jackets", label: "Men's Jackets" } },
+  { name: "Activewear", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486824/stitchgrid/static/frontend/frontend/categories/sportswear-and-activewear.png", params: { gender: "Men", category: "Activewear", label: "Men's Activewear" } },
 ];
 
 const WOMEN_TILES: SearchTile[] = [
-  { name: "Women's Wear", image: "/images/home/categories/womens-wear.png", params: { gender: "Women", label: "Women's Wear" } },
-  { name: "Dresses", image: "/images/home/categories/dresses-and-kurtis.png", params: { gender: "Women", category: "Dresses", label: "Women's Dresses" } },
-  { name: "Tops", image: "/images/home/categories/womens-wear.png", params: { gender: "Women", category: "Tops", label: "Women's Tops" } },
-  { name: "Shirts", image: "/images/home/categories/shirts.png", params: { gender: "Women", category: "Shirts", label: "Women's Shirts" } },
-  { name: "Denim", image: "/images/home/categories/denim.png", params: { gender: "Women", category: "Denim", label: "Women's Denim" } },
-  { name: "Sweaters", image: "/images/home/categories/hoodies-and-sweatshirts.png", params: { gender: "Women", category: "Sweaters", label: "Women's Sweaters" } },
-  { name: "Ethnic Wear", image: "/images/home/categories/ethnic-wear.png", params: { gender: "Women", category: "Ethnic Wear", label: "Women's Ethnic Wear" } },
-  { name: "Activewear", image: "/images/home/categories/sportswear-and-activewear.png", params: { gender: "Women", category: "Activewear", label: "Women's Activewear" } },
+  { name: "Women's Wear", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486835/stitchgrid/static/frontend/frontend/categories/womens-wear.png", params: { gender: "Women", label: "Women's Wear" } },
+  { name: "Dresses", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486798/stitchgrid/static/frontend/frontend/categories/dresses-and-kurtis.png", params: { gender: "Women", category: "Dresses", label: "Women's Dresses" } },
+  { name: "Tops", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486835/stitchgrid/static/frontend/frontend/categories/womens-wear.png", params: { gender: "Women", category: "Tops", label: "Women's Tops" } },
+  { name: "Shirts", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486822/stitchgrid/static/frontend/frontend/categories/shirts.png", params: { gender: "Women", category: "Shirts", label: "Women's Shirts" } },
+  { name: "Denim", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486797/stitchgrid/static/frontend/frontend/categories/denim.png", params: { gender: "Women", category: "Denim", label: "Women's Denim" } },
+  { name: "Sweaters", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486805/stitchgrid/static/frontend/frontend/categories/hoodies-and-sweatshirts.png", params: { gender: "Women", category: "Sweaters", label: "Women's Sweaters" } },
+  { name: "Ethnic Wear", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486800/stitchgrid/static/frontend/frontend/categories/ethnic-wear.png", params: { gender: "Women", category: "Ethnic Wear", label: "Women's Ethnic Wear" } },
+  { name: "Activewear", image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486824/stitchgrid/static/frontend/frontend/categories/sportswear-and-activewear.png", params: { gender: "Women", category: "Activewear", label: "Women's Activewear" } },
 ];
 
 function getImageUrl(url?: string | null) {

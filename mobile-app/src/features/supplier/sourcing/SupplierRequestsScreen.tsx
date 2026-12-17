@@ -16,7 +16,7 @@ import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 
 const PURPLE = ui.accent;
 const LOGO_URI = 'https://stitchgrid-three.vercel.app/stitchgrid-logo-transparent.png';
-const REQUESTS_HERO_IMG = require('../../../../assets/requests-quote-hero.jpg');
+const REQUESTS_HERO_IMG = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797488615/stitchgrid/static/mobile/requests-quote-hero-8B115CA9.jpg" };
 type Rfq = {
   id: string; title?: string; description?: string; garmentType?: string; fabricSpec?: string;
   targetQuantity?: number; targetDate?: string; targetPrice?: number; status?: string; sampleImageUrl?: string | null;

@@ -68,7 +68,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "pop-shirts",
             label: "Shirts",
-            image: "/images/categories/garments/shirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486859/stitchgrid/static/frontend/frontend/categories/garments/shirts.jpg",
             action: {
               type: "products",
               label: "Shirts",
@@ -78,7 +78,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "pop-hoodies",
             label: "Hoodies",
-            image: "/images/categories/garments/hoodies.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486852/stitchgrid/static/frontend/frontend/categories/garments/hoodies.jpg",
             action: {
               type: "products",
               label: "Hoodies",
@@ -92,7 +92,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "pop-fabrics",
             label: "Fabrics",
-            image: "/images/categories/fabrics.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486801/stitchgrid/static/frontend/frontend/categories/fabrics.png",
             action: {
               type: "products",
               label: "Fabrics",
@@ -102,7 +102,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "pop-trims",
             label: "Trims",
-            image: "/images/categories/trims/zippers.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486900/stitchgrid/static/frontend/frontend/categories/trims/zippers.jpg",
             action: {
               type: "products",
               label: "Trims",
@@ -112,7 +112,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "pop-sampling",
             label: "Sampling",
-            image: "/images/categories/sampling.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486820/stitchgrid/static/frontend/frontend/categories/sampling.png",
             action: {
               type: "products",
               label: "Sampling",
@@ -122,7 +122,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "pop-manufacturing",
             label: "Manufacturing",
-            image: "/images/categories/manufacturing/stitching.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486877/stitchgrid/static/frontend/frontend/categories/manufacturing/stitching.jpg",
             action: {
               type: "products",
               label: "Manufacturing",
@@ -138,7 +138,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "seg-men",
             label: "Men's Wear",
-            image: "/images/categories/more/segment-men.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486886/stitchgrid/static/frontend/frontend/categories/more/segment-men.jpg",
             action: {
               type: "products",
               label: "Men's Wear",
@@ -148,7 +148,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "seg-women",
             label: "Women's Wear",
-            image: "/images/categories/more/segment-women.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486889/stitchgrid/static/frontend/frontend/categories/more/segment-women.jpg",
             action: {
               type: "products",
               label: "Women's Wear",
@@ -158,7 +158,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "seg-kids",
             label: "Kids Wear",
-            image: "/images/categories/more/segment-kids.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486885/stitchgrid/static/frontend/frontend/categories/more/segment-kids.jpg",
             action: {
               type: "products",
               label: "Kids Wear",
@@ -168,7 +168,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "seg-unisex",
             label: "Unisex",
-            image: "/images/categories/more/segment-unisex.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486887/stitchgrid/static/frontend/frontend/categories/more/segment-unisex.jpg",
             action: {
               type: "products",
               label: "Unisex",
@@ -186,7 +186,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
     sidebarLabel: "Garments",
     headerTitle: "Garments",
     showBackArrow: true,
-    sidebarImage: "/images/categories/garments.png",
+    sidebarImage: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486803/stitchgrid/static/frontend/frontend/categories/garments.png",
     countCategoryKey: "Garments",
     defaultProductParams: { businessCategory: "Garments" },
     sections: [
@@ -197,7 +197,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "g-tshirts",
             label: "T-Shirts",
-            image: "/images/categories/garments/t-shirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486862/stitchgrid/static/frontend/frontend/categories/garments/t-shirts.jpg",
             action: {
               type: "products",
               label: "T-Shirts",
@@ -207,7 +207,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "g-shirts",
             label: "Shirts",
-            image: "/images/categories/garments/shirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486859/stitchgrid/static/frontend/frontend/categories/garments/shirts.jpg",
             action: {
               type: "products",
               label: "Shirts",
@@ -217,7 +217,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "g-hoodies",
             label: "Hoodies",
-            image: "/images/categories/garments/hoodies.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486852/stitchgrid/static/frontend/frontend/categories/garments/hoodies.jpg",
             action: {
               type: "products",
               label: "Hoodies",
@@ -227,7 +227,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "g-polo",
             label: "Polo Shirts",
-            image: "/images/categories/garments/polo-shirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486855/stitchgrid/static/frontend/frontend/categories/garments/polo-shirts.jpg",
             action: {
               type: "products",
               label: "Polo Shirts",
@@ -237,7 +237,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "g-sweatshirts",
             label: "Sweatshirts",
-            image: "/images/categories/garments/sweatshirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486861/stitchgrid/static/frontend/frontend/categories/garments/sweatshirts.jpg",
             action: {
               type: "products",
               label: "Sweatshirts",
@@ -247,7 +247,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "g-jackets",
             label: "Jackets",
-            image: "/images/categories/garments/jackets.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486853/stitchgrid/static/frontend/frontend/categories/garments/jackets.jpg",
             action: {
               type: "products",
               label: "Jackets",
@@ -267,7 +267,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "g-jeans",
             label: "Jeans",
-            image: "/images/categories/garments/jeans.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486854/stitchgrid/static/frontend/frontend/categories/garments/jeans.png",
             action: {
               type: "products",
               label: "Jeans",
@@ -277,7 +277,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "g-trousers",
             label: "Trousers",
-            image: "/images/categories/garments/trousers.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486863/stitchgrid/static/frontend/frontend/categories/garments/trousers.png",
             action: {
               type: "products",
               label: "Trousers",
@@ -287,7 +287,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "g-dresses",
             label: "Dresses & Kurtis",
-            image: "/images/categories/dresses-and-kurtis.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486798/stitchgrid/static/frontend/frontend/categories/dresses-and-kurtis.png",
             action: {
               type: "products",
               label: "Dresses & Kurtis",
@@ -361,7 +361,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
     sidebarLabel: "Fabrics",
     headerTitle: "Fabrics",
     showBackArrow: true,
-    sidebarImage: "/images/categories/fabrics.png",
+    sidebarImage: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486801/stitchgrid/static/frontend/frontend/categories/fabrics.png",
     countCategoryKey: "Fabrics",
     defaultProductParams: { businessCategory: "Fabrics" },
     sections: [
@@ -372,7 +372,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-cotton",
             label: "Cotton",
-            image: "/images/categories/fabrics/cotton.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486838/stitchgrid/static/frontend/frontend/categories/fabrics/cotton.jpg",
             action: {
               type: "products",
               label: "Cotton Fabric",
@@ -382,7 +382,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-denim",
             label: "Denim",
-            image: "/images/categories/fabrics/denim.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486839/stitchgrid/static/frontend/frontend/categories/fabrics/denim.jpg",
             action: {
               type: "products",
               label: "Denim Fabric",
@@ -392,7 +392,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-linen",
             label: "Linen",
-            image: "/images/categories/fabrics/linen.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486842/stitchgrid/static/frontend/frontend/categories/fabrics/linen.jpg",
             action: {
               type: "products",
               label: "Linen Fabric",
@@ -402,7 +402,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-polyester",
             label: "Polyester",
-            image: "/images/categories/fabrics/polyester.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486845/stitchgrid/static/frontend/frontend/categories/fabrics/polyester.jpg",
             action: {
               type: "products",
               label: "Polyester Fabric",
@@ -412,7 +412,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-viscose",
             label: "Viscose",
-            image: "/images/categories/fabrics/viscose.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486848/stitchgrid/static/frontend/frontend/categories/fabrics/viscose.jpg",
             action: {
               type: "products",
               label: "Viscose Fabric",
@@ -422,7 +422,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-rayon",
             label: "Rayon",
-            image: "/images/categories/fabrics/rayon.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486846/stitchgrid/static/frontend/frontend/categories/fabrics/rayon.jpg",
             action: {
               type: "products",
               label: "Rayon Fabric",
@@ -432,7 +432,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-knitted",
             label: "Knitted",
-            image: "/images/categories/fabrics/knitted.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486841/stitchgrid/static/frontend/frontend/categories/fabrics/knitted.jpg",
             action: {
               type: "products",
               label: "Knitted Fabrics",
@@ -442,7 +442,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-fleece",
             label: "Fleece",
-            image: "/images/categories/fabrics/fleece.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486840/stitchgrid/static/frontend/frontend/categories/fabrics/fleece.jpg",
             action: {
               type: "products",
               label: "Fleece Fabric",
@@ -452,7 +452,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-silk",
             label: "Silk",
-            image: "/images/categories/fabrics/silk.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486847/stitchgrid/static/frontend/frontend/categories/fabrics/silk.png",
             action: {
               type: "products",
               label: "Silk Fabric",
@@ -462,7 +462,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-wool",
             label: "Wool",
-            image: "/images/categories/fabrics/wool.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486849/stitchgrid/static/frontend/frontend/categories/fabrics/wool.png",
             action: {
               type: "products",
               label: "Wool Fabric",
@@ -472,7 +472,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-nylon",
             label: "Nylon",
-            image: "/images/categories/fabrics/nylon.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486843/stitchgrid/static/frontend/frontend/categories/fabrics/nylon.png",
             action: {
               type: "products",
               label: "Nylon Fabric",
@@ -482,7 +482,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "f-woven",
             label: "Woven",
-            image: "/images/categories/fabrics/woven.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486850/stitchgrid/static/frontend/frontend/categories/fabrics/woven.png",
             action: {
               type: "products",
               label: "Woven Fabrics",
@@ -546,7 +546,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
     sidebarLabel: "Trims & Accessories",
     headerTitle: "Trims & Accessories",
     showBackArrow: true,
-    sidebarImage: "/images/categories/trims.png",
+    sidebarImage: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486831/stitchgrid/static/frontend/frontend/categories/trims.png",
     countCategoryKey: "Trims",
     defaultProductParams: { businessCategory: "Trims" },
     sections: [
@@ -557,7 +557,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-zippers",
             label: "Zippers",
-            image: "/images/categories/trims/zippers.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486900/stitchgrid/static/frontend/frontend/categories/trims/zippers.jpg",
             action: {
               type: "products",
               label: "Zippers",
@@ -567,7 +567,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-buttons",
             label: "Buttons",
-            image: "/images/categories/trims/buttons.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486890/stitchgrid/static/frontend/frontend/categories/trims/buttons.jpg",
             action: {
               type: "products",
               label: "Buttons",
@@ -577,7 +577,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-labels",
             label: "Labels",
-            image: "/images/categories/trims/labels.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486876/stitchgrid/static/frontend/frontend/categories/manufacturing/private-label.jpg",
             action: {
               type: "products",
               label: "Labels",
@@ -587,7 +587,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-elastic",
             label: "Elastic",
-            image: "/images/categories/trims/elastic.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486893/stitchgrid/static/frontend/frontend/categories/trims/elastic.jpg",
             action: {
               type: "products",
               label: "Elastic Bands",
@@ -597,7 +597,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-lace",
             label: "Lace",
-            image: "/images/categories/trims/lace.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486896/stitchgrid/static/frontend/frontend/categories/trims/lace.jpg",
             action: {
               type: "products",
               label: "Lace",
@@ -607,7 +607,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-ribbons",
             label: "Ribbons",
-            image: "/images/categories/trims/ribbons.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486899/stitchgrid/static/frontend/frontend/categories/trims/ribbons.jpg",
             action: {
               type: "products",
               label: "Ribbons",
@@ -617,7 +617,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-drawcords",
             label: "Drawcords",
-            image: "/images/categories/trims/drawcords.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486892/stitchgrid/static/frontend/frontend/categories/trims/drawcords.jpg",
             action: {
               type: "products",
               label: "Drawcords",
@@ -627,7 +627,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-tapes",
             label: "Tapes",
-            image: "/images/categories/trims/tapes.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486899/stitchgrid/static/frontend/frontend/categories/trims/tapes.jpg",
             action: {
               type: "products",
               label: "Tapes",
@@ -643,7 +643,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-snaps",
             label: "Snaps",
-            image: "/images/categories/trims/snaps.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486890/stitchgrid/static/frontend/frontend/categories/trims/buttons.jpg",
             action: {
               type: "products",
               label: "Snaps",
@@ -653,7 +653,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-hooks",
             label: "Hooks",
-            image: "/images/categories/trims/hooks.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486895/stitchgrid/static/frontend/frontend/categories/trims/hooks.jpg",
             action: {
               type: "products",
               label: "Hooks",
@@ -663,7 +663,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-eyelets",
             label: "Eyelets",
-            image: "/images/categories/trims/eyelets.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486894/stitchgrid/static/frontend/frontend/categories/trims/eyelets.jpg",
             action: {
               type: "products",
               label: "Eyelets",
@@ -673,7 +673,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "t-other",
             label: "Other Trims",
-            image: "/images/categories/trims/other-trims.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486897/stitchgrid/static/frontend/frontend/categories/trims/other-trims.jpg",
             action: {
               type: "products",
               label: "Other Trims",
@@ -691,7 +691,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
     sidebarLabel: "Sampling",
     headerTitle: "Sampling",
     showBackArrow: true,
-    sidebarImage: "/images/categories/sampling.png",
+    sidebarImage: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486820/stitchgrid/static/frontend/frontend/categories/sampling.png",
     countCategoryKey: "Sampling",
     defaultProductParams: { businessCategory: "Sampling" },
     sections: [
@@ -702,25 +702,25 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "s-proto",
             label: "Proto Sample",
-            image: "/images/categories/sampling/proto-sample.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486859/stitchgrid/static/frontend/frontend/categories/garments/shirts.jpg",
             action: { type: "rfq", category: "Sampling", productName: "Proto Sample Development" },
           },
           {
             id: "s-fit",
             label: "Fit Sample",
-            image: "/images/categories/sampling/fit-sample.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486870/stitchgrid/static/frontend/frontend/categories/kids-wear/girls-tops.jpg",
             action: { type: "rfq", category: "Sampling", productName: "Fit Sample Approval" },
           },
           {
             id: "s-sizeset",
             label: "Size Set",
-            image: "/images/categories/sampling/size-set.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486889/stitchgrid/static/frontend/frontend/categories/sampling/size-set.jpg",
             action: { type: "rfq", category: "Sampling", productName: "Size Set Sampling" },
           },
           {
             id: "s-wash",
             label: "Wash Sample",
-            image: "/images/categories/sampling/wash-sample.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486839/stitchgrid/static/frontend/frontend/categories/fabrics/denim.jpg",
             action: { type: "rfq", category: "Sampling", productName: "Wash & Shrinkage Sample" },
           },
         ],
@@ -732,7 +732,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "sc-tops",
             label: "Tops",
-            image: "/images/categories/sampling/tops.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486862/stitchgrid/static/frontend/frontend/categories/garments/t-shirts.jpg",
             action: {
               type: "products",
               label: "Tops Samples",
@@ -742,7 +742,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "sc-bottoms",
             label: "Bottoms",
-            image: "/images/categories/sampling/bottoms.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486882/stitchgrid/static/frontend/frontend/categories/mens-wear/trousers.jpg",
             action: {
               type: "products",
               label: "Bottoms Samples",
@@ -752,7 +752,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "sc-dresses",
             label: "Dresses",
-            image: "/images/categories/sampling/dresses.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486868/stitchgrid/static/frontend/frontend/categories/kids-wear/girls-dresses.jpg",
             action: {
               type: "products",
               label: "Dresses Samples",
@@ -762,7 +762,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "sc-outerwear",
             label: "Outerwear",
-            image: "/images/categories/sampling/outerwear.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486853/stitchgrid/static/frontend/frontend/categories/garments/jackets.jpg",
             action: {
               type: "products",
               label: "Outerwear Samples",
@@ -842,7 +842,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mfg-cutting",
             label: "Cutting",
-            image: "/images/categories/manufacturing/cutting.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486872/stitchgrid/static/frontend/frontend/categories/manufacturing/cutting.jpg",
             action: {
               type: "service_modal",
               title: "Precision Fabric Cutting",
@@ -854,7 +854,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mfg-stitching",
             label: "Stitching",
-            image: "/images/categories/manufacturing/stitching.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486877/stitchgrid/static/frontend/frontend/categories/manufacturing/stitching.jpg",
             action: {
               type: "service_modal",
               title: "Garment Stitching & Assembly",
@@ -866,7 +866,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mfg-printing",
             label: "Printing",
-            image: "/images/categories/manufacturing/printing.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486875/stitchgrid/static/frontend/frontend/categories/manufacturing/printing.jpg",
             action: {
               type: "products",
               label: "Printing Services",
@@ -876,7 +876,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mfg-embroidery",
             label: "Embroidery",
-            image: "/images/categories/manufacturing/embroidery.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486873/stitchgrid/static/frontend/frontend/categories/manufacturing/embroidery.jpg",
             action: {
               type: "products",
               label: "Embroidery Services",
@@ -886,7 +886,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mfg-washing",
             label: "Washing",
-            image: "/images/categories/manufacturing/washing.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486878/stitchgrid/static/frontend/frontend/categories/manufacturing/washing.jpg",
             action: {
               type: "products",
               label: "Washing & Finishing",
@@ -896,7 +896,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mfg-finishing",
             label: "Finishing",
-            image: "/images/categories/manufacturing/finishing.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486859/stitchgrid/static/frontend/frontend/categories/garments/shirts.jpg",
             action: {
               type: "products",
               label: "Finishing Services",
@@ -906,7 +906,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mfg-packaging",
             label: "Packaging",
-            image: "/images/categories/manufacturing/packaging.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486874/stitchgrid/static/frontend/frontend/categories/manufacturing/packaging.jpg",
             action: {
               type: "products",
               label: "Apparel Packaging",
@@ -916,7 +916,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mfg-privatelabel",
             label: "Private Label",
-            image: "/images/categories/manufacturing/private-label.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486876/stitchgrid/static/frontend/frontend/categories/manufacturing/private-label.jpg",
             action: {
               type: "products",
               label: "Private Label Manufacturing",
@@ -986,7 +986,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mw-tshirts",
             label: "T-Shirts",
-            image: "/images/categories/mens-wear/t-shirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486862/stitchgrid/static/frontend/frontend/categories/garments/t-shirts.jpg",
             action: {
               type: "products",
               label: "Men's T-Shirts",
@@ -996,7 +996,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mw-shirts",
             label: "Shirts",
-            image: "/images/categories/mens-wear/shirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486859/stitchgrid/static/frontend/frontend/categories/garments/shirts.jpg",
             action: {
               type: "products",
               label: "Men's Shirts",
@@ -1006,7 +1006,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mw-polo",
             label: "Polo Shirts",
-            image: "/images/categories/garments/polo-tshirts.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486856/stitchgrid/static/frontend/frontend/categories/garments/polo-tshirts.png",
             action: {
               type: "products",
               label: "Men's Polo Shirts",
@@ -1016,7 +1016,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mw-hoodies",
             label: "Hoodies",
-            image: "/images/categories/mens-wear/hoodies.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486881/stitchgrid/static/frontend/frontend/categories/mens-wear/hoodies.jpg",
             action: {
               type: "products",
               label: "Men's Hoodies",
@@ -1026,7 +1026,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mw-sweatshirts",
             label: "Sweatshirts",
-            image: "/images/categories/mens-wear/sweatshirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486861/stitchgrid/static/frontend/frontend/categories/garments/sweatshirts.jpg",
             action: {
               type: "products",
               label: "Men's Sweatshirts",
@@ -1036,7 +1036,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mw-jackets",
             label: "Jackets",
-            image: "/images/categories/mens-wear/jackets.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486853/stitchgrid/static/frontend/frontend/categories/garments/jackets.jpg",
             action: {
               type: "products",
               label: "Men's Jackets",
@@ -1046,7 +1046,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mw-jeans",
             label: "Jeans",
-            image: "/images/categories/garments/jeans.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486854/stitchgrid/static/frontend/frontend/categories/garments/jeans.png",
             action: {
               type: "products",
               label: "Men's Jeans",
@@ -1056,7 +1056,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mw-trousers",
             label: "Trousers",
-            image: "/images/categories/mens-wear/trousers.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486882/stitchgrid/static/frontend/frontend/categories/mens-wear/trousers.jpg",
             action: {
               type: "products",
               label: "Men's Trousers",
@@ -1066,7 +1066,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mw-shorts",
             label: "Shorts",
-            image: "/images/categories/mens-wear/shorts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486867/stitchgrid/static/frontend/frontend/categories/kids-wear/boys-sets.jpg",
             action: {
               type: "products",
               label: "Men's Shorts",
@@ -1126,7 +1126,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mw-winter",
             label: "Winter Wear",
-            image: "/images/categories/mens-wear/winter-wear.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486883/stitchgrid/static/frontend/frontend/categories/mens-wear/winter-wear.jpg",
             action: {
               type: "products",
               label: "Men's Winter Wear",
@@ -1152,7 +1152,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "mwc-casual",
             label: "Casual Wear",
-            image: "/images/categories/mens-wear/casual-wear.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486879/stitchgrid/static/frontend/frontend/categories/mens-wear/casual-wear.jpg",
             action: {
               type: "products",
               label: "Men's Casual Wear",
@@ -1210,7 +1210,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-kurtis",
             label: "Kurtis",
-            image: "/images/categories/womens-wear/kurtis.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486903/stitchgrid/static/frontend/frontend/categories/womens-wear/dresses.jpg",
             action: {
               type: "products",
               label: "Kurtis",
@@ -1220,7 +1220,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-dresses",
             label: "Dresses",
-            image: "/images/categories/womens-wear/dresses.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486903/stitchgrid/static/frontend/frontend/categories/womens-wear/dresses.jpg",
             action: {
               type: "products",
               label: "Dresses",
@@ -1230,7 +1230,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-tops",
             label: "Tops",
-            image: "/images/categories/womens-wear/tops.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486904/stitchgrid/static/frontend/frontend/categories/womens-wear/fusion-wear.jpg",
             action: {
               type: "products",
               label: "Tops",
@@ -1240,7 +1240,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-coords",
             label: "Co-ords",
-            image: "/images/categories/womens-wear/co-ords.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486902/stitchgrid/static/frontend/frontend/categories/womens-wear/co-ords.jpg",
             action: {
               type: "products",
               label: "Co-ords",
@@ -1250,7 +1250,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-skirts",
             label: "Skirts",
-            image: "/images/categories/womens-wear/skirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486908/stitchgrid/static/frontend/frontend/categories/womens-wear/skirts.jpg",
             action: {
               type: "products",
               label: "Skirts",
@@ -1260,7 +1260,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-jeans",
             label: "Jeans",
-            image: "/images/categories/garments/jeans.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486854/stitchgrid/static/frontend/frontend/categories/garments/jeans.png",
             action: {
               type: "products",
               label: "Women's Jeans",
@@ -1270,7 +1270,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-trousers",
             label: "Trousers",
-            image: "/images/categories/womens-wear/trousers.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486909/stitchgrid/static/frontend/frontend/categories/womens-wear/trousers.jpg",
             action: {
               type: "products",
               label: "Women's Trousers",
@@ -1280,7 +1280,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-tshirts",
             label: "T-Shirts",
-            image: "/images/categories/garments/tshirts-icon.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486864/stitchgrid/static/frontend/frontend/categories/garments/tshirts-icon.png",
             action: {
               type: "products",
               label: "Women's T-Shirts",
@@ -1290,7 +1290,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-shirts",
             label: "Shirts",
-            image: "/images/categories/garments/shirt-icon.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486858/stitchgrid/static/frontend/frontend/categories/garments/shirt-icon.png",
             action: {
               type: "products",
               label: "Women's Shirts",
@@ -1300,7 +1300,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-hoodies",
             label: "Hoodies",
-            image: "/images/categories/garments/hoodies-icon.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486851/stitchgrid/static/frontend/frontend/categories/garments/hoodies-icon.png",
             action: {
               type: "products",
               label: "Women's Hoodies",
@@ -1310,7 +1310,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-jackets",
             label: "Jackets",
-            image: "/images/categories/womens-wear/jackets.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486853/stitchgrid/static/frontend/frontend/categories/garments/jackets.jpg",
             action: {
               type: "products",
               label: "Women's Jackets",
@@ -1320,7 +1320,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ww-ethnic",
             label: "Ethnic Wear",
-            image: "/images/categories/womens-wear/ethnic-wear.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486880/stitchgrid/static/frontend/frontend/categories/mens-wear/ethnic-wear.jpg",
             action: {
               type: "products",
               label: "Women's Ethnic Wear",
@@ -1336,7 +1336,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "wwc-casual",
             label: "Casual",
-            image: "/images/categories/womens-wear/casual.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486901/stitchgrid/static/frontend/frontend/categories/womens-wear/casual.jpg",
             action: {
               type: "products",
               label: "Women's Casual",
@@ -1346,7 +1346,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "wwc-office",
             label: "Office Wear",
-            image: "/images/categories/womens-wear/office-wear.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486905/stitchgrid/static/frontend/frontend/categories/womens-wear/office-wear.jpg",
             action: {
               type: "products",
               label: "Office Wear",
@@ -1356,7 +1356,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "wwc-party",
             label: "Party Wear",
-            image: "/images/categories/womens-wear/party-wear.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486906/stitchgrid/static/frontend/frontend/categories/womens-wear/party-wear.jpg",
             action: {
               type: "products",
               label: "Party Wear",
@@ -1366,7 +1366,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "wwc-fusion",
             label: "Fusion Wear",
-            image: "/images/categories/womens-wear/fusion-wear.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486904/stitchgrid/static/frontend/frontend/categories/womens-wear/fusion-wear.jpg",
             action: {
               type: "products",
               label: "Fusion Wear",
@@ -1394,7 +1394,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "kw-btshirts",
             label: "Boys T-Shirts",
-            image: "/images/categories/kids-wear/boys-tshirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486862/stitchgrid/static/frontend/frontend/categories/garments/t-shirts.jpg",
             action: {
               type: "products",
               label: "Boys T-Shirts",
@@ -1404,7 +1404,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "kw-bshirts",
             label: "Boys Shirts",
-            image: "/images/categories/kids-wear/boys-shirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486859/stitchgrid/static/frontend/frontend/categories/garments/shirts.jpg",
             action: {
               type: "products",
               label: "Boys Shirts",
@@ -1414,7 +1414,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "kw-bsets",
             label: "Boys Sets",
-            image: "/images/categories/kids-wear/boys-sets.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486867/stitchgrid/static/frontend/frontend/categories/kids-wear/boys-sets.jpg",
             action: {
               type: "products",
               label: "Boys Sets",
@@ -1424,7 +1424,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "kw-gdresses",
             label: "Girls Dresses",
-            image: "/images/categories/kids-wear/girls-dresses.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486868/stitchgrid/static/frontend/frontend/categories/kids-wear/girls-dresses.jpg",
             action: {
               type: "products",
               label: "Girls Dresses",
@@ -1434,7 +1434,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "kw-gtops",
             label: "Girls Tops",
-            image: "/images/categories/kids-wear/girls-tops.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486870/stitchgrid/static/frontend/frontend/categories/kids-wear/girls-tops.jpg",
             action: {
               type: "products",
               label: "Girls Tops",
@@ -1444,7 +1444,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "kw-gsets",
             label: "Girls Sets",
-            image: "/images/categories/kids-wear/girls-sets.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486869/stitchgrid/static/frontend/frontend/categories/kids-wear/girls-sets.jpg",
             action: {
               type: "products",
               label: "Girls Sets",
@@ -1464,7 +1464,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "kw-hoodies",
             label: "Hoodies",
-            image: "/images/categories/garments/hoodies-icon.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486851/stitchgrid/static/frontend/frontend/categories/garments/hoodies-icon.png",
             action: {
               type: "products",
               label: "Kids Hoodies",
@@ -1474,7 +1474,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "kw-jeans",
             label: "Jeans",
-            image: "/images/categories/garments/jeans.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486854/stitchgrid/static/frontend/frontend/categories/garments/jeans.png",
             action: {
               type: "products",
               label: "Kids Jeans",
@@ -1494,7 +1494,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "kw-winter",
             label: "Winter Wear",
-            image: "/images/categories/kids-wear/winter-wear.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486871/stitchgrid/static/frontend/frontend/categories/kids-wear/winter-wear.jpg",
             action: {
               type: "products",
               label: "Kids Winter Wear",
@@ -1540,7 +1540,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "kwa-6-9",
             label: "6–9 Years",
-            image: "/images/categories/kids-wear/age-6-9.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486866/stitchgrid/static/frontend/frontend/categories/kids-wear/age-6-9.jpg",
             action: {
               type: "products",
               label: "6–9 Years Kids",
@@ -1550,7 +1550,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "kwa-10-14",
             label: "10–14 Years",
-            image: "/images/categories/kids-wear/age-10-14.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486865/stitchgrid/static/frontend/frontend/categories/kids-wear/age-10-14.jpg",
             action: {
               type: "products",
               label: "10–14 Years Youth",
@@ -1578,7 +1578,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ux-tshirts",
             label: "T-Shirts",
-            image: "/images/categories/garments/t-shirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486862/stitchgrid/static/frontend/frontend/categories/garments/t-shirts.jpg",
             action: {
               type: "products",
               label: "Unisex T-Shirts",
@@ -1588,7 +1588,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ux-hoodies",
             label: "Hoodies",
-            image: "/images/categories/garments/hoodies.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486852/stitchgrid/static/frontend/frontend/categories/garments/hoodies.jpg",
             action: {
               type: "products",
               label: "Unisex Hoodies",
@@ -1598,7 +1598,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ux-sweatshirts",
             label: "Sweatshirts",
-            image: "/images/categories/garments/sweatshirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486861/stitchgrid/static/frontend/frontend/categories/garments/sweatshirts.jpg",
             action: {
               type: "products",
               label: "Unisex Sweatshirts",
@@ -1608,7 +1608,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ux-polo",
             label: "Polo Shirts",
-            image: "/images/categories/garments/polo-shirts.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486855/stitchgrid/static/frontend/frontend/categories/garments/polo-shirts.jpg",
             action: {
               type: "products",
               label: "Unisex Polo Shirts",
@@ -1618,7 +1618,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ux-jackets",
             label: "Jackets",
-            image: "/images/categories/garments/jackets.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486853/stitchgrid/static/frontend/frontend/categories/garments/jackets.jpg",
             action: {
               type: "products",
               label: "Unisex Jackets",
@@ -1638,7 +1638,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "ux-shorts",
             label: "Shorts",
-            image: "/images/categories/garments/shorts.png",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486860/stitchgrid/static/frontend/frontend/categories/garments/shorts.png",
             action: {
               type: "products",
               label: "Unisex Shorts",
@@ -1664,7 +1664,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "uxc-casual",
             label: "Streetwear",
-            image: "/images/categories/mens-wear/casual-wear.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486879/stitchgrid/static/frontend/frontend/categories/mens-wear/casual-wear.jpg",
             action: {
               type: "products",
               label: "Unisex Streetwear",
@@ -1694,7 +1694,7 @@ export const CATEGORY_MODULE_SCREENS: CategoryScreenConfig[] = [
           {
             id: "uxc-winter",
             label: "Winter Fleece",
-            image: "/images/categories/mens-wear/winter-wear.jpg",
+            image: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486883/stitchgrid/static/frontend/frontend/categories/mens-wear/winter-wear.jpg",
             action: {
               type: "products",
               label: "Unisex Winter Wear",

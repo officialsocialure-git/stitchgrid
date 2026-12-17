@@ -14,9 +14,9 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { STITCHGRID_LOGO } from '@/theme/assets';
 
-const WELCOME_BG = require('../../../../assets/welcome-bg.jpg');
-const BUYER_ART = require('../../../../assets/role-buyer.jpg');
-const SUPPLIER_ART = require('../../../../assets/role-supplier.jpg');
+const WELCOME_BG = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486784/stitchgrid/static/frontend/frontend/auth/welcome-bg.jpg" };
+const BUYER_ART = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486782/stitchgrid/static/frontend/frontend/auth/role-buyer.jpg" };
+const SUPPLIER_ART = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486783/stitchgrid/static/frontend/frontend/auth/role-supplier.jpg" };
 
 type AccountType = 'BUYER' | 'SUPPLIER';
 

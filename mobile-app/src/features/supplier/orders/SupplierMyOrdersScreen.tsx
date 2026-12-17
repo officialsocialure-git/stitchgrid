@@ -16,7 +16,7 @@ import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 import SupplierQcSubmitModal from './SupplierQcSubmitModal';
 
 const PURPLE = ui.accent;
-const ORDERS_HERO = require('../../../../assets/supplier-orders-hero.jpg');
+const ORDERS_HERO = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797488616/stitchgrid/static/mobile/supplier-orders-hero-DDE4FC35.jpg" };
 const imageUrl = (value?: string | null) => !value ? '' : /^https?:\/\//i.test(value) ? value : `${API_BASE_URL.replace('/api', '')}${value.startsWith('/') ? '' : '/'}${value}`;
 
 type OrderItem = { id: string; name: string; quantity: number; unitPrice?: number | string };

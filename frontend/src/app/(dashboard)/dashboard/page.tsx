@@ -501,7 +501,7 @@ export default function DashboardPage() {
       <div className="space-y-5 md:space-y-6 max-w-7xl mx-auto pb-28 md:pb-12">
         {/* Previous mobile supplier hero retained in source comments; replaced with approved reference layout. */}
         <section className="md:hidden relative isolate min-h-[188px] overflow-hidden rounded-[22px] border border-[#E9DCCB] bg-[#F8E0C8] shadow-sm">
-          <div className="absolute inset-0 bg-[url('/images/categories/banners/garments-banner.jpg')] bg-cover bg-center" />
+          <div className="absolute inset-0 bg-[url('https://res.cloudinary.com/yvf288wf/image/upload/v1797486837/stitchgrid/static/frontend/frontend/categories/banners/garments-banner.jpg')] bg-cover bg-center" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#F8E0C8] via-[#F8E0C8]/95 to-[#F8E0C8]/15" />
           <div className="relative z-10 max-w-[70%] p-5">
             <h1 className="text-[20px] leading-[1.2] font-extrabold tracking-tight text-[#17181C]">Get More Orders<br/>from Verified Buyers</h1>

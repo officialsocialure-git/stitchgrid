@@ -20,7 +20,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 
 const PURPLE = ui.accent;
-const HERO_APPAREL_IMG = require('../../../../assets/requests-hero-apparel.png');
+const HERO_APPAREL_IMG = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797488613/stitchgrid/static/mobile/requests-hero-apparel-3DCBA2D4.png" };
 
 type Rfq = {
   id: string; title: string; status: string; targetQuantity: number;

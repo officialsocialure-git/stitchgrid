@@ -81,49 +81,49 @@ type CategoryTileItem = {
 const TRENDING_CATEGORIES: CategoryTileItem[] = [
   {
     name: 'Garments',
-    image: require('../../../../assets/image/search/trending-garments.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486974/stitchgrid/static/mobile/mobile/image/search/trending-garments.jpg" },
     fullBleed: true,
     params: { categorySlug: 'garments', businessCategory: 'Garments', category: 'Garments' },
   },
   {
     name: 'Fabrics',
-    image: require('../../../../assets/image/search/trending-fabrics.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486973/stitchgrid/static/mobile/mobile/image/search/trending-fabrics.jpg" },
     fullBleed: true,
     params: { categorySlug: 'fabrics', businessCategory: 'Fabrics', category: 'Fabrics' },
   },
   {
     name: 'Trims',
-    image: require('../../../../assets/image/search/trending-trims.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486979/stitchgrid/static/mobile/mobile/image/search/trending-trims.jpg" },
     fullBleed: true,
     params: { categorySlug: 'trims', businessCategory: 'Trims', category: 'Trims' },
   },
   {
     name: 'Sampling',
-    image: require('../../../../assets/image/search/trending-sampling.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486977/stitchgrid/static/mobile/mobile/image/search/trending-sampling.jpg" },
     fullBleed: true,
     params: { categorySlug: 'sampling', businessCategory: 'Sampling', category: 'Sampling' },
   },
   {
     name: 'Denim',
-    image: require('../../../../assets/image/search/trending-denim.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486972/stitchgrid/static/mobile/mobile/image/search/trending-denim.jpg" },
     fullBleed: true,
     params: { categorySlug: 'denim', category: 'Denim' },
   },
   {
     name: 'Cotton',
-    image: require('../../../../assets/image/search/trending-cotton.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486972/stitchgrid/static/mobile/mobile/image/search/trending-cotton.jpg" },
     fullBleed: true,
     params: { businessCategory: 'Fabrics', category: 'Cotton' },
   },
   {
     name: 'Knitted',
-    image: require('../../../../assets/image/search/trending-knitted.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486976/stitchgrid/static/mobile/mobile/image/search/trending-knitted.jpg" },
     fullBleed: true,
     params: { categorySlug: 'knitted-fabrics', businessCategory: 'Fabrics', category: 'Knitted' },
   },
   {
     name: 'Silk',
-    image: require('../../../../assets/image/search/trending-silk.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486978/stitchgrid/static/mobile/mobile/image/search/trending-silk.jpg" },
     fullBleed: true,
     params: { businessCategory: 'Fabrics', category: 'Silk' },
   },
@@ -132,22 +132,22 @@ const TRENDING_CATEGORIES: CategoryTileItem[] = [
 const SUGGESTED_CARDS: CategoryTileItem[] = [
   {
     name: 'Hoodies',
-    image: require('../../../../assets/image/search/suggested-hoodies.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486969/stitchgrid/static/mobile/mobile/image/search/suggested-hoodies.jpg" },
     params: { categorySlug: 'hoodies-and-sweatshirts', category: 'Hoodies & Sweatshirts' },
   },
   {
     name: 'T-Shirts',
-    image: require('../../../../assets/image/search/suggested-tshirts.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486971/stitchgrid/static/mobile/mobile/image/search/suggested-tshirts.jpg" },
     params: { categorySlug: 't-shirts', category: 'T-Shirts' },
   },
   {
     name: 'Fabrics',
-    image: require('../../../../assets/image/search/trending-fabrics.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486973/stitchgrid/static/mobile/mobile/image/search/trending-fabrics.jpg" },
     params: { categorySlug: 'fabrics', businessCategory: 'Fabrics', category: 'Fabrics' },
   },
   {
     name: 'Trims',
-    image: require('../../../../assets/image/search/suggested-trims.jpg'),
+    image: { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486970/stitchgrid/static/mobile/mobile/image/search/suggested-trims.jpg" },
     params: { categorySlug: 'trims', businessCategory: 'Trims', category: 'Trims' },
   },
 ];

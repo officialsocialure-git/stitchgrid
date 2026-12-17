@@ -11,7 +11,7 @@ import { AppBottomNav } from '@/components/navigation/AppBottomNav';
 import { useRealtimeRefresh } from '@/hooks/useRealtimeRefresh';
 
 const PURPLE = ui.accent;
-const HERO = require('../../../../assets/requests-quote-hero.jpg');
+const HERO = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797488615/stitchgrid/static/mobile/requests-quote-hero-8B115CA9.jpg" };
 
 type Quote = {
   id: string; supplierOrgId: string; totalAmount: number | string; currency?: string;

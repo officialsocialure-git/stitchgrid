@@ -1098,7 +1098,7 @@ export function SupplierSamplesView({
       {/* Golden Hero Banner matching reference image */}
       <div className="relative overflow-hidden border-b border-[#F8E0C8] bg-gradient-to-r from-[#FFFDF9] via-[#FFF7E6] to-[#F8E0C8] px-4 py-4">
         <img
-          src="/images/supplier-samples-hero.jpg"
+          src="https://res.cloudinary.com/yvf288wf/image/upload/v1797488612/stitchgrid/static/frontend/supplier-samples-hero-917E6AAC.jpg"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute right-0 top-0 h-full w-[55%] object-cover object-right opacity-95"

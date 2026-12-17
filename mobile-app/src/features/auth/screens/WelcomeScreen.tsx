@@ -14,10 +14,10 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { STITCHGRID_LOGO } from '@/theme/assets';
 
-const WELCOME_BG = require('../../../../assets/welcome-bg.jpg');
-const CARD_FABRICS = require('../../../../assets/welcome-fabrics.jpg');
-const CARD_SHIRTS = require('../../../../assets/welcome-shirts.jpg');
-const CARD_SEWING = require('../../../../assets/welcome-sewing.jpg');
+const WELCOME_BG = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486784/stitchgrid/static/frontend/frontend/auth/welcome-bg.jpg" };
+const CARD_FABRICS = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486786/stitchgrid/static/frontend/frontend/auth/welcome-fabrics.jpg" };
+const CARD_SHIRTS = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486788/stitchgrid/static/frontend/frontend/auth/welcome-shirts.jpg" };
+const CARD_SEWING = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486787/stitchgrid/static/frontend/frontend/auth/welcome-sewing.jpg" };
 
 export default function WelcomeScreen() {
   const router = useRouter();

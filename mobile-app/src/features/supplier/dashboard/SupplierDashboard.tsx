@@ -18,7 +18,7 @@ import { getSupplierProfileCompletion } from '@/features/supplier/profile/utils/
 
 const PURPLE = ui.accent;
 const BG = '#FDFCF8';
-const HERO_RACK_IMAGE = require('../../../../assets/banners/supplier-hero-rack.jpg');
+const HERO_RACK_IMAGE = { uri: "https://res.cloudinary.com/yvf288wf/image/upload/v1797486928/stitchgrid/static/mobile/mobile/banners/supplier-hero-rack.jpg" };
 
 type Membership = { organizationId?: string; organization?: { id?: string; name?: string }; role?: string };
 type Rfq = {

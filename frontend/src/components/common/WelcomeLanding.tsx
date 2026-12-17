@@ -164,13 +164,13 @@ export default function WelcomeLanding() {
               <i />
             </span>
             <div className="welcome-photo welcome-photo-left">
-              <img src="/images/auth/welcome-fabrics.jpg" alt="Rolled garment fabrics" />
+              <img src="https://res.cloudinary.com/yvf288wf/image/upload/v1797486786/stitchgrid/static/frontend/frontend/auth/welcome-fabrics.jpg" alt="Rolled garment fabrics" />
             </div>
             <div className="welcome-photo welcome-photo-right">
-              <img src="/images/auth/welcome-sewing.jpg" alt="Sewing machine stitching fabric" />
+              <img src="https://res.cloudinary.com/yvf288wf/image/upload/v1797486787/stitchgrid/static/frontend/frontend/auth/welcome-sewing.jpg" alt="Sewing machine stitching fabric" />
             </div>
             <div className="welcome-photo welcome-photo-center">
-              <img src="/images/auth/welcome-shirts.jpg" alt="Finished shirts on hangers" />
+              <img src="https://res.cloudinary.com/yvf288wf/image/upload/v1797486788/stitchgrid/static/frontend/frontend/auth/welcome-shirts.jpg" alt="Finished shirts on hangers" />
             </div>
           </section>
 
