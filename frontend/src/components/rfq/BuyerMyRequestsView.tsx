@@ -317,18 +317,18 @@ export function BuyerMyRequestsView({
                         {quoteCount > 0 && <span className="flex shrink-0 items-center gap-1.5 text-[12px] max-md:text-[11.5px] font-bold text-slate-800"><span className="material-symbols-outlined text-[18px] max-md:text-[15px] text-slate-500">description</span>Quotes: {quoteCount}</span>}
                       </div>
                     </div>
-                    {canCompare && (
-                      <div className="mt-auto grid grid-cols-2 gap-2 pt-2 max-md:pt-2">
-                        <Link href={`/quotations?rfqId=${rfq.id}`} className="inline-flex min-h-[40px] max-md:min-h-[36px] items-center justify-center gap-1 rounded-full border border-[#D68B0E] bg-white px-2 text-[12px] max-md:text-[11.5px] font-bold text-[#A66B08] transition hover:bg-[#FFF7EC]">
-                          <span className="material-symbols-outlined text-[16px]">compare_arrows</span>Compare Quotes
-                        </Link>
-                        <Link href={`/quotations?rfqId=${rfq.id}`} className="inline-flex min-h-[40px] max-md:min-h-[36px] items-center justify-center gap-1 rounded-full bg-[#D68B0E] px-2 text-[12px] max-md:text-[11.5px] font-bold text-white shadow-sm transition hover:brightness-105">
-                          <span className="material-symbols-outlined text-[16px]">visibility</span>View Quotes ({quoteCount})
-                        </Link>
-                      </div>
-                    )}
                   </div>
                 </div>
+                {canCompare && (
+                  <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#F1E8DA] pt-3 max-md:mt-2.5 max-md:pt-2.5">
+                    <Link href={`/quotations?rfqId=${rfq.id}`} className="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#D68B0E] bg-white px-3 text-[12px] max-md:text-[11.5px] font-bold text-[#A66B08] transition hover:bg-[#FFF7EC]">
+                      <span className="material-symbols-outlined shrink-0 text-[17px]">compare_arrows</span><span>Compare Quotes</span>
+                    </Link>
+                    <Link href={`/quotations?rfqId=${rfq.id}`} className="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#D68B0E] px-3 text-[12px] max-md:text-[11.5px] font-bold text-white shadow-sm transition hover:brightness-105">
+                      <span className="material-symbols-outlined shrink-0 text-[17px]">visibility</span><span>View Quotes ({quoteCount})</span>
+                    </Link>
+                  </div>
+                )}
                 {!canCompare && <button type="button" aria-label="Open RFQ details" onClick={() => onOpenDetails(rfq)} className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full text-[#B87409] transition hover:scale-110 max-md:right-3">
                   <span className="material-symbols-outlined text-[32px] max-md:text-[30px]">chevron_right</span>
                 </button>}

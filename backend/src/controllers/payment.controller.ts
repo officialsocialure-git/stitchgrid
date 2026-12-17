@@ -429,12 +429,15 @@ export async function verifyMilestonePayment(req: Request, res: Response, next: 
       });
       await tx.paymentMilestone.update({ where: { id: payment.paymentMilestoneId! }, data: { status: "PAID" } });
       const supplierMembers = await tx.organizationMember.findMany({ where: { organizationId: payment.purchaseOrder.supplierOrgId, role: "SUPPLIER", isActive: true }, select: { userId: true } });
+      const buyerMembers = await tx.organizationMember.findMany({ where: { organizationId: payment.purchaseOrder.buyerOrgId, role: "BUYER", isActive: true }, select: { userId: true } });
       if (supplierMembers.length) await tx.notification.createMany({ data: supplierMembers.map(m => ({ userId: m.userId, title: "Milestone payment received", body: `Buyer payment for ${payment.paymentMilestone!.title} on PO #${payment.purchaseOrder.poNumber} has been verified.` })) });
-      return { txUpdated, supplierUserIds: supplierMembers.map(m => m.userId) };
+      if (buyerMembers.length) await tx.notification.createMany({ data: buyerMembers.map(m => ({ userId: m.userId, title: "Payment released successfully", body: `Your payment for ${payment.paymentMilestone!.title} on PO #${payment.purchaseOrder.poNumber} has been successfully verified. This milestone is now marked as paid. Order ID: ${payment.purchaseOrderId}.` })) });
+      return { txUpdated, supplierUserIds: supplierMembers.map(m => m.userId), buyerUserIds: buyerMembers.map(m => m.userId) };
     });
-    const { txUpdated: updated, supplierUserIds: verifiedSupplierIds } = verifyTx;
+    const { txUpdated: updated, supplierUserIds: verifiedSupplierIds, buyerUserIds: verifiedBuyerIds } = verifyTx;
     await audit("RAZORPAY_PAYMENT_VERIFIED", "PaymentTransaction", updated.id, req.auth!.userId, payment.purchaseOrder.buyerOrgId, { razorpayPaymentId: input.razorpay_payment_id });
     verifiedSupplierIds.forEach(uid => emitToUser(uid, "notification:new", { orderId: payment.purchaseOrderId, milestoneId: payment.paymentMilestoneId, title: "Milestone payment received" }));
+    verifiedBuyerIds.forEach(uid => emitToUser(uid, "notification:new", { orderId: payment.purchaseOrderId, milestoneId: payment.paymentMilestoneId, title: "Payment released successfully" }));
     emitToOrgs([payment.purchaseOrder.buyerOrgId, payment.purchaseOrder.supplierOrgId], "payment:updated", { orderId: payment.purchaseOrderId, milestoneId: payment.paymentMilestoneId, paymentId: payment.id, status: "PAID" });
     emitToRole("ADMIN", "payment:updated", { orderId: payment.purchaseOrderId, paymentId: payment.id, status: "PAID" });
     return sendOk(res, updated);
