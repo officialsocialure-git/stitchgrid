@@ -110,13 +110,49 @@ export default function LoginPage() {
       if (savedRemember !== null) {
         setRememberMe(savedRemember === "true");
       }
-      if (
+      const sessionExpired =
         isMobileWebViewport() &&
-        new URLSearchParams(window.location.search).get("session") === "expired"
-      ) {
+        new URLSearchParams(window.location.search).get("session") === "expired";
+
+      if (sessionExpired) {
         setError("Your session has expired. Please sign in again.");
       }
+
       setPostLoginRedirect(getSafePostLoginRedirect());
+
+      // Browser Back can revisit the login URL after a successful sign-in.
+      // Validate the persisted token and send authenticated users back to
+      // their workspace instead of showing the login form again.
+      const token = localStorage.getItem("sg_token");
+      if (token && !sessionExpired) {
+        let cancelled = false;
+        authService.me()
+          .then((session) => {
+            if (cancelled) return;
+            const membership =
+              session.activeMembership ||
+              session.memberships?.find((item) => item.role === "ADMIN") ||
+              session.memberships?.[0] ||
+              null;
+            const role = membership?.role;
+            const safeRedirect = getSafePostLoginRedirect();
+            const destination =
+              role === "ADMIN"
+                ? "/admin"
+                : role === "BUYER"
+                  ? safeRedirect || "/buyer/products"
+                  : "/dashboard";
+            window.location.replace(destination);
+          })
+          .catch(() => {
+            // Invalid/expired tokens are cleared by the API client.
+            // Network errors should not prevent a user from signing in.
+          });
+
+        return () => {
+          cancelled = true;
+        };
+      }
     }
   }, []);
 
@@ -163,11 +199,13 @@ export default function LoginPage() {
       realtime.refreshAuthToken();
       window.dispatchEvent(new CustomEvent("sg_workspace_changed", { detail: chosenMembership }));
       const safeRedirect = getSafePostLoginRedirect();
-      window.location.href = adminMembership
-        ? "/admin"
-        : chosenMembership?.role === "BUYER"
-          ? safeRedirect || "/buyer/products"
-          : "/dashboard";
+      window.location.replace(
+        adminMembership
+          ? "/admin"
+          : chosenMembership?.role === "BUYER"
+            ? safeRedirect || "/buyer/products"
+            : "/dashboard"
+      );
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -201,13 +239,15 @@ export default function LoginPage() {
       realtime.refreshAuthToken();
       window.dispatchEvent(new CustomEvent("sg_workspace_changed", { detail: chosenMembership }));
       const safeRedirect = getSafePostLoginRedirect();
-      window.location.href = res.requiresOnboarding
-        ? "/google-onboarding"
-        : adminMembership
-          ? "/admin"
-          : chosenMembership?.role === "BUYER"
-            ? safeRedirect || "/buyer/products"
-            : "/dashboard";
+      window.location.replace(
+        res.requiresOnboarding
+          ? "/google-onboarding"
+          : adminMembership
+            ? "/admin"
+            : chosenMembership?.role === "BUYER"
+              ? safeRedirect || "/buyer/products"
+              : "/dashboard"
+      );
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Google sign-in failed. Please try again.");
       setGoogleLoading(false);
