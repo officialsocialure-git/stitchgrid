@@ -1166,8 +1166,8 @@ export function DesktopBuyerHome({
           )}
         </section>
 
-        {/* E. TRENDING CREATORS (Exact dual-row scrolling strip with gold theme accents) */}
-        <section className="sg-dk-creators-box" aria-label="Trending Creators">
+        {/* E. TRENDING COLLECTIONS (Exact dual-row scrolling strip with gold theme accents) */}
+        <section className="sg-dk-creators-box" aria-label="Trending Collections">
           <TrendingCreatorsSection
             creators={creators}
             loading={creatorsLoading}

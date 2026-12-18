@@ -1001,12 +1001,12 @@ export function TrendingAllModal({
         className="sg-trending-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Trending Creators"
+        aria-label="Trending Collections"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sg-sheet-header">
-          <h3>Trending Creators</h3>
-          <button type="button" onClick={onClose} aria-label="Close Trending Creators">
+          <h3>Trending Collections</h3>
+          <button type="button" onClick={onClose} aria-label="Close Trending Collections">
             <span className="material-symbols-outlined">close</span>
           </button>
         </div>

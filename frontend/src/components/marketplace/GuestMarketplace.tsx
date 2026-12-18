@@ -31,8 +31,10 @@ import {
 import { INITIAL_FILTER_STATE, type FilterState, type FilterTab } from "./HomeModals";
 import { BuyerMobileHeader } from "./BuyerMobileHeader";
 import { BuyerMobileBottomNav } from "./BuyerMobileBottomNav";
+import { ViralTrendsReels } from "./ViralTrendsReels";
 import "@/app/guest-marketplace.css";
 import "@/app/desktop-home.css";
+import "@/app/viral-trends-reels.css";
 
 const CartDrawerModal = dynamic(
   () => import("./HomeModals").then((m) => m.CartDrawerModal),
@@ -1483,6 +1485,8 @@ export default function GuestMarketplace() {
                 onPressViewAll={() => setTrendingAllOpen(true)}
                 onRetry={loadCreators}
               />
+
+              <ViralTrendsReels />
 
               <section className="sg-toolbar-wrap" aria-label="Product sorting and filtering">
                 <div className="sg-toolbar-card">

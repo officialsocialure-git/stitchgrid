@@ -446,13 +446,13 @@ export function TrendingCreatorsSection({
   }, [creators]);
 
   return (
-    <section className="sg-creators-section" aria-label="Trending Creators">
+    <section className="sg-creators-section" aria-label="Trending Collections">
       <div className="sg-creators-header">
         <div className="sg-creators-title-wrap">
           <svg viewBox="0 0 24 24" className="sg-flame-svg" aria-hidden="true">
             <path d="M13.2 2.2c.4 2.8-1 4.8-2.8 6.4-1.2 1.1-1.7 2.2-1.5 3.6.9-.4 1.6-1.1 1.9-2.1 1.8 1.3 2.7 3.3 2.2 5.4a3.2 3.2 0 0 1-3.1 2.5c-1.8 0-3.2-1.4-3.2-3.2 0-1.2.5-2.2 1.3-3.1-2.1 1.1-3.5 3.3-3.5 5.8C4.5 20.1 7.8 22 12 22c4.4 0 7.5-2.8 7.5-7 0-3.6-2.2-6.8-6.3-12.8Z" />
           </svg>
-          <h2>Trending Creators</h2>
+          <h2>Trending Collections</h2>
         </div>
         <button type="button" onClick={onPressViewAll} className="sg-creators-view-all">
           <span>View All</span>
@@ -481,7 +481,7 @@ export function TrendingCreatorsSection({
       ) : creators.length === 0 ? (
         <div className="sg-creators-empty">
           <span className="material-symbols-outlined">collections</span>
-          <span>Approved supplier creator collections will appear here.</span>
+          <span>Approved supplier collections will appear here.</span>
         </div>
       ) : (
         <div className="sg-creators-rows">

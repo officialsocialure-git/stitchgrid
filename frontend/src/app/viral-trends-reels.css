@@ -1,0 +1,320 @@
+/* Viral Trends — mobile marketplace reel deck */
+.sg-viral-section {
+  display: none;
+}
+@media (max-width: 767px) {
+  .sg-viral-section {
+    display: block;
+    position: relative;
+    padding: 14px 0 10px;
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--font-inter, Inter), Arial, sans-serif;
+    color: #17181C;
+    background: transparent;
+  }
+  .sg-viral-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 16px 12px;
+  }
+  .sg-viral-heading-copy {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .sg-viral-play-mark {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: #D68B0E;
+    font-size: 14px;
+    padding-left: 2px;
+    box-shadow: 0 3px 8px rgba(214,139,14,.18);
+  }
+  .sg-viral-heading h2 {
+    margin: 0;
+    color: #17181C;
+    font-size: 25px;
+    line-height: 1.05;
+    font-weight: 850;
+    letter-spacing: -.8px;
+    font-style: italic;
+  }
+  .sg-viral-heading h2 span { color: #D68B0E; }
+  .sg-viral-heading p {
+    margin: 4px 0 0;
+    color: #716B63;
+    font-size: 12px;
+    line-height: 1.3;
+    font-weight: 500;
+  }
+  .sg-viral-watch-all {
+    flex: 0 0 auto;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 9px;
+    border: 1px solid #D68B0E;
+    border-radius: 999px;
+    background: #fffdf8;
+    color: #B87506;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+  .sg-viral-watch-icon {
+    width: 17px;
+    height: 17px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #D68B0E;
+    color: white;
+    font-size: 8px;
+  }
+  .sg-viral-deck {
+    position: relative;
+    width: 100%;
+    height: 365px;
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+  .sg-viral-deck.is-dragging { cursor: grabbing; }
+  .sg-viral-card {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: min(62%, 264px);
+    height: 336px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,.96);
+    border-radius: 25px;
+    background: #e9dccb;
+    box-shadow: 0 12px 24px rgba(48,35,20,.19);
+    transform-origin: center center;
+    transition: transform .24s cubic-bezier(.2,.75,.25,1), opacity .24s ease;
+    will-change: transform;
+  }
+  .sg-viral-deck.is-dragging .sg-viral-card { transition: none; }
+  .sg-viral-card-left, .sg-viral-card-right { opacity: .94; }
+  .sg-viral-card video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    background: #d9cbb9;
+  }
+  .sg-viral-card-shade, .sg-viral-viewer-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg,rgba(0,0,0,.26) 0%,transparent 32%,transparent 54%,rgba(0,0,0,.74) 100%);
+  }
+  .sg-viral-card-top {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .sg-viral-most-shared {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(36,31,27,.67);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 750;
+    backdrop-filter: blur(8px);
+  }
+  .sg-viral-most-shared b { color: #F5B52E; font-size: 10px; }
+  .sg-viral-verified {
+    padding: 5px 7px;
+    border-radius: 999px;
+    background: rgba(20,20,20,.48);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .sg-viral-card-bottom {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 13px;
+    color: white;
+    pointer-events: none;
+  }
+  .sg-viral-card-bottom h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    line-height: 1.2;
+    font-weight: 850;
+    text-shadow: 0 1px 5px rgba(0,0,0,.4);
+  }
+  .sg-viral-card-bottom p {
+    margin: 0 0 10px;
+    overflow: hidden;
+    color: rgba(255,255,255,.9);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sg-viral-card-bottom button {
+    min-height: 30px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: none;
+    pointer-events: auto;
+    box-shadow: none;
+  }
+  .sg-viral-card-left .sg-viral-card-bottom button,
+  .sg-viral-card-right .sg-viral-card-bottom button {
+    display: none;
+  }
+  .sg-viral-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 0 0 2px;
+  }
+  .sg-viral-dots button {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 99px;
+    background: #E8DDCF;
+  }
+  .sg-viral-dots button.active {
+    width: 23px;
+    background: #D68B0E;
+  }
+  .sg-viral-loading {
+    height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .sg-viral-loading span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #D68B0E;
+    opacity: .55;
+  }
+  .sg-viral-viewer {
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    background: #080808;
+    color: #fff;
+  }
+  .sg-viral-viewer-list {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+  .sg-viral-viewer-list::-webkit-scrollbar { display: none; }
+  .sg-viral-viewer-slide {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    scroll-snap-align: start;
+    background: #111;
+  }
+  .sg-viral-viewer-slide video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sg-viral-viewer-copy {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: max(34px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .sg-viral-viewer-copy h2 {
+    margin: 0;
+    font-size: 25px;
+    line-height: 1.15;
+    font-weight: 850;
+  }
+  .sg-viral-viewer-copy p {
+    margin: 0;
+    color: rgba(255,255,255,.86);
+    font-size: 13px;
+  }
+  .sg-viral-viewer-copy button {
+    min-height: 44px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: #D68B0E;
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .sg-viral-viewer-controls {
+    position: absolute;
+    z-index: 2;
+    top: max(14px, env(safe-area-inset-top));
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .sg-viral-viewer-controls button {
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255,255,255,.32);
+    border-radius: 50%;
+    background: rgba(0,0,0,.36);
+    color: #fff;
+    font-size: 25px;
+    pointer-events: auto;
+    backdrop-filter: blur(8px);
+  }
+}
