@@ -14,15 +14,7 @@
       },
       "oauth_client": [
         {
-          "client_id": "80140512080-gin8hck0nno1an5ji5fntifoi43n1co4.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.stitchgrid.mobileapp",
-            "certificate_hash": "c7a0e7f1d16fd18bc93fd335d6da0abc7b5c8f47"
-          }
-        },
-        {
-          "client_id": "80140512080-4pt12rrtpbtp75enrsbhup0td4uq9ljs.apps.googleusercontent.com",
+          "client_id": "80140512080-4pt12rrtpbt75ensbhup0td4uq9lis.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
@@ -35,7 +27,7 @@
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "80140512080-4pt12rrtpbtp75enrsbhup0td4uq9ljs.apps.googleusercontent.com",
+              "client_id": "80140512080-4pt12rrtpbt75ensbhup0td4uq9lis.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
